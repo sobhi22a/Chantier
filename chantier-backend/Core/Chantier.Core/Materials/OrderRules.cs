@@ -28,6 +28,9 @@ public static class OrderFieldNames
     public const string Note = "note";
     public const string UnitPrice = "unitPrice";
     public const string PurchaseOrderNumber = "purchaseOrderNumber";
+
+    /// <summary>Numero BC-nnn du bon, note dans l'historique a la commande (non commercial).</summary>
+    public const string OrderNumber = "orderNumber";
 }
 
 /// <summary>Modification d'une commande : seuls les champs presents changent (la date de commande, la quantite et l'unite ne se modifient pas).</summary>
@@ -79,10 +82,9 @@ public static class OrderRules
             errors.AddInvalidDate("expectedDeliveryDate", "La livraison prévue ne peut pas précéder la date de commande.");
         }
 
-        if (fields.UnitPrice is { } price
-            && (price <= 0m || price > UnitPriceMax || Math.Round(price, Money.Decimals, MidpointRounding.AwayFromZero) != price))
+        if (fields.UnitPrice is { } price && !IsValidUnitPrice(price))
         {
-            errors.Add("unitPrice", "Le prix unitaire doit être supérieur à 0, avec 2 décimales au plus.");
+            errors.Add("unitPrice", UnitPriceMessage);
         }
 
         var purchaseOrder = Clean(fields.PurchaseOrderNumber);
@@ -101,6 +103,11 @@ public static class OrderRules
 
         return new ValidatedOrderFields(fields.SupplierId!.Value, fields.OrderDate!.Value, fields.ExpectedDeliveryDate, fields.UnitPrice, purchaseOrder, note);
     }
+
+    public const string UnitPriceMessage = "Le prix unitaire doit être supérieur à 0, avec 2 décimales au plus.";
+
+    public static bool IsValidUnitPrice(decimal price)
+        => price > 0m && price <= UnitPriceMax && Math.Round(price, Money.Decimals, MidpointRounding.AwayFromZero) == price;
 
     /// <summary>Jours entre la date de besoin et la livraison prevue quand elle la depasse, sinon 0 : sert a l'avertissement « Livraison prevue N j apres le besoin » (jamais bloquant).</summary>
     public static int PlannedAfterNeedDays(DateOnly neededBy, DateOnly? expectedDeliveryDate)

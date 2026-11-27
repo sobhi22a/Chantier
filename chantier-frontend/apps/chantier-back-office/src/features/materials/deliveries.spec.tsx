@@ -171,7 +171,8 @@ describe("Livraisons : liste (CA-MAT-011.8, 007.7, 006.6)", () => {
     mockMaterialsReads({ deliveries: [makeDelivery({ requestId: null, requestNumber: null, unattachedReason: "RequestNotOpen" })] });
     renderApp(listPath, "ar");
 
-    expect(await screen.findByRole("heading", { level: 1, name: "التسليمات" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "طلبات المواد" })).toBeTruthy();
+    expect((screen.getByRole("radio", { name: "وصولات التسليم" }) as HTMLInputElement).checked).toBe(true);
     expect(document.documentElement.dir).toBe("rtl");
     const table = await screen.findByRole("table");
     expect(within(table).getByText("غير مرتبط بطلب")).toBeTruthy();
@@ -863,7 +864,9 @@ describe("Accès aux livraisons (CA-MAT-009.1, 006.10, 011.7)", () => {
     renderApp(listPath);
 
     expect(await screen.findByRole("table")).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: "Livraisons" }).length).toBeGreaterThan(0);
+    expect((screen.getByRole("radio", { name: "Bons de livraison" }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getAllByRole("link", { name: "Demandes de matériaux" })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Nouvelle demande" })).toBeNull();
     if (canCreate) expect(screen.getByRole("button", { name: "Nouvelle livraison" })).toBeTruthy();
     else expect(screen.queryByRole("button", { name: "Nouvelle livraison" })).toBeNull();
   });
@@ -877,3 +880,44 @@ describe("Accès aux livraisons (CA-MAT-009.1, 006.10, 011.7)", () => {
     expect(makeMe("Achats").permissions).toContain("Deliveries.View");
   });
 });
+
+describe("Plusieurs livraisons et prix facultatif", () => {
+  it("enregistre une livraison par ligne avec le même fournisseur et le même bon, et garde la ligne refusée", async () => {
+    mockSession("Admin");
+    mockMaterialsReads({ requests: [] });
+    const sent: Record<string, unknown>[] = [];
+    server.use(
+      http.post(apiUrl("/sites/:siteId/deliveries"), async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        sent.push(body);
+        return sent.length === 2 ? problem(422, "PRODUIT_INACTIF") : HttpResponse.json(makeDelivery(), { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp(`/materials/deliveries?siteId=${SITE_UV18_ID}`);
+
+    await user.click(await screen.findByRole("button", { name: "Plusieurs livraisons" }));
+    const dialog = await screen.findByRole("dialog", { name: "Plusieurs livraisons" });
+    await user.click(within(dialog).getByRole("textbox", { name: /Fournisseur/ }));
+    await user.click(await screen.findByRole("option", { name: /Sigma/ }));
+    await user.type(within(dialog).getByRole("textbox", { name: /bon/i }), "bl-77");
+    for (const [index, quantity] of [[1, "10"], [2, "20"]] as const) {
+      const line = within(dialog).getByRole("group", { name: `Ligne ${index}` });
+      await user.click(within(line).getByRole("textbox", { name: /^Produit/ }));
+      const options = await screen.findAllByRole("option", { name: /Ciment/ });
+      await user.click(options[options.length - 1] as HTMLElement);
+      await user.type(within(line).getByRole("textbox", { name: /^Quantité/ }), quantity);
+    }
+    await user.type(within(within(dialog).getByRole("group", { name: "Ligne 1" })).getByRole("textbox", { name: /Prix unitaire/ }), "780");
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer (2)" }));
+
+    expect(await within(dialog).findByRole("alert")).toBeTruthy();
+    expect(within(dialog).queryByRole("group", { name: "Ligne 1" })).toBeNull();
+    expect(within(dialog).getByRole("group", { name: "Ligne 2" })).toBeTruthy();
+    expect(sent.map((body) => body.supplierId)).toEqual([SUPPLIER_SIGMA_ID, SUPPLIER_SIGMA_ID]);
+    expect(sent.map((body) => body.deliveryNoteNumber)).toEqual(["bl-77", "bl-77"]);
+    expect(sent[0]?.unitPrice).toBe(780);
+    expect(sent[1]).not.toHaveProperty("unitPrice");
+  });
+});
+

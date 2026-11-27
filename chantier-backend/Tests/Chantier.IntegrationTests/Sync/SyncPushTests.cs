@@ -304,7 +304,7 @@ public class SyncPushTests
             Assert.That(results[0].GetProperty("errors").TryGetProperty("block", out _), Is.True);
             Assert.That(results[1].GetProperty("errors").TryGetProperty("elevation", out _), Is.True);
             Assert.That(results[2].GetProperty("errors").TryGetProperty("roomLabel", out _), Is.True);
-            Assert.That(results[3].GetProperty("errors").TryGetProperty("payload", out var payloadErrors) && !payloadErrors[0].GetString()!.Contains("Nope"), Is.True, "Pas d'écho de la valeur reçue.");
+            Assert.That(results[3].GetProperty("errors").TryGetProperty("roomType", out var typeErrors) && !typeErrors[0].GetString()!.Contains("Nope"), Is.True, "Pas d'écho de la valeur reçue.");
         });
     }
 

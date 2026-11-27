@@ -17,6 +17,16 @@ public static class PermissionResources
     public const string Orders = "Orders";
     public const string Deliveries = "Deliveries";
     public const string DeliveryPhotos = "DeliveryPhotos";
+    public const string UserPhone = "UserPhone";
+    public const string Roles = "Roles";
+    public const string Trades = "Trades";
+    public const string RoomTypes = "RoomTypes";
+    public const string SiteTypes = "SiteTypes";
+    public const string Tiers = "Tiers";
+    public const string TierPhone = "TierPhone";
+    public const string SiteTiers = "SiteTiers";
+    public const string Tasks = "Tasks";
+    public const string Payroll = "Payroll";
 }
 
 public static class PermissionActions
@@ -91,6 +101,60 @@ public static class Permissions
     public const string DeliveriesAttach = "Deliveries.Attach";
     public const string DeliveryPhotosCreate = "DeliveryPhotos.Create";
     public const string DeliveryPhotosView = "DeliveryPhotos.View";
+
+    // Administration des comptes et des roles.
+    public const string UserPhoneView = "UserPhone.View";
+    public const string RolesView = "Roles.View";
+    public const string RolesCreate = "Roles.Create";
+    public const string RolesUpdate = "Roles.Update";
+
+    // Tiers (ouvriers, macons...), metiers et affectation des tiers aux chantiers.
+    public const string RoomTypesView = "RoomTypes.View";
+    public const string RoomTypesCreate = "RoomTypes.Create";
+    public const string RoomTypesUpdate = "RoomTypes.Update";
+    public const string RoomTypesDelete = "RoomTypes.Delete";
+    public const string SiteTypesView = "SiteTypes.View";
+    public const string SiteTypesCreate = "SiteTypes.Create";
+    public const string SiteTypesUpdate = "SiteTypes.Update";
+    public const string SiteTypesDelete = "SiteTypes.Delete";
+    public const string TradesView = "Trades.View";
+    public const string TradesCreate = "Trades.Create";
+    public const string TradesUpdate = "Trades.Update";
+    public const string TiersView = "Tiers.View";
+    public const string TiersCreate = "Tiers.Create";
+    public const string TiersUpdate = "Tiers.Update";
+    public const string TierPhoneView = "TierPhone.View";
+    public const string SiteTiersView = "SiteTiers.View";
+    public const string SiteTiersUpdate = "SiteTiers.Update";
+
+    // Taches des chantiers (qui fait quoi, sur quelle zone) et recapitulatif par ouvrier.
+    public const string TasksView = "Tasks.View";
+    public const string TasksCreate = "Tasks.Create";
+    public const string TasksUpdate = "Tasks.Update";
+    public const string TasksApprove = "Tasks.Approve";
+
+    // Paie des ouvriers (salaires et prix : donnees sensibles, tous chantiers confondus). Approve = marquer paye.
+    public const string PayrollView = "Payroll.View";
+    public const string PayrollCreate = "Payroll.Create";
+    public const string PayrollUpdate = "Payroll.Update";
+    public const string PayrollApprove = "Payroll.Approve";
+
+    /// <summary>
+    /// Permissions qu'aucun autre role qu'Admin ne peut recevoir : elles permettraient de s'attribuer des droits
+    /// (comptes, roles) ou de lire le telephone d'un compte (H-17).
+    /// </summary>
+    public static readonly IReadOnlySet<string> ReservedToAdmin = new HashSet<string>(StringComparer.Ordinal)
+    {
+        UsersCreate, UsersUpdate, UserPhoneView, RolesView, RolesCreate, RolesUpdate,
+    };
+
+    /// <summary>Toutes les permissions connues du code (catalogue propose a l'ecran des roles).</summary>
+    public static IReadOnlyList<string> All() => typeof(Permissions)
+        .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+        .Where(field => field.IsLiteral && field.Name != nameof(ClaimType))
+        .Select(field => (string)field.GetRawConstantValue()!)
+        .Order(StringComparer.Ordinal)
+        .ToList();
 
     /// <summary>Toutes les permissions des demandes de materiaux (catalogue du contrat) : sert aux tests de la matrice.</summary>
     public static readonly IReadOnlyList<string> Materials =

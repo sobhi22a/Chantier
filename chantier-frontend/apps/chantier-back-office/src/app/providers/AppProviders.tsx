@@ -11,7 +11,7 @@ import { GenericErrorBoundaryComponent } from "@chantier-frontend/user-interface
 
 import { GlobalLoader } from "../../shared/components/GlobalLoader";
 import { LanguageDatesProvider } from "./dates/LanguageDatesProvider";
-import { mantineTheme } from "./mantine/theme";
+import { mantineCssVariables, mantineTheme } from "./mantine/theme";
 
 export interface AppProvidersProps {
   children: ReactNode;
@@ -28,7 +28,7 @@ export const AppProviders = ({ children, store = chantierStore, i18nInstance = i
   <Provider store={store}>
     <I18nextProvider i18n={i18nInstance}>
       <LanguageDirectionProvider>
-        <MantineProvider theme={mantineTheme} forceColorScheme="light" env={mantineEnv}>
+        <MantineProvider theme={mantineTheme} cssVariablesResolver={mantineCssVariables} forceColorScheme="light" env={mantineEnv}>
           <LanguageDatesProvider>
             <Notifications position="bottom-center" limit={3} />
             <GlobalLoader />

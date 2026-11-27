@@ -44,9 +44,14 @@ describe("À valider : file du conducteur (CA-MAT-003)", () => {
     expect(within(table).getAllByRole("row")).toHaveLength(3);
     expect(listRequests[0]?.searchParams.get("view")).toBe("toApprove");
     expect(listRequests[0]?.searchParams.get("pageSize")).toBe("50");
+    // Les « Bloquante » d'abord, puis la date de besoin.
+    expect(listRequests[0]?.searchParams.get("sort")).toBe("priority");
+    // Un seul bouton par ligne ; le refus et l'autre quantité sont dans le menu.
     expect(within(table).getByRole("button", { name: "Valider DEM-001" })).toBeTruthy();
-    expect(within(table).getByRole("button", { name: "Refuser DEM-001" })).toBeTruthy();
-    expect(within(table).getByRole("button", { name: "Valider avec une autre quantité DEM-001" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem")).toBeNull();
+    await userEvent.setup().click(within(table).getByRole("button", { name: "Autres actions DEM-001" }));
+    expect(await screen.findByRole("menuitem", { name: "Valider avec une autre quantité" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Refuser" })).toBeTruthy();
   });
 
   it("valide en un clic : une seule requête, sans corps de quantité (CA-MAT-003.1)", async () => {
@@ -81,7 +86,8 @@ describe("À valider : file du conducteur (CA-MAT-003)", () => {
     const user = userEvent.setup();
     renderApp("/materials/to-approve");
 
-    await user.click(await screen.findByRole("button", { name: "Refuser DEM-001" }));
+    await user.click(await screen.findByRole("button", { name: "Autres actions DEM-001" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Refuser" }));
     const dialog = await screen.findByRole("dialog", { name: "Refuser la demande DEM-001 ?" });
     await user.click(within(dialog).getByRole("button", { name: "Refuser la demande" }));
     expect(await within(dialog).findByText("Choisissez un motif.")).toBeTruthy();
@@ -108,7 +114,8 @@ describe("À valider : file du conducteur (CA-MAT-003)", () => {
     const user = userEvent.setup();
     renderApp("/materials/to-approve");
 
-    await user.click(await screen.findByRole("button", { name: "Valider avec une autre quantité DEM-001" }));
+    await user.click(await screen.findByRole("button", { name: "Autres actions DEM-001" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Valider avec une autre quantité" }));
     const dialog = await screen.findByRole("dialog", { name: "Valider DEM-001 avec une autre quantité" });
     expect(within(dialog).getByText(/Quantité demandée : 300\s+sacs/)).toBeTruthy();
     const input = within(dialog).getByRole("textbox", { name: /^Quantité validée/ });
@@ -185,10 +192,11 @@ describe("À valider : file du conducteur (CA-MAT-003)", () => {
     mockSession("ConducteurTravaux", { language: "ar" });
     mockMaterialsReads({ requests: numbered(1) });
     renderApp("/materials/to-approve", "ar");
-    expect(await screen.findByRole("heading", { level: 1, name: "طلبات بانتظار المصادقة" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "طلبات المواد" })).toBeTruthy();
+    expect((screen.getByRole("radio", { name: /^بانتظار المصادقة/ }) as HTMLInputElement).checked).toBe(true);
     expect(document.documentElement.dir).toBe("rtl");
     expect(await screen.findByRole("button", { name: "مصادقة DEM-001" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "رفض DEM-001" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^إجراءات أخرى.*DEM-001/ })).toBeTruthy();
   });
 
   it("traduit l'erreur d'une validation refusée sans rien casser (CA-MAT-003.6)", async () => {
@@ -211,18 +219,20 @@ describe("Accès aux écrans de demandes (CA-MAT-009.1)", () => {
     ["ChefEquipe", false],
     ["Achats", false],
     ["Direction", false],
-  ])("%s : menu et page « À valider » accessibles = %s", async (role, allowed) => {
+  ])("%s : l'ancienne adresse ouvre l'onglet « À valider » ; boutons de validation = %s", async (role, allowed) => {
     mockSession(role);
     mockMaterialsReads({ requests: numbered(1) });
-    renderApp("/materials/to-approve");
+    const { router } = renderApp("/materials/to-approve");
 
-    if (allowed) {
-      expect(await screen.findByRole("heading", { level: 1, name: "Demandes à valider" })).toBeTruthy();
-      expect(screen.getAllByRole("link", { name: "À valider" }).length).toBeGreaterThan(0);
-    } else {
-      expect(await screen.findByText("Accès non autorisé")).toBeTruthy();
-      expect(screen.queryByRole("link", { name: "À valider" })).toBeNull();
-    }
+    await screen.findByRole("table");
+    expect(router.state.location.pathname).toBe("/materials/requests");
+    expect(router.state.location.search).toBe("?view=toApprove");
+    expect((screen.getByRole("radio", { name: /^À valider/ }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByRole("button", { name: "Valider DEM-001" }) !== null).toBe(allowed);
+    expect(screen.queryByRole("checkbox", { name: "Sélectionner DEM-001" }) !== null).toBe(allowed);
+    // Une seule entrée de menu pour tout le flux.
+    expect(screen.queryByRole("link", { name: "À valider" })).toBeNull();
+    expect(screen.getAllByRole("link", { name: "Demandes de matériaux" })).toHaveLength(1);
   });
 
   it("montre les sections du menu selon les droits : Achats voit les demandes et le catalogue, ChefEquipe seulement les demandes", async () => {

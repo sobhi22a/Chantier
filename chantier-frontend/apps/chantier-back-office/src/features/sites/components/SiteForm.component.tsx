@@ -16,7 +16,8 @@ import {
 import { useLanguage } from "@chantier-frontend/i18n";
 import { applyServerErrors, useFieldError, type CodeToField } from "@chantier-frontend/user-interface";
 
-import { siteFormSchema, siteToFormValues, SITE_TYPES, type SiteFormValues } from "../types/siteForm.zod";
+import { useSiteTypes } from "../containers/useSiteTypes";
+import { siteFormSchema, siteToFormValues, type SiteFormValues } from "../types/siteForm.zod";
 
 export interface SiteFormProps {
   mode: "create" | "edit";
@@ -61,6 +62,7 @@ export const SiteForm = ({
   const { language } = useLanguage();
   const fieldError = useFieldError();
   const { describe } = useApiErrorMessage();
+  const { options: siteTypes } = useSiteTypes();
   const [submitError, setSubmitError] = useState<unknown>(null);
 
   const {
@@ -158,7 +160,9 @@ export const SiteForm = ({
                 label={t("sites:detail.fields.type")}
                 required
                 allowDeselect={false}
-                data={SITE_TYPES.map((type) => ({ value: type, label: t(`sites:types.${type}`) }))}
+                searchable
+                // Un type désactivé n'est plus proposé, sauf s'il est déjà celui du chantier.
+                data={siteTypes.filter((type) => type.isActive || type.value === field.value)}
                 error={fieldError(errors.type)}
                 value={field.value}
                 onChange={(value) => field.onChange(value)}

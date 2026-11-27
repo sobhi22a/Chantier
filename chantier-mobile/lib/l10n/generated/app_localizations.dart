@@ -308,6 +308,12 @@ abstract class AppLocalizations {
   /// **'Cette demande est déjà commandée.'**
   String get errorCommandeExistante;
 
+  /// No description provided for @errorBonDeCommandePartage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce bon de commande regroupe d\'autres demandes : son fournisseur ne change pas.'**
+  String get errorBonDeCommandePartage;
+
   /// No description provided for @errorProduitDifferent.
   ///
   /// In fr, this message translates to:
@@ -3007,6 +3013,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Remarque de réserve'**
   String get fieldReserveNote;
+
+  /// No description provided for @fieldOrderNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de commande'**
+  String get fieldOrderNumber;
 
   /// No description provided for @pendingEntityDelivery.
   ///

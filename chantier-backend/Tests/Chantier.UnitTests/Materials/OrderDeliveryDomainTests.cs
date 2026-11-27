@@ -16,12 +16,14 @@ public class OrderDeliveryDomainTests
 
     // --- Commande ---
 
+    private static PurchaseOrder Bon() => PurchaseOrder.Create(Guid.NewGuid(), "BC-001", null, Guid.NewGuid(), new DateOnly(2026, 11, 25));
+
     [Test]
     public void An_order_amount_is_quantity_times_price_rounded_away_from_zero()
     {
         var fields = OrderRules.Validate(new OrderFields(Supplier, Today, null, 780m, null, null), Options, Today);
-        var order = MaterialOrder.Create(Guid.NewGuid(), Guid.NewGuid(), null, fields, new Quantity(300m, MeasureUnit.Bag));
-        var rounded = MaterialOrder.Create(Guid.NewGuid(), Guid.NewGuid(), null, fields with { UnitPrice = 245.25m }, new Quantity(2.5m, MeasureUnit.Kilogram));
+        var order = MaterialOrder.Create(Bon(), Guid.NewGuid(), null, fields, new Quantity(300m, MeasureUnit.Bag));
+        var rounded = MaterialOrder.Create(Bon(), Guid.NewGuid(), null, fields with { UnitPrice = 245.25m }, new Quantity(2.5m, MeasureUnit.Kilogram));
 
         Assert.Multiple(() =>
         {
@@ -71,7 +73,7 @@ public class OrderDeliveryDomainTests
     public void Editing_an_order_separates_the_commercial_changes_from_the_others()
     {
         var fields = OrderRules.Validate(new OrderFields(Supplier, Today, null, 780m, "BC-1", null), Options, Today);
-        var order = MaterialOrder.Create(Guid.NewGuid(), Guid.NewGuid(), null, fields, new Quantity(300m, MeasureUnit.Bag));
+        var order = MaterialOrder.Create(Bon(), Guid.NewGuid(), null, fields, new Quantity(300m, MeasureUnit.Bag));
         var changed = OrderRules.Validate(new OrderChanges(null, Today.AddDays(1), 800m, "BC-2", "remarque").ApplyTo(order.CurrentFields()), Options, Today);
 
         var (general, commercial) = order.ApplyEdit(changed, new Quantity(300m, MeasureUnit.Bag));
@@ -89,7 +91,7 @@ public class OrderDeliveryDomainTests
     public void Commercial_data_are_built_only_for_the_roles_that_see_prices()
     {
         var fields = OrderRules.Validate(new OrderFields(Supplier, Today, null, 780m, "BC-1", null), Options, Today);
-        var order = MaterialOrder.Create(Guid.NewGuid(), Guid.NewGuid(), null, fields, new Quantity(300m, MeasureUnit.Bag));
+        var order = MaterialOrder.Create(Bon(), Guid.NewGuid(), null, fields, new Quantity(300m, MeasureUnit.Bag));
 
         Assert.Multiple(() =>
         {

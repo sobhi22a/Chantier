@@ -70,3 +70,19 @@ export const requestActionsFor = (request: MaterialRequestResponse, can: CanChec
     registerDelivery: ["Validated", "Ordered", "PartiallyDelivered"].includes(request.status) && can("Deliveries.Create"),
   };
 };
+
+export type PrimaryRequestAction = "approve" | "order" | "receive" | "registerDelivery" | "archive" | "restore";
+
+/**
+ * L'unique bouton d'une ligne : l'étape suivante du flux, si l'utilisateur peut la faire. Les autres actions restent dans la
+ * fiche. Une livraison avant la commande (demande « Validée ») n'est pas l'étape attendue : elle se saisit depuis la fiche.
+ */
+export const primaryActionFor = (request: MaterialRequestResponse, available: RequestActionAvailability): PrimaryRequestAction | null => {
+  if (available.restore) return "restore";
+  if (available.approve) return "approve";
+  if (available.order) return "order";
+  if (available.receive) return "receive";
+  if (available.registerDelivery && request.status !== "Validated") return "registerDelivery";
+  if (available.archive) return "archive";
+  return null;
+};

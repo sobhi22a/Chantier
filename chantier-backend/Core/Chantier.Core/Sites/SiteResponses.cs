@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Chantier.Core.Entities.Sites;
+using Chantier.Core.Materials;
 
 namespace Chantier.Core.Sites;
 
@@ -25,7 +26,7 @@ public sealed record SiteResponse(
     string Code,
     string Name,
     string? NameAr,
-    SiteType Type,
+    string Type,
     string Wilaya,
     string Commune,
     decimal? Latitude,
@@ -64,6 +65,7 @@ public sealed record SiteResponse(
 /// <param name="RoomType">Type de local.</param>
 /// <param name="RoomNumber">Numéro du local (classe 02).</param>
 /// <param name="RoomLabel">Libellé libre, seulement si le type est <c>Other</c>.</param>
+/// <param name="Area">Superficie en m².</param>
 /// <param name="ArchivedAt">Date d'archivage ; une zone archivée n'est plus proposée à la saisie.</param>
 /// <param name="ArchivedByName">Nom de la personne qui a archivé.</param>
 /// <param name="Version">Jeton de concurrence (entier décimal en chaîne), à renvoyer à la modification.</param>
@@ -78,9 +80,10 @@ public sealed record ZoneResponse(
     DateTimeOffset? ClientCreatedAt,
     string Block,
     decimal? Elevation,
-    RoomType? RoomType,
+    string? RoomType,
     int? RoomNumber,
     string? RoomLabel,
+    decimal? Area,
     DateTimeOffset? ArchivedAt,
     string? ArchivedByName,
     string Version,
@@ -91,7 +94,7 @@ public sealed record ZoneResponse(
 {
     public static ZoneResponse From(Zone zone, IReadOnlyDictionary<Guid, string> names) => new(
         zone.Id, zone.SiteId, zone.ClientId, zone.ClientCreatedAt, zone.Block, zone.Elevation, zone.RoomType, zone.RoomNumber,
-        zone.RoomLabel, zone.ArchivedAt, NameOf(names, zone.ArchivedBy), zone.Version, zone.CreatedAt, NameOf(names, zone.CreatedBy),
+        zone.RoomLabel, zone.Area is { } area ? DecimalScale.Normalize(area) : null, zone.ArchivedAt, NameOf(names, zone.ArchivedBy), zone.Version, zone.CreatedAt, NameOf(names, zone.CreatedBy),
         zone.UpdatedAt, NameOf(names, zone.UpdatedBy));
 
     public static IEnumerable<Guid> AuditUsers(Zone zone) => new[] { zone.CreatedBy, zone.UpdatedBy, zone.ArchivedBy }.OfType<Guid>();

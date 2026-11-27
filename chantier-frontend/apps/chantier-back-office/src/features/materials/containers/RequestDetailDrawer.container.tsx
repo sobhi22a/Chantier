@@ -16,6 +16,8 @@ import { asRequestDetail } from "../types/requestTypes";
 import { RequestActionsContainer, useApproveRequest, type RequestActionKind } from "./RequestActions.container";
 import { RequestFormModalContainer } from "./RequestFormModal.container";
 
+import "../components/materials.style.scss";
+
 export interface RequestDetailDrawerContainerProps {
   siteId: string;
   requestId: string;
@@ -45,7 +47,13 @@ export const RequestDetailDrawerContainer = ({ siteId, requestId, onClose }: Req
       opened
       onClose={onClose}
       position="right"
-      size="lg"
+      size="xl"
+      classNames={{
+        header: "request-drawer__header",
+        title: "request-drawer__title",
+        close: "request-drawer__close",
+        body: "request-drawer__body",
+      }}
       title={request ? t("materials:detail.title", { number: request.number }) : t("materials:detail.loading")}
       closeButtonProps={{ "aria-label": t("common:actions.close") }}
     >
@@ -54,7 +62,12 @@ export const RequestDetailDrawerContainer = ({ siteId, requestId, onClose }: Req
 
       {request && available ? (
         <Stack gap="md">
-          <Group gap="xs" role="group" aria-label={t("materials:detail.actions")}>
+          <RequestDetailView
+            request={request}
+            deliveryHref={(deliverySiteId, deliveryId) => requestDetailPath(BACK_OFFICE_ROUTES.MATERIAL_DELIVERIES, deliverySiteId, deliveryId)}
+          />
+
+          <Group gap="xs" className="request-drawer__actions" role="group" aria-label={t("materials:detail.actions")}>
             {available.approve ? (
               <>
                 <Button leftSection={<IconCheck size={16} aria-hidden />} loading={isApproving} onClick={() => void approveRequest(request)}>
@@ -128,11 +141,6 @@ export const RequestDetailDrawerContainer = ({ siteId, requestId, onClose }: Req
               </Button>
             ) : null}
           </Group>
-
-          <RequestDetailView
-            request={request}
-            deliveryHref={(deliverySiteId, deliveryId) => requestDetailPath(BACK_OFFICE_ROUTES.MATERIAL_DELIVERIES, deliverySiteId, deliveryId)}
-          />
 
           {action ? <RequestActionsContainer request={request} action={action} onClose={() => setAction(null)} /> : null}
           {editing ? <RequestFormModalContainer request={request} onClose={() => setEditing(false)} /> : null}

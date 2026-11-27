@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ardalis.Specification;
 using Chantier.Core.Abstractions;
 using Chantier.Core.DTOs.Materials;
@@ -88,6 +89,7 @@ public sealed class DeliveryService(
     public async Task<DeliveryCreationResult> CreateAsync(Guid siteId, CreateDeliveryDto dto, RequestActionContext? context = null, CancellationToken cancellationToken = default)
     {
         await RequireAsync(Permissions.DeliveriesCreate, cancellationToken);
+        await CheckPriceAsync(dto.UnitPrice, cancellationToken);
         var action = (context ?? RequestActionContext.Api) with { };
 
         if (dto.ClientId == Guid.Empty)
@@ -187,14 +189,7 @@ public sealed class DeliveryService(
             await EnsureSupplierAsync(supplierId, cancellationToken);
         }
 
-        decimal? converted = null;
-        decimal? amount = null;
-        if (attach)
-        {
-            converted = UnitConverter.Convert(validated.Quantity, request!.Unit, product?.BagMassKg).Value;
-            amount = order?.UnitPrice is { } price ? Money.Amount(converted.Value, price) : null;
-            Money.EnsureStorable(converted.Value, amount);
-        }
+        decimal? converted = attach ? UnitConverter.Convert(validated.Quantity, request!.Unit, product?.BagMassKg).Value : null;
 
         Guid? duplicateOf = null;
         if (validated.DeliveryNoteNumber is { } noteNumber)
@@ -207,6 +202,13 @@ public sealed class DeliveryService(
         // Le numero est demande dans la transaction qui ecrit la livraison : une annulation le libere (aucun trou), apres le controle du clientId.
         var number = await numbering.NextAsync(siteId, NumberPrefixes.Delivery, cancellationToken);
         var delivery = Delivery.Create(siteId, number, dto.ClientId, dto.ClientCreatedAt, validated, attach ? request!.Id : null, reason, duplicateOf);
+        if (dto.UnitPrice is { } own)
+        {
+            delivery.SetUnitPrice(own);
+        }
+
+        var amount = delivery.ComputeAmount(converted, order?.UnitPrice);
+        Money.EnsureStorable(converted ?? delivery.QuantityValue, amount);
         delivery.ApplyComputed(converted, amount);
         db.Deliveries.Add(delivery);
 
@@ -233,6 +235,7 @@ public sealed class DeliveryService(
     public async Task<DeliveryDetailResponse> UpdateAsync(Guid siteId, Guid deliveryId, UpdateDeliveryDto dto, RequestActionContext? context = null, CancellationToken cancellationToken = default)
     {
         await RequireAsync(Permissions.DeliveriesUpdate, cancellationToken);
+        await CheckPriceAsync(dto.UnitPrice, cancellationToken);
         return await LockedAsync(siteId, deliveryId, () => UpdateLockedAsync(siteId, deliveryId, dto, context ?? RequestActionContext.Api, cancellationToken), cancellationToken);
     }
 
@@ -271,7 +274,8 @@ public sealed class DeliveryService(
             throw new DomainRuleException(ErrorCodes.UniteNonAutorisee, "Cette unité n'est pas autorisée pour ce produit.");
         }
 
-        if (delivery.ChangedFields(validated).Count == 0)
+        var newPrice = dto.UnitPrice is { } wanted && wanted != delivery.UnitPrice ? dto.UnitPrice : null;
+        if (delivery.ChangedFields(validated).Count == 0 && newPrice is null)
         {
             return await DetailAsync(delivery, cancellationToken);
         }
@@ -279,10 +283,29 @@ public sealed class DeliveryService(
         await EnsureSiteWritableAsync(siteId, cancellationToken);
 
         var changes = delivery.ApplyEdit(validated);
-        events.Add(delivery, MaterialEventType.DeliveryEdited, action, changes: changes);
-        if (request is not null)
+        if (changes.Count > 0)
         {
-            events.Add(request, MaterialEventType.DeliveryEdited, action, note: delivery.Number);
+            events.Add(delivery, MaterialEventType.DeliveryEdited, action, changes: changes);
+            if (request is not null)
+            {
+                events.Add(request, MaterialEventType.DeliveryEdited, action, note: delivery.Number);
+            }
+        }
+
+        if (newPrice is { } price)
+        {
+            // Evenement a part : jamais montre sans Prices.View.
+            var change = new FieldChange(OrderFieldNames.UnitPrice, Text(delivery.UnitPrice), Text(price));
+            delivery.SetUnitPrice(price);
+            events.Add(delivery, MaterialEventType.DeliveryPriceEdited, action, changes: [change]);
+        }
+
+        // Sans demande, aucun recalcul ne passera : le montant suit ici la quantite et le prix.
+        if (request is null)
+        {
+            var amount = delivery.ComputeAmount(null, null);
+            Money.EnsureStorable(delivery.QuantityValue, amount);
+            delivery.ApplyComputed(null, amount);
         }
 
         await db.SaveChangesAsync(cancellationToken);
@@ -481,6 +504,20 @@ public sealed class DeliveryService(
         var site = await sites.GetByIdAsync(siteId, cancellationToken) ?? throw new NotFoundException();
         site.EnsureWritable();
     }
+
+    /// <summary>Saisir un prix demande de voir les prix.</summary>
+    private async Task CheckPriceAsync(decimal? unitPrice, CancellationToken cancellationToken)
+    {
+        if (unitPrice is null)
+        {
+            return;
+        }
+
+        await RequireAsync(Permissions.PricesView, cancellationToken);
+        DeliveryRules.CheckUnitPrice(unitPrice);
+    }
+
+    private static string? Text(decimal? value) => value?.ToString("0.00", CultureInfo.InvariantCulture);
 
     private async Task RequireAsync(string permission, CancellationToken cancellationToken)
     {

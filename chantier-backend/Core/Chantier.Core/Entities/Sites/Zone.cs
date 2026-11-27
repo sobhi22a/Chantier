@@ -13,6 +13,7 @@ namespace Chantier.Core.Entities.Sites;
 public class Zone : BasicEntity, ISiteScoped, IHasClientId
 {
     public const int MaxRoomNumber = 999;
+    public const decimal MaxArea = 100_000m;
 
     // EF Core
     private Zone()
@@ -30,12 +31,15 @@ public class Zone : BasicEntity, ISiteScoped, IHasClientId
     /// <summary>Cote en metres, 2 decimales (de -20,00 a +60,00 par defaut).</summary>
     public decimal? Elevation { get; private set; }
 
-    public RoomType? RoomType { get; private set; }
+    public string? RoomType { get; private set; }
 
     public int? RoomNumber { get; private set; }
 
     /// <summary>Libelle libre, seulement si <see cref="RoomType"/> vaut <see cref="Sites.RoomType.Other"/>.</summary>
     public string? RoomLabel { get; private set; }
+
+    /// <summary>Superficie en m², 2 decimales au plus ; ne fait pas partie de la position (deux zones restent identiques sans elle).</summary>
+    public decimal? Area { get; private set; }
 
     public DateTimeOffset? ArchivedAt { get; private set; }
 
@@ -99,6 +103,7 @@ public class Zone : BasicEntity, ISiteScoped, IHasClientId
         RoomType = normalized.RoomType;
         RoomNumber = normalized.RoomNumber;
         RoomLabel = normalized.RoomLabel;
+        Area = normalized.Area;
     }
 
     private static ZoneInput Validate(ZoneInput input, ZoneOptions rules, ErrorCollector errors)
@@ -130,14 +135,16 @@ public class Zone : BasicEntity, ISiteScoped, IHasClientId
             }
         }
 
-        if (input.RoomType is { } roomType && !Enum.IsDefined(roomType))
+        // L'existence du type est controlee par le service (liste tenue en base).
+        var roomType = string.IsNullOrWhiteSpace(input.RoomType) ? null : input.RoomType.Trim();
+        if (roomType?.Length > Sites.RoomType.CodeMaxLength)
         {
             errors.Add("roomType", "Le type de local est invalide.");
         }
 
         if (input.RoomNumber is { } number)
         {
-            if (input.RoomType is null)
+            if (roomType is null)
             {
                 errors.Add("roomNumber", "Le numéro de local exige un type de local.");
             }
@@ -150,7 +157,7 @@ public class Zone : BasicEntity, ISiteScoped, IHasClientId
         var label = string.IsNullOrWhiteSpace(input.RoomLabel) ? null : input.RoomLabel.Trim();
         if (label is not null)
         {
-            if (input.RoomType != Sites.RoomType.Other)
+            if (roomType != Sites.RoomType.Other)
             {
                 errors.Add("roomLabel", "Le libellé libre n'est possible que pour le type de local « Autre ».");
             }
@@ -160,7 +167,20 @@ public class Zone : BasicEntity, ISiteScoped, IHasClientId
             }
         }
 
-        return new ZoneInput(block ?? string.Empty, elevation, input.RoomType, input.RoomNumber, label);
+        decimal? area = null;
+        if (input.Area is { } surface)
+        {
+            if (surface <= 0m || surface > MaxArea || decimal.Round(surface, 2, MidpointRounding.AwayFromZero) != surface)
+            {
+                errors.Add("area", "La superficie est en m², supérieure à 0, avec 2 décimales au maximum.");
+            }
+            else
+            {
+                area = surface;
+            }
+        }
+
+        return new ZoneInput(block ?? string.Empty, elevation, roomType, input.RoomNumber, label, area);
     }
 
     private static string Format(decimal value)

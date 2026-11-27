@@ -45,6 +45,13 @@ public sealed class SiteService(
             errors.Add("sort", "Tri inconnu.");
         }
 
+        // Un filtre sur un type inconnu est une erreur ; un type desactive reste filtrable.
+        if (!string.IsNullOrWhiteSpace(query.Type)
+            && !await db.SiteTypes.AnyAsync(type => type.Code == query.Type.Trim(), cancellationToken))
+        {
+            errors.Add("type", "Le type d'ouvrage est invalide.");
+        }
+
         errors.ThrowIfAny();
 
         var userId = currentUser.Id ?? throw new NotFoundException();
@@ -62,14 +69,14 @@ public sealed class SiteService(
     public async Task<SiteResponse> GetAsync(Guid siteId, CancellationToken cancellationToken = default)
         => await ToResponseAsync(await LoadAsync(siteId, cancellationToken), cancellationToken);
 
-    public async Task<SiteCodeSuggestion> SuggestCodeAsync(SiteType type, string name, CancellationToken cancellationToken = default)
+    public async Task<SiteCodeSuggestion> SuggestCodeAsync(string type, string name, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
             throw new Core.Exceptions.ValidationException("name", "Le champ est obligatoire.");
         }
 
-        var baseCode = SiteCodeGenerator.Build(type, name);
+        var baseCode = SiteCodeGenerator.Build(await SiteTypeCatalog.ResolveAsync(db, type, null, cancellationToken), name);
         var taken = (await sites.ListAsync(new SiteCodesStartingWithSpecification(baseCode), cancellationToken))
             .Select(site => site.Code)
             .ToHashSet(StringComparer.Ordinal);
@@ -79,7 +86,8 @@ public sealed class SiteService(
 
     public async Task<SiteResponse> CreateAsync(CreateSiteDto dto, CancellationToken cancellationToken = default)
     {
-        var site = Site.Create(dto.Code, dto.Data);
+        var data = await WithKnownTypeAsync(dto.Data, null, cancellationToken);
+        var site = Site.Create(dto.Code, data);
 
         if (await sites.AnyAsync(new SiteByCodeSpecification(site.Code), cancellationToken))
         {
@@ -104,7 +112,7 @@ public sealed class SiteService(
         var site = await LoadAsync(siteId, cancellationToken);
         await EnsureVersionAsync(site, dto.Version, cancellationToken);
         site.EnsureWritable();
-        site.Update(dto.Data);
+        site.Update(await WithKnownTypeAsync(dto.Data, site.Type, cancellationToken));
 
         try
         {
@@ -143,6 +151,12 @@ public sealed class SiteService(
 
         return await ToResponseAsync(site, cancellationToken);
     }
+
+    /// <summary>Le type saisi doit etre tenu en base ; un type absent est signale avec les autres champs.</summary>
+    private async Task<SiteInput> WithKnownTypeAsync(SiteInput input, string? current, CancellationToken cancellationToken)
+        => string.IsNullOrWhiteSpace(input.Type)
+            ? input
+            : input with { Type = await SiteTypeCatalog.ResolveAsync(db, input.Type, current, cancellationToken) };
 
     private async Task<Site> LoadAsync(Guid siteId, CancellationToken cancellationToken)
         => await sites.GetByIdAsync(siteId, cancellationToken) ?? throw new NotFoundException();

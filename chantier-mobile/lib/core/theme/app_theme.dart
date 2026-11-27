@@ -30,6 +30,7 @@ abstract final class AppTheme {
     surfaceContainerLow: AppColors.surfaceContainer,
     outline: AppColors.outline,
     outlineVariant: AppColors.outline,
+    inversePrimary: AppColors.accent,
   );
 
   static TextStyle _style(double size, {FontWeight weight = FontWeight.w400}) =>
@@ -66,7 +67,7 @@ abstract final class AppTheme {
     const smallButtonSize = Size(AppSizes.minTapTarget, AppSizes.minTapTarget);
     const buttonPadding = EdgeInsets.symmetric(horizontal: 24);
     const outlineSide = BorderSide(
-      color: AppColors.primary,
+      color: AppColors.steel,
       width: AppSizes.borderWidth,
     );
 
@@ -88,11 +89,16 @@ abstract final class AppTheme {
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
         toolbarHeight: 64,
+        shape: const Border(
+          bottom: BorderSide(color: AppColors.accent, width: 4),
+        ),
         titleTextStyle: text.titleLarge!.copyWith(color: AppColors.onPrimary),
         iconTheme: const IconThemeData(color: AppColors.onPrimary, size: 28),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: AppColors.accent,
+          foregroundColor: AppColors.onAccent,
           minimumSize: primaryButtonSize,
           padding: buttonPadding,
           textStyle: text.labelLarge,
@@ -101,6 +107,8 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.accent,
+          foregroundColor: AppColors.onAccent,
           minimumSize: primaryButtonSize,
           padding: buttonPadding,
           textStyle: text.labelLarge,
@@ -114,6 +122,7 @@ abstract final class AppTheme {
           textStyle: text.labelLarge,
           shape: shape,
           side: outlineSide,
+          foregroundColor: AppColors.onSurface,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -129,6 +138,8 @@ abstract final class AppTheme {
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: AppColors.accent,
+          selectedForegroundColor: AppColors.onAccent,
           minimumSize: primaryButtonSize,
           textStyle: text.labelLarge,
           // SegmentedButton calcule sa hauteur a partir de la taille de police et du
@@ -177,7 +188,19 @@ abstract final class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.onSurface,
         contentTextStyle: text.bodyLarge!.copyWith(color: AppColors.surface),
-        actionTextColor: AppColors.primaryContainer,
+        actionTextColor: AppColors.accent,
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: AppColors.accent,
+        foregroundColor: AppColors.onAccent,
+      ),
+      // Interrupteur actif : piste noire, pastille jaune.
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.accent
+              : null,
+        ),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.outline,

@@ -2,9 +2,12 @@ using System.Linq.Expressions;
 using Chantier.Core.Entities.Common;
 using Chantier.Core.Entities.Identity;
 using Chantier.Core.Entities.Materials;
+using Chantier.Core.Entities.Payroll;
 using Chantier.Core.Entities.Reference;
 using Chantier.Core.Entities.Sites;
 using Chantier.Core.Entities.Sync;
+using Chantier.Core.Entities.Tiers;
+using Chantier.Core.Entities.Works;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -38,11 +41,32 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<MaterialOrder> MaterialOrders => Set<MaterialOrder>();
 
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+
     public DbSet<Delivery> Deliveries => Set<Delivery>();
 
     public DbSet<Photo> Photos => Set<Photo>();
 
     public DbSet<SyncOperationLog> SyncOperationLogs => Set<SyncOperationLog>();
+
+    public DbSet<Trade> Trades => Set<Trade>();
+    public DbSet<RoomTypeDefinition> RoomTypes => Set<RoomTypeDefinition>();
+
+    public DbSet<SiteTypeDefinition> SiteTypes => Set<SiteTypeDefinition>();
+
+    public DbSet<UnitRate> UnitRates => Set<UnitRate>();
+
+    public DbSet<Tier> Tiers => Set<Tier>();
+
+    public DbSet<SiteTier> SiteTiers => Set<SiteTier>();
+
+    public DbSet<WorkTask> WorkTasks => Set<WorkTask>();
+
+    public DbSet<TierPay> TierPays => Set<TierPay>();
+
+    public DbSet<Payslip> Payslips => Set<Payslip>();
+
+    public DbSet<PayslipLine> PayslipLines => Set<PayslipLine>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

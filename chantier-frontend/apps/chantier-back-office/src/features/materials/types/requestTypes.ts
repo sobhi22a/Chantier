@@ -1,17 +1,43 @@
 import type { MaterialRequestDetailResponse, MaterialRequestResponse, RequestDeliveryItem, RequestHistoryItem } from "@chantier-frontend/api-core";
+import type { CanCheck } from "@chantier-frontend/authentication";
 
 export const REQUEST_STATUSES = ["Requested", "Validated", "Rejected", "Ordered", "PartiallyDelivered", "Delivered", "Received", "Cancelled"] as const;
 export const REQUEST_PRIORITIES = ["Normal", "Urgent", "Blocking"] as const;
-/** Vues de la liste des demandes (CA-MAT-002.5) ; les autres vues du serveur viennent avec le suivi (W7). */
-export const REQUEST_VIEWS = ["toFollow", "received", "closed", "archived"] as const;
+/** Vues du serveur affichées par la page unique « Demandes » (CA-MAT-002.5, 013.1). */
+export const REQUEST_VIEWS = ["toFollow", "toApprove", "toOrder", "expected", "toReceive", "late", "received", "closed", "archived"] as const;
 export type RequestViewCode = (typeof REQUEST_VIEWS)[number];
+
+/** Vues regroupées sous l'onglet « Terminées ». */
+export const DONE_VIEWS = ["received", "closed", "archived"] as const;
+export type DoneViewCode = (typeof DONE_VIEWS)[number];
+export const isDoneView = (view: RequestViewCode): view is DoneViewCode => DONE_VIEWS.some((done) => done === view);
+
+/** Files où il reste quelque chose à faire : triées par urgence. */
+export const WORK_VIEWS: readonly RequestViewCode[] = ["toApprove", "toOrder", "expected", "toReceive", "late"];
+/** Files traitées par lot (valider, commander). */
+export const BATCH_VIEWS: readonly RequestViewCode[] = ["toApprove", "toOrder"];
+
+/** Onglets de la page unique, dans l'ordre du flux ; `deliveries` est la liste des bons de livraison. */
+export const REQUEST_TABS = ["toFollow", "toApprove", "toOrder", "expected", "toReceive", "late", "done", "deliveries"] as const;
+export type RequestTab = (typeof REQUEST_TABS)[number];
+export const tabOfView = (view: RequestViewCode): RequestTab => (isDoneView(view) ? "done" : view);
+export const viewOfTab = (tab: Exclude<RequestTab, "deliveries">): RequestViewCode => (tab === "done" ? "received" : tab);
+
+/** Onglet ouvert sans `view` dans l'adresse : la file de travail de l'utilisateur, déduite de ses permissions. */
+export const defaultRequestView = (can: CanCheck): RequestViewCode => {
+  if (can("Requests.Approve")) return "toApprove";
+  if (can("Orders.Create")) return "toOrder";
+  if (can("Requests.Receive")) return "toReceive";
+  return "toFollow";
+};
 
 /** Les cinq vues du suivi d'un chantier (CA-MAT-013.1) : chacune est une vue du serveur et un compteur de `GET /follow-up`. */
 export const FOLLOW_UP_VIEWS = ["toApprove", "toOrder", "expected", "late", "toReceive"] as const;
 export type FollowUpView = (typeof FOLLOW_UP_VIEWS)[number];
 export const isFollowUpView = (value: string | null): value is FollowUpView => FOLLOW_UP_VIEWS.some((view) => view === value);
 
-export const isRequestView = (value: string | null): value is RequestViewCode => REQUEST_VIEWS.some((view) => view === value);
+/** Vue demandée par l'adresse : une valeur inconnue est ignorée. */
+export const isRequestView =(value: string | null): value is RequestViewCode => REQUEST_VIEWS.some((view) => view === value);
 
 /**
  * Détail d'une demande : le générateur d'OpenAPI rend tous les champs du détail facultatifs (héritage de schéma).

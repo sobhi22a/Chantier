@@ -1,4 +1,4 @@
-import { mantineTheme } from "./theme";
+import { mantineTheme, PALETTE } from "./theme";
 
 // Luminance relative et rapport de contraste WCAG 2.x.
 const luminance = (hex: string): number => {
@@ -17,8 +17,17 @@ describe("thème Mantine (contraste élevé, plein soleil)", () => {
   const primary = mantineTheme.colors?.["primary"] as readonly string[];
   const lightShade = (mantineTheme.primaryShade as { light: number }).light;
 
-  it("garde un contraste d'au moins 7:1 entre le texte blanc et la couleur des boutons (WCAG AAA)", () => {
-    expect(contrast("#ffffff", primary[lightShade] as string)).toBeGreaterThanOrEqual(7);
+  it("utilise le jaune de la palette pour les boutons principaux", () => {
+    expect(primary[lightShade]).toBe(PALETTE.accent);
+  });
+
+  it("garde un contraste d'au moins 7:1 entre le texte noir et la couleur des boutons (WCAG AAA)", () => {
+    expect(contrast(PALETTE.ink, primary[lightShade] as string)).toBeGreaterThanOrEqual(7);
+  });
+
+  it("garde un texte secondaire lisible sur blanc et le gris acier à 3:1 pour les contours", () => {
+    expect(contrast(PALETTE.steelDark, "#ffffff")).toBeGreaterThanOrEqual(7);
+    expect(contrast(PALETTE.steel, "#ffffff")).toBeGreaterThanOrEqual(3);
   });
 
   it("garde un texte courant noir franc sur fond blanc", () => {

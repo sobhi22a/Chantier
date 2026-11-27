@@ -12,7 +12,11 @@ export const ROOM_TYPES = [
   "Facade",
   "Other",
 ] as const;
-export type RoomType = (typeof ROOM_TYPES)[number];
+export type BuiltInRoomType = (typeof ROOM_TYPES)[number];
+/** Code d'un type de local : un type de départ, ou un type ajouté par l'entreprise. */
+export type RoomType = string;
+
+export const isBuiltInRoomType = (code: string): code is BuiltInRoomType => (ROOM_TYPES as readonly string[]).includes(code);
 
 /** Les champs d'une zone nécessaires à son libellé (valeurs renvoyées par l'API). */
 export interface ZoneLabelInput {

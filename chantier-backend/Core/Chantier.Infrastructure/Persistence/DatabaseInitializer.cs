@@ -58,13 +58,16 @@ public static class DatabaseInitializer
 
         await provider.GetRequiredService<IdentityDbInitializer>().InitializeAsync();
         await provider.GetRequiredService<ReferenceDataSeeder>().SeedAsync(cancellationToken: cancellationToken);
+        await provider.GetRequiredService<TradeSeeder>().SeedAsync(cancellationToken);
+        await provider.GetRequiredService<RoomTypeSeeder>().SeedAsync(cancellationToken);
+        await provider.GetRequiredService<SiteTypeSeeder>().SeedAsync(cancellationToken);
 
         if (configuration.GetValue<bool>(DemoDataSeeder.EnabledKey))
         {
             var environment = provider.GetRequiredService<IHostEnvironment>();
             if (DemoDataSeeder.IsEnabled(configuration, environment))
             {
-                await provider.GetRequiredService<DemoDataSeeder>().SeedAsync(cancellationToken);
+                await provider.GetRequiredService<DemoDataSeeder>().SeedAsync();
                 await provider.GetRequiredService<MaterialsDemoSeeder>().SeedAsync(cancellationToken);
             }
             else

@@ -53,6 +53,9 @@ export const OrderFormModalContainer = ({ request, suggestedSupplierId, onClose 
             ? t("materials:order.createdWithAmount", { number: saved.number, amount: formatAmount(amount) })
             : t(isEdit ? "materials:order.updated" : "materials:order.created", { number: saved.number }),
       });
+      if (!isEdit && saved.order?.number) {
+        showNotification({ type: "success", message: t("materials:order.numberCreated", { bon: saved.order.number }) });
+      }
       if (saved.order && saved.order.plannedAfterNeedDays > 0) {
         showNotification({ type: "warning", message: t("materials:order.plannedAfterNeed", { count: saved.order.plannedAfterNeedDays }) });
       }

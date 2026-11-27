@@ -4,6 +4,7 @@ import type {
   DeliveryDetailResponse,
   DeliveryResponse,
   FollowUpResponse,
+  LastSupplierResponse,
   MaterialRequestDetailResponse,
   MaterialRequestResponse,
   ProductResponse,
@@ -41,13 +42,16 @@ export interface MaterialsMockOptions {
   deliveries?: DeliveryResponse[];
   deliveryDetail?: DeliveryDetailResponse;
   followUp?: FollowUpResponse;
+  /** Dernier fournisseur par produit (suggestion à la commande) ; vide par défaut. */
+  lastSuppliers?: LastSupplierResponse[];
 }
 
 /** Lectures communes des écrans de matériaux : chantiers, zones, produits, réglages. Les listes de demandes se posent à part. */
 export const mockMaterialsReads = (
   options: MaterialsMockOptions = {},
-): { listRequests: URL[]; siteRequests: URL[]; listDeliveries: URL[]; followUpCalls: string[] } => {
+): { listRequests: URL[]; countRequests: URL[]; siteRequests: URL[]; listDeliveries: URL[]; followUpCalls: string[] } => {
   const listRequests: URL[] = [];
+  const countRequests: URL[] = [];
   const siteRequests: URL[] = [];
   const listDeliveries: URL[] = [];
   const followUpCalls: string[] = [];
@@ -71,9 +75,12 @@ export const mockMaterialsReads = (
       const supplier = (options.suppliers ?? [makeSupplier()]).find((candidate) => candidate.id === params["supplierId"]);
       return supplier ? HttpResponse.json(supplier) : new HttpResponse(null, { status: 404 });
     }),
+    http.get(apiUrl("/order-suggestions/suppliers"), () => HttpResponse.json(options.lastSuppliers ?? [])),
     http.get(apiUrl("/settings/materials"), () => HttpResponse.json(makeMaterialSettings())),
     http.get(apiUrl("/requests"), ({ request }) => {
-      listRequests.push(new URL(request.url));
+      // Les compteurs des onglets (une ligne par page) sont notés à part des listes affichées.
+      const url = new URL(request.url);
+      (url.searchParams.get("pageSize") === "1" ? countRequests : listRequests).push(url);
       const items = options.requests ?? [makeRequest()];
       return HttpResponse.json(paged(items, options.totalCount ?? items.length));
     }),
@@ -95,7 +102,7 @@ export const mockMaterialsReads = (
       return HttpResponse.json(options.followUp ?? makeFollowUp());
     }),
   );
-  return { listRequests, siteRequests, listDeliveries, followUpCalls };
+  return { listRequests, countRequests, siteRequests, listDeliveries, followUpCalls };
 };
 
 export { SITE_UV18_ID };

@@ -53,7 +53,7 @@ const ChangePasswordPageComponent = () => {
   const showAlert = error && !errors.newPassword;
 
   return (
-    <Center mih="100dvh" p="md">
+    <Center mih="100dvh" p="md" bg="var(--mantine-color-black)">
       <title>{t("changePassword.title")}</title>
       <Paper withBorder shadow="sm" p="xl" maw={480} w="100%">
         <Stack gap="md">

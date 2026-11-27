@@ -429,6 +429,12 @@ public class OpenApiContractTests
 
         // Le téléphone d'un fournisseur (SupplierPhone.View, ADR 0012) est lu et saisi sur le web ; il n'existe dans aucun schéma de synchronisation (SupplierSyncData n'a pas ce champ).
         var supplierPhone = new[] { "SupplierResponse.phone", "CreateSupplierRequest.phone", "UpdateSupplierRequest.phone" };
-        Assert.That(offenders, Is.EquivalentTo(supplierPhone), "Les téléphones sont des données personnelles : seul GET /auth/me les renvoie à son titulaire, et le fournisseur à qui a SupplierPhone.View.");
+        // Comptes (UserPhone.View, H-17) et tiers (TierPhone.View) : saisis et lus sur le web, jamais synchronises.
+        string[] peoplePhones =
+        [
+            "UserResponse.phone", "CreateUserRequest.phone", "UpdateUserRequest.phone",
+            "TierResponse.phone", "SiteTierResponse.phone", "CreateTierRequest.phone", "UpdateTierRequest.phone",
+        ];
+        Assert.That(offenders, Is.EquivalentTo(supplierPhone.Concat(peoplePhones)), "Les téléphones sont des données personnelles : seul GET /auth/me les renvoie à son titulaire, et le fournisseur à qui a SupplierPhone.View.");
     }
 }

@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import type { FieldChange, RequestHistoryItem } from "@chantier-frontend/api-core";
 import { formatAmount, formatDateOnly, formatDateTime, Ltr, useQuantityFormatter } from "@chantier-frontend/i18n";
 
+import "./materials.style.scss";
+
 /** « 300 sac » (forme de l'historique du serveur) → « 300 sacs » dans la langue courante. */
 const useChangeValue = () => {
   const { t } = useTranslation("materials");
@@ -50,7 +52,7 @@ export const RequestHistory = ({ history }: { history: readonly RequestHistoryIt
   if (history.length === 0) return <Text c="dimmed">{t("detail.noHistory")}</Text>;
 
   return (
-    <List spacing="sm" listStyleType="none" m={0} p={0} aria-label={t("detail.history")}>
+    <List className="request-timeline" spacing={0} listStyleType="none" m={0} p={0} aria-label={t("detail.history")}>
       {history.map((event) => {
         const date = formatDateTime(event.occurredAt);
         const deviceDate = formatDateTime(event.deviceAt);

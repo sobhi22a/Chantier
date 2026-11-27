@@ -36,6 +36,7 @@ public static class ErrorCodes
     public const string DemandeVerrouillee = "DEMANDE_VERROUILLEE";
     public const string DemandeNonOuverte = "DEMANDE_NON_OUVERTE";
     public const string CommandeExistante = "COMMANDE_EXISTANTE";
+    public const string BonDeCommandePartage = "BON_DE_COMMANDE_PARTAGE";
     public const string ProduitDifferent = "PRODUIT_DIFFERENT";
     public const string QuantiteEntiereRequise = "QUANTITE_ENTIERE_REQUISE";
     public const string UniteNonAutorisee = "UNITE_NON_AUTORISEE";
@@ -50,4 +51,26 @@ public static class ErrorCodes
     public const string PhotoDejaEnvoyee = "PHOTO_DEJA_ENVOYEE";
     public const string FichierTropGros = "FICHIER_TROP_GROS";
     public const string TypeFichierRefuse = "TYPE_FICHIER_REFUSE";
+    public const string IdentifiantExistant = "IDENTIFIANT_EXISTANT";
+    public const string DernierAdministrateur = "DERNIER_ADMINISTRATEUR";
+    public const string RoleExistant = "ROLE_EXISTANT";
+    public const string RoleVerrouille = "ROLE_VERROUILLE";
+    public const string MetierExistant = "METIER_EXISTANT";
+    public const string TypeLocalExistant = "TYPE_LOCAL_EXISTANT";
+    public const string TypeLocalUtilise = "TYPE_LOCAL_UTILISE";
+    public const string TypeOuvrageExistant = "TYPE_OUVRAGE_EXISTANT";
+    public const string TypeOuvrageUtilise = "TYPE_OUVRAGE_UTILISE";
+    public const string PrixUniteExistant = "PRIX_UNITE_EXISTANT";
+    public const string MetierInactif = "METIER_INACTIF";
+    public const string TiersInactif = "TIERS_INACTIF";
+    public const string OuvrierNonAffecte = "OUVRIER_NON_AFFECTE";
+    public const string MetierNonAttribue = "METIER_NON_ATTRIBUE";
+    public const string ZoneArchivee = "ZONE_ARCHIVEE";
+    public const string TacheVerrouillee = "TACHE_VERROUILLEE";
+    public const string TacheDejaPayee = "TACHE_DEJA_PAYEE";
+    public const string PaieNonConfiguree = "PAIE_NON_CONFIGUREE";
+    public const string TarifManquant = "TARIF_MANQUANT";
+    public const string PourcentageInvalide = "POURCENTAGE_INVALIDE";
+    public const string FichePayee = "FICHE_PAYEE";
+    public const string MontantInvalide = "MONTANT_INVALIDE";
 }

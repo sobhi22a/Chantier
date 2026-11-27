@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { CreateOrderRequest, UpdateOrderRequest } from "@chantier-frontend/api-core";
+import type { ApiError, CreateOrderRequest, CreatePurchaseOrderRequest, LastSupplierResponse, UpdateOrderRequest } from "@chantier-frontend/api-core";
 import { todayDateOnly } from "@chantier-frontend/i18n";
 
 import type { RequestDetail } from "./requestTypes";
@@ -84,6 +84,44 @@ export const toCreateOrderRequest = (values: OrderFormValues, clientId: string, 
     ? { unitPrice: values.unitPrice.trim() === "" ? null : parsePrice(values.unitPrice), purchaseOrderNumber: nullIfEmpty(values.purchaseOrderNumber) }
     : {}),
 });
+
+/**
+ * Commande groupée d'un chantier : mêmes règles que `toCreateOrderRequest`, un prix par demande. Le numéro du bon est
+ * attribué par le serveur.
+ */
+export const toCreatePurchaseOrderRequest = (
+  values: OrderFormValues,
+  clientId: string,
+  lines: readonly { requestId: string; price: string }[],
+  withCommercial: boolean,
+): CreatePurchaseOrderRequest => ({
+  clientId,
+  supplierId: values.supplierId,
+  orderDate: values.orderDate,
+  expectedDeliveryDate: values.expectedDeliveryDate,
+  note: nullIfEmpty(values.note),
+  ...(withCommercial ? { purchaseOrderNumber: nullIfEmpty(values.purchaseOrderNumber) } : {}),
+  lines: lines.map(({ requestId, price }) => ({
+    requestId,
+    ...(withCommercial ? { unitPrice: price.trim() === "" ? null : parsePrice(price) } : {}),
+  })),
+});
+
+/** Fournisseur proposé : le dernier utilisé, seulement s'il est le même pour tous les produits choisis (jamais d'invention). */
+export const commonSupplierId = (productIds: readonly string[], lastSuppliers: readonly LastSupplierResponse[] | undefined): string | undefined => {
+  const found = productIds.map((productId) => lastSuppliers?.find((last) => last.productId === productId)?.supplierId);
+  const first = found[0];
+  return first && found.every((supplierId) => supplierId === first) ? first : undefined;
+};
+
+/** Bon refusé en entier : motif de chaque demande refusée (`errors` = demande puis code), limité aux demandes envoyées. */
+export const refusedLines = (error: ApiError, requestIds: readonly string[]): Record<string, string> =>
+  Object.fromEntries(
+    requestIds.flatMap((requestId) => {
+      const code = error.errors?.[requestId]?.[0];
+      return code ? [[requestId, code]] : [];
+    }),
+  );
 
 /**
  * Modification : une valeur déjà posée se remplace mais ne s'efface pas (écart n°11 du contrat) ; une clé absente ou nulle

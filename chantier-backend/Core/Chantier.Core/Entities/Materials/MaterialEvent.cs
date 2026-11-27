@@ -7,7 +7,7 @@ namespace Chantier.Core.Entities.Materials;
 /// Evenement de l'historique d'une demande ou d'une livraison : <b>immuable</b>, ecrit dans la transaction de l'action (qui, quand, ancien -&gt; nouveau statut, motif).
 /// L'auteur et l'heure du serveur sont ceux de l'audit (<see cref="BasicEntity.CreatedBy"/>, <see cref="BasicEntity.CreatedAt"/>), jamais ceux du telephone.
 /// Pas <see cref="ISiteScoped"/> : il est lu par son sujet, jamais seul.
-/// Aucun prix dans <see cref="Changes"/> ; les modifications commerciales d'une commande ont leur propre type, filtre par type (ADR 0012).
+/// Aucun prix dans <see cref="Changes"/> ; les modifications de prix (commande, livraison) ont leur propre type, filtre par type (ADR 0012).
 /// </summary>
 public class MaterialEvent : BasicEntity
 {
@@ -42,7 +42,7 @@ public class MaterialEvent : BasicEntity
     public MaterialEventSource Source { get; private set; }
 
     /// <summary>Evenement reserve aux roles qui voient les prix : jamais rendu aux autres, jamais synchronise.</summary>
-    public bool IsSensitive => Type == MaterialEventType.OrderCommercialEdited;
+    public bool IsSensitive => Type is MaterialEventType.OrderCommercialEdited or MaterialEventType.DeliveryPriceEdited;
 
     public static MaterialEvent Create(
         Guid siteId,

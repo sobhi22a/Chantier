@@ -79,7 +79,7 @@ export const FollowUpContainer = ({ open }: FollowUpContainerProps) => {
                   padding="sm"
                   radius="md"
                   // Le chiffre vient du serveur. Rouge = en retard : toujours doublé du libellé « En retard ».
-                  style={selected ? { borderColor: "var(--mantine-color-primary-6)", borderWidth: 2 } : undefined}
+                  style={selected ? { borderColor: "var(--mantine-color-black)", borderWidth: 2 } : undefined}
                 >
                   <Anchor
                     component="button"

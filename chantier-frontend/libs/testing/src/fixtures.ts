@@ -61,6 +61,30 @@ const materialPermissions = (role: TestRole): string[] =>
     .filter(([, roles]) => roles.includes(role))
     .map(([permission]) => permission);
 
+/** Droits de gestion des ouvriers (matrice `RolePermissionMatrix` du serveur). */
+const TEAM_MANAGE = [
+  "Trades.View",
+  "Trades.Create",
+  "Trades.Update",
+  "RoomTypes.View",
+  "RoomTypes.Create",
+  "RoomTypes.Update",
+  "RoomTypes.Delete",
+  "SiteTypes.View",
+  "SiteTypes.Create",
+  "SiteTypes.Update",
+  "SiteTypes.Delete",
+  "Tiers.View",
+  "Tiers.Create",
+  "Tiers.Update",
+  "TierPhone.View",
+  "SiteTiers.View",
+  "SiteTiers.Update",
+  "Tasks.View",
+  "Tasks.Create",
+  "Tasks.Update",
+];
+
 /** Permissions par rôle : matrice de l'ADR 0005 (socle) et du contrat des matériaux (ADR 0012). */
 export const PERMISSIONS_BY_ROLE: Record<TestRole, string[]> = {
   Admin: [
@@ -74,20 +98,41 @@ export const PERMISSIONS_BY_ROLE: Record<TestRole, string[]> = {
     "Zones.Delete",
     "SiteMembers.Update",
     "ContractAmount.View",
+    "Users.View",
+    "Users.Create",
+    "Users.Update",
+    "UserPhone.View",
+    "Roles.View",
+    "Roles.Create",
+    "Roles.Update",
+    ...TEAM_MANAGE,
+    "Tasks.Approve",
+    "Payroll.View",
+    "Payroll.Create",
+    "Payroll.Update",
+    "Payroll.Approve",
     ...materialPermissions("Admin"),
   ],
-  Direction: [...VIEW, "ContractAmount.View", ...materialPermissions("Direction")],
+  Direction: [...VIEW, "ContractAmount.View", "RoomTypes.View", "SiteTypes.View", "Trades.View", "Tiers.View", "SiteTiers.View", "Tasks.View", ...materialPermissions("Direction")],
   ConducteurTravaux: [
     ...VIEW,
     "Zones.Create",
     "Zones.Update",
     "Zones.Delete",
     "ContractAmount.View",
+    ...TEAM_MANAGE,
+    "Tasks.Approve",
     ...materialPermissions("ConducteurTravaux"),
   ],
-  Achats: [...VIEW, ...materialPermissions("Achats")],
-  ChefChantier: [...VIEW, "Zones.Create", "Zones.Update", ...materialPermissions("ChefChantier")],
-  ChefEquipe: [...VIEW, ...materialPermissions("ChefEquipe")],
+  Achats: [...VIEW, "RoomTypes.View", "SiteTypes.View", "Trades.View", "SiteTiers.View", ...materialPermissions("Achats")],
+  ChefChantier: [
+    ...VIEW,
+    "Zones.Create",
+    "Zones.Update",
+    ...TEAM_MANAGE.filter((permission) => permission !== "Trades.Create" && permission !== "Trades.Update" && !["RoomTypes.Create", "RoomTypes.Update", "RoomTypes.Delete", "SiteTypes.Create", "SiteTypes.Update", "SiteTypes.Delete"].includes(permission)),
+    ...materialPermissions("ChefChantier"),
+  ],
+  ChefEquipe: [...VIEW, "RoomTypes.View", "SiteTypes.View", "Trades.View", "SiteTiers.View", "Tasks.View", ...materialPermissions("ChefEquipe")],
 };
 
 export const makeMe = (role: TestRole = "ChefChantier", overrides: Partial<MeResponse> = {}): MeResponse => ({
@@ -142,6 +187,7 @@ export const makeZone = (overrides: Partial<ZoneResponse> = {}): ZoneResponse =>
   roomType: "Classroom",
   roomNumber: 2,
   roomLabel: null,
+  area: null,
   archivedAt: null,
   archivedByName: null,
   version: "48230",

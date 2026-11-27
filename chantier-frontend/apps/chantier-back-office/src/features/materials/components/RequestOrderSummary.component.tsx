@@ -23,7 +23,8 @@ export interface RequestOrderSummaryProps {
 
 /**
  * Commande d'une demande : fournisseur, dates et, SEULEMENT si le serveur fournit `commercial` (permission `Prices.View`),
- * prix unitaire, montant, valeur reçue et n° de bon de commande. Rien n'est déduit du rôle ni recalculé ici.
+ * prix unitaire, montant, valeur reçue et référence externe. Le numéro du bon (BC) est visible de tous. Rien n'est déduit du
+ * rôle ni recalculé ici.
  */
 export const RequestOrderSummary = ({ order, quantity }: RequestOrderSummaryProps) => {
   const { t } = useTranslation("materials");
@@ -43,6 +44,13 @@ export const RequestOrderSummary = ({ order, quantity }: RequestOrderSummaryProp
         </Alert>
       ) : null}
       <Group align="flex-start" grow wrap="wrap">
+        {order.number ? (
+          <Line label={t("order.summary.number")}>
+            <Text component="span" fw={700}>
+              <Ltr>{order.number}</Ltr>
+            </Text>
+          </Line>
+        ) : null}
         <Line label={t("order.summary.supplier")}>{order.supplierName ? <bdi>{order.supplierName}</bdi> : "—"}</Line>
         <Line label={t("order.summary.orderDate")}>{orderDate ? <Ltr>{orderDate}</Ltr> : "—"}</Line>
         <Line label={t("order.summary.expectedDate")}>{expected ? <Ltr>{expected}</Ltr> : t("order.summary.notSet")}</Line>

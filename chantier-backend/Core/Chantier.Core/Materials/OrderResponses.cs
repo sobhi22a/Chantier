@@ -14,7 +14,7 @@ public sealed record OrderCommercialResponse(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PurchaseOrderNumber);
 
 /// <summary>
-/// Commande active d'une demande (une seule, sans numero propre) : fournisseur, date de commande, livraison prevue. Une commande annulee n'apparait plus ici
+/// Commande active d'une demande (une seule), ligne d'un bon de commande : fournisseur, date de commande, livraison prevue. Une commande annulee n'apparait plus ici
 /// (elle reste dans l'historique de la demande). Quantite et unite sont celles de la demande.
 /// </summary>
 /// <param name="PlannedAfterNeedDays">Jours entre la date de besoin et la livraison prevue quand elle la depasse (avertissement, jamais un blocage) ; 0 sinon.</param>
@@ -33,6 +33,10 @@ public sealed record OrderResponse(
     string? Note,
     string Version)
 {
+    /// <summary>Numero <c>BC-nnn</c> du bon qui porte cette commande ; absent d'une commande anterieure aux bons. Non commercial : visible de qui voit la demande.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Number { get; init; }
+
     /// <summary>Prix, montant, valeur recue et n° de bon de commande ; absent sans <c>Prices.View</c> (construit uniquement par <see cref="CommercialProjection"/>).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OrderCommercialResponse? Commercial { get; init; }
@@ -51,8 +55,14 @@ public sealed record RequestDeliveryItem(
     Conformity Conformity,
     int PhotoCount);
 
-/// <summary>Montant d'une livraison : prix de la commande x quantite convertie, arrondi au centime (DZD). Absent sans <c>Prices.View</c>.</summary>
-public sealed record DeliveryCommercialResponse(decimal Amount);
+/// <summary>Montant d'une livraison, arrondi au centime (DZD). Absent sans <c>Prices.View</c>.</summary>
+/// <param name="Amount">Quantité livrée × prix propre, sinon quantité convertie × prix de la commande.</param>
+public sealed record DeliveryCommercialResponse(decimal Amount)
+{
+    /// <summary>Prix propre d'une unité de la livraison ; absent : celui de la commande s'applique.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public decimal? UnitPrice { get; init; }
+}
 
 /// <summary>
 /// <b>Seul endroit qui construit les objets <c>commercial</c></b> (prix, montants, n° de bon de commande) : ils sont omis sans <c>Prices.View</c> ;
@@ -62,11 +72,14 @@ public static class CommercialProjection
 {
     public static OrderCommercialResponse? ForOrder(MaterialOrder order, decimal receivedValue, bool canViewPrices)
         => canViewPrices
-            ? new OrderCommercialResponse(order.UnitPrice, order.Amount, order.UnitPrice is null ? null : receivedValue, order.PurchaseOrderNumber)
+            ? new OrderCommercialResponse(
+                order.UnitPrice, order.Amount, order.UnitPrice is null && receivedValue == 0 ? null : receivedValue, order.PurchaseOrderNumber)
             : null;
 
     public static DeliveryCommercialResponse? ForDelivery(Delivery delivery, bool canViewPrices)
-        => canViewPrices && delivery.Amount is { } amount ? new DeliveryCommercialResponse(amount) : null;
+        => canViewPrices && delivery.Amount is { } amount
+            ? new DeliveryCommercialResponse(amount) { UnitPrice = delivery.UnitPrice is { } price ? DecimalScale.Normalize(price) : null }
+            : null;
 
     public static FollowUpCommercialResponse? ForFollowUp(decimal orderedAmount, decimal receivedValue, bool canViewPrices)
         => canViewPrices ? new FollowUpCommercialResponse(orderedAmount, receivedValue) : null;

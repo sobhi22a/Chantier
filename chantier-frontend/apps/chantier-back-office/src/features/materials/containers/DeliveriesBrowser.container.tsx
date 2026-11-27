@@ -1,5 +1,5 @@
 import { Button, Group, Pagination, SegmentedControl, Stack, Text } from "@mantine/core";
-import { IconPlus } from "@tabler/icons-react";
+import { IconPlus, IconTruckDelivery } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -21,6 +21,7 @@ import { ReceiveDialog } from "../components/ReceiveDialog.component";
 import { DELIVERY_TABS, type DeliveryDetail } from "../types/deliveryTypes";
 import { DeliveryDetailDrawerContainer } from "./DeliveryDetailDrawer.container";
 import { DeliveryFormModalContainer } from "./DeliveryFormModal.container";
+import { GroupDeliveryModalContainer } from "./GroupDeliveryModal.container";
 import { useDeliveryFilters } from "./useDeliveryFilters";
 
 const SITES_PAGE_SIZE = 200;
@@ -42,6 +43,7 @@ export const DeliveriesBrowserContainer = ({ open }: DeliveriesBrowserContainerP
   const { describe, getMessage } = useApiErrorMessage();
   const { showNotification } = useNotifications();
   const [receivePrompt, setReceivePrompt] = useState<{ siteId: string; requestId: string; number: string } | null>(null);
+  const [grouping, setGrouping] = useState(false);
   const [loadRequest] = useLazyRequestsGetQuery();
   const [receiveRequest, receiveState] = useRequestsReceiveMutation();
 
@@ -92,9 +94,14 @@ export const DeliveriesBrowserContainer = ({ open }: DeliveriesBrowserContainerP
           data={DELIVERY_TABS.map((tab) => ({ value: tab, label: t(`materials:deliveries.tabs.${tab}`) }))}
         />
         {can("Deliveries.Create") ? (
-          <Button leftSection={<IconPlus size={18} aria-hidden />} onClick={() => update({ create: "1" })}>
-            {t("materials:deliveries.create")}
-          </Button>
+          <Group gap="xs">
+            <Button variant="default" leftSection={<IconTruckDelivery size={18} aria-hidden />} onClick={() => setGrouping(true)}>
+              {t("materials:deliveries.group.open")}
+            </Button>
+            <Button leftSection={<IconPlus size={18} aria-hidden />} onClick={() => update({ create: "1" })}>
+              {t("materials:deliveries.create")}
+            </Button>
+          </Group>
         ) : null}
       </Group>
 
@@ -150,6 +157,7 @@ export const DeliveriesBrowserContainer = ({ open }: DeliveriesBrowserContainerP
           onSaved={(saved) => void afterSave(saved)}
         />
       ) : null}
+      {grouping ? <GroupDeliveryModalContainer siteId={state.siteId || undefined} onClose={() => setGrouping(false)} /> : null}
       {open ? <DeliveryDetailDrawerContainer siteId={open.siteId} deliveryId={open.deliveryId} onClose={closeDrawer} /> : null}
       {receivePrompt ? (
         <ReceiveDialog

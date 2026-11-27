@@ -44,6 +44,59 @@ public sealed class CreateOrderRequest
 }
 
 /// <summary>
+/// Commande groupée : plusieurs demandes validées d'un chantier chez un fournisseur, sous un seul bon (BC-nnn attribué par le serveur). Tout ou rien.
+/// </summary>
+public sealed class CreatePurchaseOrderRequest
+{
+    /// <summary>Identifiant généré par le client : un renvoi des mêmes demandes donne 200 et le même bon.</summary>
+    /// <example>7c1e6a52-0d3b-4c59-9a43-6f1f2b9d8e10</example>
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    public Guid? ClientId { get; set; }
+
+    /// <summary>Fournisseur du catalogue, actif (422 <c>FOURNISSEUR_INACTIF</c> sinon).</summary>
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    public Guid? SupplierId { get; set; }
+
+    /// <summary>Date de commande complète, pas dans le futur (heure d'Algérie).</summary>
+    /// <example>2026-11-27</example>
+    public DateOnly? OrderDate { get; set; }
+
+    /// <summary>Livraison prévue de toutes les demandes du bon, complète et pas avant la date de commande.</summary>
+    /// <example>2026-11-30</example>
+    public DateOnly? ExpectedDeliveryDate { get; set; }
+
+    /// <summary>Référence externe (comptabilité, bon papier), 50 caractères au plus ; donnée commerciale.</summary>
+    [StringLength(50, ErrorMessage = "Trop long (50 caractères au maximum).")]
+    public string? PurchaseOrderNumber { get; set; }
+
+    /// <summary>Remarque (200 caractères au plus), visible du chantier : aucun prix.</summary>
+    [StringLength(200, ErrorMessage = "Trop long (200 caractères au maximum).")]
+    public string? Note { get; set; }
+
+    /// <summary>1 à 50 demandes distinctes du chantier.</summary>
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    [MinLength(1, ErrorMessage = "Au moins une demande.")]
+    [MaxLength(50, ErrorMessage = "50 demandes au plus.")]
+    public List<PurchaseOrderLineRequest>? Lines { get; set; }
+
+    public CreatePurchaseOrderDto ToDto() => new(
+        ClientId,
+        new OrderFields(SupplierId, OrderDate, ExpectedDeliveryDate, null, PurchaseOrderNumber, Note),
+        (Lines ?? []).Select(line => new PurchaseOrderLineDto(line?.RequestId, line?.UnitPrice)).ToList());
+}
+
+/// <summary>Demande à commander et son prix.</summary>
+public sealed class PurchaseOrderLineRequest
+{
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    public Guid? RequestId { get; set; }
+
+    /// <summary>Prix unitaire hors taxes en DZD, supérieur à 0, 2 décimales au plus. Facultatif.</summary>
+    /// <example>780.00</example>
+    public decimal? UnitPrice { get; set; }
+}
+
+/// <summary>
 /// Modification d'une commande : seuls les champs présents changent (la date de commande, la quantité et l'unité ne se modifient pas ; une valeur déjà posée se remplace,
 /// elle ne s'efface pas). <c>version</c> détecte une modification concurrente (409 <c>CONFLIT_VERSION</c>).
 /// </summary>
@@ -123,13 +176,21 @@ public sealed class CreateDeliveryRequest
     [StringLength(200, ErrorMessage = "Trop long (200 caractères au maximum).")]
     public string? ReserveNote { get; set; }
 
+    /// <summary>
+    /// Prix d'une unité <b>de la livraison</b> en DZD, facultatif (2 décimales au plus) : il remplace celui de la commande. Demande
+    /// <c>Prices.View</c> (403 sinon).
+    /// </summary>
+    /// <example>780.00</example>
+    public decimal? UnitPrice { get; set; }
+
     public CreateDeliveryDto ToDto() => new(
         ClientId,
         ClientCreatedAt,
         RequestId,
         new DeliveryFields(
             SupplierId, FreeSupplierName, ProductId, FreeProductName, Quantity?.Value, Quantity?.Unit, DeliveryDate, DeliveryNoteNumber,
-            Conformity, ReserveReasonCode, ReserveNote));
+            Conformity, ReserveReasonCode, ReserveNote),
+        UnitPrice: UnitPrice);
 }
 
 /// <summary>Correction d'une livraison : seuls les champs présents changent. <c>version</c> détecte une correction concurrente (409 <c>CONFLIT_VERSION</c>).</summary>
@@ -157,9 +218,17 @@ public sealed class UpdateDeliveryRequest
     [StringLength(200, ErrorMessage = "Trop long (200 caractères au maximum).")]
     public string? ReserveNote { get; set; }
 
+    /// <summary>
+    /// Prix d'une unité <b>de la livraison</b> en DZD, un prix déjà posé se remplace, il ne s'efface pas. Demande
+    /// <c>Prices.View</c> (403 sinon).
+    /// </summary>
+    /// <example>780.00</example>
+    public decimal? UnitPrice { get; set; }
+
     public UpdateDeliveryDto ToDto() => new(
         Version!,
-        new DeliveryChanges(Quantity?.ToInput(), DeliveryDate, DeliveryNoteNumber, Conformity, ReserveReasonCode, ReserveNote));
+        new DeliveryChanges(Quantity?.ToInput(), DeliveryDate, DeliveryNoteNumber, Conformity, ReserveReasonCode, ReserveNote),
+        UnitPrice);
 }
 
 /// <summary>Rattachement d'une livraison à une demande du même chantier et du même produit.</summary>

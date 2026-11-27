@@ -77,7 +77,8 @@ public sealed class RequestsListSpecification : Specification<MaterialRequest>
         int pageSize = 50,
         DateOnly today = default,
         IReadOnlyCollection<Guid>? supplierRequestIds = null,
-        IReadOnlyCollection<Guid>? lateOrderRequestIds = null)
+        IReadOnlyCollection<Guid>? lateOrderRequestIds = null,
+        IReadOnlyCollection<Guid>? orderNumberRequestIds = null)
     {
         if (siteId is { } site)
         {
@@ -136,7 +137,9 @@ public sealed class RequestsListSpecification : Specification<MaterialRequest>
             var text = search.Trim();
             var number = text.ToUpperInvariant();
             var productIds = matchingProductIds ?? [];
+            var byOrderNumber = orderNumberRequestIds ?? [];
             Query.Where(request => request.Number.Contains(number)
+                || byOrderNumber.Contains(request.Id)
                 || (request.ProductId != null && productIds.Contains(request.ProductId.Value))
                 || (request.FreeProductName != null && request.FreeProductName.Contains(text))
                 || (request.Note != null && request.Note.Contains(text)));

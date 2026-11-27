@@ -5,19 +5,17 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { useApiErrorMessage, useSitesListQuery, type SiteType } from "@chantier-frontend/api-core";
+import { useApiErrorMessage, useSitesListQuery } from "@chantier-frontend/api-core";
 import { PERMISSIONS_RESOURCES, usePermissions } from "@chantier-frontend/authentication";
 import { GenericEmptyComponent, GenericErrorComponent, GenericLoaderComponent } from "@chantier-frontend/user-interface";
 
 import { siteDetailPath } from "../../../app/providers/router/navigationRoutes";
 import { SitesTable } from "../components/SitesTable.component";
-import { SITE_TYPES } from "../types/siteForm.zod";
 import { SiteFormModalContainer } from "./SiteFormModal.container";
+import { useSiteTypes } from "./useSiteTypes";
 
 export const SITES_PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 300;
-
-const isSiteType = (value: string | null): value is SiteType => SITE_TYPES.some((type) => type === value);
 
 /**
  * « Mes chantiers » : filtres et page dans l'URL (lien partageable), pagination et recherche côté serveur.
@@ -32,8 +30,8 @@ export const SitesBrowserContainer = () => {
   const [creating, setCreating] = useState(false);
 
   const q = params.get("q") ?? "";
-  const typeParam = params.get("type");
-  const type = isSiteType(typeParam) ? typeParam : undefined;
+  const type = params.get("type") || undefined;
+  const { options: siteTypes } = useSiteTypes();
   const includeArchived = params.get("archived") === "1";
   const page = Math.max(1, Number(params.get("page")) || 1);
 
@@ -85,7 +83,7 @@ export const SitesBrowserContainer = () => {
             label={t("sites:list.typeFilter")}
             placeholder={t("sites:list.typeFilterAll")}
             clearable
-            data={SITE_TYPES.map((value) => ({ value, label: t(`sites:types.${value}`) }))}
+            data={siteTypes}
             value={type ?? null}
             onChange={(value) => updateParams({ type: value })}
           />

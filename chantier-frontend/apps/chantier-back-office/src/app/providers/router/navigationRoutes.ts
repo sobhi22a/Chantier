@@ -1,6 +1,6 @@
 import { AUTHENTICATION_ROUTES } from "@chantier-frontend/authentication";
 
-/** Chemins du back-office (ADR 0007) : `/sign-in`, `/`, `/sites`, `/materials/*`, `/catalog/*`, `/unauthorized`. */
+/** Chemins du back-office (ADR 0007) : `/sign-in`, `/`, `/sites`, `/materials/*`, `/catalog/*`, `/team/*`, `/admin/*`, `/unauthorized`. */
 export const BACK_OFFICE_ROUTES = {
   BASE: AUTHENTICATION_ROUTES.BASE,
   SIGN_IN: AUTHENTICATION_ROUTES.SIGN_IN,
@@ -8,6 +8,8 @@ export const BACK_OFFICE_ROUTES = {
   UNAUTHORIZED: AUTHENTICATION_ROUTES.UNAUTHORIZED,
   SITES: "/sites",
   SITE_DETAIL: "/sites/:siteId",
+  ROOM_TYPES: "/room-types",
+  SITE_TYPES: "/site-types",
   MATERIAL_REQUESTS: "/materials/requests",
   MATERIAL_TO_APPROVE: "/materials/to-approve",
   MATERIAL_TO_ORDER: "/materials/to-order",
@@ -15,11 +17,24 @@ export const BACK_OFFICE_ROUTES = {
   MATERIAL_FOLLOW_UP: "/materials/follow-up",
   CATALOG_PRODUCTS: "/catalog/products",
   CATALOG_SUPPLIERS: "/catalog/suppliers",
+  TEAM_TIERS: "/team/workers",
+  TEAM_TRADES: "/team/trades",
+  TEAM_PAYROLL: "/team/payroll",
+  TEAM_WORK: "/team/work",
+  TEAM_UNIT_RATES: "/team/unit-prices",
+  ADMIN_USERS: "/admin/users",
+  ADMIN_ROLES: "/admin/roles",
 } as const;
 
 export type BackOfficeRouteKeysTypes = keyof typeof BACK_OFFICE_ROUTES;
 
 export const siteDetailPath = (siteId: string): string => `${BACK_OFFICE_ROUTES.SITES}/${siteId}`;
+
+/** Tâches et travail des ouvriers d'un chantier ; `params` pré-remplit les filtres (lien partageable). */
+export const siteWorkPath = (siteId: string, params: Record<string, string> = {}): string => {
+  const search = new URLSearchParams(params).toString();
+  return `${siteDetailPath(siteId)}/work${search ? `?${search}` : ""}`;
+};
 
 /**
  * Fiche d'une demande ou d'une livraison ouverte dans un tiroir au-dessus de sa liste : `/materials/requests/:siteId/:requestId`

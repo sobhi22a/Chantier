@@ -114,9 +114,20 @@ public sealed class RequestService(
             lateOrderRequestIds = await orders.Where(order => order.ExpectedDeliveryDate < today).Select(order => order.RequestId).ToListAsync(cancellationToken);
         }
 
+        // Recherche par numero de bon (BC-003) : les demandes sont retrouvees par leur commande active, dans le meme perimetre de chantiers.
+        IReadOnlyCollection<Guid>? orderNumberRequestIds = null;
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var wanted = query.Search.Trim().ToUpperInvariant();
+            orderNumberRequestIds = await orders
+                .Where(order => db.PurchaseOrders.Any(purchaseOrder => purchaseOrder.Id == order.PurchaseOrderId && purchaseOrder.Number.Contains(wanted)))
+                .Select(order => order.RequestId)
+                .ToListAsync(cancellationToken);
+        }
+
         var specification = new RequestsListSpecification(
             query.SiteId, visible, query.View, query.Mine ? userId : null, query.Status, query.Priority, query.ZoneId, query.ProductId,
-            query.From, query.To, query.Search, matchingProducts, sort, query.Page, query.PageSize, today, supplierRequestIds, lateOrderRequestIds);
+            query.From, query.To, query.Search, matchingProducts, sort, query.Page, query.PageSize, today, supplierRequestIds, lateOrderRequestIds, orderNumberRequestIds);
 
         var total = await requests.CountAsync(specification, cancellationToken);
         var rows = await requests.ListAsync(specification, cancellationToken);

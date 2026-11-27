@@ -149,7 +149,8 @@ public class ControllerArchitectureTests
     {
         // Liste blanche (plan demandes-materiaux-livraisons, B4) : le catalogue et les reglages sont globaux, la liste transversale est filtree par chantiers visibles.
         // Toute autre route du lot doit porter {siteId} et [SiteScoped] (verifie plus haut) : une nouvelle route sans chantier est une decision a declarer ici.
-        var declared = new[] { "api/v1/requests/", "api/v1/products/", "api/v1/products/{productId:guid}", "api/v1/suppliers/", "api/v1/suppliers/{supplierId:guid}", "api/v1/settings/materials/" };
+        // ADR 0018 : le dernier fournisseur par produit est lu sur les chantiers visibles seulement (filtre dans le service).
+        var declared = new[] { "api/v1/requests/", "api/v1/products/", "api/v1/products/{productId:guid}", "api/v1/suppliers/", "api/v1/suppliers/{supplierId:guid}", "api/v1/settings/materials/", "api/v1/order-suggestions/suppliers" };
 
         var found = Actions()
             .Where(action => action.Controller.Namespace == "Chantier.WebApi.Controllers.Materials" && !action.Template.Contains("{siteId", StringComparison.Ordinal))

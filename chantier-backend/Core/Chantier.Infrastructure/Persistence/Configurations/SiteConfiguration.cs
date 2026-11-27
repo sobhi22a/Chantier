@@ -15,7 +15,7 @@ public sealed class SiteConfiguration : BasicEntityConfiguration<Site>
         builder.Property(site => site.Code).HasMaxLength(30).IsRequired();
         builder.Property(site => site.Name).HasMaxLength(200).IsRequired();
         builder.Property(site => site.NameAr).HasMaxLength(200);
-        builder.Property(site => site.Type).IsRequired();
+        builder.Property(site => site.Type).HasMaxLength(SiteType.CodeMaxLength).IsRequired();
         builder.Property(site => site.Wilaya).HasMaxLength(100).IsRequired();
         builder.Property(site => site.Commune).HasMaxLength(100).IsRequired();
         builder.Property(site => site.Latitude).HasPrecision(9, 6);

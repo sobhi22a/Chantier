@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useZonesGetQuery, useZonesListQuery, type ZoneResponse } from "@chantier-frontend/api-core";
-import { formatZoneLabel } from "@chantier-frontend/i18n";
+import { formatZoneLabel, useRoomTypeName } from "@chantier-frontend/i18n";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const SUGGESTIONS = 50;
@@ -12,8 +12,8 @@ const SUGGESTIONS = 50;
 /** Libellé texte d'une zone : « Bloc 01 · +10,20 m ». */
 export const useZoneLabelText = () => {
   const { t } = useTranslation(["sites", "common"]);
-  return (zone: ZoneResponse): string =>
-    formatZoneLabel(zone, { roomTypeName: (type) => t(`sites:roomTypes.${type}`), meter: t("common:units.meter") });
+  const roomTypeName = useRoomTypeName();
+  return (zone: ZoneResponse): string => formatZoneLabel(zone, { roomTypeName, meter: t("common:units.meter") });
 };
 
 export interface ZoneSelectProps {

@@ -47,19 +47,27 @@
     "total_other": "{{count}} عنصر"
   },
   "nav": {
+    "team": "الفرق",
+    "workers": "العمال",
+    "trades": "المهن",
+    "administration": "الإدارة",
+    "users": "المستخدمون",
+    "roles": "الأدوار والصلاحيات",
     "sites": "الورشات",
     "mySites": "ورشاتي",
     "menu": "القائمة الرئيسية",
     "skipToContent": "الانتقال إلى المحتوى",
     "supply": "التموين",
     "requests": "طلبات المواد",
-    "toApprove": "بانتظار المصادقة",
     "catalog": "الفهرس",
     "products": "المواد",
     "suppliers": "الموردون",
-    "toOrder": "للطلبية",
-    "deliveries": "التسليمات",
-    "followUp": "المتابعة"
+    "followUp": "المتابعة",
+    "payroll": "الأجور",
+    "roomTypes": "أنواع المحلات",
+    "siteTypes": "أنواع المنشآت",
+    "work": "المهام والأشغال",
+    "unitRates": "الوحدات والأسعار"
   },
   "roles": {
     "Admin": "المسؤول",

@@ -1,0 +1,58 @@
+using System.ComponentModel.DataAnnotations;
+using Chantier.Core.Identity;
+using Chantier.Core.Materials;
+using Chantier.WebApi.Authorization;
+using Chantier.WebApi.Filters;
+using Chantier.WebApi.Models.Materials;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Chantier.WebApi.Controllers.Materials;
+
+/// <summary>
+/// Bons de commande d'un chantier (BC-nnn) : plusieurs demandes validées chez un même fournisseur. Réservés aux Achats et à l'Admin.
+/// La modification et l'annulation se font demande par demande (<c>/requests/{requestId}/order</c>). Un chantier non affecté est introuvable (404).
+/// </summary>
+[ApiController]
+[SiteScoped]
+[Route("api/v1/sites/{siteId:guid}/purchase-orders")]
+[Produces("application/json")]
+public sealed class PurchaseOrdersController(IOrderService orders) : ControllerBase
+{
+    /// <summary>
+    /// Commander plusieurs demandes validées sous un seul bon. Le numéro <c>BC-nnn</c> est attribué par le serveur, unique dans le chantier.
+    /// Tout ou rien : si une demande ne peut pas être commandée, 422 et <c>errors</c> liste chaque demande refusée avec son code.
+    /// Un même <c>clientId</c> renvoyé donne 200 et le même bon.
+    /// </summary>
+    [HttpPost]
+    [HasPermission(PermissionResources.Orders, PermissionActions.Create)]
+    [ProducesResponseType<PurchaseOrderResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<PurchaseOrderResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
+    public async Task<ActionResult<PurchaseOrderResponse>> Create(Guid siteId, [FromBody] CreatePurchaseOrderRequest request, CancellationToken cancellationToken)
+    {
+        var result = await orders.CreatePurchaseOrderAsync(siteId, request.ToDto(), cancellationToken);
+        return StatusCode(result.Created ? StatusCodes.Status201Created : StatusCodes.Status200OK, result.Order);
+    }
+}
+
+/// <summary>Aides à la commande, sur tous les chantiers visibles de l'utilisateur.</summary>
+[ApiController]
+[Route("api/v1/order-suggestions")]
+[Produces("application/json")]
+public sealed class OrderSuggestionsController(IOrderService orders) : ControllerBase
+{
+    /// <summary>Dernier fournisseur actif chez qui chaque produit a été commandé ; un produit jamais commandé n'apparaît pas. Aucun prix.</summary>
+    /// <param name="productId">Produits du catalogue (50 au plus), paramètre répété.</param>
+    [HttpGet("suppliers")]
+    [HasPermission(PermissionResources.Orders, PermissionActions.Create)]
+    [ProducesResponseType<IReadOnlyList<LastSupplierResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    public async Task<ActionResult<IReadOnlyList<LastSupplierResponse>>> LastSuppliers(
+        [FromQuery, MaxLength(50, ErrorMessage = "50 produits au plus.")] Guid[] productId,
+        CancellationToken cancellationToken)
+        => Ok(await orders.LastSuppliersAsync(productId, cancellationToken));
+}

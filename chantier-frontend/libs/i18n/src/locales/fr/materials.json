@@ -16,9 +16,16 @@
   },
   "views": {
     "toFollow": "À suivre",
-    "received": "Terminées",
+    "toApprove": "À valider",
+    "toOrder": "À commander",
+    "expected": "En livraison",
+    "toReceive": "À réceptionner",
+    "late": "En retard",
+    "done": "Terminées",
+    "received": "Réceptionnées",
     "closed": "Refusées et annulées",
-    "archived": "Archivées"
+    "archived": "Archivées",
+    "deliveries": "Bons de livraison"
   },
   "reasons": {
     "AlreadyOrdered": "Déjà commandé",
@@ -61,7 +68,8 @@
     "Archived": "Demande archivée",
     "Restored": "Demande restaurée",
     "ProductLinked": "Produit du catalogue rattaché",
-    "PhotoAdded": "Photo ajoutée"
+    "PhotoAdded": "Photo ajoutée",
+    "DeliveryPriceEdited": "Prix de la livraison modifié"
   },
   "fields": {
     "productId": "Produit",
@@ -80,14 +88,17 @@
     "supplierId": "Fournisseur",
     "expectedDeliveryDate": "Livraison prévue le",
     "unitPrice": "Prix unitaire HT",
-    "purchaseOrderNumber": "N° du bon de commande"
+    "purchaseOrderNumber": "Référence externe",
+    "orderNumber": "Bon de commande"
   },
   "list": {
     "title": "Demandes de matériaux",
     "create": "Nouvelle demande",
     "viewsLabel": "Vue",
+    "doneViewsLabel": "Demandes terminées",
+    "moreActions": "Autres actions {{number}}",
     "searchLabel": "Rechercher",
-    "searchPlaceholder": "DEM-014, produit ou remarque",
+    "searchPlaceholder": "DEM-014, BC-003, produit ou remarque",
     "siteFilter": "Chantier",
     "allSites": "Tous mes chantiers",
     "priorityFilter": "Urgence",
@@ -185,7 +196,8 @@
     "cancelOrder": "Annuler la commande",
     "settle": "Solder",
     "receive": "Réceptionner",
-    "registerDelivery": "Enregistrer une livraison"
+    "registerDelivery": "Enregistrer une livraison",
+    "deliveryShort": "Livraison"
   },
   "form": {
     "createTitle": "Nouvelle demande",
@@ -283,7 +295,6 @@
     "batchMessage": "Chaque demande est archivée et tracée individuellement. Celles qui ne peuvent pas l'être sont listées avec leur motif."
   },
   "toApprove": {
-    "title": "Demandes à valider",
     "empty": "Aucune demande à valider.",
     "approveSelection": "Valider la sélection",
     "selectionLimit": "50 demandes au plus par lot.",
@@ -318,7 +329,7 @@
     "dateHelp": "Choisir la date dans le calendrier.",
     "unitPrice": "Prix unitaire HT (facultatif)",
     "unitPriceHelp": "En dinars (DZD) par {{unit}}. Le montant est calculé par le serveur.",
-    "purchaseOrderNumber": "N° du bon de commande (facultatif)",
+    "purchaseOrderNumber": "Référence externe (facultatif)",
     "note": "Remarque (facultatif)",
     "cannotErase": "Une valeur déjà saisie se remplace, elle ne s'efface pas.",
     "plannedAfterNeed_one": "Livraison prévue {{count}} jour après le besoin.",
@@ -334,7 +345,7 @@
     "expectedBeforeOrder": "La livraison prévue ne peut pas précéder la date de commande.",
     "priceInvalid": "Le prix doit être supérieur à 0, avec deux décimales au plus.",
     "noteTooLong": "La remarque est trop longue.",
-    "purchaseOrderTooLong": "Le numéro est trop long (50 caractères au plus).",
+    "purchaseOrderTooLong": "La référence est trop longue (50 caractères au plus).",
     "conflictTitle": "Commande modifiée entre-temps",
     "conflictMessage": "{{name}} a modifié cette commande pendant votre saisie.",
     "conflictReload": "Recharger la version actuelle",
@@ -349,7 +360,8 @@
       "toFill": "À renseigner",
       "amount": "Montant HT",
       "receivedValue": "Valeur reçue",
-      "purchaseOrderNumber": "N° du bon de commande"
+      "purchaseOrderNumber": "Référence externe",
+      "number": "Bon de commande"
     },
     "cancel": {
       "title": "Annuler la commande de {{number}} ?",
@@ -358,7 +370,8 @@
       "keep": "Garder la commande",
       "done": "Commande de {{number}} annulée."
     },
-    "noteWarning": "Cette remarque est visible du terrain (chef de chantier, chef d'équipe) : n'y saisissez ni prix, ni remise, ni conditions commerciales."
+    "noteWarning": "Cette remarque est visible du terrain (chef de chantier, chef d'équipe) : n'y saisissez ni prix, ni remise, ni conditions commerciales.",
+    "numberCreated": "Bon de commande {{bon}} créé."
   },
   "settle": {
     "title": "Solder {{number}} ?",
@@ -376,7 +389,6 @@
     "later": "Plus tard"
   },
   "toOrder": {
-    "title": "Demandes à commander",
     "empty": "Aucune demande à commander.",
     "totalsTitle": "Totaux à commander",
     "totalsNeedSite": "Choisissez un chantier pour voir les totaux par produit.",
@@ -389,7 +401,22 @@
     },
     "requestCount_one": "{{count}} demande",
     "requestCount_other": "{{count}} demandes",
-    "orderRow": "Commander {{number}}"
+    "orderRow": "Commander {{number}}",
+    "group": {
+      "open": "Commander chez un fournisseur",
+      "clear": "Tout décocher",
+      "limit": "50 demandes au plus par commande groupée.",
+      "title": "Commande groupée",
+      "intro": "Un seul bon de commande pour les demandes choisies : son numéro (BC) est attribué à l'enregistrement.",
+      "price": "Prix unitaire HT — {{number}} (DZD par {{unit}})",
+      "late": "Livraison prévue après le besoin : {{numbers}}.",
+      "confirm": "Commander ({{total}})",
+      "introSites": "Un bon de commande par chantier : {{total}} bons seront créés.",
+      "lastSupplier": "Dernier fournisseur utilisé pour ces produits.",
+      "done": "Bon de commande {{bon}} enregistré : {{numbers}}.",
+      "refused": "Un bon refusé n'est pas créé du tout. Retirez les demandes signalées, puis recommencez.",
+      "removeRefused": "Retirer les demandes refusées"
+    }
   },
   "recompute": {
     "OrderPlaced": "Recalcul suite à la commande",
@@ -472,7 +499,8 @@
         "conformity": "Conformité",
         "reserve": "Motif de réserve",
         "amount": "Valeur de la livraison",
-        "cancelReason": "Motif d'annulation"
+        "cancelReason": "Motif d'annulation",
+        "unitPrice": "Prix unitaire HT"
       },
       "noNote": "Non renseigné",
       "createdBy": "Enregistrée par {{name}} le {{date}}",
@@ -553,7 +581,12 @@
       "reasonNoteTooLong": "La remarque est trop longue.",
       "conflictTitle": "Livraison modifiée entre-temps",
       "conflictMessage": "{{name}} a modifié cette livraison pendant votre saisie.",
-      "conflictReload": "Recharger la version actuelle"
+      "conflictReload": "Recharger la version actuelle",
+      "unitPrice": "Prix unitaire HT (facultatif)",
+      "unitPriceHelp": "En dinars (DZD) par {{unit}}. Le montant est calculé par le serveur.",
+      "priceHelpNoUnit": "En dinars (DZD) par unité reçue.",
+      "orderPriceHelp": "Prix de la commande : {{price}} par {{unit}}. Laissez vide pour l’appliquer.",
+      "priceKeep": "Un prix déjà saisi se remplace, il ne s’efface pas."
     },
     "photos": {
       "title": "Photos du bon de livraison",
@@ -592,6 +625,16 @@
       "nothing": "Aucune demande compatible",
       "confirm": "Rattacher",
       "done": "Livraison {{number}} rattachée à {{request}}."
+    },
+    "group": {
+      "open": "Plusieurs livraisons",
+      "title": "Plusieurs livraisons",
+      "intro": "Un chantier, un fournisseur, une date et un bon ; puis une ligne par matériau. Chaque ligne devient une livraison numérotée.",
+      "line": "Ligne {{number}}",
+      "addLine": "Ajouter une ligne",
+      "removeLine": "Retirer la ligne {{number}}",
+      "requestTaken": "Cette demande est déjà sur une autre ligne.",
+      "confirm": "Enregistrer ({{total}})"
     }
   },
   "followUp": {

@@ -175,5 +175,15 @@ public static class DeliveryRules
             note, conformity, reserveCode, reserveNote);
     }
 
+    /// <summary>Prix propre facultatif : memes bornes que le prix d'une commande.</summary>
+    public static void CheckUnitPrice(decimal? unitPrice)
+    {
+        if (unitPrice is { } price
+            && (price <= 0m || price > OrderRules.UnitPriceMax || Math.Round(price, Money.Decimals, MidpointRounding.AwayFromZero) != price))
+        {
+            throw new Exceptions.ValidationException("unitPrice", "Le prix unitaire doit être supérieur à 0, avec 2 décimales au plus.");
+        }
+    }
+
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

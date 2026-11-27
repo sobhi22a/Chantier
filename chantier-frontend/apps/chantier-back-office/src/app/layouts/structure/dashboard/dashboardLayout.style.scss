@@ -1,4 +1,49 @@
 // Propriétés logiques uniquement : la mise en page s'inverse seule en arabe.
+// Menu latéral : défile seul quand les entrées dépassent la hauteur de l'écran, sans entraîner la page.
+.sidebar-scroll {
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  // Barre masquée : le défilement reste possible à la molette, au doigt et au clavier.
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Barres noires de l'application (palette industrielle).
+// Double classe : passe devant le fond par défaut de l'AppShell, quel que soit l’ordre des feuilles.
+.app-header.app-header,
+.app-navbar.app-navbar {
+  --app-shell-border-color: #111111;
+
+  background-color: #111111;
+  color: #ffffff;
+
+  // Anneau de focus jaune : visible sur le noir.
+  .mantine-focus-auto:focus-visible {
+    outline-color: #ffc300;
+  }
+}
+
+.app-header.app-header {
+  border-block-end: 4px solid #ffc300;
+}
+
+.app-navbar {
+  --mantine-color-text: #ffffff;
+  --mantine-color-dimmed: #8a939b;
+
+  .mantine-NavLink-root:not([data-active]):hover {
+    background-color: rgb(255 255 255 / 12%);
+  }
+
+  .mantine-NavLink-root {
+    border-radius: var(--mantine-radius-md);
+  }
+}
+
 // Lien d'évitement (WCAG 2.4.1) : invisible jusqu'au focus clavier.
 .skip-link {
   position: absolute;
@@ -7,8 +52,8 @@
   z-index: 1000;
   padding: 0.5rem 1rem;
   border-radius: var(--mantine-radius-md);
-  background-color: var(--mantine-color-black);
-  color: var(--mantine-color-white);
+  background-color: #ffc300;
+  color: #111111;
 
   &:focus {
     inset-block-start: 0.5rem;

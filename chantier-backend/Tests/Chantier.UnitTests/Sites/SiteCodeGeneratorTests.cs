@@ -14,7 +14,7 @@ public class SiteCodeGeneratorTests
     [TestCase(SiteType.School, "École", "CH-ECO-NEW")]
     [TestCase(SiteType.School, "", "CH-ECO-NEW")]
     [TestCase(SiteType.School, "###", "CH-ECO-NEW")]
-    public void Suggests_a_code_from_the_type_and_the_name(SiteType type, string name, string expected)
+    public void Suggests_a_code_from_the_type_and_the_name(string type, string name, string expected)
         => Assert.That(SiteCodeGenerator.Build(type, name), Is.EqualTo(expected));
 
     [Test]
@@ -22,7 +22,7 @@ public class SiteCodeGeneratorTests
     {
         foreach (var name in new[] { "École UV18", "A", "x", "Très long nom de chantier avec beaucoup de mots Alpha Beta Gamma 12 34", "حي الورود 40" })
         {
-            foreach (var type in Enum.GetValues<SiteType>())
+            foreach (var type in SiteType.Defaults.Select(item => item.Code))
             {
                 var code = SiteCodeGenerator.Build(type, name);
                 Assert.That(Site.IsValidCode(code), Is.True, $"{type} / {name} -> {code}");

@@ -18,7 +18,7 @@ export const UserMenu = () => {
     <Menu position="bottom-end" withinPortal>
       <Menu.Target>
         <Button
-          variant="subtle"
+          variant="chrome"
           leftSection={<IconUser size={18} aria-hidden />}
           rightSection={<IconChevronDown size={16} aria-hidden />}
           aria-label={t("auth:userMenu.label")}

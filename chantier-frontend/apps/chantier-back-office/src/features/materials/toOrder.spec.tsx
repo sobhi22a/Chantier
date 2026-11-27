@@ -6,6 +6,7 @@ import { todayDateOnly } from "@chantier-frontend/i18n";
 import {
   PERMISSIONS_BY_ROLE,
   REQUEST_DEM009_ID,
+  SITE_OL40_ID,
   SITE_UV18_ID,
   SUPPLIER_SIGMA_ID,
   apiUrl,
@@ -14,6 +15,7 @@ import {
   makeOrder,
   makeRequest,
   makeRequestDetail,
+  makeSite,
   problem,
   server,
   setupMockServer,
@@ -90,7 +92,8 @@ describe("À commander : file des Achats (CA-MAT-005.1)", () => {
     mockMaterialsReads({ requests: [validated()] });
     renderApp(`/materials/to-order?siteId=${SITE_UV18_ID}`, "ar");
 
-    expect(await screen.findByRole("heading", { level: 1, name: "طلبات للطلبية" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "طلبات المواد" })).toBeTruthy();
+    expect((screen.getByRole("radio", { name: /^للطلبية/ }) as HTMLInputElement).checked).toBe(true);
     expect(document.documentElement.dir).toBe("rtl");
     expect(await screen.findByRole("button", { name: /تقديم طلبية للطلب.*DEM-009/ })).toBeTruthy();
     const totals = await screen.findByRole("region", { name: "المجاميع المطلوب طلبها" });
@@ -213,7 +216,7 @@ describe("Commander une demande (CA-MAT-005.2 à 005.5)", () => {
     await user.click(await screen.findByRole("button", { name: "Commander DEM-009" }));
     const dialog = await screen.findByRole("dialog", { name: "Commander DEM-009" });
     expect(within(dialog).queryByRole("textbox", { name: /^Prix unitaire HT/ })).toBeNull();
-    expect(within(dialog).queryByRole("textbox", { name: /bon de commande/ })).toBeNull();
+    expect(within(dialog).queryByRole("textbox", { name: /^Référence externe/ })).toBeNull();
     await waitFor(() => expect((within(dialog).getAllByRole("textbox", { name: /^Fournisseur/ })[0] as HTMLInputElement).value).not.toBe(""));
     await user.click(within(dialog).getByRole("button", { name: "Commander" }));
 
@@ -366,18 +369,19 @@ describe("Accès à « À commander » (CA-MAT-005.9, CA-MAT-009.1)", () => {
     ["ChefChantier", false],
     ["ChefEquipe", false],
     ["Direction", false],
-  ])("%s : menu et page « À commander » accessibles = %s", async (role, allowed) => {
+  ])("%s : l'ancienne adresse ouvre l'onglet « À commander » ; commande possible = %s", async (role, allowed) => {
     mockSession(role);
-    mockMaterialsReads({ requests: [validated()] });
-    renderApp("/materials/to-order");
+    const { followUpCalls } = mockMaterialsReads({ requests: [validated()], sites: [makeSite()] });
+    const { router } = renderApp("/materials/to-order");
 
-    if (allowed) {
-      expect(await screen.findByRole("heading", { level: 1, name: "Demandes à commander" })).toBeTruthy();
-      expect(screen.getAllByRole("link", { name: "À commander" }).length).toBeGreaterThan(0);
-    } else {
-      expect(await screen.findByText("Accès non autorisé")).toBeTruthy();
-      expect(screen.queryByRole("link", { name: "À commander" })).toBeNull();
-    }
+    await screen.findByRole("table");
+    expect(router.state.location.search).toBe("?view=toOrder");
+    expect((screen.getByRole("radio", { name: /^À commander/ }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByRole("button", { name: "Commander DEM-009" }) !== null).toBe(allowed);
+    expect(screen.queryByRole("checkbox", { name: "Sélectionner DEM-009" }) !== null).toBe(allowed);
+    // Les totaux à commander ne sont lus que pour qui commande.
+    if (allowed) await waitFor(() => expect(followUpCalls).toEqual([SITE_UV18_ID]));
+    else expect(followUpCalls).toEqual([]);
   });
 
   it("garde la livraison reçue sans commande visible dans la fiche (livraison avant commande, CA-MAT-010.7)", async () => {
@@ -391,5 +395,197 @@ describe("Accès à « À commander » (CA-MAT-005.9, CA-MAT-009.1)", () => {
     expect(await within(drawer).findByText("Livraison reçue sans commande enregistrée.")).toBeTruthy();
     // Livraison avant commande : « Commander » reste proposé aux Achats (la commande recalcule le statut).
     expect(within(drawer).getByRole("button", { name: "Commander" })).toBeTruthy();
+  });
+});
+
+describe("Commander plusieurs demandes chez un même fournisseur : un seul bon de commande", () => {
+  const second = (overrides = {}) =>
+    makeRequest({ id: "00000000-0000-7000-8000-000000000d10", number: "DEM-010", status: "Validated", ...overrides });
+
+  const purchaseOrder = (number: string, overrides = {}) => ({
+    id: "00000000-0000-7000-8000-000000000e01",
+    number,
+    supplierId: SUPPLIER_SIGMA_ID,
+    supplierName: "Cimenterie Sigma (fictive)",
+    orderDate: "2026-11-27",
+    lines: [],
+    ...overrides,
+  });
+
+  type Sent = { siteId: string; body: { clientId: string; supplierId: string; lines: { requestId: string; unitPrice?: number | null }[] } };
+
+  const openGroup = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(await screen.findByRole("checkbox", { name: /DEM-009/ }));
+    await user.click(screen.getByRole("checkbox", { name: /DEM-010/ }));
+    await user.click(screen.getByRole("button", { name: "Commander chez un fournisseur" }));
+    return screen.findByRole("dialog", { name: "Commande groupée" });
+  };
+
+  const chooseSigma = async (user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) => {
+    await user.click(within(dialog).getByRole("textbox", { name: /Fournisseur/ }));
+    await user.click(await screen.findByRole("option", { name: /Sigma/ }));
+  };
+
+  it("envoie un seul bon avec les deux demandes et leur prix, puis annonce son numéro", async () => {
+    mockSession("Achats");
+    mockMaterialsReads({ requests: [validated(), second()] });
+    const sent: Sent[] = [];
+    server.use(
+      http.post(apiUrl("/sites/:siteId/purchase-orders"), async ({ request, params }) => {
+        sent.push({ siteId: String(params["siteId"]), body: (await request.json()) as Sent["body"] });
+        return HttpResponse.json(purchaseOrder("BC-003"), { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/materials/to-order");
+
+    const dialog = await openGroup(user);
+    expect(within(dialog).getByText(/Un seul bon de commande/)).toBeTruthy();
+    await chooseSigma(user, dialog);
+    await user.type(within(dialog).getByRole("textbox", { name: /Prix unitaire HT — DEM-009/ }), "780");
+    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+
+    expect(await screen.findByText("Bon de commande BC-003 enregistré : DEM-009, DEM-010.")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Commande groupée" })).toBeNull());
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.siteId).toBe(SITE_UV18_ID);
+    expect(sent[0]?.body.supplierId).toBe(SUPPLIER_SIGMA_ID);
+    expect(sent[0]?.body.lines).toEqual([
+      { requestId: REQUEST_DEM009_ID, unitPrice: 780 },
+      { requestId: second().id, unitPrice: null },
+    ]);
+    // Les demandes commandées quittent la sélection.
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Commander chez un fournisseur" })).toBeNull());
+  });
+
+  it("bon refusé : rien n'est commandé, le motif est sur la ligne, on la retire et on recommence", async () => {
+    mockSession("Achats");
+    mockMaterialsReads({ requests: [validated(), second()] });
+    const sent: Sent["body"][] = [];
+    server.use(
+      http.post(apiUrl("/sites/:siteId/purchase-orders"), async ({ request }) => {
+        const body = (await request.json()) as Sent["body"];
+        sent.push(body);
+        return body.lines.length === 2
+          ? problem(422, "COMMANDE_EXISTANTE", { errors: { [second().id]: ["COMMANDE_EXISTANTE"] } })
+          : HttpResponse.json(purchaseOrder("BC-004"), { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/materials/to-order");
+
+    const dialog = await openGroup(user);
+    await chooseSigma(user, dialog);
+    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+
+    expect(await within(dialog).findByText("Cette demande est déjà commandée.")).toBeTruthy();
+    expect(within(dialog).getByText(/Un bon refusé n'est pas créé du tout/)).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Retirer les demandes refusées" }));
+    await user.click(within(dialog).getByRole("button", { name: "Commander (1)" }));
+
+    expect(await screen.findByText("Bon de commande BC-004 enregistré : DEM-009.")).toBeTruthy();
+    expect(sent[1]?.lines.map((line) => line.requestId)).toEqual([REQUEST_DEM009_ID]);
+    // D'autres demandes : un autre bon, donc un autre identifiant.
+    expect(sent[1]?.clientId).not.toBe(sent[0]?.clientId);
+  });
+
+  it("après une coupure, le renvoi des mêmes demandes garde le même identifiant (un seul bon)", async () => {
+    mockSession("Achats");
+    mockMaterialsReads({ requests: [validated(), second()] });
+    const clientIds: string[] = [];
+    server.use(
+      http.post(apiUrl("/sites/:siteId/purchase-orders"), async ({ request }) => {
+        clientIds.push(((await request.json()) as Sent["body"]).clientId);
+        return clientIds.length === 1 ? HttpResponse.error() : HttpResponse.json(purchaseOrder("BC-005"), { status: 200 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/materials/to-order");
+
+    const dialog = await openGroup(user);
+    await chooseSigma(user, dialog);
+    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+    expect(await within(dialog).findByRole("alert")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+
+    expect(await screen.findByText(/Bon de commande BC-005 enregistré/)).toBeTruthy();
+    expect(clientIds[1]).toBe(clientIds[0]);
+  });
+
+  it("deux chantiers : un bon par chantier, annoncé avant l'envoi", async () => {
+    mockSession("Achats");
+    mockMaterialsReads({ requests: [validated(), second({ siteId: SITE_OL40_ID, siteCode: "CH-LOG-OL40" })] });
+    const sites: string[] = [];
+    server.use(
+      http.post(apiUrl("/sites/:siteId/purchase-orders"), ({ params }) => {
+        sites.push(String(params["siteId"]));
+        return HttpResponse.json(purchaseOrder("BC-001"), { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/materials/to-order");
+
+    const dialog = await openGroup(user);
+    expect(within(dialog).getByText("Un bon de commande par chantier : 2 bons seront créés.")).toBeTruthy();
+    await chooseSigma(user, dialog);
+    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+
+    await waitFor(() => expect(sites).toEqual([SITE_UV18_ID, SITE_OL40_ID]));
+  });
+
+  it("propose le dernier fournisseur utilisé pour ces produits", async () => {
+    mockSession("Achats");
+    const productId = validated().product.productId as string;
+    mockMaterialsReads({ requests: [validated(), second()], lastSuppliers: [{ productId, supplierId: SUPPLIER_SIGMA_ID }] });
+    const sent: Sent["body"][] = [];
+    server.use(
+      http.post(apiUrl("/sites/:siteId/purchase-orders"), async ({ request }) => {
+        sent.push((await request.json()) as Sent["body"]);
+        return HttpResponse.json(purchaseOrder("BC-006"), { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/materials/to-order");
+
+    const dialog = await openGroup(user);
+    expect(await within(dialog).findByText("Dernier fournisseur utilisé pour ces produits.")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+
+    await waitFor(() => expect(sent[0]?.supplierId).toBe(SUPPLIER_SIGMA_ID));
+  });
+});
+
+describe("Numéro de bon de commande (BC)", () => {
+  it("est visible du chef de chantier dans la liste et la fiche, sans prix", async () => {
+    mockSession("ChefChantier");
+    const order = makeOrder({ number: "BC-003", commercial: undefined });
+    mockMaterialsReads({ requests: [makeRequest({ status: "Ordered", order })], detail: orderedDetail({ order }) });
+    renderApp(`/materials/requests/${SITE_UV18_ID}/${REQUEST_DEM009_ID}?view=expected`);
+
+    const drawer = await screen.findByRole("dialog", { name: "Demande DEM-009" });
+    const summary = await within(drawer).findByRole("group", { name: "Commande" });
+    expect(within(summary).getByText("Bon de commande")).toBeTruthy();
+    expect(within(summary).getByText("BC-003")).toBeTruthy();
+    expect(drawer.textContent).not.toMatch(/DZD|Référence externe/);
+    await waitFor(() => expect(screen.getAllByText("BC-003").length).toBeGreaterThan(1));
+  });
+
+  it("est annoncé à la commande d'une seule demande", async () => {
+    mockSession("Achats");
+    mockMaterialsReads({ requests: [validated()] });
+    server.use(
+      http.post(apiUrl("/sites/:siteId/requests/:requestId/order"), () =>
+        HttpResponse.json(orderedDetail({ order: makeOrder({ number: "BC-007" }) }), { status: 201 }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderApp("/materials/to-order");
+
+    await user.click(await screen.findByRole("button", { name: "Commander DEM-009" }));
+    const dialog = await screen.findByRole("dialog", { name: "Commander DEM-009" });
+    await waitFor(() => expect((within(dialog).getAllByRole("textbox", { name: /^Fournisseur/ })[0] as HTMLInputElement).value).not.toBe(""));
+    await user.click(within(dialog).getByRole("button", { name: "Commander" }));
+
+    expect(await screen.findByText("Bon de commande BC-007 créé.")).toBeTruthy();
   });
 });

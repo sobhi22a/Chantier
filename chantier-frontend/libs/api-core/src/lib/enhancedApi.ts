@@ -53,6 +53,14 @@ const deliveryTags =
       followUpTag(arg.siteId),
     ];
   };
+/** Un bon de commande touche chacune de ses demandes, comme autant de commandes. */
+const purchaseOrderTags = (arg: { siteId: string; createPurchaseOrderRequest: { lines: { requestId: string }[] } }) => [
+  ...arg.createPurchaseOrderRequest.lines.map((line) => ({ type: TAGS.REQUESTS, id: line.requestId })),
+  { type: TAGS.REQUESTS, ...LIST },
+  { type: TAGS.DELIVERIES, ...LIST },
+  followUpTag(arg.siteId),
+];
+
 const ME = [{ type: TAGS.ME, id: "CURRENT" }] as const;
 
 /**
@@ -84,11 +92,11 @@ export const enhancedApi = chantierApi.enhanceEndpoints({
     zonesList: { providesTags: (result, _error, arg) => [...queryCacheTagsProvider(TAGS.ZONES, result?.items), { type: TAGS.ZONES, id: `SITE-${arg.siteId}` }] },
     zonesGet: { providesTags: (result) => (result ? queryCacheTagsProvider(TAGS.ZONES, result) : []) },
     zonesCreate: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.ZONES, id: `SITE-${arg.siteId}` }]) },
-    zonesUpdate: { invalidatesTags: onSuccess((arg: { siteId: string; zoneId: string }) => [{ type: TAGS.ZONES, id: arg.zoneId }, { type: TAGS.ZONES, id: `SITE-${arg.siteId}` }]) },
-    zonesArchive: { invalidatesTags: onSuccess((arg: { siteId: string; zoneId: string }) => [{ type: TAGS.ZONES, id: arg.zoneId }, { type: TAGS.ZONES, id: `SITE-${arg.siteId}` }]) },
-    zonesRestore: { invalidatesTags: onSuccess((arg: { siteId: string; zoneId: string }) => [{ type: TAGS.ZONES, id: arg.zoneId }, { type: TAGS.ZONES, id: `SITE-${arg.siteId}` }]) },
+    zonesUpdate: { invalidatesTags: onSuccess((arg: { siteId: string; zoneId: string }) => [{ type: TAGS.ZONES, id: arg.zoneId }, { type: TAGS.ZONES, id: `SITE-${arg.siteId}` }, { type: TAGS.WORK_TASKS, id: arg.siteId }]) },
+    zonesArchive: { invalidatesTags: onSuccess((arg: { siteId: string; zoneId: string }) => [{ type: TAGS.ZONES, id: arg.zoneId }, { type: TAGS.ZONES, id: `SITE-${arg.siteId}` }, { type: TAGS.WORK_TASKS, id: arg.siteId }]) },
+    zonesRestore: { invalidatesTags: onSuccess((arg: { siteId: string; zoneId: string }) => [{ type: TAGS.ZONES, id: arg.zoneId }, { type: TAGS.ZONES, id: `SITE-${arg.siteId}` }, { type: TAGS.WORK_TASKS, id: arg.siteId }]) },
 
-    // Affectations (lecture seule dans le socle ; l'écran d'affectation est dans le lot Administration)
+    // Comptes affectés à un chantier.
     siteMembersList: { providesTags: (_result, _error, arg) => [{ type: TAGS.MEMBERS, id: arg.siteId }] },
     siteMembersAssign: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.MEMBERS, id: arg.siteId }]) },
     siteMembersRemove: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.MEMBERS, id: arg.siteId }]) },
@@ -131,6 +139,9 @@ export const enhancedApi = chantierApi.enhanceEndpoints({
     ordersCreate: { invalidatesTags: onSuccess(orderTags) },
     ordersUpdate: { invalidatesTags: onSuccess(orderTags) },
     ordersCancel: { invalidatesTags: onSuccess(orderTags) },
+    // Bon refusé en entier : les listes se relisent quand même, l'état réel a changé (« déjà commandée »).
+    purchaseOrdersCreate: { invalidatesTags: (_result, _error, arg) => purchaseOrderTags(arg) },
+    orderSuggestionsLastSuppliers: { providesTags: [{ type: TAGS.REQUESTS, ...LIST }] },
 
     // Livraisons : une saisie, une correction, une annulation ou un rattachement recalculent la demande liée.
     deliveriesList: { providesTags: (result) => queryCacheTagsProvider(TAGS.DELIVERIES, result?.items) },
@@ -157,6 +168,77 @@ export const enhancedApi = chantierApi.enhanceEndpoints({
       invalidatesTags: (result, error) =>
         error || !result ? [] : [{ type: TAGS.DELIVERIES, id: result.deliveryId }, { type: TAGS.DELIVERIES, ...LIST }],
     },
+
+    // Comptes et rôles (Admin).
+    usersList: { providesTags: (result) => queryCacheTagsProvider(TAGS.USERS, result?.items) },
+    usersCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.USERS, ...LIST }, { type: TAGS.ROLES, ...LIST }]) },
+    usersUpdate: { invalidatesTags: onSuccess((arg: { userId: string }) => [{ type: TAGS.USERS, id: arg.userId }, { type: TAGS.USERS, ...LIST }, { type: TAGS.ROLES, ...LIST }]) },
+    usersActivate: { invalidatesTags: onSuccess((arg: { userId: string }) => [{ type: TAGS.USERS, id: arg.userId }, { type: TAGS.USERS, ...LIST }, { type: TAGS.ROLES, ...LIST }]) },
+    usersDeactivate: { invalidatesTags: onSuccess((arg: { userId: string }) => [{ type: TAGS.USERS, id: arg.userId }, { type: TAGS.USERS, ...LIST }, { type: TAGS.ROLES, ...LIST }]) },
+    usersResetPassword: { invalidatesTags: onSuccess((arg: { userId: string }) => [{ type: TAGS.USERS, id: arg.userId }, { type: TAGS.USERS, ...LIST }]) },
+    rolesList: { providesTags: (result) => queryCacheTagsProvider(TAGS.ROLES, result?.items) },
+    rolesCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.ROLES, ...LIST }]) },
+    rolesUpdate: { invalidatesTags: onSuccess((arg: { roleId: string }) => [{ type: TAGS.ROLES, id: arg.roleId }, { type: TAGS.ROLES, ...LIST }]) },
+    rolesPermissions: { providesTags: [{ type: TAGS.ROLES, id: "CATALOG" }] },
+
+    // Métiers, ouvriers et leur affectation aux chantiers.
+    tradesList: { providesTags: (result) => queryCacheTagsProvider(TAGS.TRADES, result?.items) },
+    tradesCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.TRADES, ...LIST }]) },
+    tradesUpdate: { invalidatesTags: onSuccess((arg: { tradeId: string }) => [{ type: TAGS.TRADES, id: arg.tradeId }, { type: TAGS.TRADES, ...LIST }, { type: TAGS.TIERS, ...LIST }, { type: TAGS.SITE_TIERS, id: "ALL" }]) },
+    tradesActivate: { invalidatesTags: onSuccess((arg: { tradeId: string }) => [{ type: TAGS.TRADES, id: arg.tradeId }, { type: TAGS.TRADES, ...LIST }, { type: TAGS.TIERS, ...LIST }, { type: TAGS.SITE_TIERS, id: "ALL" }]) },
+    tradesDeactivate: { invalidatesTags: onSuccess((arg: { tradeId: string }) => [{ type: TAGS.TRADES, id: arg.tradeId }, { type: TAGS.TRADES, ...LIST }, { type: TAGS.TIERS, ...LIST }, { type: TAGS.SITE_TIERS, id: "ALL" }]) },
+    roomTypesList: { providesTags: [{ type: TAGS.ROOM_TYPES, id: "ALL" }] },
+    roomTypesCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.ROOM_TYPES, id: "ALL" }]) },
+    roomTypesUpdate: { invalidatesTags: onSuccess(() => [{ type: TAGS.ROOM_TYPES, id: "ALL" }]) },
+    roomTypesActivate: { invalidatesTags: onSuccess(() => [{ type: TAGS.ROOM_TYPES, id: "ALL" }]) },
+    roomTypesDeactivate: { invalidatesTags: onSuccess(() => [{ type: TAGS.ROOM_TYPES, id: "ALL" }]) },
+    roomTypesDelete: { invalidatesTags: onSuccess(() => [{ type: TAGS.ROOM_TYPES, id: "ALL" }]) },
+    siteTypesList: { providesTags: [{ type: TAGS.SITE_TYPES, id: "ALL" }] },
+    siteTypesCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.SITE_TYPES, id: "ALL" }]) },
+    siteTypesUpdate: { invalidatesTags: onSuccess(() => [{ type: TAGS.SITE_TYPES, id: "ALL" }]) },
+    siteTypesActivate: { invalidatesTags: onSuccess(() => [{ type: TAGS.SITE_TYPES, id: "ALL" }]) },
+    siteTypesDeactivate: { invalidatesTags: onSuccess(() => [{ type: TAGS.SITE_TYPES, id: "ALL" }]) },
+    siteTypesDelete: { invalidatesTags: onSuccess(() => [{ type: TAGS.SITE_TYPES, id: "ALL" }]) },
+    tiersList: { providesTags: (result) => queryCacheTagsProvider(TAGS.TIERS, result?.items) },
+    tiersCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.TIERS, ...LIST }]) },
+    tiersUpdate: { invalidatesTags: onSuccess((arg: { tierId: string }) => [{ type: TAGS.TIERS, id: arg.tierId }, { type: TAGS.TIERS, ...LIST }, { type: TAGS.SITE_TIERS, id: "ALL" }]) },
+    tiersActivate: { invalidatesTags: onSuccess((arg: { tierId: string }) => [{ type: TAGS.TIERS, id: arg.tierId }, { type: TAGS.TIERS, ...LIST }, { type: TAGS.SITE_TIERS, id: "ALL" }]) },
+    tiersDeactivate: { invalidatesTags: onSuccess((arg: { tierId: string }) => [{ type: TAGS.TIERS, id: arg.tierId }, { type: TAGS.TIERS, ...LIST }, { type: TAGS.SITE_TIERS, id: "ALL" }]) },
+    siteTiersList: { providesTags: (_result, _error, arg) => [{ type: TAGS.SITE_TIERS, id: arg.siteId }, { type: TAGS.SITE_TIERS, id: "ALL" }] },
+    siteTiersAssign: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.SITE_TIERS, id: arg.siteId }]) },
+    siteTiersRemove: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.SITE_TIERS, id: arg.siteId }]) },
+
+    // Tâches d’un chantier : la liste, les ouvriers par zone et le récapitulatif se relisent après toute action.
+    workTasksList: { providesTags: (_result, _error, arg) => [{ type: TAGS.WORK_TASKS, id: arg.siteId }, { type: TAGS.WORK_TASKS, id: "ALL" }] },
+    workTasksZoneWorkers: { providesTags: (_result, _error, arg) => [{ type: TAGS.WORK_TASKS, id: arg.siteId }, { type: TAGS.WORK_TASKS, id: "ALL" }] },
+    workTasksReport: { providesTags: (_result, _error, arg) => [{ type: TAGS.WORK_TASKS, id: arg.siteId }, { type: TAGS.WORK_TASKS, id: "ALL" }] },
+    // Confier un travail peut affecter la personne au chantier (la liste des ouvriers se relit) ; la paie suit les tâches.
+    workTasksCreate: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.WORK_TASKS, id: arg.siteId }, { type: TAGS.SITE_TIERS, id: arg.siteId }, { type: TAGS.PAYROLL, id: "ALL" }]) },
+    workTasksUpdate: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.WORK_TASKS, id: arg.siteId }, { type: TAGS.SITE_TIERS, id: arg.siteId }, { type: TAGS.PAYROLL, id: "ALL" }]) },
+    workTasksStart: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.WORK_TASKS, id: arg.siteId }, { type: TAGS.PAYROLL, id: "ALL" }]) },
+    workTasksProgress: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.WORK_TASKS, id: arg.siteId }, { type: TAGS.PAYROLL, id: "ALL" }]) },
+    workTasksComplete: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.WORK_TASKS, id: arg.siteId }, { type: TAGS.PAYROLL, id: "ALL" }]) },
+    workTasksAccept: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.WORK_TASKS, id: arg.siteId }, { type: TAGS.PAYROLL, id: "ALL" }]) },
+    workTasksCancel: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.WORK_TASKS, id: arg.siteId }, { type: TAGS.PAYROLL, id: "ALL" }]) },
+
+    // Paie : toute écriture relit le mois ; une fiche verrouille ses tâches.
+    payrollMonth: { providesTags: [{ type: TAGS.PAYROLL, id: "ALL" }] },
+    // Prix par défaut des unités : la paie les reprend, tout changement la fait relire.
+    unitRatesList: { providesTags: [{ type: TAGS.PAYROLL, id: "ALL" }] },
+    unitRatesCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }]) },
+    unitRatesUpdate: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }]) },
+    unitRatesDelete: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }]) },
+    payrollGetSettings: { providesTags: [{ type: TAGS.PAYROLL, id: "ALL" }] },
+    payrollTasks: { providesTags: [{ type: TAGS.PAYROLL, id: "ALL" }] },
+    payrollHistory: { providesTags: [{ type: TAGS.PAYROLL, id: "ALL" }] },
+    payrollGet: { providesTags: [{ type: TAGS.PAYROLL, id: "ALL" }] },
+    payrollSetSettings: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }, { type: TAGS.WORK_TASKS, id: "ALL" }]) },
+    payrollCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }, { type: TAGS.WORK_TASKS, id: "ALL" }]) },
+    payrollUpdate: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }, { type: TAGS.WORK_TASKS, id: "ALL" }]) },
+    payrollPay: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }, { type: TAGS.WORK_TASKS, id: "ALL" }]) },
+    payrollDelete: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }, { type: TAGS.WORK_TASKS, id: "ALL" }]) },
+    payrollGenerate: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }, { type: TAGS.WORK_TASKS, id: "ALL" }]) },
+    payrollBonus: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }, { type: TAGS.WORK_TASKS, id: "ALL" }]) },
 
     followUpGet: { providesTags: (_result, _error, arg) => [followUpTag(arg.siteId)] },
   },

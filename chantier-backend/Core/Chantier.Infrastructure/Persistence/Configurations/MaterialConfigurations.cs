@@ -133,6 +133,8 @@ public sealed class MaterialOrderConfiguration : BasicEntityConfiguration<Materi
         builder.HasOne<Site>().WithMany().HasForeignKey(order => order.SiteId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<MaterialRequest>().WithMany().HasForeignKey(order => order.RequestId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Supplier>().WithMany().HasForeignKey(order => order.SupplierId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<PurchaseOrder>().WithMany().HasForeignKey(order => order.PurchaseOrderId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(order => order.PurchaseOrderId);
 
         // Une seule commande active par demande (COMMANDE_EXISTANTE) : une commande annulee libere la demande.
         builder.HasIndex(order => order.RequestId).IsUnique().HasFilter("[DeletedAt] IS NULL AND [CancelledAt] IS NULL");
@@ -140,6 +142,30 @@ public sealed class MaterialOrderConfiguration : BasicEntityConfiguration<Materi
         // Idempotence de la creation (meme clientId renvoye : meme commande).
         builder.HasIndex(order => new { order.SiteId, order.ClientId }).IsUnique().HasFilter("[ClientId] IS NOT NULL");
         builder.HasIndex(order => new { order.SiteId, order.RowVersion });
+    }
+}
+
+public sealed class PurchaseOrderConfiguration : BasicEntityConfiguration<PurchaseOrder>
+{
+    public override void Configure(EntityTypeBuilder<PurchaseOrder> builder)
+    {
+        base.Configure(builder);
+
+        builder.ToTable("PurchaseOrders");
+
+        builder.Property(order => order.SiteId).IsRequired();
+        builder.Property(order => order.Number).HasMaxLength(PurchaseOrder.NumberMaxLength).IsRequired();
+
+        builder.HasOne<Site>().WithMany().HasForeignKey(order => order.SiteId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Supplier>().WithMany().HasForeignKey(order => order.SupplierId).OnDelete(DeleteBehavior.Restrict);
+
+        // Un numero par chantier, jamais reutilise : unique SANS filtre, lignes supprimees comprises. La base refuse un doublon meme hors de l'application.
+        builder.HasIndex(order => new { order.SiteId, order.Number }).IsUnique();
+
+        // Idempotence de la commande groupee (meme clientId renvoye : meme bon).
+        builder.HasIndex(order => new { order.SiteId, order.ClientId }).IsUnique().HasFilter("[ClientId] IS NOT NULL");
+        builder.HasIndex(order => new { order.SiteId, order.RowVersion });
+        builder.HasIndex(order => order.RowVersion);
     }
 }
 
@@ -169,6 +195,7 @@ public sealed class DeliveryConfiguration : BasicEntityConfiguration<Delivery>
         builder.Property(delivery => delivery.ReserveNote).HasMaxLength(200);
         builder.Property(delivery => delivery.CancelReasonCode).HasMaxLength(50);
         builder.Property(delivery => delivery.CancelReasonNote).HasMaxLength(200);
+        builder.Property(delivery => delivery.UnitPrice).HasPrecision(18, 2);
         builder.Property(delivery => delivery.Amount).HasPrecision(18, 2);
 
         builder.HasOne<Site>().WithMany().HasForeignKey(delivery => delivery.SiteId).OnDelete(DeleteBehavior.Restrict);

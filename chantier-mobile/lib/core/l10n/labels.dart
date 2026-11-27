@@ -173,6 +173,7 @@ String requestFieldLabel(AppLocalizations l10n, String field) =>
       'conformity' => l10n.fieldConformity,
       'reserveReasonCode' => l10n.fieldReserveReason,
       'reserveNote' => l10n.fieldReserveNote,
+      'orderNumber' => l10n.fieldOrderNumber,
       _ => field,
     };
 

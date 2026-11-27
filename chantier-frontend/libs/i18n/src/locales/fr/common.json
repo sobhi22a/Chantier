@@ -43,19 +43,27 @@
     "total_other": "{{count}} éléments"
   },
   "nav": {
+    "team": "Équipes",
+    "workers": "Ouvriers",
+    "trades": "Métiers",
+    "administration": "Administration",
+    "users": "Utilisateurs",
+    "roles": "Rôles et droits",
     "sites": "Chantiers",
     "mySites": "Mes chantiers",
     "menu": "Menu principal",
     "skipToContent": "Aller au contenu",
     "supply": "Approvisionnement",
     "requests": "Demandes de matériaux",
-    "toApprove": "À valider",
     "catalog": "Catalogue",
     "products": "Produits",
     "suppliers": "Fournisseurs",
-    "toOrder": "À commander",
-    "deliveries": "Livraisons",
-    "followUp": "Suivi"
+    "followUp": "Suivi",
+    "payroll": "Paie",
+    "roomTypes": "Types de local",
+    "siteTypes": "Types d'ouvrage",
+    "work": "Tâches et travail",
+    "unitRates": "Unités et prix"
   },
   "roles": {
     "Admin": "Administrateur",

@@ -131,6 +131,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorCommandeExistante => 'Cette demande est déjà commandée.';
 
   @override
+  String get errorBonDeCommandePartage =>
+      'Ce bon de commande regroupe d\'autres demandes : son fournisseur ne change pas.';
+
+  @override
   String get errorProduitDifferent =>
       'Le produit de la livraison n\'est pas celui de la demande.';
 
@@ -1621,6 +1625,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fieldReserveNote => 'Remarque de réserve';
+
+  @override
+  String get fieldOrderNumber => 'Bon de commande';
 
   @override
   String get pendingEntityDelivery => 'Livraison';

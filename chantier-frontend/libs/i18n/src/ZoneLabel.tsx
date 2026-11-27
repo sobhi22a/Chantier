@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Ltr } from "./Ltr";
+import { useRoomTypeName } from "./roomTypeNames";
 import { buildZoneLabelParts, ZONE_LABEL_SEPARATOR, type ZoneLabelInput } from "./zoneLabelParts";
 
 export interface ZoneLabelProps {
@@ -13,8 +14,9 @@ export interface ZoneLabelProps {
 /** `Bloc 01 · +3,40 m · Classe 02`, la cote restant lisible de gauche à droite en arabe. */
 export const ZoneLabel = ({ zone, hideBlock = false }: ZoneLabelProps) => {
   const { t } = useTranslation(["sites", "common"]);
+  const roomTypeName = useRoomTypeName();
   const parts = buildZoneLabelParts(zone, {
-    roomTypeName: (type) => t(`sites:roomTypes.${type}`),
+    roomTypeName,
     meter: t("common:units.meter"),
   });
 

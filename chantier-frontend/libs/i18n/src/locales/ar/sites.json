@@ -96,6 +96,9 @@
     "Other": "آخر"
   },
   "zones": {
+    "area": "المساحة",
+    "areaHelp": "بالمتر المربع، اختيارية.",
+    "areaInvalid": "المساحة أكبر من 0، برقمين بعد الفاصلة على الأكثر.",
     "title": "المناطق",
     "add": "إضافة منطقة",
     "block": "بلوك",
@@ -151,5 +154,77 @@
     "TechnicalRoom": "محل تقني",
     "Facade": "واجهة",
     "Other": "آخر"
+  },
+  "roomTypesAdmin": {
+    "title": "أنواع المحلات",
+    "create": "نوع جديد",
+    "empty": "لا يوجد أي نوع.",
+    "createTitle": "نوع محل جديد",
+    "editTitle": "تعديل نوع المحل",
+    "fields": {
+      "nameFr": "الاسم بالفرنسية",
+      "nameAr": "الاسم بالعربية"
+    },
+    "nameRequired": "أدخل الاسم.",
+    "columns": {
+      "nameFr": "الاسم",
+      "nameAr": "الاسم بالعربية",
+      "state": "الحالة",
+      "actions": "الإجراءات"
+    },
+    "edit": "تعديل {{name}}",
+    "activate": "إعادة تفعيل {{name}}",
+    "deactivate": "تعطيل {{name}}",
+    "delete": "حذف {{name}}",
+    "created": "تمت إضافة النوع.",
+    "updated": "تم تعديل النوع.",
+    "activated": "تمت إعادة تفعيل النوع.",
+    "deactivated": "تم تعطيل النوع.",
+    "deleted": "تم حذف النوع.",
+    "activateTitle": "إعادة تفعيل النوع",
+    "activateMessage": "سيقترح «{{name}}» من جديد.",
+    "deactivateTitle": "تعطيل النوع",
+    "deactivateMessage": "لن يقترح «{{name}}»، وتحتفظ به المناطق التي تستعمله.",
+    "deleteTitle": "حذف النوع",
+    "deleteMessage": "حذف «{{name}}»؟ ممكن فقط إذا لم تستعمله أي منطقة.",
+    "deleteConfirm": "حذف",
+    "generalError": "رفض التسجيل",
+    "conflictMessage": "سجل شخص آخر قبلك: أعد التحميل قبل التعديل."
+  },
+  "siteTypesAdmin": {
+    "title": "أنواع المنشآت",
+    "create": "نوع جديد",
+    "empty": "لا يوجد أي نوع.",
+    "createTitle": "نوع منشأة جديد",
+    "editTitle": "تعديل نوع المنشأة",
+    "fields": {
+      "nameFr": "الاسم بالفرنسية",
+      "nameAr": "الاسم بالعربية"
+    },
+    "nameRequired": "أدخل الاسم.",
+    "columns": {
+      "nameFr": "الاسم",
+      "nameAr": "الاسم بالعربية",
+      "state": "الحالة",
+      "actions": "الإجراءات"
+    },
+    "edit": "تعديل {{name}}",
+    "activate": "إعادة تفعيل {{name}}",
+    "deactivate": "تعطيل {{name}}",
+    "delete": "حذف {{name}}",
+    "created": "تمت إضافة النوع.",
+    "updated": "تم تعديل النوع.",
+    "activated": "أعيد تفعيل النوع.",
+    "deactivated": "تم تعطيل النوع.",
+    "deleted": "تم حذف النوع.",
+    "activateTitle": "إعادة تفعيل النوع",
+    "activateMessage": "سيقترح «{{name}}» من جديد.",
+    "deactivateTitle": "تعطيل النوع",
+    "deactivateMessage": "لن يقترح « {{name}} » بعد الآن، وتحتفظ به الورشات التي تستعمله.",
+    "deleteTitle": "حذف النوع",
+    "deleteMessage": "حذف « {{name}} »؟ ممكن فقط إذا لم تستعمله أي ورشة.",
+    "deleteConfirm": "حذف",
+    "generalError": "رفض التسجيل",
+    "conflictMessage": "سجل شخص آخر قبلك: أعد التحميل قبل التعديل."
   }
 }

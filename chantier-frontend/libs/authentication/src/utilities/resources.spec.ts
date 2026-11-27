@@ -13,11 +13,22 @@ describe("constantes d'authentification", () => {
     expect(Object.values(PERMISSIONS_RESOURCES).sort()).toEqual([
       "AllSites",
       "ContractAmount",
+      "Payroll",
       "Products",
       "Requests",
+      "Roles",
+      "RoomTypes",
       "SiteMembers",
+      "SiteTiers",
+      "SiteTypes",
       "Sites",
       "Suppliers",
+      "Tasks",
+      "TierPhone",
+      "Tiers",
+      "Trades",
+      "UserPhone",
+      "Users",
       "Zones",
     ]);
   });

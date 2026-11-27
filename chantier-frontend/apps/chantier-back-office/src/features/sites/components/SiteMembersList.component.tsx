@@ -1,28 +1,52 @@
-import { Group, List, Text } from "@mantine/core";
+import { Button, Text } from "@mantine/core";
 import { IconUser } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 import type { SiteMemberResponse } from "@chantier-frontend/api-core";
 
-/** Personnes affectées au chantier : nom et rôle, jamais de téléphone (H-17). Lecture seule (lot Administration). */
-export const SiteMembersList = ({ members }: { members: readonly SiteMemberResponse[] }) => {
-  const { t } = useTranslation(["sites", "common"]);
+import { useRoleLabel } from "../../../shared/hooks/useRoleLabel";
+
+export interface SiteMembersListProps {
+  members: readonly SiteMemberResponse[];
+  /** Absent : lecture seule. */
+  onRemove?: (member: SiteMemberResponse) => void;
+}
+
+/** Comptes affectés au chantier : nom et rôle, jamais de téléphone (H-17). */
+export const SiteMembersList = ({ members, onRemove }: SiteMembersListProps) => {
+  const { t } = useTranslation(["sites", "team"]);
+  const roleLabel = useRoleLabel();
 
   if (members.length === 0) return <Text c="dimmed">{t("sites:detail.noMembers")}</Text>;
 
   return (
-    <List listStyleType="none" spacing="xs">
+    <ul className="people-list">
       {members.map((member) => (
-        <List.Item key={member.userId}>
-          <Group gap="xs">
-            <IconUser size={18} aria-hidden />
-            <bdi>{member.fullName}</bdi>
-            <Text span c="dimmed">
-              · {t(`common:roles.${member.role as "Admin"}`, { defaultValue: member.role })}
+        <li key={member.userId} className="people-list__row">
+          <span className="site-icon">
+            <IconUser size={20} aria-hidden />
+          </span>
+          <div className="people-list__main">
+            <Text fw={700}>
+              <bdi>{member.fullName}</bdi>
             </Text>
-          </Group>
-        </List.Item>
+            <Text size="sm" c="dimmed">
+              {roleLabel(member.role)}
+            </Text>
+          </div>
+          {onRemove ? (
+            <Button
+              variant="subtle"
+              color="red"
+              size="compact-sm"
+              aria-label={t("team:site.remove", { name: member.fullName })}
+              onClick={() => onRemove(member)}
+            >
+              {t("team:site.removeAction")}
+            </Button>
+          ) : null}
+        </li>
       ))}
-    </List>
+    </ul>
   );
 };

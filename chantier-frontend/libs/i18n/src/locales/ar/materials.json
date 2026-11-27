@@ -16,9 +16,16 @@
   },
   "views": {
     "toFollow": "قيد المتابعة",
-    "received": "المنتهية",
+    "toApprove": "بانتظار المصادقة",
+    "toOrder": "للطلبية",
+    "expected": "قيد التسليم",
+    "toReceive": "للاستلام",
+    "late": "المتأخرة",
+    "done": "المنتهية",
+    "received": "المستلمة",
     "closed": "المرفوضة والملغاة",
-    "archived": "المؤرشفة"
+    "archived": "المؤرشفة",
+    "deliveries": "وصولات التسليم"
   },
   "reasons": {
     "AlreadyOrdered": "سبق طلبها",
@@ -61,7 +68,8 @@
     "Archived": "تمت أرشفة الطلب",
     "Restored": "تمت استعادة الطلب",
     "ProductLinked": "تم ربط مادة من الفهرس",
-    "PhotoAdded": "تمت إضافة صورة"
+    "PhotoAdded": "تمت إضافة صورة",
+    "DeliveryPriceEdited": "تم تعديل سعر التسليم"
   },
   "fields": {
     "productId": "المادة",
@@ -80,14 +88,17 @@
     "supplierId": "المورّد",
     "expectedDeliveryDate": "التسليم المنتظر في",
     "unitPrice": "سعر الوحدة دون رسوم",
-    "purchaseOrderNumber": "رقم سند الطلبية"
+    "purchaseOrderNumber": "المرجع الخارجي",
+    "orderNumber": "سند الطلبية"
   },
   "list": {
     "title": "طلبات المواد",
     "create": "طلب جديد",
     "viewsLabel": "العرض",
+    "doneViewsLabel": "الطلبات المنتهية",
+    "moreActions": "إجراءات أخرى {{number, ltr}}",
     "searchLabel": "بحث",
-    "searchPlaceholder": "DEM-014 أو مادة أو ملاحظة",
+    "searchPlaceholder": "DEM-014 أو BC-003 أو مادة أو ملاحظة",
     "siteFilter": "الورشة",
     "allSites": "كل ورشاتي",
     "priorityFilter": "الأولوية",
@@ -193,7 +204,8 @@
     "cancelOrder": "إلغاء الطلبية",
     "settle": "تسوية",
     "receive": "استلام",
-    "registerDelivery": "تسجيل تسليم"
+    "registerDelivery": "تسجيل تسليم",
+    "deliveryShort": "تسليم"
   },
   "form": {
     "createTitle": "طلب جديد",
@@ -291,7 +303,6 @@
     "batchMessage": "تتم أرشفة كل طلب وتتبعه على حدة. وتُعرض الطلبات التي تعذّرت أرشفتها مع سببها."
   },
   "toApprove": {
-    "title": "طلبات بانتظار المصادقة",
     "empty": "لا توجد طلبات بانتظار المصادقة.",
     "approveSelection": "المصادقة على المحدد",
     "selectionLimit": "50 طلبًا كحد أقصى في الدفعة.",
@@ -326,7 +337,7 @@
     "dateHelp": "اختر التاريخ من التقويم.",
     "unitPrice": "سعر الوحدة دون رسوم (اختياري)",
     "unitPriceHelp": "بالدينار (DZD) لكل {{unit}}. يحسب الخادم المبلغ.",
-    "purchaseOrderNumber": "رقم سند الطلبية (اختياري)",
+    "purchaseOrderNumber": "المرجع الخارجي (اختياري)",
     "note": "ملاحظة (اختياري)",
     "cannotErase": "القيمة المدخلة سابقًا تُستبدل ولا تُمحى.",
     "plannedAfterNeed_zero": "التسليم المنتظر بعد تاريخ الحاجة بـ {{count}} يوم.",
@@ -346,7 +357,7 @@
     "expectedBeforeOrder": "لا يمكن أن يسبق التسليم المنتظر تاريخ الطلبية.",
     "priceInvalid": "يجب أن يكون السعر أكبر من 0 مع خانتين عشريتين على الأكثر.",
     "noteTooLong": "الملاحظة طويلة جدًا.",
-    "purchaseOrderTooLong": "الرقم طويل جدًا (50 حرفًا على الأكثر).",
+    "purchaseOrderTooLong": "المرجع طويل جدًا (50 حرفًا على الأكثر).",
     "conflictTitle": "تم تعديل الطلبية في الأثناء",
     "conflictMessage": "قام {{name, isolate}} بتعديل هذه الطلبية أثناء إدخالك.",
     "conflictReload": "إعادة تحميل النسخة الحالية",
@@ -361,7 +372,8 @@
       "toFill": "يُستكمل لاحقًا",
       "amount": "المبلغ دون رسوم",
       "receivedValue": "قيمة المستلم",
-      "purchaseOrderNumber": "رقم سند الطلبية"
+      "purchaseOrderNumber": "المرجع الخارجي",
+      "number": "سند الطلبية"
     },
     "cancel": {
       "title": "إلغاء طلبية الطلب {{number, ltr}}؟",
@@ -370,7 +382,8 @@
       "keep": "الاحتفاظ بالطلبية",
       "done": "تم إلغاء طلبية الطلب {{number, ltr}}."
     },
-    "noteWarning": "هذه الملاحظة ظاهرة للميدان (رئيس الورشة، رئيس الفريق): لا تكتب فيها سعرًا ولا تخفيضًا ولا شروطًا تجارية."
+    "noteWarning": "هذه الملاحظة ظاهرة للميدان (رئيس الورشة، رئيس الفريق): لا تكتب فيها سعرًا ولا تخفيضًا ولا شروطًا تجارية.",
+    "numberCreated": "تم إنشاء سند الطلبية {{bon, ltr}}."
   },
   "settle": {
     "title": "تسوية الطلب {{number, ltr}}؟",
@@ -388,7 +401,6 @@
     "later": "لاحقًا"
   },
   "toOrder": {
-    "title": "طلبات للطلبية",
     "empty": "لا توجد طلبات للطلبية.",
     "totalsTitle": "المجاميع المطلوب طلبها",
     "totalsNeedSite": "اختر الورشة لعرض المجاميع حسب المادة.",
@@ -405,7 +417,22 @@
     "requestCount_few": "{{count}} طلبات",
     "requestCount_many": "{{count}} طلبًا",
     "requestCount_other": "{{count}} طلب",
-    "orderRow": "تقديم طلبية للطلب {{number, ltr}}"
+    "orderRow": "تقديم طلبية للطلب {{number, ltr}}",
+    "group": {
+      "open": "الطلب من مورد واحد",
+      "clear": "إلغاء التحديد",
+      "limit": "50 طلبا على الأكثر في طلبية جماعية.",
+      "title": "طلبية جماعية",
+      "intro": "سند طلبية واحد للطلبات المختارة: يُمنح رقمه (BC) عند التسجيل.",
+      "price": "سعر الوحدة دون رسوم — {{number}} (دج لكل {{unit}})",
+      "late": "التسليم المتوقع بعد تاريخ الحاجة: {{numbers}}.",
+      "confirm": "تقديم الطلبية ({{total}})",
+      "introSites": "سند طلبية لكل ورشة: عدد السندات {{total}}.",
+      "lastSupplier": "آخر مورّد استُعمل لهذه المواد.",
+      "done": "تم تسجيل سند الطلبية {{bon, ltr}}: {{numbers}}.",
+      "refused": "السند المرفوض لا يُنشأ إطلاقًا. أزل الطلبات المشار إليها ثم أعد المحاولة.",
+      "removeRefused": "إزالة الطلبات المرفوضة"
+    }
   },
   "recompute": {
     "OrderPlaced": "إعادة حساب بعد تسجيل الطلبية",
@@ -488,7 +515,8 @@
         "conformity": "المطابقة",
         "reserve": "سبب التحفظ",
         "amount": "قيمة التسليم",
-        "cancelReason": "سبب الإلغاء"
+        "cancelReason": "سبب الإلغاء",
+        "unitPrice": "سعر الوحدة دون رسوم"
       },
       "noNote": "غير مدخل",
       "createdBy": "سجّله {{name, isolate}} بتاريخ {{date, ltr}}",
@@ -569,7 +597,12 @@
       "reasonNoteTooLong": "الملاحظة طويلة جدًا.",
       "conflictTitle": "تم تعديل التسليم في الأثناء",
       "conflictMessage": "قام {{name, isolate}} بتعديل هذا التسليم أثناء إدخالك.",
-      "conflictReload": "إعادة تحميل النسخة الحالية"
+      "conflictReload": "إعادة تحميل النسخة الحالية",
+      "unitPrice": "سعر الوحدة دون رسوم (اختياري)",
+      "unitPriceHelp": "بالدينار (دج) لكل {{unit}}. المبلغ يحسبه الخادم.",
+      "priceHelpNoUnit": "بالدينار (دج) لكل وحدة مستلمة.",
+      "orderPriceHelp": "سعر الطلبية: {{price}} لكل {{unit}}. اتركه فارغا لتطبيقه.",
+      "priceKeep": "السعر المسجل يستبدل ولا يمحى."
     },
     "photos": {
       "title": "صور وصل التسليم",
@@ -608,6 +641,16 @@
       "nothing": "لا يوجد طلب مناسب",
       "confirm": "ربط",
       "done": "تم ربط التسليم {{number, ltr}} بالطلب {{request, ltr}}."
+    },
+    "group": {
+      "open": "عدة تسليمات",
+      "title": "عدة تسليمات",
+      "intro": "ورشة ومورد وتاريخ ووصل واحد، ثم سطر لكل مادة. كل سطر يصبح تسليما مرقما.",
+      "line": "السطر {{number}}",
+      "addLine": "إضافة سطر",
+      "removeLine": "حذف السطر {{number}}",
+      "requestTaken": "هذا الطلب موجود في سطر آخر.",
+      "confirm": "تسجيل ({{total}})"
     }
   },
   "followUp": {

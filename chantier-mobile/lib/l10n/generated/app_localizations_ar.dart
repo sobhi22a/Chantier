@@ -124,6 +124,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorCommandeExistante => 'تم تقديم طلبية لهذا الطلب من قبل.';
 
   @override
+  String get errorBonDeCommandePartage =>
+      'يجمع سند الطلبية هذا طلبات أخرى: لا يتغيّر مورّده.';
+
+  @override
   String get errorProduitDifferent => 'مادة التسليم ليست مادة الطلب.';
 
   @override
@@ -1612,6 +1616,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldReserveNote => 'ملاحظة التحفظ';
+
+  @override
+  String get fieldOrderNumber => 'سند الطلبية';
 
   @override
   String get pendingEntityDelivery => 'تسليم';

@@ -51,7 +51,7 @@ public sealed class GlobalExceptionMiddleware(RequestDelegate next, ILogger<Glob
     public static (ProblemDetails Problem, TimeSpan? RetryAfter) Map(HttpContext context, Exception exception) => exception switch
     {
         ValidationException e => (ProblemResponses.Create(context, e.Code, StatusCodes.Status400BadRequest, errors: e.Errors), null),
-        DomainRuleException e => (ProblemResponses.Create(context, e.Code, StatusCodes.Status422UnprocessableEntity, detail: e.Message), null),
+        DomainRuleException e => (ProblemResponses.Create(context, e.Code, StatusCodes.Status422UnprocessableEntity, detail: e.Message, errors: e.Errors), null),
         NotFoundException e => (ProblemResponses.Create(context, e.Code, StatusCodes.Status404NotFound), null),
         ForbiddenException e => (ProblemResponses.Create(context, e.Code, StatusCodes.Status403Forbidden), null),
         PayloadTooLargeException e => (ProblemResponses.Create(context, e.Code, StatusCodes.Status413PayloadTooLarge), null),

@@ -139,7 +139,7 @@ public static class SitesTestKit
         Guid siteId,
         string block = "Bloc 01",
         decimal? elevation = null,
-        RoomType? roomType = null,
+        string? roomType = null,
         int? roomNumber = null)
     {
         await using var scope = factory.Services.CreateAsyncScope();

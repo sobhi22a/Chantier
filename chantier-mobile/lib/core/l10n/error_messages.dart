@@ -39,6 +39,7 @@ String? errorMessageForCode(AppLocalizations l10n, String? code) =>
       'DEMANDE_VERROUILLEE' => l10n.errorDemandeVerrouillee,
       'DEMANDE_NON_OUVERTE' => l10n.errorDemandeNonOuverte,
       'COMMANDE_EXISTANTE' => l10n.errorCommandeExistante,
+      'BON_DE_COMMANDE_PARTAGE' => l10n.errorBonDeCommandePartage,
       'PRODUIT_DIFFERENT' => l10n.errorProduitDifferent,
       'QUANTITE_ENTIERE_REQUISE' => l10n.errorQuantiteEntiereRequise,
       'UNITE_NON_AUTORISEE' => l10n.errorUniteNonAutorisee,

@@ -136,7 +136,7 @@ public class SiteTests
     [Test]
     public void Invalid_site_type_is_refused()
     {
-        var input = Input() with { Type = (SiteType)99 };
+        var input = Input() with { Type = new string('x', SiteType.CodeMaxLength + 1) };
 
         var exception = Assert.Throws<Chantier.Core.Exceptions.ValidationException>(() => NewSite(input));
 

@@ -1,12 +1,25 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, Autocomplete, Button, Group, NumberInput, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
+import {
+  Alert,
+  Autocomplete,
+  Button,
+  Group,
+  NumberInput,
+  Paper,
+  Select,
+  Stack,
+  Text,
+  TextInput,
+  type ComboboxItem,
+  type OptionsFilter,
+} from "@mantine/core";
 import { IconAlertOctagon, IconAlertTriangle } from "@tabler/icons-react";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { isApiError, useApiErrorMessage, type ZoneResponse } from "@chantier-frontend/api-core";
-import { formatElevation, ROOM_TYPES, ZoneLabel } from "@chantier-frontend/i18n";
+import { formatElevation, ROOM_TYPES, useRoomTypeName, useRoomTypes, ZoneLabel } from "@chantier-frontend/i18n";
 import { applyServerErrors, useFieldError } from "@chantier-frontend/user-interface";
 
 import {
@@ -31,10 +44,20 @@ export interface ZoneFormProps {
 
 const meterRange = (value: number) => `${formatElevation(value)} m`;
 
+/** Champ vide ou bloc déjà choisi : tous les blocs restent proposés ; sinon ceux qui contiennent la saisie. */
+const filterBlocks: OptionsFilter = ({ options, search }) => {
+  const items = options as ComboboxItem[];
+  const typed = search.trim().toLocaleLowerCase();
+  if (typed === "" || items.some((item) => item.label.toLocaleLowerCase() === typed)) return items;
+  return items.filter((item) => item.label.toLocaleLowerCase().includes(typed));
+};
+
 /** Formulaire zone : bloc, cote signée en mètres (unité non modifiable), type de local, numéro, libellé libre si « Autre ». */
 export const ZoneForm = ({ mode, initialValues, knownBlocks, onSubmit, onCancel, onConflictReload }: ZoneFormProps) => {
   const { t } = useTranslation(["sites", "common"]);
   const fieldError = useFieldError();
+  const roomTypes = useRoomTypes();
+  const roomTypeName = useRoomTypeName();
   const { describe } = useApiErrorMessage();
   const [submitError, setSubmitError] = useState<unknown>(null);
 
@@ -72,6 +95,10 @@ export const ZoneForm = ({ mode, initialValues, knownBlocks, onSubmit, onCancel,
   };
 
   const roomType = values.roomType ?? "";
+  // Les types désactivés ne sont plus proposés, sauf celui que la zone porte déjà.
+  const codes = roomTypes.length > 0
+    ? roomTypes.filter((type) => type.isActive || type.code === initialValues.roomType).map((type) => type.code)
+    : [...ROOM_TYPES];
 
   return (
     <form onSubmit={(event) => void handleSubmit(submit)(event)} noValidate>
@@ -105,6 +132,9 @@ export const ZoneForm = ({ mode, initialValues, knownBlocks, onSubmit, onCancel,
               label={t("sites:zones.block")}
               required
               data={[...knownBlocks]}
+              filter={filterBlocks}
+              // Liste longue : elle défile au lieu de dépasser de l'écran.
+              maxDropdownHeight={260}
               error={fieldError(errors.block)}
               value={field.value}
               onChange={field.onChange}
@@ -136,7 +166,8 @@ export const ZoneForm = ({ mode, initialValues, knownBlocks, onSubmit, onCancel,
               label={t("sites:zones.roomType")}
               placeholder={t("sites:zones.roomTypeNone")}
               clearable
-              data={ROOM_TYPES.map((type) => ({ value: type, label: t(`sites:roomTypes.${type}`) }))}
+              data={codes.map((code) => ({ value: code, label: roomTypeName(code) }))}
+              searchable
               error={fieldError(errors.roomType)}
               value={field.value || null}
               onChange={(value) => {
@@ -172,6 +203,16 @@ export const ZoneForm = ({ mode, initialValues, knownBlocks, onSubmit, onCancel,
         {roomType === "Other" ? (
           <TextInput label={t("sites:zones.roomLabel")} error={fieldError(errors.roomLabel)} {...register("roomLabel")} />
         ) : null}
+
+        <TextInput
+          label={t("sites:zones.area")}
+          description={t("sites:zones.areaHelp")}
+          inputMode="decimal"
+          dir="ltr"
+          rightSection={<Text size="sm">{t("common:measureUnits.m2", { count: 2 })}</Text>}
+          error={fieldError(errors.area)}
+          {...register("area")}
+        />
 
         <Paper withBorder p="sm" aria-live="polite">
           <Text size="sm" c="dimmed">

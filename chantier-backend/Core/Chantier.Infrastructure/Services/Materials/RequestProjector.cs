@@ -164,6 +164,7 @@ public sealed class RequestProjector(ApplicationDbContext db, IUserDirectory dir
         order.Note,
         order.Version)
     {
+        Number = order.PurchaseOrderId is { } purchaseOrderId ? lookups.PurchaseOrderNumbers.GetValueOrDefault(purchaseOrderId) : null,
         Commercial = CommercialProjection.ForOrder(order, lookups.ReceivedValues.GetValueOrDefault(request.Id), lookups.IncludeCommercial),
     };
 
@@ -211,6 +212,11 @@ public sealed class RequestProjector(ApplicationDbContext db, IUserDirectory dir
             ? new Dictionary<Guid, string>()
             : await db.Suppliers.AsNoTracking().Where(supplier => supplierIds.Contains(supplier.Id)).ToDictionaryAsync(supplier => supplier.Id, supplier => supplier.Name, cancellationToken);
 
+        var purchaseOrderIds = orders.Values.Select(order => order.PurchaseOrderId).OfType<Guid>().Distinct().ToList();
+        var purchaseOrderNumbers = purchaseOrderIds.Count == 0
+            ? new Dictionary<Guid, string>()
+            : await db.PurchaseOrders.AsNoTracking().Where(order => purchaseOrderIds.Contains(order.Id)).ToDictionaryAsync(order => order.Id, order => order.Number, cancellationToken);
+
         // Valeur recue (somme des montants arrondis des livraisons) : seulement pour qui voit les prix.
         var receivedValues = !includeCommercial || orders.Count == 0
             ? new Dictionary<Guid, decimal>()
@@ -229,7 +235,7 @@ public sealed class RequestProjector(ApplicationDbContext db, IUserDirectory dir
                 .ToListAsync(cancellationToken))
                 .ToLookup(delivery => delivery.RequestId!.Value);
 
-        return new Lookups(products, duplicateNumbers, siteCodes, names, AlgeriaDate.Today(time), orders, supplierNames, receivedValues, deliveries, includeCommercial);
+        return new Lookups(products, duplicateNumbers, siteCodes, names, AlgeriaDate.Today(time), orders, supplierNames, receivedValues, deliveries, includeCommercial, purchaseOrderNumbers);
     }
 
     private sealed record Lookups(
@@ -242,5 +248,6 @@ public sealed class RequestProjector(ApplicationDbContext db, IUserDirectory dir
         Dictionary<Guid, string> SupplierNames,
         Dictionary<Guid, decimal> ReceivedValues,
         ILookup<Guid, Delivery> DeliveriesByRequest,
-        bool IncludeCommercial);
+        bool IncludeCommercial,
+        Dictionary<Guid, string> PurchaseOrderNumbers);
 }

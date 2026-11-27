@@ -20,7 +20,7 @@
 |---|---|---|
 | H-MAT-01 | Une demande = **un produit**, une quantité, une unité. Pour plusieurs produits : « Ajouter un autre matériau », qui reprend zone, date et urgence. | non |
 | H-MAT-02 | Pas d'étape de validation du chef de chantier : le conducteur de travaux valide directement (référentiel). | non |
-| H-MAT-03 | Une demande a **une seule commande**, de même quantité et même unité. Pas de scission entre fournisseurs. | non |
+| H-MAT-03 | Une demande a **une seule commande**, de même quantité et même unité. Pas de scission entre fournisseurs. Plusieurs demandes d'un chantier peuvent partager un **bon de commande** (ADR 0018). | non |
 | H-MAT-04 | La **commande** se saisit avec réseau (web, ou mobile connecté). Demandes, validations, refus, livraisons, réceptions et annulations de demande marchent **hors ligne**. | non |
 | H-MAT-05 | Date de besoin proposée = aujourd'hui + **3 jours calendaires**. | oui |
 | H-MAT-06 | Urgence : **Normale** (défaut), **Urgente**, **Bloquante** (le chantier s'arrête). | non |
@@ -37,7 +37,7 @@
 | H-MAT-17 | Catalogue des produits et liste des fournisseurs : **communs à tous les chantiers**, tenus par Achats et Admin sur le web. Sur le terrain, « Autre produit » (nom libre) reste possible. | non |
 | H-MAT-18 | Refus, annulation, solde et réserve se choisissent dans une **liste de motifs** ; « Autre » impose une remarque. | listes : oui |
 | H-MAT-19 | Archivage logique : seulement pour Refusée, Annulée et Réceptionnée ; par ConducteurTravaux et Admin ; jamais d'effacement. | non |
-| H-MAT-20 | Seuls `DEM` et `LIV` sont numérotés. La commande n'a **pas de numéro propre** : on la cite par sa demande (« commande de DEM-014 »), avec un n° de bon de commande facultatif. | non |
+| H-MAT-20 | `DEM`, `LIV` et **`BC`** sont numérotés par chantier. Le bon de commande `BC-nnn` est créé au clic « Commander », visible de tous sans prix ; une **référence externe** facultative reste réservée aux rôles « prix » (ADR 0018). | non |
 | H-MAT-21 | **Doublon possible** = même chantier, même produit, même zone (ou aucune zone), autre demande encore ouverte (Demandée ou Validée). Avertissement, jamais un blocage. | non |
 | H-MAT-22 | Les retards se comptent en jours calendaires à l'heure d'Algérie. | non |
 | H-MAT-23 | Une livraison sert **une seule demande** (Q-MAT-07). | non |
@@ -152,7 +152,9 @@ En tant qu'acheteur, je veux transformer une demande validée en commande afin d
 - CA-MAT-005.9 (mauvais rôle) : Seuls Achats et Admin commandent ; le ConducteurTravaux voit la commande mais n'a pas le bouton ; le serveur refuse (`INTERDIT`). Commander une demande qui n'est pas Validée : `TRANSITION_INTERDITE`.
 - CA-MAT-005.10 (mauvais chantier) : Commander pour un chantier non affecté : « introuvable ».
 - CA-MAT-005.11 (grande liste) : Avec 300 demandes validées, filtres par chantier, produit, urgence, zone ; la liste s'affiche par pages ; la recherche répond en moins de 2 s.
-- CA-MAT-005.12 (visibilité) : ChefChantier et ChefEquipe voient fournisseur, date prévue et statut, **jamais** prix, montant ni n° de bon de commande (US-MAT-009).
+- CA-MAT-005.12 (visibilité) : ChefChantier et ChefEquipe voient numéro `BC`, fournisseur, date prévue et statut, **jamais** prix, montant ni référence externe (US-MAT-009).
+- CA-MAT-005.13 (bon groupé) : Étant donné trois demandes validées du même chantier, quand je les commande ensemble chez un fournisseur, alors **un seul** `BC-nnn` les porte ; si l'une n'est plus commandable, aucune n'est commandée et aucun numéro n'est consommé.
+- CA-MAT-005.14 (unicité) : Deux commandes enregistrées au même instant sur un chantier reçoivent deux numéros différents et consécutifs.
 
 ### US-MAT-006 : Recevoir un camion et enregistrer la livraison  ·  Indispensable
 En tant que chef de chantier, je veux enregistrer une livraison en quelques gestes, à la porte du chantier, afin de savoir ce qui est arrivé et ce qui reste à livrer.
@@ -344,7 +346,8 @@ En tant que testeur ou formateur, je veux un jeu de demandes et de livraisons r�
 | Quantité, unité | auto | identiques à la demande, non modifiables | | |
 | Prix unitaire HT | non | DZD, 2 décimales, > 0, **par unité de commande** | | vide (« À renseigner ») |
 | Montant HT | calculé | DZD, 2 décimales | | calculé par le serveur |
-| N° du bon de commande | non | texte, 50 caractères | | vide |
+| N° du bon de commande | auto | `BC-nnn`, par chantier, donné par le serveur au clic « Commander » | | |
+| Référence externe | non | texte, 50 caractères (rôles « prix ») | | vide |
 | Remarque | non | texte | | vide |
 
 ### Livraison

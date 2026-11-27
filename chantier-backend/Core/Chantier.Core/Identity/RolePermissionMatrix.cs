@@ -29,7 +29,16 @@ public static class RolePermissionMatrix
             Permissions.ZonesView, Permissions.ZonesCreate, Permissions.ZonesUpdate, Permissions.ZonesDelete,
             Permissions.SiteMembersView, Permissions.SiteMembersUpdate,
             Permissions.ContractAmountView,
-            Permissions.UsersView, Permissions.UsersCreate, Permissions.UsersUpdate,
+            Permissions.UsersView, Permissions.UsersCreate, Permissions.UsersUpdate, Permissions.UserPhoneView,
+            Permissions.RolesView, Permissions.RolesCreate, Permissions.RolesUpdate,
+            Permissions.TradesView, Permissions.TradesCreate, Permissions.TradesUpdate,
+            Permissions.RoomTypesView, Permissions.RoomTypesCreate, Permissions.RoomTypesUpdate, Permissions.RoomTypesDelete,
+            Permissions.SiteTypesView, Permissions.SiteTypesCreate, Permissions.SiteTypesUpdate, Permissions.SiteTypesDelete,
+            Permissions.TiersView, Permissions.TiersCreate, Permissions.TiersUpdate, Permissions.TierPhoneView,
+            Permissions.SiteTiersView, Permissions.SiteTiersUpdate,
+            Permissions.TasksView, Permissions.TasksCreate, Permissions.TasksUpdate, Permissions.TasksApprove,
+            // La paie couvre tous les chantiers : Admin seul par defaut, l'Admin peut l'accorder a un autre role.
+            Permissions.PayrollView, Permissions.PayrollCreate, Permissions.PayrollUpdate, Permissions.PayrollApprove,
             .. MaterialsReadOnly,
             Permissions.ProductsCreate, Permissions.ProductsUpdate, Permissions.SuppliersCreate, Permissions.SuppliersUpdate,
             Permissions.SupplierPhoneView, Permissions.PricesView,
@@ -44,6 +53,7 @@ public static class RolePermissionMatrix
         [
             .. ReadOnly,
             Permissions.ContractAmountView,
+            Permissions.RoomTypesView, Permissions.SiteTypesView, Permissions.TradesView, Permissions.TiersView, Permissions.SiteTiersView, Permissions.TasksView,
             .. MaterialsReadOnly,
             Permissions.PricesView, Permissions.DeliveryPhotosView,
         ],
@@ -52,6 +62,12 @@ public static class RolePermissionMatrix
             .. ReadOnly,
             Permissions.ContractAmountView,
             Permissions.ZonesCreate, Permissions.ZonesUpdate, Permissions.ZonesDelete,
+            Permissions.TradesView, Permissions.TradesCreate, Permissions.TradesUpdate,
+            Permissions.RoomTypesView, Permissions.RoomTypesCreate, Permissions.RoomTypesUpdate, Permissions.RoomTypesDelete,
+            Permissions.SiteTypesView, Permissions.SiteTypesCreate, Permissions.SiteTypesUpdate, Permissions.SiteTypesDelete,
+            Permissions.TiersView, Permissions.TiersCreate, Permissions.TiersUpdate, Permissions.TierPhoneView,
+            Permissions.SiteTiersView, Permissions.SiteTiersUpdate,
+            Permissions.TasksView, Permissions.TasksCreate, Permissions.TasksUpdate, Permissions.TasksApprove,
             .. MaterialsReadOnly,
             Permissions.SupplierPhoneView, Permissions.PricesView,
             Permissions.RequestsCreate, Permissions.RequestsUpdate, Permissions.RequestsUpdateAny, Permissions.RequestsApprove,
@@ -62,6 +78,7 @@ public static class RolePermissionMatrix
         [RoleNames.Achats] =
         [
             .. ReadOnly,
+            Permissions.RoomTypesView, Permissions.SiteTypesView, Permissions.TradesView, Permissions.SiteTiersView,
             .. MaterialsReadOnly,
             Permissions.ProductsCreate, Permissions.ProductsUpdate, Permissions.SuppliersCreate, Permissions.SuppliersUpdate,
             Permissions.SupplierPhoneView, Permissions.PricesView,
@@ -74,6 +91,9 @@ public static class RolePermissionMatrix
         [
             .. ReadOnly,
             Permissions.ZonesCreate, Permissions.ZonesUpdate,
+            Permissions.RoomTypesView, Permissions.SiteTypesView, Permissions.TradesView, Permissions.TiersView, Permissions.TiersCreate, Permissions.TiersUpdate, Permissions.TierPhoneView,
+            Permissions.SiteTiersView, Permissions.SiteTiersUpdate,
+            Permissions.TasksView, Permissions.TasksCreate, Permissions.TasksUpdate,
             .. MaterialsReadOnly,
             Permissions.SupplierPhoneView,
             Permissions.RequestsCreate, Permissions.RequestsUpdate, Permissions.RequestsUpdateAny, Permissions.RequestsCancel, Permissions.RequestsReceive,
@@ -83,6 +103,7 @@ public static class RolePermissionMatrix
         [RoleNames.ChefEquipe] =
         [
             .. ReadOnly,
+            Permissions.RoomTypesView, Permissions.SiteTypesView, Permissions.TradesView, Permissions.SiteTiersView, Permissions.TasksView,
             .. MaterialsReadOnly,
             Permissions.RequestsCreate, Permissions.RequestsUpdate, Permissions.RequestsCancel,
         ],

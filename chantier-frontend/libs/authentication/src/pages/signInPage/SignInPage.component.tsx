@@ -41,7 +41,7 @@ const SignInPageComponent = () => {
   };
 
   return (
-    <Center mih="100dvh" p="md">
+    <Center mih="100dvh" p="md" bg="var(--mantine-color-black)">
       <title>{t("signIn.title")}</title>
       <Paper withBorder shadow="sm" p="xl" maw={440} w="100%">
         <Stack gap="md">

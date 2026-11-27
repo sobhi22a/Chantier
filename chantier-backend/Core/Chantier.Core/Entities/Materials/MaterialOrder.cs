@@ -4,8 +4,9 @@ using Chantier.Core.Materials;
 namespace Chantier.Core.Entities.Materials;
 
 /// <summary>
-/// Commande d'une demande validee (une seule commande active par demande, sans numero propre) : fournisseur, date, date de livraison prevue, prix.
-/// <b>Prix unitaire, montant et numero de bon de commande sont des donnees commerciales</b> : jamais rendus sans <c>Prices.View</c>, jamais synchronises (ADR 0012) ;
+/// Commande d'une demande validee (une seule commande active par demande) : fournisseur, date, date de livraison prevue, prix. C'est une ligne d'un
+/// bon de commande (<see cref="PurchaseOrder"/>, numero BC-nnn) ; les commandes enregistrees avant les bons n'en ont pas (ADR 0018).
+/// <b>Prix unitaire, montant et reference externe (<see cref="PurchaseOrderNumber"/>) sont des donnees commerciales</b> : jamais rendus sans <c>Prices.View</c>, jamais synchronises (ADR 0012) ;
 /// l'objet <c>commercial</c> n'est construit que par <see cref="CommercialProjection"/>. Quantite et unite sont celles de la demande (non modifiables).
 /// Annulee, elle reste en base (historique) et libere la demande ; une nouvelle commande est alors possible.
 /// </summary>
@@ -36,7 +37,11 @@ public class MaterialOrder : BasicEntity, ISiteScoped
     /// <summary>Montant = quantite de la demande x prix unitaire, arrondi au centime (commercial, calcule par le serveur).</summary>
     public decimal? Amount { get; private set; }
 
+    /// <summary>Reference externe saisie par les Achats (comptabilite, bon papier) : facultative, libre. Le numero du bon est <see cref="PurchaseOrder.Number"/>.</summary>
     public string? PurchaseOrderNumber { get; private set; }
+
+    /// <summary>Bon de commande qui porte le numero ; <c>null</c> pour une commande anterieure aux bons.</summary>
+    public Guid? PurchaseOrderId { get; private set; }
 
     public string? Note { get; private set; }
 
@@ -50,9 +55,17 @@ public class MaterialOrder : BasicEntity, ISiteScoped
 
     public bool IsActive => CancelledAt is null;
 
-    public static MaterialOrder Create(Guid siteId, Guid requestId, Guid? clientId, ValidatedOrderFields fields, Quantity ordered)
+    /// <summary>Ligne du bon <paramref name="purchaseOrder"/> : le chantier est celui du bon.</summary>
+    public static MaterialOrder Create(PurchaseOrder purchaseOrder, Guid requestId, Guid? clientId, ValidatedOrderFields fields, Quantity ordered)
     {
-        var order = new MaterialOrder { SiteId = siteId, RequestId = requestId, ClientId = clientId, OrderDate = fields.OrderDate };
+        var order = new MaterialOrder
+        {
+            SiteId = purchaseOrder.SiteId,
+            PurchaseOrderId = purchaseOrder.Id,
+            RequestId = requestId,
+            ClientId = clientId,
+            OrderDate = fields.OrderDate,
+        };
         order.Assign(fields, ordered);
         return order;
     }

@@ -32,6 +32,8 @@ void main() {
         7,
       ),
       'texte sur bouton principal': (AppColors.onPrimary, AppColors.primary, 7),
+      'texte sur bouton jaune': (AppColors.onAccent, AppColors.accent, 7),
+      'jaune sur barre noire': (AppColors.accent, AppColors.primary, 7),
       'texte sur bouton secondaire': (
         AppColors.onSecondary,
         AppColors.secondary,

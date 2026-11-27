@@ -34,7 +34,8 @@ export const MATERIAL_PERMISSIONS = [
   "DeliveryPhotos.View",
 ] as const;
 
-export type MaterialPermission = (typeof MATERIAL_PERMISSIONS)[number];
+/** Permissions nommées vérifiées par `can("…")` : une action hors Voir/Créer/Modifier/Archiver (tâches : réception). */
+export type MaterialPermission = (typeof MATERIAL_PERMISSIONS)[number] | "Tasks.Approve" | "Payroll.Approve";
 
 /**
  * Le suivi d'un chantier (cinq vues, totaux, montants) s'adresse à ceux qui gèrent l'approvisionnement : il suffit d'une de ces

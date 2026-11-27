@@ -91,8 +91,8 @@ test('chef.dev demande 300 sacs : équivalence 15 T, numéro donné par le serve
 test('conducteur.dev valide la demande en un clic depuis « À valider » (CA-MAT-003.1)', async ({ browser }) => {
   expect(requestNumber).not.toBe('');
   const page = await newPage(browser, 'conducteur.dev');
-  await page.goto('/materials/to-approve');
-  await expect(page.getByRole('heading', { level: 1, name: 'Demandes à valider' })).toBeVisible();
+  await page.goto('/materials/requests?view=toApprove');
+  await expect(page.getByRole('radio', { name: /^À valider/ })).toBeChecked();
 
   await page.getByRole('textbox', { name: 'Rechercher' }).fill(requestNumber);
   const row = page.getByRole('row', { name: new RegExp(requestNumber) });
@@ -113,11 +113,11 @@ test('conducteur.dev valide la demande en un clic depuis « À valider » (CA-MA
   await capture(page, 'web-detail-demande-fr.png');
 });
 
-test('equipe.dev ne voit ni « À valider » ni les boutons de validation (CA-MAT-003.7, CA-MAT-009.1)', async ({ browser }) => {
+test('equipe.dev consulte « À valider » sans bouton de validation (CA-MAT-003.7, CA-MAT-009.1)', async ({ browser }) => {
   const page = await newPage(browser, 'equipe.dev');
-  await expect(page.getByRole('link', { name: 'À valider' })).toHaveCount(0);
   await page.goto('/materials/to-approve');
-  await expect(page.getByText('Accès non autorisé')).toBeVisible();
+  await expect(page.getByRole('radio', { name: /^À valider/ })).toBeChecked();
+  await expect(page.getByRole('button', { name: /^Valider/ })).toHaveCount(0);
 });
 
 test('arabe : la liste des demandes est en RTL, numéros et dates de gauche à droite (CA-MAT-001.15)', async ({ browser }) => {

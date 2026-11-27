@@ -29,7 +29,7 @@ public partial class Site : BasicEntity
 
     public string? NameAr { get; private set; }
 
-    public SiteType Type { get; private set; }
+    public string Type { get; private set; } = string.Empty;
 
     public string Wilaya { get; private set; } = string.Empty;
 
@@ -131,7 +131,8 @@ public partial class Site : BasicEntity
         Require(errors, "owner", owner, 200);
         Limit(errors, "contractNumber", contractNumber, 100);
 
-        if (!Enum.IsDefined(input.Type))
+        var type = Clean(input.Type);
+        if (type is null || type.Length > SiteType.CodeMaxLength)
         {
             errors.Add("type", "Le type d'ouvrage est invalide.");
         }
@@ -178,7 +179,7 @@ public partial class Site : BasicEntity
 
         Name = name!;
         NameAr = nameAr;
-        Type = input.Type;
+        Type = type!;
         Wilaya = wilaya!;
         Commune = commune!;
         Latitude = input.Latitude is { } latitude ? decimal.Round(latitude, 6, MidpointRounding.AwayFromZero) : null;

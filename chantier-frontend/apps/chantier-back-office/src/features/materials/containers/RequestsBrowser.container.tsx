@@ -1,5 +1,5 @@
 import { Button, Group, Pagination, SegmentedControl, Stack, Text } from "@mantine/core";
-import { IconArchive, IconPlus } from "@tabler/icons-react";
+import { IconArchive } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -18,10 +18,16 @@ import { BACK_OFFICE_ROUTES, requestDetailPath } from "../../../app/providers/ro
 import { BatchResultsModal } from "../components/BatchResultsModal.component";
 import { RequestFilters } from "../components/RequestFilters.component";
 import { RequestsTable, type RequestSortColumn } from "../components/RequestsTable.component";
-import { groupBySite, REQUEST_VIEWS } from "../types/requestTypes";
+import { DONE_VIEWS, groupBySite, isDoneView, tabOfView } from "../types/requestTypes";
 import { RequestDetailDrawerContainer } from "./RequestDetailDrawer.container";
 import { RequestFormModalContainer } from "./RequestFormModal.container";
+import { RequestsHeaderContainer } from "./RequestsHeader.container";
+import { ToApproveContainer } from "./ToApprove.container";
+import { ToOrderContainer } from "./ToOrder.container";
 import { useRequestFilters } from "./useRequestFilters";
+import { useRequestRowActions } from "./useRequestRowActions";
+
+import "../components/materials.style.scss";
 
 export const ARCHIVE_BATCH_LIMIT = 100;
 
@@ -31,42 +37,65 @@ export interface RequestsBrowserContainerProps {
 }
 
 /**
- * Demandes de matériaux (CA-MAT-002) : vues « à suivre », terminées, refusées et annulées, archivées ; filtres, tri, page et
- * recherche côté serveur, tous dans l'URL. Le serveur ne renvoie que les chantiers affectés ; chaque ligne porte le code du chantier.
+ * Page unique « Demandes » (CA-MAT-002, 003, 005.1) : un onglet par étape du flux avec son compteur. « À valider » et « À
+ * commander » ont leur traitement par lot ; les autres onglets partagent la même liste. Le serveur ne renvoie que les
+ * chantiers affectés ; filtres, tri, page et recherche sont dans l'URL.
  */
 export const RequestsBrowserContainer = ({ open }: RequestsBrowserContainerProps) => {
-  const { t } = useTranslation(["materials", "common"]);
   const navigate = useNavigate();
+  const location = useLocation();
+  const { state, query, update } = useRequestFilters();
+  const [creating, setCreating] = useState(false);
+
+  const closeDrawer = () => void navigate({ pathname: BACK_OFFICE_ROUTES.MATERIAL_REQUESTS, search: location.search });
+
+  // Une nouvelle demande est « Demandée » : si l'onglet affiché ne peut pas la montrer, on passe à « À suivre ».
+  const showCreated = () => {
+    if (state.view !== "toFollow" && state.view !== "toApprove") update({ view: "toFollow", sort: null });
+  };
+
+  return (
+    <Stack gap="md">
+      <RequestsHeaderContainer active={tabOfView(state.view)} filters={query} onCreate={() => setCreating(true)} />
+
+      {state.view === "toApprove" ? <ToApproveContainer /> : state.view === "toOrder" ? <ToOrderContainer /> : <RequestsViewList />}
+
+      {creating ? (
+        <RequestFormModalContainer defaultSiteId={state.siteId || undefined} onSaved={showCreated} onClose={() => setCreating(false)} />
+      ) : null}
+      {open ? <RequestDetailDrawerContainer siteId={open.siteId} requestId={open.requestId} onClose={closeDrawer} /> : null}
+    </Stack>
+  );
+};
+
+/** Onglets « À suivre », « En livraison », « À réceptionner », « En retard » et « Terminées » : filtres et liste. */
+const RequestsViewList = () => {
+  const { t } = useTranslation(["materials", "common"]);
   const location = useLocation();
   const { can } = usePermissions();
   const { describe, getMessage } = useApiErrorMessage();
   const { showNotification } = useNotifications();
-  const { state, query, update, params, hasFilters } = useRequestFilters({ defaultSort: undefined });
-  const [creating, setCreating] = useState(false);
+  const { state, query, update, params, hasFilters } = useRequestFilters();
 
   const { data, isLoading, isError, error, refetch } = useCrossSiteRequestsListQuery(query);
   const totalPages = data ? Math.max(1, Math.ceil(data.totalCount / data.pageSize)) : 1;
 
-  // La sélection d'un lot d'archivage reste valable d'une page à l'autre, mais pas d'un filtre à l'autre.
-  const selectionScope = [...params.entries()].filter(([key]) => key !== "page").map(([key, value]) => `${key}=${value}`).join("&");
-
-  const closeDrawer = () => void navigate({ pathname: BACK_OFFICE_ROUTES.MATERIAL_REQUESTS, search: location.search });
+  // La sélection d'un lot d'archivage reste valable d'une page à l'autre, mais pas d'un filtre ni d'un onglet à l'autre.
+  const filtersScope = [...params.entries()].filter(([key]) => key !== "page" && key !== "view").map(([key, value]) => `${key}=${value}`).join("&");
+  const selectionScope = `${state.view}?${filtersScope}`;
 
   return (
-    <Stack gap="md">
-      <Group justify="space-between" align="flex-end" wrap="wrap">
-        <SegmentedControl
-          aria-label={t("materials:list.viewsLabel")}
-          value={state.view}
-          onChange={(value) => update({ view: value === "toFollow" ? null : value })}
-          data={REQUEST_VIEWS.map((view) => ({ value: view, label: t(`materials:views.${view}`) }))}
-        />
-        {can("Requests.Create") ? (
-          <Button leftSection={<IconPlus size={18} aria-hidden />} onClick={() => setCreating(true)}>
-            {t("materials:list.create")}
-          </Button>
-        ) : null}
-      </Group>
+    <>
+      {isDoneView(state.view) ? (
+        <div className="page-hero__scroll">
+          <SegmentedControl
+            aria-label={t("materials:list.doneViewsLabel")}
+            value={state.view}
+            onChange={(value) => update({ view: value, sort: null })}
+            data={DONE_VIEWS.map((view) => ({ value: view, label: t(`materials:views.${view}`) }))}
+          />
+        </div>
+      ) : null}
 
       <RequestFilters state={state} update={update} hasFilters={hasFilters} showMine />
 
@@ -100,10 +129,7 @@ export const RequestsBrowserContainer = ({ open }: RequestsBrowserContainerProps
           onError={(error) => showNotification({ type: "error", message: getMessage(error) })}
         />
       ) : null}
-
-      {creating ? <RequestFormModalContainer defaultSiteId={state.siteId || undefined} onClose={() => setCreating(false)} /> : null}
-      {open ? <RequestDetailDrawerContainer siteId={open.siteId} requestId={open.requestId} onClose={closeDrawer} /> : null}
-    </Stack>
+    </>
   );
 };
 
@@ -121,9 +147,10 @@ interface RequestsListProps {
   onError: (error: unknown) => void;
 }
 
-/** Tableau, pagination et lot d'archivage (demandes terminées uniquement, 100 au plus). */
+/** Tableau, bouton de l'étape suivante, pagination et lot d'archivage (demandes terminées uniquement, 100 au plus). */
 const RequestsList = ({ requests, totalCount, totalPages, page, sort, view, showSite, search, canArchive, onUpdate, onError }: RequestsListProps) => {
   const { t } = useTranslation(["materials", "common"]);
+  const { actionsFor, dialog } = useRequestRowActions();
   const [selected, setSelected] = useState<Map<string, MaterialRequestResponse>>(new Map());
   const [confirming, setConfirming] = useState(false);
   const [results, setResults] = useState<{ results: BatchItemResult[]; numbers: Map<string, string> } | null>(null);
@@ -175,7 +202,7 @@ const RequestsList = ({ requests, totalCount, totalPages, page, sort, view, show
   return (
     <>
       {canSelect && selected.size > 0 ? (
-        <Group>
+        <Group className="selection-bar" p="sm">
           <Text role="status">{t("materials:list.selection", { count: selected.size })}</Text>
           <Button variant="default" leftSection={<IconArchive size={16} aria-hidden />} onClick={() => setConfirming(true)}>
             {t("materials:list.archiveSelection")}
@@ -195,6 +222,8 @@ const RequestsList = ({ requests, totalCount, totalPages, page, sort, view, show
         selection={
           canSelect ? { selectedIds: new Set(selected.keys()), limit: ARCHIVE_BATCH_LIMIT, onToggle: toggle, onTogglePage: togglePage } : undefined
         }
+        actionsLabel={t("materials:detail.actions")}
+        renderActions={actionsFor(requests)}
       />
 
       <Group justify="space-between">
@@ -233,6 +262,7 @@ const RequestsList = ({ requests, totalCount, totalPages, page, sort, view, show
           onClose={() => setResults(null)}
         />
       ) : null}
+      {dialog}
     </>
   );
 };

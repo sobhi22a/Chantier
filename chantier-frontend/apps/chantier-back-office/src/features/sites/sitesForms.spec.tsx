@@ -35,6 +35,9 @@ const mockDetail = (role: TestRole, site: SiteResponse = makeSite(), zones: Zone
   server.use(
     http.get(apiUrl("/sites/:siteId"), () => HttpResponse.json(site)),
     http.get(apiUrl("/sites/:siteId/zones"), () => HttpResponse.json({ items: zones, nextCursor: null })),
+    http.get(apiUrl("/sites/:siteId/tiers"), () => HttpResponse.json({ items: [] })), http.get(apiUrl("/sites/:siteId/zone-workers"), () => HttpResponse.json({ items: [] })),
+    http.get(apiUrl("/tiers"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
+    http.get(apiUrl("/users"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
     http.get(apiUrl("/sites/:siteId/members"), () => HttpResponse.json({ items: [] })),
     http.get(apiUrl("/reference/wilayas"), () => HttpResponse.json(wilayas)),
     http.get(apiUrl("/reference/wilayas/:code/communes"), () => HttpResponse.json(communes)),
@@ -72,8 +75,10 @@ describe("formulaire zone (CT-17, CA-011.2, CA-011.3)", () => {
     renderApp(detailPath);
     const dialog = await openZoneForm(user);
 
-    // Bloc préchoisi : le premier bloc connu du chantier.
-    expect((field(dialog, /^Bloc/)).value).toBe("Bloc 01");
+    // Le bloc part vide : tous les blocs du chantier sont proposés.
+    expect((field(dialog, /^Bloc/)).value).toBe("");
+    await user.click(field(dialog, /^Bloc/));
+    await user.click(await screen.findByRole("option", { name: "Bloc 01" }));
     await user.type(within(dialog).getByLabelText(/^Cote/), "3,4");
     await user.click(field(dialog, /^Type de local/));
     await user.click(await screen.findByRole("option", { name: "Classe" }));
@@ -94,6 +99,7 @@ describe("formulaire zone (CT-17, CA-011.2, CA-011.3)", () => {
     renderApp(detailPath);
     const dialog = await openZoneForm(user);
 
+    await user.type(field(dialog, /^Bloc/), "Bloc 01");
     await user.type(within(dialog).getByLabelText(/^Cote/), `${MINUS}1,9`);
 
     expect(preview(dialog)).toContain(`Bloc 01 · ${MINUS}1,90 m`);
@@ -142,6 +148,7 @@ describe("formulaire zone (CT-17, CA-011.2, CA-011.3)", () => {
     await user.click(screen.getByRole("button", { name: language === "fr" ? "Ajouter une zone" : "إضافة منطقة" }));
     const dialog = await screen.findByRole("dialog");
 
+    await user.type(within(dialog).getAllByRole("textbox")[0], "Bloc 01");
     await user.click(within(dialog).getByRole("button", { name: language === "fr" ? "Créer" : "إنشاء" }));
 
     const alert = await within(dialog).findByRole("alert");
@@ -160,6 +167,7 @@ describe("formulaire zone (CT-17, CA-011.2, CA-011.3)", () => {
     renderApp(detailPath);
     const dialog = await openZoneForm(user);
 
+    await user.type(field(dialog, /^Bloc/), "Bloc 01");
     await user.click(within(dialog).getByRole("button", { name: "Créer" }));
 
     expect(await within(dialog).findByText("Valeur invalide.")).toBeTruthy();
@@ -254,6 +262,9 @@ describe("formulaire chantier (CT-7, CT-18, CA-008)", () => {
       }),
       http.get(apiUrl("/sites/:siteId"), () => HttpResponse.json(makeSite())),
       http.get(apiUrl("/sites/:siteId/zones"), () => HttpResponse.json({ items: [], nextCursor: null })),
+      http.get(apiUrl("/sites/:siteId/tiers"), () => HttpResponse.json({ items: [] })), http.get(apiUrl("/sites/:siteId/zone-workers"), () => HttpResponse.json({ items: [] })),
+      http.get(apiUrl("/tiers"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
+      http.get(apiUrl("/users"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
       http.get(apiUrl("/sites/:siteId/members"), () => HttpResponse.json({ items: [] })),
     );
     const user = userEvent.setup();
@@ -420,6 +431,9 @@ describe("formulaire chantier (CT-7, CT-18, CA-008)", () => {
     server.use(
       http.get(apiUrl("/sites/:siteId"), () => HttpResponse.json(site)),
       http.get(apiUrl("/sites/:siteId/zones"), () => HttpResponse.json({ items: [], nextCursor: null })),
+      http.get(apiUrl("/sites/:siteId/tiers"), () => HttpResponse.json({ items: [] })), http.get(apiUrl("/sites/:siteId/zone-workers"), () => HttpResponse.json({ items: [] })),
+      http.get(apiUrl("/tiers"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
+      http.get(apiUrl("/users"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
       http.get(apiUrl("/sites/:siteId/members"), () => HttpResponse.json({ items: [] })),
       http.get(apiUrl("/reference/wilayas"), () => HttpResponse.json(wilayas)),
       http.get(apiUrl("/reference/wilayas/:code/communes"), () => HttpResponse.json(communes)),

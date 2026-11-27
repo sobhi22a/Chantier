@@ -11,6 +11,7 @@ import {
   useRequestsCancelMutation,
   useRequestsLinkProductMutation,
   useOrdersCancelMutation,
+  useOrderSuggestionsLastSuppliersQuery,
   useRequestsReceiveMutation,
   useRequestsRejectMutation,
   useRequestsRestoreMutation,
@@ -26,6 +27,7 @@ import { ApproveQuantityDialog } from "../components/ApproveQuantityDialog.compo
 import { ProductSelect } from "../components/ProductSelect.component";
 import { ReasonDialog } from "../components/ReasonDialog.component";
 import { ReceiveDialog } from "../components/ReceiveDialog.component";
+import { commonSupplierId } from "../types/orderForm.zod";
 import { toReasonBody } from "../types/reasonForm.zod";
 import { NOTE_MAX } from "../types/requestForm.zod";
 import { OrderFormModalContainer } from "./OrderFormModal.container";
@@ -87,13 +89,16 @@ export const RequestActionsContainer = ({ request, action, onClose }: RequestAct
   const [receiveRequest, receiveState] = useRequestsReceiveMutation();
   const [pickedProduct, setPickedProduct] = useState<ProductResponse | null>(null);
   const { language } = useLanguage();
-  // Fournisseur proposé à la commande : le catalogue ne dit pas « le dernier utilisé », mais s'il n'y a qu'un fournisseur actif
-  // du produit, il est proposé ; sinon le choix reste à faire (jamais d'invention).
+  // Fournisseur proposé à la commande : le dernier utilisé pour ce produit ; à défaut, le seul fournisseur actif du produit ;
+  // sinon le choix reste à faire (jamais d'invention).
+  const productIds = request.product.productId ? [request.product.productId] : [];
+  const lastSuppliers = useOrderSuggestionsLastSuppliersQuery({ productId: productIds }, { skip: action !== "order" || productIds.length === 0 });
   const suppliers = useSuppliersListQuery({ isActive: true, pageSize: 200 }, { skip: action !== "order" });
   const productSuppliers = request.product.productId
     ? (suppliers.data?.items ?? []).filter((supplier) => supplier.productIds.includes(request.product.productId ?? ""))
     : [];
-  const suggestedSupplierId = productSuppliers.length === 1 ? productSuppliers[0]?.id : undefined;
+  const suggestedSupplierId =
+    commonSupplierId(productIds, lastSuppliers.data) ?? (productSuppliers.length === 1 ? productSuppliers[0]?.id : undefined);
 
   const ids = { siteId: request.siteId, requestId: request.id };
   const noteMaxLength = settings.data?.noteMaxLength ?? NOTE_MAX;
@@ -124,7 +129,7 @@ export const RequestActionsContainer = ({ request, action, onClose }: RequestAct
 
   if (action === "order" || action === "editOrder") {
     // Les valeurs par défaut viennent du serveur : on attend la liste des fournisseurs pour ne pas figer un fournisseur périmé.
-    if (action === "order" && suppliers.isLoading) return null;
+    if (action === "order" && (suppliers.isLoading || lastSuppliers.isLoading)) return null;
     return <OrderFormModalContainer request={request} suggestedSupplierId={suggestedSupplierId} onClose={onClose} />;
   }
 

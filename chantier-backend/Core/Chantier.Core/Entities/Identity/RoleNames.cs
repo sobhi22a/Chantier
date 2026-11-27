@@ -1,6 +1,9 @@
 namespace Chantier.Core.Entities.Identity;
 
-/// <summary>Les six roles fixes (un seul par utilisateur, H-01), amorces par le code.</summary>
+/// <summary>
+/// Les six roles fixes, amorces par le code. L'administrateur peut en creer d'autres ; un utilisateur
+/// n'a toujours qu'un seul role (H-01).
+/// </summary>
 public static class RoleNames
 {
     public const string Admin = "Admin";

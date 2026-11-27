@@ -85,7 +85,7 @@ Admin voit tous les chantiers (`AllSites.View`) ; les autres rôles seulement le
   "commercial": { "amount": 156000.00 },
   "version": "49800", "createdAt": "…", "createdByName": "Mourad B.", "updatedAt": null, "updatedByName": null }
 ```
-  `missingNote` = ni n° de BL ni photo (badge « BL manquant »). `reserve` = `{ "code": "DamagedProduct", "note": null }`. `quantityInRequestUnit` seulement si rattachée. `commercial.amount` = `round2(quantityInRequestUnit × prix de la commande)`, absent sans `Prices.View` ou sans prix. **`DeliveryDetailResponse`** ajoute `history[]` (mêmes événements). La livraison n'a pas de prix propre (hypothèse H-ARCH-07 du plan).
+  `missingNote` = ni n° de BL ni photo (badge « BL manquant »). `reserve` = `{ "code": "DamagedProduct", "note": null }`. `quantityInRequestUnit` seulement si rattachée. `commercial.amount` = `round2(quantity × commercial.unitPrice)` si la livraison a son prix, sinon `round2(quantityInRequestUnit × prix de la commande)` ; absent sans `Prices.View` ou sans aucun prix. **`DeliveryDetailResponse`** ajoute `history[]` (mêmes événements ; `DeliveryPriceEdited` seulement avec `Prices.View`). `POST` et `PUT` d'une livraison acceptent `unitPrice` (facultatif, DZD par unité de la livraison, `Prices.View` exigé : 403 sinon ; il se remplace, il ne s'efface pas). ADR 0017 (remplace H-ARCH-07).
 ```json
 // ProductResponse                                       // SupplierResponse
 { "id": "0192…", "nameFr": "Ciment CPJ 42,5",           { "id": "0192…", "name": "Cimenterie Sigma (fictive)",
@@ -163,7 +163,7 @@ Admin voit tous les chantiers (`AllSites.View`) ; les autres rôles seulement le
 | Rattacher un produit libre | toute demande ouverte | | `freeProductName` conservé, `productId` posé ; quantité et unité conservées et vérifiées |
 Chaque transition écrit un événement (qui, quand serveur, ancien → nouveau statut, motif) dans la même transaction. **Statut calculé** : voir « Livraisons et recalcul ».
 
-## Commandes (une par demande, sans numéro propre)
+## Commandes (une par demande, lignes d'un bon `BC-nnn`, ADR 0018)
 | Méthode | Route | Permission | Requête | Réponses |
 |---|---|---|---|---|
 | POST | `/sites/{siteId}/requests/{requestId}/order` | `Orders.Create` | `{ clientId, supplierId, orderDate, expectedDeliveryDate?, unitPrice?, purchaseOrderNumber?, note? }` | 201 · 200 (même `clientId`) · 400 · 404 · 422 `COMMANDE_EXISTANTE`, `TRANSITION_INTERDITE` (demande non `Validated`), `FOURNISSEUR_INACTIF` |
@@ -171,6 +171,18 @@ Chaque transition écrit un événement (qui, quand serveur, ancien → nouveau 
 | POST | `…/order/cancel` | `Orders.Cancel` | `{ reasonCode, reasonNote? }` | 200 `MaterialRequestResponse` (demande de nouveau `Validated`) · 422 `TRANSITION_INTERDITE` si une livraison non annulée existe |
 Réponse de création et de modification : `MaterialRequestResponse` (la commande est `order`). Quantité et unité : celles de la demande, **non modifiables**. `unitPrice` > 0 sinon 400 ; `orderDate` complète et pas dans le futur ; `expectedDeliveryDate` pas avant `orderDate` (`DATE_INVALIDE`) ; `plannedAfterNeedDays` = jours entre `neededBy` et la date prévue quand elle le dépasse (sert à l'avertissement, jamais bloquant). `commercial.amount = round2(quantité × unitPrice)`.
 Créer la commande fait passer la demande à `Ordered` **puis** recalcule le statut d'après les livraisons déjà retenues (deux événements si besoin). Changer `unitPrice` recalcule `amount` et `commercial.amount` de chaque livraison (événement `OrderCommercialEdited`, sensible). Annuler : la commande reste dans l'historique ; une nouvelle commande est possible ensuite.
+
+### Bons de commande
+| Méthode | Route | Permission | Requête | Réponses |
+|---|---|---|---|---|
+| POST | `/sites/{siteId}/purchase-orders` | `Orders.Create` | `{ clientId, supplierId, orderDate, expectedDeliveryDate?, purchaseOrderNumber?, note?, lines: [{ requestId, unitPrice? }] }` (1 à 50 demandes distinctes) | 201 · 200 (même `clientId`, mêmes demandes) · 400 (dont `clientId` réutilisé pour d'autres demandes, `lines[i].unitPrice`) · 403 · 404 · 422 `COMMANDE_EXISTANTE`, `TRANSITION_INTERDITE`, `INTROUVABLE` (par demande, dans `errors`), `FOURNISSEUR_INACTIF` |
+| GET | `/order-suggestions/suppliers?productId=…` | `Orders.Create` | 50 produits au plus | 200 `[{ productId, supplierId }]` : dernier fournisseur actif, chantiers visibles ; produit jamais commandé absent |
+
+- Réponse du bon : `{ id, number, supplierId, supplierName, orderDate, lines: [{ requestId, requestNumber }] }`, **sans aucun prix**.
+- **Tout ou rien** : une demande refusée refuse le bon entier, sans consommer de numéro. `errors` = `{ "<requestId>": ["<code>"] }`.
+- `order.number` (`BC-nnn`, absent d'une commande antérieure) est renvoyé et synchronisé pour tous les rôles ; il est trouvé par le paramètre `q` des listes de demandes.
+- `POST …/requests/{requestId}/order` crée lui aussi un bon (d'une seule demande).
+- `PUT …/order` avec un autre `supplierId` sur un bon portant d'autres commandes actives : 422 `BON_DE_COMMANDE_PARTAGE`.
 
 ## Livraisons et recalcul
 | Méthode | Route | Permission | Requête | Réponses |

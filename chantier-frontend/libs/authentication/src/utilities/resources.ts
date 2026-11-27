@@ -21,6 +21,17 @@ export const PERMISSIONS_RESOURCES = {
   PRODUCTS: "Products",
   SUPPLIERS: "Suppliers",
   REQUESTS: "Requests",
+  USERS: "Users",
+  USER_PHONE: "UserPhone",
+  ROLES: "Roles",
+  TRADES: "Trades",
+  ROOM_TYPES: "RoomTypes",
+  SITE_TYPES: "SiteTypes",
+  TIERS: "Tiers",
+  TIER_PHONE: "TierPhone",
+  SITE_TIERS: "SiteTiers",
+  TASKS: "Tasks",
+  PAYROLL: "Payroll",
 } as const;
 
 export type PermissionResourceKey = (typeof PERMISSIONS_RESOURCES)[keyof typeof PERMISSIONS_RESOURCES];

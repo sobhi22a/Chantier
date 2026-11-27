@@ -9,7 +9,7 @@ namespace Chantier.Core.Entities.Materials;
 /// Livraison d'un camion (LIV-001...) : <b>un fait de chantier</b>, jamais refusee a cause du statut d'une demande (elle est alors enregistree non rattachee, avec son motif).
 /// Creable hors ligne (<see cref="ClientId"/>). Annulee, elle reste visible et n'entre plus dans aucun total ; son numero n'est jamais reutilise.
 /// <see cref="QuantityInRequestUnit"/> et <see cref="Amount"/> sont des <b>caches recalcules</b> par le seul <c>RequestRecalculator</c> ; l'objet <c>commercial</c>
-/// (montant) n'est rendu qu'avec <c>Prices.View</c>. La livraison n'a pas de prix propre : prix de la commande x quantite convertie (H-ARCH-07).
+/// (montant) n'est rendu qu'avec <c>Prices.View</c>. Un prix unitaire propre est facultatif (ADR 0017) ; sans lui, c'est le prix de la commande x la quantite convertie.
 /// </summary>
 public class Delivery : BasicEntity, ISiteScoped, IHasClientId
 {
@@ -67,7 +67,13 @@ public class Delivery : BasicEntity, ISiteScoped, IHasClientId
 
     public Guid? CancelledBy { get; private set; }
 
-    /// <summary>Cache commercial : <c>QuantityInRequestUnit</c> x prix de la commande, arrondi au centime. Jamais rendu sans <c>Prices.View</c>.</summary>
+    /// <summary>Prix d'une unite <b>de la livraison</b> (DZD), facultatif : remplace celui de la commande. Jamais rendu sans <c>Prices.View</c>.</summary>
+    public decimal? UnitPrice { get; private set; }
+
+    /// <summary>
+    /// Cache commercial : quantite livree x prix propre, sinon <c>QuantityInRequestUnit</c> x prix de la commande, arrondi au centime.
+    /// Jamais rendu sans <c>Prices.View</c>.
+    /// </summary>
     public decimal? Amount { get; private set; }
 
     public Guid? PossibleDuplicateOfId { get; private set; }
@@ -219,7 +225,21 @@ public class Delivery : BasicEntity, ISiteScoped, IHasClientId
     /// <summary>Une photo recue de plus (fichier stocke) : appele par le service des photos, dans la transaction qui marque la photo envoyee.</summary>
     public void AddPhoto() => PhotoCount++;
 
-    /// <summary>Ecrit les caches : <b>seul le recalcul l'appelle</b>.</summary>
+    /// <summary>Valeur deja controlee par <c>DeliveryRules.CheckUnitPrice</c>. Un prix se remplace, il ne s'efface pas.</summary>
+    public void SetUnitPrice(decimal unitPrice) => UnitPrice = unitPrice;
+
+    /// <summary>Montant : au prix propre sur la quantite livree, sinon au prix de la commande sur la quantite convertie.</summary>
+    public decimal? ComputeAmount(decimal? quantityInRequestUnit, decimal? orderUnitPrice)
+    {
+        if (UnitPrice is { } own)
+        {
+            return Money.Amount(QuantityValue, own);
+        }
+
+        return quantityInRequestUnit is { } converted && orderUnitPrice is { } price ? Money.Amount(converted, price) : null;
+    }
+
+    /// <summary>Ecrit les caches : <b>seuls le recalcul et l'enregistrement d'une livraison l'appellent</b>.</summary>
     public void ApplyComputed(decimal? quantityInRequestUnit, decimal? amount)
     {
         QuantityInRequestUnit = quantityInRequestUnit;

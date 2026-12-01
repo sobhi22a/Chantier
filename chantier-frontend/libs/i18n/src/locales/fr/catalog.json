@@ -18,7 +18,10 @@
     "allCategories": "Toutes les catégories",
     "state": "État",
     "allStates": "Tous les états",
-    "reset": "Effacer les filtres"
+    "reset": "Effacer les filtres",
+    "price": "Prix",
+    "allPrices": "Tous",
+    "priceSet": "Avec prix"
   },
   "products": {
     "title": "Produits du catalogue",
@@ -33,7 +36,8 @@
       "defaultUnit": "Unité par défaut",
       "bagMass": "Masse d'un sac",
       "state": "État",
-      "actions": "Actions"
+      "actions": "Actions",
+      "price": "Prix unitaire HT"
     },
     "noBag": "—",
     "edit": "Modifier {{name}}",
@@ -46,7 +50,9 @@
     "deactivateTitle": "Désactiver ce produit ?",
     "deactivateMessage": "« {{name}} » ne sera plus proposé pour les nouvelles saisies. Il reste affiché dans l'historique : rien n'est supprimé.",
     "deactivateConfirm": "Désactiver",
-    "deactivated": "Produit désactivé."
+    "deactivated": "Produit désactivé.",
+    "priceMissing": "Prix manquant",
+    "pricePerUnit": "{{price}} par {{unit}}"
   },
   "productForm": {
     "createTitle": "Nouveau produit",
@@ -74,7 +80,12 @@
     "conflictReload": "Recharger la version actuelle",
     "bagMassChangeTitle": "Changer la masse du sac ?",
     "bagMassChangeMessage": "Les quantités déjà saisies ne changent pas. Les conversions sac, kg et T des demandes ouvertes de ce produit sont recalculées avec la nouvelle masse ({{mass}}), et l'historique garde l'ancienne valeur.",
-    "bagMassChangeConfirm": "Changer la masse"
+    "bagMassChangeConfirm": "Changer la masse",
+    "prices": "Prix unitaire HT",
+    "pricesHelp": "En dinars (DZD). Une commande copie ce prix ; le changer ici ne modifie aucune commande existante.",
+    "priceFor": "Prix par {{unit}}",
+    "priceConverted": "Converti automatiquement pour : {{units}}.",
+    "priceRequired": "Saisissez le prix."
   },
   "suppliers": {
     "title": "Fournisseurs",

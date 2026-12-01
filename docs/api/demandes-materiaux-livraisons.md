@@ -37,6 +37,9 @@ Le rôle décide de l'**action**, l'affectation du **périmètre** (ADR 0005). O
 | `Requests.Settle` | O | | O | O | | | Q-MAT-01 b |
 | `Requests.Archive` | O | | O | | | | |
 | `Requests.LinkProduct` | O | | | O | | | |
+| `Requests.SetSubStatus` | O | | O | O | O | | chantier affecté (ADR 0020) |
+| `RequestStatuses.Create`, `RequestStatuses.Update`, `RequestStatuses.Delete` | O | | | | | | libellés des statuts et sous-statuts (ADR 0020) |
+| `RequestTemplates.Create`, `RequestTemplates.Delete` | O | | O | | O | | modèles de demande (ADR 0021), lus avec `Requests.View` |
 | `Orders.Create`, `Orders.Update`, `Orders.Cancel` | O | | | O | | | `Orders.Cancel` = Q-MAT-01 a |
 | `Deliveries.Create`, `Deliveries.Update`, `Deliveries.Attach` | O | | O | O | O | | Q-MAT-02 B = ajouter ChefEquipe à `Deliveries.Create` |
 | `DeliveryPhotos.Create` | O | | O | O | O | | |
@@ -85,29 +88,32 @@ Admin voit tous les chantiers (`AllSites.View`) ; les autres rôles seulement le
   "commercial": { "amount": 156000.00 },
   "version": "49800", "createdAt": "…", "createdByName": "Mourad B.", "updatedAt": null, "updatedByName": null }
 ```
-  `missingNote` = ni n° de BL ni photo (badge « BL manquant »). `reserve` = `{ "code": "DamagedProduct", "note": null }`. `quantityInRequestUnit` seulement si rattachée. `commercial.amount` = `round2(quantityInRequestUnit × prix de la commande)`, absent sans `Prices.View` ou sans prix. **`DeliveryDetailResponse`** ajoute `history[]` (mêmes événements). La livraison n'a pas de prix propre (hypothèse H-ARCH-07 du plan).
+  `missingNote` = ni n° de BL ni photo (badge « BL manquant »). `reserve` = `{ "code": "DamagedProduct", "note": null }`. `quantityInRequestUnit` seulement si rattachée. `commercial.amount` = `round2(quantity × commercial.unitPrice)` si la livraison a son prix, sinon `round2(quantityInRequestUnit × prix de la commande)` ; absent sans `Prices.View` ou sans aucun prix. **`DeliveryDetailResponse`** ajoute `history[]` (mêmes événements ; `DeliveryPriceEdited` seulement avec `Prices.View`). `POST` et `PUT` d'une livraison acceptent `unitPrice` (facultatif, DZD par unité de la livraison, `Prices.View` exigé : 403 sinon ; il se remplace, il ne s'efface pas). ADR 0017 (remplace H-ARCH-07).
 ```json
 // ProductResponse                                       // SupplierResponse
 { "id": "0192…", "nameFr": "Ciment CPJ 42,5",           { "id": "0192…", "name": "Cimenterie Sigma (fictive)",
   "nameAr": "إسمنت CPJ 42,5", "category": "Binders",        "phone": "0550 00 00 21", "productIds": ["0192…"], "isActive": true,
   "allowedUnits": ["sac","t","kg"], "defaultUnit": "sac",   "version": "47001", … }
-  "bagMassKg": 50, "isActive": true, "version": "47000", … }
+  "bagMassKg": 50, "unitPrices": [{ "unit": "sac", "price": 780.00 }],
+  "isActive": true, "version": "47000", … }
 ```
+`unitPrices` : prix HT par unité, unité par défaut en tête ; **absent** sans `Prices.View` et de la synchronisation (ADR 0022).
 `phone` n'est écrit qu'avec `SupplierPhone.View` ; il n'existe **jamais** dans les données de synchronisation ni dans un journal.
 
 ## Catalogue : produits et fournisseurs (globaux, web)
 | Méthode | Route | Permission | Requête | Réponses |
 |---|---|---|---|---|
-| GET | `/products` | `Products.View` | `?q=&category=&isActive=&page=1&pageSize=50&sort=name` | 200 `{ items, page, pageSize, totalCount }` |
+| GET | `/products` | `Products.View` | `?q=&category=&isActive=&missingPrice=&page=1&pageSize=50&sort=name` (`missingPrice` : `Prices.View`) | 200 `{ items, page, pageSize, totalCount }` |
 | GET | `/products/{productId}` | `Products.View` | | 200 · 404 |
-| POST | `/products` | `Products.Create` | `{ nameFr, nameAr?, category, allowedUnits[], defaultUnit, bagMassKg? }` | 201 · 400 · 422 `PRODUIT_EXISTANT`, `MASSE_SAC_OBLIGATOIRE`, `UNITE_NON_AUTORISEE` (unité par défaut hors liste) |
-| PUT | `/products/{productId}` | `Products.Update` | mêmes champs + `version` | 200 · 404 · 409 · 422 (idem). Changer `bagMassKg` **recalcule** `quantityInRequestUnit`, `receivedQuantity` et le statut des demandes ouvertes du produit, dans la transaction, avec un événement `StatusRecomputed` |
+| POST | `/products` | `Products.Create` + `Prices.View` | `{ nameFr, nameAr?, category, allowedUnits[], defaultUnit, bagMassKg?, unitPrices: [{ unit, price }] }` | 201 · 400 · 422 `PRODUIT_EXISTANT`, `MASSE_SAC_OBLIGATOIRE`, `UNITE_NON_AUTORISEE` (unité par défaut hors liste) |
+| PUT | `/products/{productId}` | `Products.Update` + `Prices.View` | mêmes champs + `version` | 200 · 404 · 409 · 422 (idem). Changer `bagMassKg` **recalcule** `quantityInRequestUnit`, `receivedQuantity` et le statut des demandes ouvertes du produit, dans la transaction, avec un événement `StatusRecomputed` |
 | POST | `/products/{productId}/deactivate`, `/activate` | `Products.Update` | | 200 · 404 (idempotent) |
 | GET | `/suppliers`, `/suppliers/{supplierId}` | `Suppliers.View` | `?q=&isActive=&page=&pageSize=` | 200 · 404 |
 | POST | `/suppliers` | `Suppliers.Create` | `{ name, phone?, productIds[]? }` | 201 · 422 `FOURNISSEUR_EXISTANT` |
 | PUT | `/suppliers/{supplierId}` | `Suppliers.Update` | idem + `version` | 200 · 409 · 422 |
 | POST | `/suppliers/{supplierId}/deactivate`, `/activate` | `Suppliers.Update` | | 200 · 404 |
 | GET | `/settings/materials` | authentifié | | 200 `MaterialSettingsResponse` |
+`unitPrices` : le prix de l'unité par défaut est obligatoire, ainsi que celui de chaque unité qui ne se convertit pas avec elle (`sac`, `kg`, `t` se convertissent : un seul prix pour les trois) ; > 0, 2 décimales au plus, 400 sinon.
 `phone` : format algérien (`0[5-7]x xx xx xx`, espaces facultatifs), 400 `VALIDATION` sinon. Nom unique sans tenir compte de la casse, des accents et des espaces superflus. Un produit ou un fournisseur n'est jamais supprimé : il est désactivé et reste affiché dans l'historique ; `PRODUIT_INACTIF` / `FOURNISSEUR_INACTIF` pour toute **nouvelle** saisie.
 ```json
 // MaterialSettingsResponse : valeurs lues par le mobile à chaque synchronisation (hors ligne : dernière copie)
@@ -122,6 +128,7 @@ Admin voit tous les chantiers (`AllSites.View`) ; les autres rôles seulement le
 | GET | `/requests` | `Requests.View` | mêmes filtres + `siteId?` | 200 (mêmes éléments avec `siteCode`) ; chantiers affectés seulement (Admin : tous) ; `siteId` non affecté : 404 |
 | GET | `/sites/{siteId}/requests/{requestId}` | `Requests.View` | | 200 `…DetailResponse` · 404 |
 | POST | `/sites/{siteId}/requests` | `Requests.Create` | `CreateRequestRequest` | 201 · 200 (même `clientId`) · 400 · 404 · 422 |
+| POST | `/sites/{siteId}/request-groups` | `Requests.Create` | `{ clientId?, clientCreatedAt?, note?, lines: [ligne] }` (1 à 30 ; ligne = `CreateRequestRequest` sans `clientId`) | 201 `{ id, number, note, lines }` · 200 (même `clientId`) · 400 (`lines[i].champ`, `clientId` d'un autre ou d'un autre nombre de lignes) · 403 · 404 · 422 (`errors` = `{ "lines[i]": [code] }`) |
 | PUT | `/sites/{siteId}/requests/{requestId}` | `Requests.Update` / `UpdateAny` | `UpdateRequestRequest` + `version` | 200 · 403 · 404 · 409 `CONFLIT_VERSION` · 422 |
 | POST | `…/requests/{requestId}/approve` | `Requests.Approve` | `{ quantity? }` | 200 (idempotent si déjà `Validated`) · 422 |
 | POST | `…/reject` | `Requests.Approve` | `{ reasonCode, reasonNote? }` | 200 (idempotent) · 400 · 422 |
@@ -163,14 +170,56 @@ Admin voit tous les chantiers (`AllSites.View`) ; les autres rôles seulement le
 | Rattacher un produit libre | toute demande ouverte | | `freeProductName` conservé, `productId` posé ; quantité et unité conservées et vérifiées |
 Chaque transition écrit un événement (qui, quand serveur, ancien → nouveau statut, motif) dans la même transaction. **Statut calculé** : voir « Livraisons et recalcul ».
 
-## Commandes (une par demande, sans numéro propre)
+## Statuts et sous-statuts (ADR 0020)
+| Méthode | Route | Permission | Requête | Réponses |
+|---|---|---|---|---|
+| GET | `/request-statuses?includeInactive=` | `Requests.View` | | 200 `{ statuses: [{ status, labelFr?, labelAr?, color? }], subStatuses: [{ id, parentStatus, nameFr, nameAr?, color, sortOrder, isActive, version }] }` (seuls les statuts personnalisés) |
+| PUT | `/request-statuses/{status}` | `RequestStatuses.Update` | `{ labelFr?, labelAr?, color? }` (vide = origine) | 200 · 400 · 403 |
+| POST | `/request-statuses/sub-statuses` | `RequestStatuses.Create` | `{ parentStatus, nameFr, nameAr?, color, sortOrder? }` | 201 · 400 · 422 `SOUS_STATUT_EXISTANT` |
+| PUT | `/request-statuses/sub-statuses/{id}` | `RequestStatuses.Update` | mêmes champs sans `parentStatus`, + `version` | 200 · 404 · 409 · 422 |
+| POST | `…/sub-statuses/{id}/activate`, `…/deactivate` | `RequestStatuses.Update` | | 200 (idempotent) |
+| DELETE | `…/sub-statuses/{id}` | `RequestStatuses.Delete` | | 204 (idempotent) · 422 `SOUS_STATUT_UTILISE` |
+| POST | `/sites/{siteId}/requests/{requestId}/sub-status` | `Requests.SetSubStatus` | `{ subStatusId }` (`null` retire) | 200 · 400 · 403 · 404 · 422 `SOUS_STATUT_INCOMPATIBLE`, `SOUS_STATUT_INACTIF`, `TRANSITION_INTERDITE` (archivée) |
+
+- Couleurs : `gray blue cyan teal green yellow orange red grape violet`.
+- Chaque ligne porte `subStatus?` `{ id, nameFr, nameAr?, color }`, synchronisé ; historique `SubStatusChanged`.
+- `GET /settings/materials` ajoute `statusLabels` (statuts personnalisés).
+
+## Raccourcis du flux (ADR 0021)
+- `POST …/requests` et `…/request-groups` (et leur équivalent synchronisé) : si l'auteur a `Requests.Approve`, les lignes sont rendues `Validated` (historique `Created` puis `Approved`).
+- `POST …/deliveries` : ne réceptionne **jamais** (révision du 30/11/2026). Complète, la livraison laisse la demande `Delivered` ; la réception passe par `POST …/requests/{id}/receive`, après la question posée à l'utilisateur.
+- `MaterialRequestResponse.order` ajoute `purchaseOrderId?` (synchronisé, avec `number`).
+
+| Méthode | Route | Permission | Requête | Réponses |
+|---|---|---|---|---|
+| GET | `/sites/{siteId}/purchase-orders/{purchaseOrderId}` | `Requests.View` | | 200 `{ id, number, orderDate, supplierId, supplierName, supplierPhone?, siteId, siteCode, siteName, siteNameAr?, lines: [MaterialRequestResponse], commercial?: { total, unpricedLineCount } }` · 404 |
+| GET | `/request-templates` | `Requests.View` | | 200 `[{ id, name, lines: [{ product, quantity, productActive }] }]` |
+| POST | `/request-templates` | `RequestTemplates.Create` | `{ name, lines: [{ productId? \| freeProductName?, quantity }] }` (1 à 30) | 201 · 400 · 403 · 422 `MODELE_EXISTANT`, règles de quantité et de produit |
+| DELETE | `/request-templates/{id}` | `RequestTemplates.Delete` | | 204 (idempotent) |
+
+- `supplierPhone` : `SupplierPhone.View` ; `commercial` (du bon et des lignes) : `Prices.View`. Les lignes dont la commande est annulée ne figurent plus sur le bon.
+
+## Commandes (une par demande, lignes d'un bon `BC-nnn`, ADR 0018)
 | Méthode | Route | Permission | Requête | Réponses |
 |---|---|---|---|---|
 | POST | `/sites/{siteId}/requests/{requestId}/order` | `Orders.Create` | `{ clientId, supplierId, orderDate, expectedDeliveryDate?, unitPrice?, purchaseOrderNumber?, note? }` | 201 · 200 (même `clientId`) · 400 · 404 · 422 `COMMANDE_EXISTANTE`, `TRANSITION_INTERDITE` (demande non `Validated`), `FOURNISSEUR_INACTIF` |
 | PUT | `…/order` | `Orders.Update` | `supplierId?, expectedDeliveryDate?, unitPrice?, purchaseOrderNumber?, note?` + `version` | 200 · 409 · 422 `TRANSITION_INTERDITE` (demande `Delivered` ou au-delà) |
 | POST | `…/order/cancel` | `Orders.Cancel` | `{ reasonCode, reasonNote? }` | 200 `MaterialRequestResponse` (demande de nouveau `Validated`) · 422 `TRANSITION_INTERDITE` si une livraison non annulée existe |
-Réponse de création et de modification : `MaterialRequestResponse` (la commande est `order`). Quantité et unité : celles de la demande, **non modifiables**. `unitPrice` > 0 sinon 400 ; `orderDate` complète et pas dans le futur ; `expectedDeliveryDate` pas avant `orderDate` (`DATE_INVALIDE`) ; `plannedAfterNeedDays` = jours entre `neededBy` et la date prévue quand elle le dépasse (sert à l'avertissement, jamais bloquant). `commercial.amount = round2(quantité × unitPrice)`.
+Réponse de création et de modification : `MaterialRequestResponse` (la commande est `order`). Quantité et unité : celles de la demande, **non modifiables**. Le prix est **copié de la fiche produit** (`commercial.priceUnit` dit l'unité chiffrée) ; `unitPrice`, facultatif, le remplace pour cette commande seulement (`Prices.View`, sinon 403 ; > 0 sinon 400 ; ADR 0022). 422 `PRIX_PRODUIT_MANQUANT` ou `PRODUIT_HORS_CATALOGUE` sans prix de fiche. `orderDate` complète et pas dans le futur ; `expectedDeliveryDate` pas avant `orderDate` (`DATE_INVALIDE`) ; `plannedAfterNeedDays` = jours entre `neededBy` et la date prévue quand elle le dépasse (sert à l'avertissement, jamais bloquant). `commercial.amount = round2(quantité convertie sans arrondi dans l'unité du prix × unitPrice)`.
 Créer la commande fait passer la demande à `Ordered` **puis** recalcule le statut d'après les livraisons déjà retenues (deux événements si besoin). Changer `unitPrice` recalcule `amount` et `commercial.amount` de chaque livraison (événement `OrderCommercialEdited`, sensible). Annuler : la commande reste dans l'historique ; une nouvelle commande est possible ensuite.
+
+### Bons de commande
+| Méthode | Route | Permission | Requête | Réponses |
+|---|---|---|---|---|
+| POST | `/sites/{siteId}/purchase-orders` | `Orders.Create` | `{ clientId, supplierId, orderDate, expectedDeliveryDate?, purchaseOrderNumber?, note?, lines: [{ requestId, unitPrice?, expectedAmount? }] }` (1 à 50 demandes distinctes) | 201 · 200 (même `clientId`, mêmes demandes) · 400 (dont `clientId` réutilisé pour d'autres demandes, `lines[i].unitPrice`) · 403 · 404 · 422 `COMMANDE_EXISTANTE`, `TRANSITION_INTERDITE`, `INTROUVABLE`, `PRIX_PRODUIT_MANQUANT`, `PRODUIT_HORS_CATALOGUE`, `PRIX_MODIFIE` (par demande, dans `errors`), `FOURNISSEUR_INACTIF` |
+| POST | `/order-suggestions/prices` | `Orders.Create` | `{ lines: [{ requestId, unitPrice? }] }` (1 à 50) ; **rien n'est écrit** | 200 `{ lines: [{ requestId, productId?, blocker?, commercial?: { unitPrice, priceUnit, amount, productUnitPrice } }], commercial?: { total, unpricedLineCount } }` · 400 · 403 |
+| GET | `/order-suggestions/suppliers?productId=…` | `Orders.Create` | 50 produits au plus | 200 `[{ productId, supplierId }]` : dernier fournisseur actif, chantiers visibles ; produit jamais commandé absent |
+
+- Réponse du bon : `{ id, number, supplierId, supplierName, orderDate, lines: [{ requestId, requestNumber }] }`, **sans aucun prix**.
+- **Tout ou rien** : une demande refusée refuse le bon entier, sans consommer de numéro. `errors` = `{ "<requestId>": ["<code>"] }`.
+- `order.number` (`BC-nnn`, absent d'une commande antérieure) est renvoyé et synchronisé pour tous les rôles ; il est trouvé par le paramètre `q` des listes de demandes.
+- `POST …/requests/{requestId}/order` crée lui aussi un bon (d'une seule demande).
+- `PUT …/order` avec un autre `supplierId` sur un bon portant d'autres commandes actives : 422 `BON_DE_COMMANDE_PARTAGE`.
 
 ## Livraisons et recalcul
 | Méthode | Route | Permission | Requête | Réponses |
@@ -214,10 +263,15 @@ Créer la commande fait passer la demande à `Ordered` **puis** recalcule le sta
 Les `*SyncData` sont des schémas nommés de l'OpenAPI (comme `SyncMemberData`) même s'ils ne sont renvoyés que dans `SyncChange.data`. `GET /settings/materials` et `GET /auth/me` complètent la synchronisation (réglages, permissions).
 Une nouvelle **affectation** touche aussi les demandes, commandes, livraisons et photos du chantier (`SyncTouch.TouchedEntityTypes`), **dans la fenêtre seulement** (R2-02) : les lignes hors fenêtre gardent leur version.
 
+**Demandes à plusieurs lignes (ADR 0019)**
+- Chaque ligne est une `MaterialRequestResponse` : `groupId`, `lineNumber`, `groupNote?`, `groupClientId?` ; `number` = `DEM-014`, puis `DEM-014/02`.
+- REST seulement (jamais synchronisés) : `lineCount`, `groupStatuses` (à partir de deux lignes), `lines` (détail : toutes les lignes).
+- `POST …/requests` reste et crée une demande d'une ligne.
+
 **Push** : `POST /sync/push`, lot ≤ 100 opérations, **une opération = une transaction**, `siteId` obligatoire par opération. Entités et opérations acceptées :
 | `entity` / `operation` | `payload` | Résultats |
 |---|---|---|
-| `request` / `create` | comme `CreateRequestRequest` sans `clientId` ; `zoneId` **ou** `zoneClientId` | `applied` (`resource` = `RequestSyncData`) · `duplicate` · `rejected` (`INTERDIT`, `INTROUVABLE`, `CHANTIER_ARCHIVE`, `VALIDATION`, `ZONE_HORS_CHANTIER`, `UNITE_OBLIGATOIRE`, `QUANTITE_*`, `DATE_INVALIDE`, `PRODUIT_INACTIF`, `UNITE_NON_AUTORISEE`) |
+| `request` / `create` | comme `CreateRequestRequest` sans `clientId` ; `zoneId` **ou** `zoneClientId` ; `groupClientId?`, `groupNote?` (la première ligne reçue crée la demande, les suivantes s'y ajoutent ; auteur seulement, 30 au plus) | `applied` (`resource` = `RequestSyncData`) · `duplicate` · `rejected` (`INTERDIT`, `INTROUVABLE`, `CHANTIER_ARCHIVE`, `VALIDATION`, `ZONE_HORS_CHANTIER`, `UNITE_OBLIGATOIRE`, `QUANTITE_*`, `DATE_INVALIDE`, `PRODUIT_INACTIF`, `UNITE_NON_AUTORISEE`) |
 | `request` / `update` | `{ requestId \| requestClientId, clientCreatedAt, changes: { quantity?, productId?, freeProductName?, zoneId?, neededBy?, priority?, note? }, base: { mêmes clés } }` | `applied` · `duplicate` · `conflict` (`DEMANDE_VERROUILLEE` si le statut a dépassé `Requested` pour produit, quantité, unité ou zone ; `TRANSITION_INTERDITE` si la demande est `Delivered`, `Received`, `Rejected`, `Cancelled` ; `CONFLIT_VERSION` + `conflictFields` si un champ a changé ailleurs) · `rejected` |
 | `request` / `transition` | `{ requestId \| requestClientId, clientCreatedAt, action: "approve"\|"reject"\|"cancel"\|"receive", quantity?, reasonCode?, reasonNote?, note? }` | `applied` · `duplicate` (état déjà atteint : « Déjà validée ») · `conflict` (`TRANSITION_INTERDITE`, `current`) · `rejected` |
 | `delivery` / `create` | comme `CreateDeliveryRequest` sans `clientId` ; `requestId` **ou** `requestClientId` ; `supplierId` ou nom libre | `applied` (`resource` = `DeliverySyncData`, `unattachedReason` posé si besoin) · `duplicate` · `rejected` (`UNITES_INCOMPATIBLES`, `PRODUIT_DIFFERENT`, `DATE_INVALIDE`, `INTERDIT`, `INTROUVABLE`, `CHANTIER_ARCHIVE`, `FOURNISSEUR_INACTIF`…) |

@@ -2,7 +2,7 @@ import { Modal } from "@mantine/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useZonesCreateMutation, useZonesUpdateMutation, type ZoneResponse } from "@chantier-frontend/api-core";
+import { useZoneDirectoryQuery, useZonesCreateMutation, useZonesUpdateMutation, type ZoneResponse } from "@chantier-frontend/api-core";
 import { useNotifications } from "@chantier-frontend/user-interface";
 
 import { ZoneForm } from "../components/ZoneForm.component";
@@ -28,6 +28,11 @@ export const ZoneFormModalContainer = ({ siteId, zone, knownBlocks, onClose }: Z
   const [editedZone, setEditedZone] = useState<ZoneResponse | undefined>(zone);
   const [createZone] = useZonesCreateMutation();
   const [updateZone] = useZonesUpdateMutation();
+  // La page affichée ne porte pas forcément tous les blocs : l'annuaire des zones du chantier les complète.
+  const { data: directory } = useZoneDirectoryQuery({ siteId });
+  const blocks = [
+    ...new Set([...knownBlocks, ...Object.values(directory ?? {}).filter((item) => !item.archivedAt).map((item) => item.block)]),
+  ].sort((first, second) => first.localeCompare(second, undefined, { numeric: true }));
 
   const handleSubmit = async (values: ZoneFormValues): Promise<unknown> => {
     try {
@@ -57,8 +62,8 @@ export const ZoneFormModalContainer = ({ siteId, zone, knownBlocks, onClose }: Z
     >
       <ZoneForm
         mode={editedZone ? "edit" : "create"}
-        initialValues={editedZone ? zoneToFormValues(editedZone) : emptyZoneFormValues({ block: knownBlocks[0] ?? "" })}
-        knownBlocks={knownBlocks}
+        initialValues={editedZone ? zoneToFormValues(editedZone) : emptyZoneFormValues()}
+        knownBlocks={blocks}
         onSubmit={handleSubmit}
         onCancel={onClose}
         onConflictReload={setEditedZone}

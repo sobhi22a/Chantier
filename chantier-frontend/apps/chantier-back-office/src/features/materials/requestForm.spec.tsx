@@ -51,9 +51,12 @@ describe("Demandes : création (CA-MAT-001)", () => {
       }),
     );
     const user = userEvent.setup();
-    renderApp("/materials/requests");
+    const { router } = renderApp("/materials/requests");
     const dialog = await openCreateForm(user);
 
+    // Re-choisir le chantier déjà prérempli le garde (il ne se désélectionne pas).
+    await user.click(within(dialog).getByRole("textbox", { name: /^Chantier/ }));
+    await user.click(await screen.findByRole("option", { name: /CH-ECO-UV18/ }));
     await chooseCement(user, dialog);
     // Le catalogue préremplit l'unité (jamais un texte libre).
     await waitFor(() => expect((within(dialog).getByRole("textbox", { name: /^Unité/ }) as HTMLInputElement).value).toBe("Sac"));
@@ -78,6 +81,8 @@ describe("Demandes : création (CA-MAT-001)", () => {
     expect(Object.keys(bodies[0] as object)).not.toContain("status");
     expect(await screen.findByText("Demande DEM-010 créée.")).toBeTruthy();
     expect(await screen.findByText(/Doublon possible de DEM-012/)).toBeTruthy();
+    // « À réceptionner » (onglet du chef de chantier) ne montrerait pas la nouvelle demande : « À suivre » s'ouvre.
+    await waitFor(() => expect(router.state.location.search).toBe("?view=toFollow"));
   });
 
   it("refuse un formulaire vide et une décimale pour des sacs, sans appeler le serveur (CA-MAT-001.5, 001.6)", async () => {

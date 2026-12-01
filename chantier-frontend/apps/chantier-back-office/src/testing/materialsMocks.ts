@@ -4,8 +4,10 @@ import type {
   DeliveryDetailResponse,
   DeliveryResponse,
   FollowUpResponse,
+  LastSupplierResponse,
   MaterialRequestDetailResponse,
   MaterialRequestResponse,
+  OrderPreviewResponse,
   ProductResponse,
   SiteResponse,
   SupplierResponse,
@@ -41,13 +43,38 @@ export interface MaterialsMockOptions {
   deliveries?: DeliveryResponse[];
   deliveryDetail?: DeliveryDetailResponse;
   followUp?: FollowUpResponse;
+  /** Dernier fournisseur par produit (suggestion à la commande) ; vide par défaut. */
+  lastSuppliers?: LastSupplierResponse[];
 }
+
+/**
+ * Aperçu d'une commande : chaque demande à produit du catalogue vaut 300 sacs au prix de la fiche (780) ou au prix saisi ;
+ * un nom libre est refusé.
+ */
+export const makeOrderPreview = (
+  wanted: readonly { requestId: string; unitPrice?: number | null }[],
+  requests: readonly MaterialRequestResponse[],
+  withPrices = true,
+): OrderPreviewResponse => {
+  const lines = wanted.map(({ requestId, unitPrice }) => {
+    const request = requests.find((candidate) => candidate.id === requestId);
+    const productId = request?.product.productId ?? (request ? null : "00000000-0000-7000-8000-0000000000d1");
+    if (productId === null) return { requestId, blocker: "PRODUIT_HORS_CATALOGUE" };
+    const price = unitPrice ?? 780;
+    const commercial = { unitPrice: price, priceUnit: "sac" as const, amount: 300 * price, productUnitPrice: 780 };
+    return { requestId, productId, ...(withPrices ? { commercial } : {}) };
+  });
+  const total = lines.reduce((sum, line) => sum + ("commercial" in line ? (line.commercial?.amount ?? 0) : 0), 0);
+  const unpriced = lines.filter((line) => !("commercial" in line)).length;
+  return { lines, ...(withPrices ? { commercial: { total, unpricedLineCount: unpriced } } : {}) };
+};
 
 /** Lectures communes des écrans de matériaux : chantiers, zones, produits, réglages. Les listes de demandes se posent à part. */
 export const mockMaterialsReads = (
   options: MaterialsMockOptions = {},
-): { listRequests: URL[]; siteRequests: URL[]; listDeliveries: URL[]; followUpCalls: string[] } => {
+): { listRequests: URL[]; countRequests: URL[]; siteRequests: URL[]; listDeliveries: URL[]; followUpCalls: string[] } => {
   const listRequests: URL[] = [];
+  const countRequests: URL[] = [];
   const siteRequests: URL[] = [];
   const listDeliveries: URL[] = [];
   const followUpCalls: string[] = [];
@@ -71,9 +98,35 @@ export const mockMaterialsReads = (
       const supplier = (options.suppliers ?? [makeSupplier()]).find((candidate) => candidate.id === params["supplierId"]);
       return supplier ? HttpResponse.json(supplier) : new HttpResponse(null, { status: 404 });
     }),
+    http.get(apiUrl("/order-suggestions/suppliers"), ({ request }) => {
+      // Comme le serveur : un `productId` par valeur, jamais une liste séparée par des virgules.
+      const wanted = new URL(request.url).searchParams.getAll("productId");
+      return HttpResponse.json((options.lastSuppliers ?? []).filter((last) => wanted.includes(last.productId)));
+    }),
+    http.post(apiUrl("/order-suggestions/prices"), async ({ request }) => {
+      const { lines } = (await request.json()) as { lines: { requestId: string; unitPrice?: number }[] };
+      return HttpResponse.json(makeOrderPreview(lines, options.requests ?? [makeRequest()]));
+    }),
+    // Bon relu après sa création (total et impression depuis la fenêtre de commande).
+    http.get(apiUrl("/sites/:siteId/purchase-orders/:purchaseOrderId"), ({ params }) =>
+      HttpResponse.json({
+        id: params["purchaseOrderId"],
+        number: "BC-003",
+        orderDate: "2026-11-27",
+        supplierId: makeSupplier().id,
+        supplierName: makeSupplier().name,
+        siteId: params["siteId"],
+        siteCode: "CH-ECO-UV18",
+        siteName: "École UV18",
+        lines: options.requests ?? [makeRequest()],
+        commercial: { total: 234000, unpricedLineCount: 0 },
+      }),
+    ),
     http.get(apiUrl("/settings/materials"), () => HttpResponse.json(makeMaterialSettings())),
     http.get(apiUrl("/requests"), ({ request }) => {
-      listRequests.push(new URL(request.url));
+      // Les compteurs des onglets (une ligne par page) sont notés à part des listes affichées.
+      const url = new URL(request.url);
+      (url.searchParams.get("pageSize") === "1" ? countRequests : listRequests).push(url);
       const items = options.requests ?? [makeRequest()];
       return HttpResponse.json(paged(items, options.totalCount ?? items.length));
     }),
@@ -95,7 +148,7 @@ export const mockMaterialsReads = (
       return HttpResponse.json(options.followUp ?? makeFollowUp());
     }),
   );
-  return { listRequests, siteRequests, listDeliveries, followUpCalls };
+  return { listRequests, countRequests, siteRequests, listDeliveries, followUpCalls };
 };
 
 export { SITE_UV18_ID };

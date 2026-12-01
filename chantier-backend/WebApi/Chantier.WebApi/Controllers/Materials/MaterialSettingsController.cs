@@ -14,12 +14,12 @@ namespace Chantier.WebApi.Controllers.Materials;
 [ApiController]
 [Route("api/v1/settings/materials")]
 [Produces("application/json")]
-public sealed class MaterialSettingsController(IOptions<MaterialsOptions> options, IOptions<PhotoStorageOptions> storage) : ControllerBase
+public sealed class MaterialSettingsController(IOptions<MaterialsOptions> options, IOptions<PhotoStorageOptions> storage, IRequestStatusService statuses) : ControllerBase
 {
     /// <summary>Réglages et listes de motifs. Réservé aux utilisateurs connectés ; aucune donnée personnelle ni prix.</summary>
     [HttpGet]
     [ProducesResponseType<MaterialSettingsResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
-    public ActionResult<MaterialSettingsResponse> Get()
-        => Ok(MaterialSettingsResponse.From(options.Value, storage.Value.MaxPhotoBytes));
+    public async Task<ActionResult<MaterialSettingsResponse>> Get(CancellationToken cancellationToken)
+        => Ok(MaterialSettingsResponse.From(options.Value, storage.Value.MaxPhotoBytes, await statuses.CustomisedAsync(cancellationToken)));
 }

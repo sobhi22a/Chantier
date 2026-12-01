@@ -4822,6 +4822,50 @@ class $MaterialRequestsTable extends MaterialRequests
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _groupClientIdMeta = const VerificationMeta(
+    'groupClientId',
+  );
+  @override
+  late final GeneratedColumn<String> groupClientId = GeneratedColumn<String>(
+    'group_client_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lineNumberMeta = const VerificationMeta(
+    'lineNumber',
+  );
+  @override
+  late final GeneratedColumn<int> lineNumber = GeneratedColumn<int>(
+    'line_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _groupNoteMeta = const VerificationMeta(
+    'groupNote',
+  );
+  @override
+  late final GeneratedColumn<String> groupNote = GeneratedColumn<String>(
+    'group_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _productIdMeta = const VerificationMeta(
     'productId',
   );
@@ -4933,6 +4977,28 @@ class $MaterialRequestsTable extends MaterialRequests
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subStatusNameMeta = const VerificationMeta(
+    'subStatusName',
+  );
+  @override
+  late final GeneratedColumn<String> subStatusName = GeneratedColumn<String>(
+    'sub_status_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _subStatusNameArMeta = const VerificationMeta(
+    'subStatusNameAr',
+  );
+  @override
+  late final GeneratedColumn<String> subStatusNameAr = GeneratedColumn<String>(
+    'sub_status_name_ar',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _statusReasonCodeMeta = const VerificationMeta(
     'statusReasonCode',
@@ -5204,6 +5270,10 @@ class $MaterialRequestsTable extends MaterialRequests
     siteId,
     clientId,
     number,
+    groupId,
+    groupClientId,
+    lineNumber,
+    groupNote,
     productId,
     productName,
     productNameAr,
@@ -5215,6 +5285,8 @@ class $MaterialRequestsTable extends MaterialRequests
     priority,
     note,
     status,
+    subStatusName,
+    subStatusNameAr,
     statusReasonCode,
     statusReasonNote,
     receivedValue,
@@ -5274,6 +5346,33 @@ class $MaterialRequestsTable extends MaterialRequests
       context.handle(
         _numberMeta,
         number.isAcceptableOrUnknown(data['number']!, _numberMeta),
+      );
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    }
+    if (data.containsKey('group_client_id')) {
+      context.handle(
+        _groupClientIdMeta,
+        groupClientId.isAcceptableOrUnknown(
+          data['group_client_id']!,
+          _groupClientIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('line_number')) {
+      context.handle(
+        _lineNumberMeta,
+        lineNumber.isAcceptableOrUnknown(data['line_number']!, _lineNumberMeta),
+      );
+    }
+    if (data.containsKey('group_note')) {
+      context.handle(
+        _groupNoteMeta,
+        groupNote.isAcceptableOrUnknown(data['group_note']!, _groupNoteMeta),
       );
     }
     if (data.containsKey('product_id')) {
@@ -5345,6 +5444,24 @@ class $MaterialRequestsTable extends MaterialRequests
       );
     } else if (isInserting) {
       context.missing(_statusMeta);
+    }
+    if (data.containsKey('sub_status_name')) {
+      context.handle(
+        _subStatusNameMeta,
+        subStatusName.isAcceptableOrUnknown(
+          data['sub_status_name']!,
+          _subStatusNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sub_status_name_ar')) {
+      context.handle(
+        _subStatusNameArMeta,
+        subStatusNameAr.isAcceptableOrUnknown(
+          data['sub_status_name_ar']!,
+          _subStatusNameArMeta,
+        ),
+      );
     }
     if (data.containsKey('status_reason_code')) {
       context.handle(
@@ -5529,6 +5646,22 @@ class $MaterialRequestsTable extends MaterialRequests
         DriftSqlType.string,
         data['${effectivePrefix}number'],
       ),
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      ),
+      groupClientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_client_id'],
+      ),
+      lineNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}line_number'],
+      ),
+      groupNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_note'],
+      ),
       productId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}product_id'],
@@ -5577,6 +5710,14 @@ class $MaterialRequestsTable extends MaterialRequests
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      subStatusName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sub_status_name'],
+      ),
+      subStatusNameAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sub_status_name_ar'],
+      ),
       statusReasonCode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status_reason_code'],
@@ -5716,8 +5857,20 @@ class MaterialRequestRow extends DataClass
   /// `clientId` de creation, unique par chantier (les `NULL` ne s'excluent pas).
   final String? clientId;
 
-  /// `DEM-014` ; `null` tant que le serveur n'a pas donne le numero.
+  /// `DEM-014`, `DEM-014/02`... ; `null` tant que le serveur n'a pas donne le numero.
   final String? number;
+
+  /// Demande (en-tete) dont cette ligne fait partie (ADR 0019) : identifiant du serveur, absent d'une saisie en attente.
+  final String? groupId;
+
+  /// Identifiant de la demande cree par le telephone : relie les lignes en attente a celles deja envoyees.
+  final String? groupClientId;
+
+  /// Rang de la ligne dans la demande ; `null` tant que le serveur ne l'a pas donne.
+  final int? lineNumber;
+
+  /// Remarque generale de la demande.
+  final String? groupNote;
 
   /// Produit du catalogue (peut etre absent de la table `products` : catalogue pas encore charge).
   final String? productId;
@@ -5742,6 +5895,10 @@ class MaterialRequestRow extends DataClass
   /// `Requested`, `Validated`, `Rejected`, `Ordered`, `PartiallyDelivered`, `Delivered`,
   /// `Received`, `Cancelled` (texte recu : une valeur inconnue est affichee telle quelle).
   final String status;
+
+  /// Sous-statut libre pose par le bureau (ADR 0020) : nom francais et arabe, recopies avec la demande.
+  final String? subStatusName;
+  final String? subStatusNameAr;
   final String? statusReasonCode;
   final String? statusReasonNote;
 
@@ -5785,6 +5942,10 @@ class MaterialRequestRow extends DataClass
     required this.siteId,
     this.clientId,
     this.number,
+    this.groupId,
+    this.groupClientId,
+    this.lineNumber,
+    this.groupNote,
     this.productId,
     this.productName,
     this.productNameAr,
@@ -5796,6 +5957,8 @@ class MaterialRequestRow extends DataClass
     required this.priority,
     this.note,
     required this.status,
+    this.subStatusName,
+    this.subStatusNameAr,
     this.statusReasonCode,
     this.statusReasonNote,
     this.receivedValue,
@@ -5831,6 +5994,18 @@ class MaterialRequestRow extends DataClass
     if (!nullToAbsent || number != null) {
       map['number'] = Variable<String>(number);
     }
+    if (!nullToAbsent || groupId != null) {
+      map['group_id'] = Variable<String>(groupId);
+    }
+    if (!nullToAbsent || groupClientId != null) {
+      map['group_client_id'] = Variable<String>(groupClientId);
+    }
+    if (!nullToAbsent || lineNumber != null) {
+      map['line_number'] = Variable<int>(lineNumber);
+    }
+    if (!nullToAbsent || groupNote != null) {
+      map['group_note'] = Variable<String>(groupNote);
+    }
     if (!nullToAbsent || productId != null) {
       map['product_id'] = Variable<String>(productId);
     }
@@ -5862,6 +6037,12 @@ class MaterialRequestRow extends DataClass
       map['note'] = Variable<String>(note);
     }
     map['status'] = Variable<String>(status);
+    if (!nullToAbsent || subStatusName != null) {
+      map['sub_status_name'] = Variable<String>(subStatusName);
+    }
+    if (!nullToAbsent || subStatusNameAr != null) {
+      map['sub_status_name_ar'] = Variable<String>(subStatusNameAr);
+    }
     if (!nullToAbsent || statusReasonCode != null) {
       map['status_reason_code'] = Variable<String>(statusReasonCode);
     }
@@ -5946,6 +6127,18 @@ class MaterialRequestRow extends DataClass
       number: number == null && nullToAbsent
           ? const Value.absent()
           : Value(number),
+      groupId: groupId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(groupId),
+      groupClientId: groupClientId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(groupClientId),
+      lineNumber: lineNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lineNumber),
+      groupNote: groupNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(groupNote),
       productId: productId == null && nullToAbsent
           ? const Value.absent()
           : Value(productId),
@@ -5967,6 +6160,12 @@ class MaterialRequestRow extends DataClass
       priority: Value(priority),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       status: Value(status),
+      subStatusName: subStatusName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subStatusName),
+      subStatusNameAr: subStatusNameAr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subStatusNameAr),
       statusReasonCode: statusReasonCode == null && nullToAbsent
           ? const Value.absent()
           : Value(statusReasonCode),
@@ -6040,6 +6239,10 @@ class MaterialRequestRow extends DataClass
       siteId: serializer.fromJson<String>(json['siteId']),
       clientId: serializer.fromJson<String?>(json['clientId']),
       number: serializer.fromJson<String?>(json['number']),
+      groupId: serializer.fromJson<String?>(json['groupId']),
+      groupClientId: serializer.fromJson<String?>(json['groupClientId']),
+      lineNumber: serializer.fromJson<int?>(json['lineNumber']),
+      groupNote: serializer.fromJson<String?>(json['groupNote']),
       productId: serializer.fromJson<String?>(json['productId']),
       productName: serializer.fromJson<String?>(json['productName']),
       productNameAr: serializer.fromJson<String?>(json['productNameAr']),
@@ -6051,6 +6254,8 @@ class MaterialRequestRow extends DataClass
       priority: serializer.fromJson<String>(json['priority']),
       note: serializer.fromJson<String?>(json['note']),
       status: serializer.fromJson<String>(json['status']),
+      subStatusName: serializer.fromJson<String?>(json['subStatusName']),
+      subStatusNameAr: serializer.fromJson<String?>(json['subStatusNameAr']),
       statusReasonCode: serializer.fromJson<String?>(json['statusReasonCode']),
       statusReasonNote: serializer.fromJson<String?>(json['statusReasonNote']),
       receivedValue: serializer.fromJson<Decimal?>(json['receivedValue']),
@@ -6090,6 +6295,10 @@ class MaterialRequestRow extends DataClass
       'siteId': serializer.toJson<String>(siteId),
       'clientId': serializer.toJson<String?>(clientId),
       'number': serializer.toJson<String?>(number),
+      'groupId': serializer.toJson<String?>(groupId),
+      'groupClientId': serializer.toJson<String?>(groupClientId),
+      'lineNumber': serializer.toJson<int?>(lineNumber),
+      'groupNote': serializer.toJson<String?>(groupNote),
       'productId': serializer.toJson<String?>(productId),
       'productName': serializer.toJson<String?>(productName),
       'productNameAr': serializer.toJson<String?>(productNameAr),
@@ -6101,6 +6310,8 @@ class MaterialRequestRow extends DataClass
       'priority': serializer.toJson<String>(priority),
       'note': serializer.toJson<String?>(note),
       'status': serializer.toJson<String>(status),
+      'subStatusName': serializer.toJson<String?>(subStatusName),
+      'subStatusNameAr': serializer.toJson<String?>(subStatusNameAr),
       'statusReasonCode': serializer.toJson<String?>(statusReasonCode),
       'statusReasonNote': serializer.toJson<String?>(statusReasonNote),
       'receivedValue': serializer.toJson<Decimal?>(receivedValue),
@@ -6138,6 +6349,10 @@ class MaterialRequestRow extends DataClass
     String? siteId,
     Value<String?> clientId = const Value.absent(),
     Value<String?> number = const Value.absent(),
+    Value<String?> groupId = const Value.absent(),
+    Value<String?> groupClientId = const Value.absent(),
+    Value<int?> lineNumber = const Value.absent(),
+    Value<String?> groupNote = const Value.absent(),
     Value<String?> productId = const Value.absent(),
     Value<String?> productName = const Value.absent(),
     Value<String?> productNameAr = const Value.absent(),
@@ -6149,6 +6364,8 @@ class MaterialRequestRow extends DataClass
     String? priority,
     Value<String?> note = const Value.absent(),
     String? status,
+    Value<String?> subStatusName = const Value.absent(),
+    Value<String?> subStatusNameAr = const Value.absent(),
     Value<String?> statusReasonCode = const Value.absent(),
     Value<String?> statusReasonNote = const Value.absent(),
     Value<Decimal?> receivedValue = const Value.absent(),
@@ -6177,6 +6394,12 @@ class MaterialRequestRow extends DataClass
     siteId: siteId ?? this.siteId,
     clientId: clientId.present ? clientId.value : this.clientId,
     number: number.present ? number.value : this.number,
+    groupId: groupId.present ? groupId.value : this.groupId,
+    groupClientId: groupClientId.present
+        ? groupClientId.value
+        : this.groupClientId,
+    lineNumber: lineNumber.present ? lineNumber.value : this.lineNumber,
+    groupNote: groupNote.present ? groupNote.value : this.groupNote,
     productId: productId.present ? productId.value : this.productId,
     productName: productName.present ? productName.value : this.productName,
     productNameAr: productNameAr.present
@@ -6192,6 +6415,12 @@ class MaterialRequestRow extends DataClass
     priority: priority ?? this.priority,
     note: note.present ? note.value : this.note,
     status: status ?? this.status,
+    subStatusName: subStatusName.present
+        ? subStatusName.value
+        : this.subStatusName,
+    subStatusNameAr: subStatusNameAr.present
+        ? subStatusNameAr.value
+        : this.subStatusNameAr,
     statusReasonCode: statusReasonCode.present
         ? statusReasonCode.value
         : this.statusReasonCode,
@@ -6251,6 +6480,14 @@ class MaterialRequestRow extends DataClass
       siteId: data.siteId.present ? data.siteId.value : this.siteId,
       clientId: data.clientId.present ? data.clientId.value : this.clientId,
       number: data.number.present ? data.number.value : this.number,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      groupClientId: data.groupClientId.present
+          ? data.groupClientId.value
+          : this.groupClientId,
+      lineNumber: data.lineNumber.present
+          ? data.lineNumber.value
+          : this.lineNumber,
+      groupNote: data.groupNote.present ? data.groupNote.value : this.groupNote,
       productId: data.productId.present ? data.productId.value : this.productId,
       productName: data.productName.present
           ? data.productName.value
@@ -6272,6 +6509,12 @@ class MaterialRequestRow extends DataClass
       priority: data.priority.present ? data.priority.value : this.priority,
       note: data.note.present ? data.note.value : this.note,
       status: data.status.present ? data.status.value : this.status,
+      subStatusName: data.subStatusName.present
+          ? data.subStatusName.value
+          : this.subStatusName,
+      subStatusNameAr: data.subStatusNameAr.present
+          ? data.subStatusNameAr.value
+          : this.subStatusNameAr,
       statusReasonCode: data.statusReasonCode.present
           ? data.statusReasonCode.value
           : this.statusReasonCode,
@@ -6339,6 +6582,10 @@ class MaterialRequestRow extends DataClass
           ..write('siteId: $siteId, ')
           ..write('clientId: $clientId, ')
           ..write('number: $number, ')
+          ..write('groupId: $groupId, ')
+          ..write('groupClientId: $groupClientId, ')
+          ..write('lineNumber: $lineNumber, ')
+          ..write('groupNote: $groupNote, ')
           ..write('productId: $productId, ')
           ..write('productName: $productName, ')
           ..write('productNameAr: $productNameAr, ')
@@ -6350,6 +6597,8 @@ class MaterialRequestRow extends DataClass
           ..write('priority: $priority, ')
           ..write('note: $note, ')
           ..write('status: $status, ')
+          ..write('subStatusName: $subStatusName, ')
+          ..write('subStatusNameAr: $subStatusNameAr, ')
           ..write('statusReasonCode: $statusReasonCode, ')
           ..write('statusReasonNote: $statusReasonNote, ')
           ..write('receivedValue: $receivedValue, ')
@@ -6383,6 +6632,10 @@ class MaterialRequestRow extends DataClass
     siteId,
     clientId,
     number,
+    groupId,
+    groupClientId,
+    lineNumber,
+    groupNote,
     productId,
     productName,
     productNameAr,
@@ -6394,6 +6647,8 @@ class MaterialRequestRow extends DataClass
     priority,
     note,
     status,
+    subStatusName,
+    subStatusNameAr,
     statusReasonCode,
     statusReasonNote,
     receivedValue,
@@ -6426,6 +6681,10 @@ class MaterialRequestRow extends DataClass
           other.siteId == this.siteId &&
           other.clientId == this.clientId &&
           other.number == this.number &&
+          other.groupId == this.groupId &&
+          other.groupClientId == this.groupClientId &&
+          other.lineNumber == this.lineNumber &&
+          other.groupNote == this.groupNote &&
           other.productId == this.productId &&
           other.productName == this.productName &&
           other.productNameAr == this.productNameAr &&
@@ -6437,6 +6696,8 @@ class MaterialRequestRow extends DataClass
           other.priority == this.priority &&
           other.note == this.note &&
           other.status == this.status &&
+          other.subStatusName == this.subStatusName &&
+          other.subStatusNameAr == this.subStatusNameAr &&
           other.statusReasonCode == this.statusReasonCode &&
           other.statusReasonNote == this.statusReasonNote &&
           other.receivedValue == this.receivedValue &&
@@ -6467,6 +6728,10 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
   final Value<String> siteId;
   final Value<String?> clientId;
   final Value<String?> number;
+  final Value<String?> groupId;
+  final Value<String?> groupClientId;
+  final Value<int?> lineNumber;
+  final Value<String?> groupNote;
   final Value<String?> productId;
   final Value<String?> productName;
   final Value<String?> productNameAr;
@@ -6478,6 +6743,8 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
   final Value<String> priority;
   final Value<String?> note;
   final Value<String> status;
+  final Value<String?> subStatusName;
+  final Value<String?> subStatusNameAr;
   final Value<String?> statusReasonCode;
   final Value<String?> statusReasonNote;
   final Value<Decimal?> receivedValue;
@@ -6507,6 +6774,10 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
     this.siteId = const Value.absent(),
     this.clientId = const Value.absent(),
     this.number = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.groupClientId = const Value.absent(),
+    this.lineNumber = const Value.absent(),
+    this.groupNote = const Value.absent(),
     this.productId = const Value.absent(),
     this.productName = const Value.absent(),
     this.productNameAr = const Value.absent(),
@@ -6518,6 +6789,8 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
     this.priority = const Value.absent(),
     this.note = const Value.absent(),
     this.status = const Value.absent(),
+    this.subStatusName = const Value.absent(),
+    this.subStatusNameAr = const Value.absent(),
     this.statusReasonCode = const Value.absent(),
     this.statusReasonNote = const Value.absent(),
     this.receivedValue = const Value.absent(),
@@ -6548,6 +6821,10 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
     required String siteId,
     this.clientId = const Value.absent(),
     this.number = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.groupClientId = const Value.absent(),
+    this.lineNumber = const Value.absent(),
+    this.groupNote = const Value.absent(),
     this.productId = const Value.absent(),
     this.productName = const Value.absent(),
     this.productNameAr = const Value.absent(),
@@ -6559,6 +6836,8 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
     this.priority = const Value.absent(),
     this.note = const Value.absent(),
     required String status,
+    this.subStatusName = const Value.absent(),
+    this.subStatusNameAr = const Value.absent(),
     this.statusReasonCode = const Value.absent(),
     this.statusReasonNote = const Value.absent(),
     this.receivedValue = const Value.absent(),
@@ -6596,6 +6875,10 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
     Expression<String>? siteId,
     Expression<String>? clientId,
     Expression<String>? number,
+    Expression<String>? groupId,
+    Expression<String>? groupClientId,
+    Expression<int>? lineNumber,
+    Expression<String>? groupNote,
     Expression<String>? productId,
     Expression<String>? productName,
     Expression<String>? productNameAr,
@@ -6607,6 +6890,8 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
     Expression<String>? priority,
     Expression<String>? note,
     Expression<String>? status,
+    Expression<String>? subStatusName,
+    Expression<String>? subStatusNameAr,
     Expression<String>? statusReasonCode,
     Expression<String>? statusReasonNote,
     Expression<String>? receivedValue,
@@ -6637,6 +6922,10 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
       if (siteId != null) 'site_id': siteId,
       if (clientId != null) 'client_id': clientId,
       if (number != null) 'number': number,
+      if (groupId != null) 'group_id': groupId,
+      if (groupClientId != null) 'group_client_id': groupClientId,
+      if (lineNumber != null) 'line_number': lineNumber,
+      if (groupNote != null) 'group_note': groupNote,
       if (productId != null) 'product_id': productId,
       if (productName != null) 'product_name': productName,
       if (productNameAr != null) 'product_name_ar': productNameAr,
@@ -6648,6 +6937,8 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
       if (priority != null) 'priority': priority,
       if (note != null) 'note': note,
       if (status != null) 'status': status,
+      if (subStatusName != null) 'sub_status_name': subStatusName,
+      if (subStatusNameAr != null) 'sub_status_name_ar': subStatusNameAr,
       if (statusReasonCode != null) 'status_reason_code': statusReasonCode,
       if (statusReasonNote != null) 'status_reason_note': statusReasonNote,
       if (receivedValue != null) 'received_value': receivedValue,
@@ -6683,6 +6974,10 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
     Value<String>? siteId,
     Value<String?>? clientId,
     Value<String?>? number,
+    Value<String?>? groupId,
+    Value<String?>? groupClientId,
+    Value<int?>? lineNumber,
+    Value<String?>? groupNote,
     Value<String?>? productId,
     Value<String?>? productName,
     Value<String?>? productNameAr,
@@ -6694,6 +6989,8 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
     Value<String>? priority,
     Value<String?>? note,
     Value<String>? status,
+    Value<String?>? subStatusName,
+    Value<String?>? subStatusNameAr,
     Value<String?>? statusReasonCode,
     Value<String?>? statusReasonNote,
     Value<Decimal?>? receivedValue,
@@ -6724,6 +7021,10 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
       siteId: siteId ?? this.siteId,
       clientId: clientId ?? this.clientId,
       number: number ?? this.number,
+      groupId: groupId ?? this.groupId,
+      groupClientId: groupClientId ?? this.groupClientId,
+      lineNumber: lineNumber ?? this.lineNumber,
+      groupNote: groupNote ?? this.groupNote,
       productId: productId ?? this.productId,
       productName: productName ?? this.productName,
       productNameAr: productNameAr ?? this.productNameAr,
@@ -6735,6 +7036,8 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
       priority: priority ?? this.priority,
       note: note ?? this.note,
       status: status ?? this.status,
+      subStatusName: subStatusName ?? this.subStatusName,
+      subStatusNameAr: subStatusNameAr ?? this.subStatusNameAr,
       statusReasonCode: statusReasonCode ?? this.statusReasonCode,
       statusReasonNote: statusReasonNote ?? this.statusReasonNote,
       receivedValue: receivedValue ?? this.receivedValue,
@@ -6780,6 +7083,18 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
     if (number.present) {
       map['number'] = Variable<String>(number.value);
     }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (groupClientId.present) {
+      map['group_client_id'] = Variable<String>(groupClientId.value);
+    }
+    if (lineNumber.present) {
+      map['line_number'] = Variable<int>(lineNumber.value);
+    }
+    if (groupNote.present) {
+      map['group_note'] = Variable<String>(groupNote.value);
+    }
     if (productId.present) {
       map['product_id'] = Variable<String>(productId.value);
     }
@@ -6818,6 +7133,12 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
     }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
+    }
+    if (subStatusName.present) {
+      map['sub_status_name'] = Variable<String>(subStatusName.value);
+    }
+    if (subStatusNameAr.present) {
+      map['sub_status_name_ar'] = Variable<String>(subStatusNameAr.value);
     }
     if (statusReasonCode.present) {
       map['status_reason_code'] = Variable<String>(statusReasonCode.value);
@@ -6923,6 +7244,10 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
           ..write('siteId: $siteId, ')
           ..write('clientId: $clientId, ')
           ..write('number: $number, ')
+          ..write('groupId: $groupId, ')
+          ..write('groupClientId: $groupClientId, ')
+          ..write('lineNumber: $lineNumber, ')
+          ..write('groupNote: $groupNote, ')
           ..write('productId: $productId, ')
           ..write('productName: $productName, ')
           ..write('productNameAr: $productNameAr, ')
@@ -6934,6 +7259,8 @@ class MaterialRequestsCompanion extends UpdateCompanion<MaterialRequestRow> {
           ..write('priority: $priority, ')
           ..write('note: $note, ')
           ..write('status: $status, ')
+          ..write('subStatusName: $subStatusName, ')
+          ..write('subStatusNameAr: $subStatusNameAr, ')
           ..write('statusReasonCode: $statusReasonCode, ')
           ..write('statusReasonNote: $statusReasonNote, ')
           ..write('receivedValue: $receivedValue, ')
@@ -13750,6 +14077,10 @@ typedef $$MaterialRequestsTableCreateCompanionBuilder =
       required String siteId,
       Value<String?> clientId,
       Value<String?> number,
+      Value<String?> groupId,
+      Value<String?> groupClientId,
+      Value<int?> lineNumber,
+      Value<String?> groupNote,
       Value<String?> productId,
       Value<String?> productName,
       Value<String?> productNameAr,
@@ -13761,6 +14092,8 @@ typedef $$MaterialRequestsTableCreateCompanionBuilder =
       Value<String> priority,
       Value<String?> note,
       required String status,
+      Value<String?> subStatusName,
+      Value<String?> subStatusNameAr,
       Value<String?> statusReasonCode,
       Value<String?> statusReasonNote,
       Value<Decimal?> receivedValue,
@@ -13792,6 +14125,10 @@ typedef $$MaterialRequestsTableUpdateCompanionBuilder =
       Value<String> siteId,
       Value<String?> clientId,
       Value<String?> number,
+      Value<String?> groupId,
+      Value<String?> groupClientId,
+      Value<int?> lineNumber,
+      Value<String?> groupNote,
       Value<String?> productId,
       Value<String?> productName,
       Value<String?> productNameAr,
@@ -13803,6 +14140,8 @@ typedef $$MaterialRequestsTableUpdateCompanionBuilder =
       Value<String> priority,
       Value<String?> note,
       Value<String> status,
+      Value<String?> subStatusName,
+      Value<String?> subStatusNameAr,
       Value<String?> statusReasonCode,
       Value<String?> statusReasonNote,
       Value<Decimal?> receivedValue,
@@ -13885,6 +14224,26 @@ class $$MaterialRequestsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get groupClientId => $composableBuilder(
+    column: $table.groupClientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get groupNote => $composableBuilder(
+    column: $table.groupNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get productId => $composableBuilder(
     column: $table.productId,
     builder: (column) => ColumnFilters(column),
@@ -13939,6 +14298,16 @@ class $$MaterialRequestsTableFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subStatusName => $composableBuilder(
+    column: $table.subStatusName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subStatusNameAr => $composableBuilder(
+    column: $table.subStatusNameAr,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14109,6 +14478,26 @@ class $$MaterialRequestsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupClientId => $composableBuilder(
+    column: $table.groupClientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupNote => $composableBuilder(
+    column: $table.groupNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get productId => $composableBuilder(
     column: $table.productId,
     builder: (column) => ColumnOrderings(column),
@@ -14161,6 +14550,16 @@ class $$MaterialRequestsTableOrderingComposer
 
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subStatusName => $composableBuilder(
+    column: $table.subStatusName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subStatusNameAr => $composableBuilder(
+    column: $table.subStatusNameAr,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -14321,6 +14720,22 @@ class $$MaterialRequestsTableAnnotationComposer
   GeneratedColumn<String> get number =>
       $composableBuilder(column: $table.number, builder: (column) => column);
 
+  GeneratedColumn<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumn<String> get groupClientId => $composableBuilder(
+    column: $table.groupClientId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get groupNote =>
+      $composableBuilder(column: $table.groupNote, builder: (column) => column);
+
   GeneratedColumn<String> get productId =>
       $composableBuilder(column: $table.productId, builder: (column) => column);
 
@@ -14364,6 +14779,16 @@ class $$MaterialRequestsTableAnnotationComposer
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get subStatusName => $composableBuilder(
+    column: $table.subStatusName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get subStatusNameAr => $composableBuilder(
+    column: $table.subStatusNameAr,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get statusReasonCode => $composableBuilder(
     column: $table.statusReasonCode,
@@ -14530,6 +14955,10 @@ class $$MaterialRequestsTableTableManager
                 Value<String> siteId = const Value.absent(),
                 Value<String?> clientId = const Value.absent(),
                 Value<String?> number = const Value.absent(),
+                Value<String?> groupId = const Value.absent(),
+                Value<String?> groupClientId = const Value.absent(),
+                Value<int?> lineNumber = const Value.absent(),
+                Value<String?> groupNote = const Value.absent(),
                 Value<String?> productId = const Value.absent(),
                 Value<String?> productName = const Value.absent(),
                 Value<String?> productNameAr = const Value.absent(),
@@ -14541,6 +14970,8 @@ class $$MaterialRequestsTableTableManager
                 Value<String> priority = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<String?> subStatusName = const Value.absent(),
+                Value<String?> subStatusNameAr = const Value.absent(),
                 Value<String?> statusReasonCode = const Value.absent(),
                 Value<String?> statusReasonNote = const Value.absent(),
                 Value<Decimal?> receivedValue = const Value.absent(),
@@ -14570,6 +15001,10 @@ class $$MaterialRequestsTableTableManager
                 siteId: siteId,
                 clientId: clientId,
                 number: number,
+                groupId: groupId,
+                groupClientId: groupClientId,
+                lineNumber: lineNumber,
+                groupNote: groupNote,
                 productId: productId,
                 productName: productName,
                 productNameAr: productNameAr,
@@ -14581,6 +15016,8 @@ class $$MaterialRequestsTableTableManager
                 priority: priority,
                 note: note,
                 status: status,
+                subStatusName: subStatusName,
+                subStatusNameAr: subStatusNameAr,
                 statusReasonCode: statusReasonCode,
                 statusReasonNote: statusReasonNote,
                 receivedValue: receivedValue,
@@ -14612,6 +15049,10 @@ class $$MaterialRequestsTableTableManager
                 required String siteId,
                 Value<String?> clientId = const Value.absent(),
                 Value<String?> number = const Value.absent(),
+                Value<String?> groupId = const Value.absent(),
+                Value<String?> groupClientId = const Value.absent(),
+                Value<int?> lineNumber = const Value.absent(),
+                Value<String?> groupNote = const Value.absent(),
                 Value<String?> productId = const Value.absent(),
                 Value<String?> productName = const Value.absent(),
                 Value<String?> productNameAr = const Value.absent(),
@@ -14623,6 +15064,8 @@ class $$MaterialRequestsTableTableManager
                 Value<String> priority = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 required String status,
+                Value<String?> subStatusName = const Value.absent(),
+                Value<String?> subStatusNameAr = const Value.absent(),
                 Value<String?> statusReasonCode = const Value.absent(),
                 Value<String?> statusReasonNote = const Value.absent(),
                 Value<Decimal?> receivedValue = const Value.absent(),
@@ -14652,6 +15095,10 @@ class $$MaterialRequestsTableTableManager
                 siteId: siteId,
                 clientId: clientId,
                 number: number,
+                groupId: groupId,
+                groupClientId: groupClientId,
+                lineNumber: lineNumber,
+                groupNote: groupNote,
                 productId: productId,
                 productName: productName,
                 productNameAr: productNameAr,
@@ -14663,6 +15110,8 @@ class $$MaterialRequestsTableTableManager
                 priority: priority,
                 note: note,
                 status: status,
+                subStatusName: subStatusName,
+                subStatusNameAr: subStatusNameAr,
                 statusReasonCode: statusReasonCode,
                 statusReasonNote: statusReasonNote,
                 receivedValue: receivedValue,

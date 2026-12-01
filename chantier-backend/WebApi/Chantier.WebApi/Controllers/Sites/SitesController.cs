@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Chantier.Core.Entities.Sites;
 using Chantier.Core.Identity;
 using Chantier.Core.Paging;
@@ -32,7 +33,7 @@ public sealed class SitesController(ISiteService sites) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     public async Task<ActionResult<PagedResult<SiteResponse>>> List(
         [FromQuery] string? q,
-        [FromQuery] SiteType? type,
+        [FromQuery] string? type,
         [FromQuery] string? wilaya,
         [FromQuery] bool includeArchived = false,
         [FromQuery] string? sort = null,
@@ -49,7 +50,7 @@ public sealed class SitesController(ISiteService sites) : ControllerBase
     [ProducesResponseType<SiteCodeSuggestion>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
-    public async Task<ActionResult<SiteCodeSuggestion>> SuggestCode([FromQuery] SiteType type, [FromQuery] string? name, CancellationToken cancellationToken)
+    public async Task<ActionResult<SiteCodeSuggestion>> SuggestCode([FromQuery, Required] string type, [FromQuery] string? name, CancellationToken cancellationToken)
         => Ok(await sites.SuggestCodeAsync(type, name ?? string.Empty, cancellationToken));
 
     /// <summary>Fiche d'un chantier.</summary>

@@ -21,16 +21,24 @@ public static class SiteCodeGenerator
         "GROUPE", "SCOLAIRE", "CEM", "CEP", "LYCEE", "COLLEGE",
     };
 
-    public static string Prefix(SiteType type) => type switch
+    /// <summary>Type de depart : prefixe fixe ; type ajoute : trois premieres lettres de son code, sinon <c>CH-DIV</c>.</summary>
+    public static string Prefix(string type) => type switch
     {
         SiteType.School => "CH-ECO",
         SiteType.Housing => "CH-LOG",
         SiteType.PublicFacility => "CH-EQP",
-        _ => "CH-DIV",
+        SiteType.Other => "CH-DIV",
+        _ => AddedPrefix(type),
     };
 
+    private static string AddedPrefix(string type)
+    {
+        var letters = string.Concat(Tokens(type)).Where(character => character is >= 'A' and <= 'Z').Take(3).ToArray();
+        return letters.Length == 3 ? $"CH-{new string(letters)}" : "CH-DIV";
+    }
+
     /// <summary>Code de base (sans suffixe d'unicite).</summary>
-    public static string Build(SiteType type, string name)
+    public static string Build(string type, string name)
     {
         var words = Tokens(name).Where(token => !GenericWords.Contains(token)).ToList();
 

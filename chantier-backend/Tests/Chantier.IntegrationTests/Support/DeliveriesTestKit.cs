@@ -14,6 +14,29 @@ public static class DeliveriesTestKit
 {
     public static string OrderUrl(Guid siteId, Guid requestId) => $"{RequestsTestKit.RequestUrl(siteId, requestId)}/order";
 
+    /// <summary>Change le prix de la fiche (unité par défaut) directement en base : les commandes suivantes le copient.</summary>
+    public static async Task SetProductPriceAsync(this ChantierWebApplicationFactory factory, Guid productId, decimal price)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var product = await db.Products.FirstAsync(candidate => candidate.Id == productId);
+        product.Update(new Chantier.Core.DTOs.Materials.ProductInput(
+            product.NameFr, product.NameAr, product.Category, product.AllowedUnits, product.DefaultUnit, product.BagMassKg,
+            product.UnitPrices
+                .Select(current => new Chantier.Core.DTOs.Materials.ProductUnitPriceInput(
+                    current.Unit, current.Unit == product.DefaultUnit ? price : current.Price))
+                .ToList()));
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Fiche saisie avant les prix : on retire le prix directement en base.</summary>
+    public static async Task RemoveProductPriceAsync(this ChantierWebApplicationFactory factory, Guid productId)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await db.Database.ExecuteSqlAsync($"UPDATE Products SET UnitPrices = '', HasPrice = 0 WHERE Id = {productId}");
+    }
+
     public static string DeliveriesUrl(Guid siteId) => $"/api/v1/sites/{siteId}/deliveries";
 
     public static string DeliveryUrl(Guid siteId, Guid deliveryId) => $"{DeliveriesUrl(siteId)}/{deliveryId}";
@@ -28,7 +51,6 @@ public static class DeliveriesTestKit
 
     public static Dictionary<string, object?> OrderBody(
         Guid supplierId,
-        decimal? unitPrice = 780m,
         DateOnly? orderDate = null,
         DateOnly? expected = null,
         Guid? clientId = null,
@@ -41,7 +63,6 @@ public static class DeliveriesTestKit
             ["supplierId"] = supplierId,
             ["orderDate"] = orderDate is { } date ? Iso(date) : Iso(DateOnly.FromDateTime(DateTime.UtcNow)),
             ["expectedDeliveryDate"] = expected is { } planned ? Iso(planned) : null,
-            ["unitPrice"] = unitPrice,
             ["purchaseOrderNumber"] = purchaseOrder,
             ["note"] = null,
         };

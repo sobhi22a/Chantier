@@ -1,8 +1,8 @@
 import { Button, Group, Pagination, Stack, Text } from "@mantine/core";
-import { IconShoppingCart } from "@tabler/icons-react";
+import { IconArrowsSplit, IconShoppingCart } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 import {
   useApiErrorMessage,
@@ -18,29 +18,48 @@ import { BACK_OFFICE_ROUTES, requestDetailPath } from "../../../app/providers/ro
 import { RequestFilters } from "../components/RequestFilters.component";
 import { RequestsTable, type RequestSortColumn } from "../components/RequestsTable.component";
 import { ToOrderTotals } from "../components/ToOrderTotals.component";
-import { RequestActionsContainer } from "./RequestActions.container";
-import { RequestDetailDrawerContainer } from "./RequestDetailDrawer.container";
+import { GroupOrderModalContainer } from "./GroupOrderModal.container";
 import { useRequestFilters } from "./useRequestFilters";
+import { useRequestRowActions } from "./useRequestRowActions";
 
-export const TO_ORDER_PAGE_SIZE = 50;
+/** Une commande groupée porte sur 50 demandes au plus (une page). */
+export const ORDER_GROUP_LIMIT = 50;
 
-export interface ToOrderContainerProps {
-  open?: { siteId: string; requestId: string };
-}
+const NONE: ReadonlyMap<string, MaterialRequestResponse> = new Map();
 
 /**
- * File « À commander » des Achats (CA-MAT-005.1) : demandes validées de tous les chantiers affectés, urgence puis date de besoin,
- * avec les totaux par produit et par unité du chantier choisi. « Commander » ouvre le formulaire de commande ; le montant n'est
- * jamais calculé ici (le serveur le renvoie, et seulement avec `Prices.View`).
+ * Onglet « À commander » (CA-MAT-005.1) : demandes validées de tous les chantiers affectés, urgence puis date de besoin, avec
+ * les totaux par produit et par unité du chantier choisi. « Commander » ouvre le formulaire de commande ; plusieurs demandes
+ * cochées se commandent ensemble chez un même fournisseur. Le montant n'est jamais calculé ici (le serveur le renvoie, et
+ * seulement avec `Prices.View`). Sans `Orders.Create` : lecture seule, sans totaux.
  */
-export const ToOrderContainer = ({ open }: ToOrderContainerProps) => {
+export const ToOrderContainer = () => {
   const { t } = useTranslation(["materials", "common"]);
-  const navigate = useNavigate();
   const location = useLocation();
   const { describe } = useApiErrorMessage();
   const { can } = usePermissions();
-  const { state, query, update, hasFilters } = useRequestFilters({ fixedView: "toOrder", pageSize: TO_ORDER_PAGE_SIZE });
-  const [ordering, setOrdering] = useState<MaterialRequestResponse | null>(null);
+  const { state, query, update, params, hasFilters } = useRequestFilters();
+  const { actionsFor, dialog } = useRequestRowActions();
+  // La sélection reste valable d'une page à l'autre, mais pas d'un filtre à l'autre.
+  const scope = [...params.entries()].filter(([key]) => key !== "page" && key !== "view").map(([key, value]) => `${key}=${value}`).join("&");
+  const [selection, setSelection] = useState({ scope, chosen: NONE });
+  const chosen = selection.scope === scope ? selection.chosen : NONE;
+  /** Demandes à commander ensemble : chez un seul fournisseur, ou réparties chez les fournisseurs habituels. */
+  const [grouping, setGrouping] = useState<{ requests: MaterialRequestResponse[]; bySupplier: boolean } | null>(null);
+  const canOrder = can("Orders.Create");
+
+  const select = (requests: readonly MaterialRequestResponse[], checked: boolean) => {
+    const next = new Map(chosen);
+    for (const request of requests) {
+      if (!checked) next.delete(request.id);
+      else if (next.size < ORDER_GROUP_LIMIT) next.set(request.id, request);
+    }
+    setSelection({ scope, chosen: next });
+  };
+
+  // Les demandes commandées quittent la sélection ; les refusées restent cochées.
+  const unselectOrdered = (requestIds: string[]) =>
+    select([...chosen.values()].filter((request) => requestIds.includes(request.id)), false);
 
   const { data, isLoading, isError, error, refetch } = useCrossSiteRequestsListQuery(query);
   const totalPages = data ? Math.max(1, Math.ceil(data.totalCount / data.pageSize)) : 1;
@@ -49,16 +68,16 @@ export const ToOrderContainer = ({ open }: ToOrderContainerProps) => {
   const sites = useSitesListQuery({ pageSize: 200 });
   const activeSites = (sites.data?.items ?? []).filter((site) => site.archivedAt === null);
   const totalsSiteId = state.siteId !== "" ? state.siteId : activeSites.length === 1 ? (activeSites[0]?.id ?? "") : "";
-  const followUp = useFollowUpGetQuery({ siteId: totalsSiteId }, { skip: totalsSiteId === "" });
+  const followUp = useFollowUpGetQuery({ siteId: totalsSiteId }, { skip: !canOrder || totalsSiteId === "" });
 
   const onSort = (column: RequestSortColumn) =>
     update({ sort: state.sort === column ? `-${column}` : state.sort === `-${column}` ? null : column });
 
   return (
     <Stack gap="md">
-      <RequestFilters state={state} update={update} hasFilters={hasFilters} />
+      <RequestFilters state={state} update={update} hasFilters={hasFilters} showMine />
 
-      {totalsSiteId === "" ? (
+      {!canOrder ? null : totalsSiteId === "" ? (
         sites.data ? <Text c="dimmed">{t("materials:toOrder.totalsNeedSite")}</Text> : null
       ) : followUp.isLoading ? (
         <GenericLoaderComponent />
@@ -82,6 +101,32 @@ export const ToOrderContainer = ({ open }: ToOrderContainerProps) => {
         />
       ) : null}
 
+      {chosen.size > 0 ? (
+        <Group className="selection-bar" p="sm">
+          <Text role="status">{t("materials:list.selection", { count: chosen.size })}</Text>
+          <Button leftSection={<IconShoppingCart size={16} aria-hidden />} onClick={() => setGrouping({ requests: [...chosen.values()], bySupplier: false })}>
+            {t("materials:toOrder.group.open")}
+          </Button>
+          {chosen.size > 1 ? (
+            <Button
+              variant="light"
+              leftSection={<IconArrowsSplit size={16} aria-hidden />}
+              onClick={() => setGrouping({ requests: [...chosen.values()], bySupplier: true })}
+            >
+              {t("materials:toOrder.split.open")}
+            </Button>
+          ) : null}
+          <Button variant="default" onClick={() => setSelection({ scope, chosen: NONE })}>
+            {t("materials:toOrder.group.clear")}
+          </Button>
+          {chosen.size >= ORDER_GROUP_LIMIT ? (
+            <Text size="sm" c="orange.9">
+              {t("materials:toOrder.group.limit")}
+            </Text>
+          ) : null}
+        </Group>
+      ) : null}
+
       {data && data.items.length > 0 ? (
         <>
           <RequestsTable
@@ -89,22 +134,19 @@ export const ToOrderContainer = ({ open }: ToOrderContainerProps) => {
             showSite={state.siteId === ""}
             sort={state.sort}
             onSort={onSort}
-            detailHref={(request) => requestDetailPath(BACK_OFFICE_ROUTES.MATERIAL_TO_ORDER, request.siteId, request.id, location.search)}
-            actionsLabel={t("materials:detail.actions")}
-            renderActions={
-              can("Orders.Create")
-                ? (request) => (
-                    <Button
-                      size="compact-md"
-                      leftSection={<IconShoppingCart size={14} aria-hidden />}
-                      aria-label={t("materials:toOrder.orderRow", { number: request.number })}
-                      onClick={() => setOrdering(request)}
-                    >
-                      {t("materials:actions.order")}
-                    </Button>
-                  )
+            detailHref={(request) => requestDetailPath(BACK_OFFICE_ROUTES.MATERIAL_REQUESTS, request.siteId, request.id, location.search)}
+            selection={
+              canOrder
+                ? {
+                    selectedIds: new Set(chosen.keys()),
+                    limit: ORDER_GROUP_LIMIT,
+                    onToggle: (request) => select([request], !chosen.has(request.id)),
+                    onSelect: select,
+                  }
                 : undefined
             }
+            actionsLabel={t("materials:detail.actions")}
+            renderActions={actionsFor(data.items)}
           />
           <Group justify="space-between">
             <Text size="sm" c="dimmed">
@@ -125,14 +167,8 @@ export const ToOrderContainer = ({ open }: ToOrderContainerProps) => {
         </>
       ) : null}
 
-      {ordering ? <RequestActionsContainer request={ordering} action="order" onClose={() => setOrdering(null)} /> : null}
-      {open ? (
-        <RequestDetailDrawerContainer
-          siteId={open.siteId}
-          requestId={open.requestId}
-          onClose={() => void navigate({ pathname: BACK_OFFICE_ROUTES.MATERIAL_TO_ORDER, search: location.search })}
-        />
-      ) : null}
+      {dialog}
+      {grouping ? <GroupOrderModalContainer {...grouping} onOrdered={unselectOrdered} onClose={() => setGrouping(null)} /> : null}
     </Stack>
   );
 };

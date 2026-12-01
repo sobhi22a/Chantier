@@ -90,6 +90,9 @@ describe("aucune donnée personnelle dans la console ni dans le stockage du navi
       http.get(apiUrl("/sites/:siteId/zones"), () =>
         HttpResponse.json({ items: [makeZone({ id: "z-1", block: "Bloc 01", elevation: 3.4, roomType: "Classroom", roomNumber: 2 })], nextCursor: null }),
       ),
+      http.get(apiUrl("/sites/:siteId/tiers"), () => HttpResponse.json({ items: [] })), http.get(apiUrl("/sites/:siteId/zone-workers"), () => HttpResponse.json({ items: [] })),
+      http.get(apiUrl("/tiers"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
+      http.get(apiUrl("/users"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
       http.get(apiUrl("/sites/:siteId/members"), () =>
         HttpResponse.json({
           items: [

@@ -69,7 +69,7 @@ Données lues en base, alimentées par un fichier de données modifiable (pas de
   "updatedAt": null, "updatedByName": null }
 ```
 - `archivedByName` : nom de la personne qui a archivé (ajout additif). `contractAmount` est **absent** (clé non écrite) sans `ContractAmount.View` : il n'est donc pas obligatoire dans le schéma.
-- `type` ∈ `School`, `Housing`, `PublicFacility`, `Other`. `code` : `^[A-Z0-9][A-Z0-9-]{2,29}$`, unique, immuable. `name` obligatoire (≤ 200), `nameAr` facultatif (affiché si présent, sinon `name`).
+- `type` : **code** d'un type d'ouvrage de `GET /site-types` (ADR 0016 ; types d'origine : `School`, `Housing`, `PublicFacility`, `Other`). `code` : `^[A-Z0-9][A-Z0-9-]{2,29}$`, unique, immuable. `name` obligatoire (≤ 200), `nameAr` facultatif (affiché si présent, sinon `name`).
 - `contractAmount` : DZD, 2 décimales, ≥ 0 ; **omis de la réponse** (et des données de synchro) sans la permission `ContractAmount.View` (Admin, Direction, ConducteurTravaux) : ce n'est pas seulement masqué à l'écran (CA-003.5, CA-012.7).
 - `delayDays` : entier > 0, sinon 422 `QUANTITE_INVALIDE` ; `odsDate` : date complète, sinon 400 `DATE_INVALIDE` ; `contractualEndDate` = `odsDate` + `delayDays` jours, **calculée par le serveur**, `null` si l'un des deux manque (« À définir »).
 - Exemples vérifiés : 2026-03-02 + 540 j = 2027-08-24 ; 2026-06-15 + 420 j = 2027-08-09 ; 2026-01-15 + 30 j = 2026-02-14 ; 2027-03-01 + 366 j = 2028-03-01 (2028 bissextile).
@@ -93,7 +93,7 @@ Données lues en base, alimentées par un fichier de données modifiable (pas de
   "createdAt": "2026-11-24T08:05:00Z", "createdByName": "Farid L.", "updatedAt": null, "updatedByName": null }
 ```
 - `block` obligatoire (≤ 50). `elevation` en mètres, `decimal` 2 décimales, de −20,00 à +60,00 (borne paramétrable, H-15), sinon 400 `VALIDATION`.
-- `roomType` ∈ `Classroom`, `Corridor`, `Canteen`, `Refectory`, `Kitchen`, `Office`, `Sanitary`, `TechnicalRoom`, `Facade`, `Other` ; `roomNumber` entier ≥ 1 ; `roomLabel` (≤ 100) **seulement** si `roomType = Other`.
+- `roomType` : **code** d'un type de local de `GET /room-types` (ADR 0015 ; types d'origine : `Classroom`, `Corridor`, `Canteen`, `Refectory`, `Kitchen`, `Office`, `Sanitary`, `TechnicalRoom`, `Facade`, `Other`); `roomNumber` entier ≥ 1 ; `roomLabel` (≤ 100) **seulement** si `roomType = Other`.
 - Unicité par chantier de `(block, elevation, roomType, roomNumber, roomLabel)` (valeurs absentes comprises) : `ZONE_EXISTANTE` (422) en création et restauration. Affichage client : `Bloc 01 · +3,40 m · Classe 02` ; une zone sans local est un bloc ou une cote seule.
 - `clientCreatedAt` : heure du téléphone à la saisie, **information** conservée à part (« saisi le »), jamais utilisée pour trier ou décider.
 

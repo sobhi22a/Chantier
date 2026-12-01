@@ -9,7 +9,7 @@ namespace Chantier.Core.DTOs.Sites;
 public sealed record SiteInput(
     string Name,
     string? NameAr,
-    SiteType Type,
+    string Type,
     string Wilaya,
     string Commune,
     decimal? Latitude,

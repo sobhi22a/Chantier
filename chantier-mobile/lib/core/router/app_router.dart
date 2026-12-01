@@ -30,6 +30,7 @@ import 'package:chantier_mobile/features/materials/domain/delivery_overlay.dart'
 import 'package:chantier_mobile/features/materials/domain/request_operations.dart';
 import 'package:chantier_mobile/features/materials/domain/request_overlay.dart';
 import 'package:chantier_mobile/features/materials/presentation/approvals/approvals_screen.dart';
+import 'package:chantier_mobile/features/materials/presentation/deliveries/all_delivered_screen.dart';
 import 'package:chantier_mobile/features/materials/presentation/deliveries/deliveries_cubit.dart';
 import 'package:chantier_mobile/features/materials/presentation/deliveries/deliveries_screen.dart';
 import 'package:chantier_mobile/features/materials/presentation/deliveries/delivery_detail_screen.dart';
@@ -96,6 +97,9 @@ abstract final class AppRouter {
       '/sites/$siteId/requests/$requestId/edit';
 
   static String toReceive(String siteId) => '/sites/$siteId/receive';
+
+  /// « Tout livre » d'un bon de commande (ses lignes passent en `extra`).
+  static String allDelivered(String siteId) => '/sites/$siteId/receive/order';
 
   /// « Recevoir » une livraison pour une commande (la demande passe en `extra`).
   static String receive(String siteId, String requestId) =>
@@ -224,10 +228,31 @@ abstract final class AppRouter {
                           onWithoutRequest: user.canRecordDelivery
                               ? () => context.push(newDelivery(siteId))
                               : null,
+                          onAllDelivered: user.canRecordDelivery
+                              ? (lines) => context.push(
+                                  allDelivered(siteId),
+                                  extra: lines,
+                                )
+                              : null,
                         ),
                       );
                     },
                     routes: [
+                      GoRoute(
+                        path: 'order',
+                        // Sans les lignes (lien direct) : retour a la liste.
+                        redirect: (context, state) =>
+                            state.extra is List<RequestView>
+                            ? null
+                            : toReceive(state.pathParameters['siteId']!),
+                        builder: (context, state) => AllDeliveredScreen(
+                          siteId: state.pathParameters['siteId']!,
+                          user: authBloc.state.user!,
+                          lines: state.extra! as List<RequestView>,
+                          deliveries: sl<DeliveriesRepository>(),
+                          materials: sl<MaterialsRepository>(),
+                        ),
+                      ),
                       GoRoute(
                         path: ':requestId',
                         // Sans la demande (lien direct) : retour a la liste.
@@ -413,6 +438,7 @@ abstract final class AppRouter {
                             zonesRepository: sl<ZonesRepository>(),
                             initial: args?.initial,
                             replacing: args?.replacing,
+                            copyOf: args?.copyOf,
                             onSeeDuplicate: (id) =>
                                 context.push(requestDetail(siteId, id)),
                           );
@@ -467,6 +493,10 @@ abstract final class AppRouter {
                               onReceive: (view) => context.push(
                                 receive(siteId, view.id),
                                 extra: view,
+                              ),
+                              onDuplicate: (view) => context.push(
+                                newRequest(siteId),
+                                extra: RequestFormArgs(copyOf: view),
                               ),
                               onOpenDelivery: (delivery) => context.push(
                                 deliveryDetail(siteId, delivery.id),

@@ -19,7 +19,7 @@ mixin _$UpdateSiteRequest {
 /// Version lue avec le chantier ; une version périmée donne 409 `CONFLIT_VERSION`.
  String get version;/// Nom du chantier (français).
  String get name;/// Type d'ouvrage.
- SiteType? get type;/// Wilaya (liste de référence).
+ String get type;/// Wilaya (liste de référence).
  String get wilaya;/// Commune (liste de la wilaya ; une saisie libre est acceptée).
  String get commune;/// Maître d'ouvrage.
  String get owner;/// Nom en arabe (facultatif) : affiché à la place du nom français s'il est présent.
@@ -62,7 +62,7 @@ abstract mixin class $UpdateSiteRequestCopyWith<$Res>  {
   factory $UpdateSiteRequestCopyWith(UpdateSiteRequest value, $Res Function(UpdateSiteRequest) _then) = _$UpdateSiteRequestCopyWithImpl;
 @useResult
 $Res call({
- String version, String name, SiteType? type, String wilaya, String commune, String owner, String? nameAr, double? latitude, double? longitude, String? contractNumber, double? contractAmount, int? delayDays, DateTime? odsDate
+ String version, String name, String type, String wilaya, String commune, String owner, String? nameAr, double? latitude, double? longitude, String? contractNumber, double? contractAmount, int? delayDays, DateTime? odsDate
 });
 
 
@@ -78,12 +78,12 @@ class _$UpdateSiteRequestCopyWithImpl<$Res>
 
 /// Create a copy of UpdateSiteRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? name = null,Object? type = freezed,Object? wilaya = null,Object? commune = null,Object? owner = null,Object? nameAr = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? contractNumber = freezed,Object? contractAmount = freezed,Object? delayDays = freezed,Object? odsDate = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? name = null,Object? type = null,Object? wilaya = null,Object? commune = null,Object? owner = null,Object? nameAr = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? contractNumber = freezed,Object? contractAmount = freezed,Object? delayDays = freezed,Object? odsDate = freezed,}) {
   return _then(_self.copyWith(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as SiteType?,wilaya: null == wilaya ? _self.wilaya : wilaya // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as String,wilaya: null == wilaya ? _self.wilaya : wilaya // ignore: cast_nullable_to_non_nullable
 as String,commune: null == commune ? _self.commune : commune // ignore: cast_nullable_to_non_nullable
 as String,owner: null == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
 as String,nameAr: freezed == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable
@@ -112,7 +112,7 @@ class _UpdateSiteRequest implements UpdateSiteRequest {
 /// Nom du chantier (français).
 @override final  String name;
 /// Type d'ouvrage.
-@override final  SiteType? type;
+@override final  String type;
 /// Wilaya (liste de référence).
 @override final  String wilaya;
 /// Commune (liste de la wilaya ; une saisie libre est acceptée).
@@ -167,7 +167,7 @@ abstract mixin class _$UpdateSiteRequestCopyWith<$Res> implements $UpdateSiteReq
   factory _$UpdateSiteRequestCopyWith(_UpdateSiteRequest value, $Res Function(_UpdateSiteRequest) _then) = __$UpdateSiteRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String version, String name, SiteType? type, String wilaya, String commune, String owner, String? nameAr, double? latitude, double? longitude, String? contractNumber, double? contractAmount, int? delayDays, DateTime? odsDate
+ String version, String name, String type, String wilaya, String commune, String owner, String? nameAr, double? latitude, double? longitude, String? contractNumber, double? contractAmount, int? delayDays, DateTime? odsDate
 });
 
 
@@ -183,12 +183,12 @@ class __$UpdateSiteRequestCopyWithImpl<$Res>
 
 /// Create a copy of UpdateSiteRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? name = null,Object? type = freezed,Object? wilaya = null,Object? commune = null,Object? owner = null,Object? nameAr = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? contractNumber = freezed,Object? contractAmount = freezed,Object? delayDays = freezed,Object? odsDate = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? name = null,Object? type = null,Object? wilaya = null,Object? commune = null,Object? owner = null,Object? nameAr = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? contractNumber = freezed,Object? contractAmount = freezed,Object? delayDays = freezed,Object? odsDate = freezed,}) {
   return _then(_UpdateSiteRequest(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as SiteType?,wilaya: null == wilaya ? _self.wilaya : wilaya // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as String,wilaya: null == wilaya ? _self.wilaya : wilaya // ignore: cast_nullable_to_non_nullable
 as String,commune: null == commune ? _self.commune : commune // ignore: cast_nullable_to_non_nullable
 as String,owner: null == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
 as String,nameAr: freezed == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable

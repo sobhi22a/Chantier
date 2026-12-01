@@ -96,6 +96,9 @@
     "Other": "Autre"
   },
   "zones": {
+    "area": "Superficie",
+    "areaHelp": "En m², facultative.",
+    "areaInvalid": "Superficie supérieure à 0, 2 décimales au plus.",
     "title": "Zones",
     "add": "Ajouter une zone",
     "block": "Bloc",
@@ -147,5 +150,77 @@
     "TechnicalRoom": "Local technique",
     "Facade": "Façade",
     "Other": "Autre"
+  },
+  "roomTypesAdmin": {
+    "title": "Types de local",
+    "create": "Nouveau type",
+    "empty": "Aucun type de local.",
+    "createTitle": "Nouveau type de local",
+    "editTitle": "Modifier le type de local",
+    "fields": {
+      "nameFr": "Nom en français",
+      "nameAr": "Nom en arabe"
+    },
+    "nameRequired": "Saisissez le nom.",
+    "columns": {
+      "nameFr": "Nom",
+      "nameAr": "Nom en arabe",
+      "state": "État",
+      "actions": "Actions"
+    },
+    "edit": "Modifier {{name}}",
+    "activate": "Réactiver {{name}}",
+    "deactivate": "Désactiver {{name}}",
+    "delete": "Supprimer {{name}}",
+    "created": "Type de local ajouté.",
+    "updated": "Type de local modifié.",
+    "activated": "Type de local réactivé.",
+    "deactivated": "Type de local désactivé.",
+    "deleted": "Type de local supprimé.",
+    "activateTitle": "Réactiver le type",
+    "activateMessage": "« {{name}} » sera de nouveau proposé.",
+    "deactivateTitle": "Désactiver le type",
+    "deactivateMessage": "« {{name}} » ne sera plus proposé ; les zones qui l’ont le gardent.",
+    "deleteTitle": "Supprimer le type",
+    "deleteMessage": "Supprimer « {{name}} » ? Possible seulement si aucune zone ne l’utilise.",
+    "deleteConfirm": "Supprimer",
+    "generalError": "Enregistrement refusé",
+    "conflictMessage": "Quelqu’un a enregistré avant vous : rechargez avant de modifier."
+  },
+  "siteTypesAdmin": {
+    "title": "Types d'ouvrage",
+    "create": "Nouveau type",
+    "empty": "Aucun type d'ouvrage.",
+    "createTitle": "Nouveau type d'ouvrage",
+    "editTitle": "Modifier le type d'ouvrage",
+    "fields": {
+      "nameFr": "Nom en français",
+      "nameAr": "Nom en arabe"
+    },
+    "nameRequired": "Saisissez le nom.",
+    "columns": {
+      "nameFr": "Nom",
+      "nameAr": "Nom en arabe",
+      "state": "État",
+      "actions": "Actions"
+    },
+    "edit": "Modifier {{name}}",
+    "activate": "Réactiver {{name}}",
+    "deactivate": "Désactiver {{name}}",
+    "delete": "Supprimer {{name}}",
+    "created": "Type d'ouvrage ajouté.",
+    "updated": "Type d'ouvrage modifié.",
+    "activated": "Type d'ouvrage réactivé.",
+    "deactivated": "Type d'ouvrage désactivé.",
+    "deleted": "Type d'ouvrage supprimé.",
+    "activateTitle": "Réactiver le type",
+    "activateMessage": "« {{name}} » sera de nouveau proposé.",
+    "deactivateTitle": "Désactiver le type",
+    "deactivateMessage": "« {{name}} » ne sera plus proposé ; les chantiers qui l’ont le gardent.",
+    "deleteTitle": "Supprimer le type",
+    "deleteMessage": "Supprimer « {{name}} » ? Possible seulement si aucun chantier ne l’utilise.",
+    "deleteConfirm": "Supprimer",
+    "generalError": "Enregistrement refusé",
+    "conflictMessage": "Quelqu’un a enregistré avant vous : rechargez avant de modifier."
   }
 }

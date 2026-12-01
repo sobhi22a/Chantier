@@ -1,5 +1,5 @@
-import { Alert, Anchor, Button, Checkbox, Divider, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { IconArchive, IconArchiveOff, IconArrowLeft, IconInfoCircle, IconPencil, IconPlus } from "@tabler/icons-react";
+import { Alert, Anchor, Button, Checkbox, Divider, Group, SimpleGrid, Stack } from "@mantine/core";
+import { IconArchive, IconArchiveOff, IconArrowLeft, IconChecklist, IconInfoCircle, IconLayoutGrid, IconPencil, IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -7,16 +7,17 @@ import { Link } from "react-router-dom";
 import {
   isApiError,
   useApiErrorMessage,
-  useSiteMembersListQuery,
   useSitesArchiveMutation,
   useSitesGetQuery,
   useSitesRestoreMutation,
+  useWorkTasksZoneWorkersQuery,
   useZonesArchiveMutation,
   useZonesRestoreMutation,
   type ZoneResponse,
+  type ZoneWorkerResponse,
 } from "@chantier-frontend/api-core";
 import { PERMISSIONS_RESOURCES, usePermissions } from "@chantier-frontend/authentication";
-import { Ltr, pickLocalizedName, useLanguage } from "@chantier-frontend/i18n";
+import { pickLocalizedName, useLanguage } from "@chantier-frontend/i18n";
 import {
   GenericConfirmDialogComponent,
   GenericEmptyComponent,
@@ -25,15 +26,22 @@ import {
   useNotifications,
 } from "@chantier-frontend/user-interface";
 
-import { BACK_OFFICE_ROUTES } from "../../../app/providers/router/navigationRoutes";
+import { BACK_OFFICE_ROUTES, siteWorkPath } from "../../../app/providers/router/navigationRoutes";
+import { TaskCompleteModalContainer } from "../../works/containers/TaskCompleteModal.container";
+import { TaskFormModalContainer } from "../../works/containers/TaskFormModal.container";
+import { TaskProgressModalContainer } from "../../works/containers/TaskProgressModal.container";
 import { AuditLine } from "../components/AuditLine.component";
+import { SectionCard } from "../components/SectionCard.component";
+import { SiteHero } from "../components/SiteHero.component";
 import { SiteInfo } from "../components/SiteInfo.component";
-import { SiteMembersList } from "../components/SiteMembersList.component";
-import { SiteStatusBadge } from "../components/SitesTable.component";
 import { ZonesByBlock } from "../components/ZonesByBlock.component";
 import { SiteFormModalContainer } from "./SiteFormModal.container";
+import { SiteMembersPanelContainer } from "./SiteMembersPanel.container";
+import { SiteWorkersPanelContainer } from "./SiteWorkersPanel.container";
 import { ZoneFormModalContainer } from "./ZoneFormModal.container";
 import { ZonesPagesContainer } from "./ZonesPages.container";
+
+import "../components/siteDetail.style.scss";
 
 type Dialog =
   | { kind: "editSite" }
@@ -42,14 +50,16 @@ type Dialog =
   | { kind: "addZone" }
   | { kind: "editZone"; zone: ZoneResponse }
   | { kind: "archiveZone"; zone: ZoneResponse }
-  | { kind: "restoreZone"; zone: ZoneResponse };
+  | { kind: "restoreZone"; zone: ZoneResponse }
+  | { kind: "assignZone"; zone: ZoneResponse }
+  | { kind: "taskProgress" | "taskComplete"; worker: ZoneWorkerResponse };
 
 /**
  * Fiche d'un chantier : informations, zones par bloc, personnes affectées, traçabilité.
  * Les actions n'apparaissent que si l'utilisateur a la permission (jamais grisées) ; le serveur refuse de toute façon.
  */
 export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
-  const { t } = useTranslation(["sites", "common"]);
+  const { t } = useTranslation(["sites", "common", "team"]);
   const { language } = useLanguage();
   const { can } = usePermissions();
   const { describe, getMessage } = useApiErrorMessage();
@@ -58,9 +68,11 @@ export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
   const [showArchivedZones, setShowArchivedZones] = useState(false);
 
   const { data: site, isLoading, isError, error, refetch } = useSitesGetQuery({ siteId });
-  // Les personnes affectées ne sont demandées qu'une fois le chantier chargé (un chantier introuvable n'a rien à lister).
   const canSeeMembers = can(PERMISSIONS_RESOURCES.SITE_MEMBERS, "View");
-  const { data: members } = useSiteMembersListQuery({ siteId }, { skip: !canSeeMembers || !site });
+  const canSeeWorkers = can(PERMISSIONS_RESOURCES.SITE_TIERS, "View");
+
+  const canSeeTasks = can(PERMISSIONS_RESOURCES.TASKS, "View");
+  const { data: zoneWorkers } = useWorkTasksZoneWorkersQuery({ siteId }, { skip: !canSeeTasks || !site });
 
   const [archiveSite, archiveSiteState] = useSitesArchiveMutation();
   const [restoreSite, restoreSiteState] = useSitesRestoreMutation();
@@ -98,40 +110,45 @@ export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
   const canEditZones = !archived && can(PERMISSIONS_RESOURCES.ZONES, "Update");
   const canArchiveZones = !archived && can(PERMISSIONS_RESOURCES.ZONES, "Delete");
   const canAddZone = !archived && can(PERMISSIONS_RESOURCES.ZONES, "Create");
+  const canAssignWork = !archived && can(PERMISSIONS_RESOURCES.TASKS, "Create");
+  const canFollowWork = !archived && can(PERMISSIONS_RESOURCES.TASKS, "Update");
+  const workersByZone = new Map<string, NonNullable<typeof zoneWorkers>["items"]>();
+  for (const worker of zoneWorkers?.items ?? []) {
+    workersByZone.set(worker.zoneId, [...(workersByZone.get(worker.zoneId) ?? []), worker]);
+  }
 
   return (
     <Stack gap="lg">
       <title>{siteName}</title>
       <BackToList />
 
-      <Group justify="space-between" align="flex-start" wrap="wrap">
-        <Stack gap={4}>
-          <Title order={1}>{siteName}</Title>
-          <Group gap="sm">
-            <Text fw={700} size="lg">
-              <Ltr>{site.code}</Ltr>
-            </Text>
-            <SiteStatusBadge archived={archived} />
-          </Group>
-        </Stack>
-        <Group>
-          {!archived && can(PERMISSIONS_RESOURCES.SITES, "Update") ? (
-            <Button variant="default" leftSection={<IconPencil size={18} aria-hidden />} onClick={() => setDialog({ kind: "editSite" })}>
-              {t("common:actions.edit")}
-            </Button>
-          ) : null}
-          {!archived && can(PERMISSIONS_RESOURCES.SITES, "Delete") ? (
-            <Button variant="default" leftSection={<IconArchive size={18} aria-hidden />} onClick={() => setDialog({ kind: "archiveSite" })}>
-              {t("common:actions.archive")}
-            </Button>
-          ) : null}
-          {archived && can(PERMISSIONS_RESOURCES.SITES, "Delete") ? (
-            <Button variant="default" leftSection={<IconArchiveOff size={18} aria-hidden />} onClick={() => setDialog({ kind: "restoreSite" })}>
-              {t("common:actions.restore")}
-            </Button>
-          ) : null}
-        </Group>
-      </Group>
+      <SiteHero
+        site={site}
+        actions={
+          <>
+            {canSeeTasks ? (
+              <Button component={Link} to={siteWorkPath(siteId)} leftSection={<IconChecklist size={18} aria-hidden />}>
+                {t("team:tasks.open")}
+              </Button>
+            ) : null}
+            {!archived && can(PERMISSIONS_RESOURCES.SITES, "Update") ? (
+              <Button variant="chrome" leftSection={<IconPencil size={18} aria-hidden />} onClick={() => setDialog({ kind: "editSite" })}>
+                {t("common:actions.edit")}
+              </Button>
+            ) : null}
+            {!archived && can(PERMISSIONS_RESOURCES.SITES, "Delete") ? (
+              <Button variant="chrome" leftSection={<IconArchive size={18} aria-hidden />} onClick={() => setDialog({ kind: "archiveSite" })}>
+                {t("common:actions.archive")}
+              </Button>
+            ) : null}
+            {archived && can(PERMISSIONS_RESOURCES.SITES, "Delete") ? (
+              <Button variant="chrome" leftSection={<IconArchiveOff size={18} aria-hidden />} onClick={() => setDialog({ kind: "restoreSite" })}>
+                {t("common:actions.restore")}
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
       {archived ? (
         <Alert color="gray" variant="light" icon={<IconInfoCircle aria-hidden />}>
@@ -139,17 +156,13 @@ export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
         </Alert>
       ) : null}
 
-      <Paper withBorder p="md">
-        <Stack gap="lg">
-          <SiteInfo site={site} />
-        </Stack>
-      </Paper>
+      <SiteInfo site={site} />
 
-      <Paper withBorder p="md" component="section" aria-labelledby="site-zones">
-        <Group justify="space-between" mb="sm" wrap="wrap">
-          <Title order={2} size="h4" id="site-zones">
-            {t("sites:detail.sections.zones")}
-          </Title>
+      <SectionCard
+        id="site-zones"
+        title={t("sites:detail.sections.zones")}
+        icon={<IconLayoutGrid size={20} stroke={1.7} aria-hidden />}
+        actions={
           <Group>
             <Checkbox
               label={t("sites:zones.showArchived")}
@@ -162,7 +175,8 @@ export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
               </Button>
             ) : null}
           </Group>
-        </Group>
+        }
+      >
         <ZonesPagesContainer
           siteId={siteId}
           includeArchived={showArchivedZones}
@@ -182,6 +196,10 @@ export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
                     onEdit={(zone) => setDialog({ kind: "editZone", zone })}
                     onArchive={(zone) => setDialog({ kind: "archiveZone", zone })}
                     onRestore={(zone) => setDialog({ kind: "restoreZone", zone })}
+                    workersByZone={canSeeTasks ? workersByZone : undefined}
+                    onAssign={canAssignWork ? (zone) => setDialog({ kind: "assignZone", zone }) : undefined}
+                    onProgress={canFollowWork ? (worker) => setDialog({ kind: "taskProgress", worker }) : undefined}
+                    onComplete={canFollowWork ? (worker) => setDialog({ kind: "taskComplete", worker }) : undefined}
                   />
                 )}
                 {dialog?.kind === "addZone" || dialog?.kind === "editZone" ? (
@@ -196,19 +214,37 @@ export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
             );
           }}
         />
-      </Paper>
+      </SectionCard>
 
-      {canSeeMembers ? (
-        <Paper withBorder p="md" component="section" aria-labelledby="site-members">
-          <Title order={2} size="h4" id="site-members" mb="sm">
-            {t("sites:detail.sections.members")}
-          </Title>
-          <SiteMembersList members={members?.items ?? []} />
-        </Paper>
+      {/* Montés seulement une fois le chantier chargé : un chantier introuvable n'a rien à lister. */}
+      {canSeeMembers || canSeeWorkers ? (
+        <SimpleGrid cols={{ base: 1, lg: canSeeMembers && canSeeWorkers ? 2 : 1 }} spacing="lg">
+          {canSeeMembers ? <SiteMembersPanelContainer siteId={siteId} archived={archived} /> : null}
+          {canSeeWorkers ? <SiteWorkersPanelContainer siteId={siteId} archived={archived} /> : null}
+        </SimpleGrid>
       ) : null}
 
       <Divider />
       <AuditLine audit={site} />
+
+      {dialog?.kind === "assignZone" ? (
+        <TaskFormModalContainer siteId={siteId} initialZoneId={dialog.zone.id} onClose={closeDialog} />
+      ) : null}
+
+      {dialog?.kind === "taskProgress" ? (
+        <TaskProgressModalContainer
+          siteId={siteId}
+          task={{ id: dialog.worker.taskId, number: dialog.worker.taskNumber, progress: dialog.worker.progress }}
+          onClose={closeDialog}
+        />
+      ) : null}
+      {dialog?.kind === "taskComplete" ? (
+        <TaskCompleteModalContainer
+          siteId={siteId}
+          task={{ id: dialog.worker.taskId, number: dialog.worker.taskNumber }}
+          onClose={closeDialog}
+        />
+      ) : null}
 
       {dialog?.kind === "editSite" ? (
         <SiteFormModalContainer site={site} onClose={closeDialog} onSaved={closeDialog} />

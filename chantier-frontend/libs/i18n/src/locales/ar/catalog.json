@@ -18,7 +18,10 @@
     "allCategories": "كل الأصناف",
     "state": "الحالة",
     "allStates": "كل الحالات",
-    "reset": "مسح عوامل التصفية"
+    "reset": "مسح عوامل التصفية",
+    "price": "السعر",
+    "allPrices": "الكل",
+    "priceSet": "بسعر"
   },
   "products": {
     "title": "مواد الفهرس",
@@ -33,7 +36,8 @@
       "defaultUnit": "الوحدة الافتراضية",
       "bagMass": "كتلة الكيس",
       "state": "الحالة",
-      "actions": "الإجراءات"
+      "actions": "الإجراءات",
+      "price": "سعر الوحدة دون رسوم"
     },
     "noBag": "—",
     "edit": "تعديل {{name, isolate}}",
@@ -46,7 +50,9 @@
     "deactivateTitle": "تعطيل هذه المادة؟",
     "deactivateMessage": "لن تُقترح «{{name, isolate}}» في الإدخالات الجديدة. وتبقى ظاهرة في السجل: لا شيء يُحذف.",
     "deactivateConfirm": "تعطيل",
-    "deactivated": "تم تعطيل المادة."
+    "deactivated": "تم تعطيل المادة.",
+    "priceMissing": "السعر ناقص",
+    "pricePerUnit": "{{price}} لكل {{unit}}"
   },
   "productForm": {
     "createTitle": "مادة جديدة",
@@ -74,7 +80,12 @@
     "conflictReload": "إعادة تحميل النسخة الحالية",
     "bagMassChangeTitle": "تغيير كتلة الكيس؟",
     "bagMassChangeMessage": "لا تتغير الكميات المدخلة من قبل. تُعاد حسابات التحويل بين الكيس والكيلوغرام والطن في الطلبات المفتوحة لهذه المادة بالكتلة الجديدة ({{mass, ltr}})، ويحتفظ السجل بالقيمة القديمة.",
-    "bagMassChangeConfirm": "تغيير الكتلة"
+    "bagMassChangeConfirm": "تغيير الكتلة",
+    "prices": "سعر الوحدة دون رسوم",
+    "pricesHelp": "بالدينار الجزائري. تنسخ الطلبية هذا السعر، وتغييره هنا لا يعدّل أي طلبية سابقة.",
+    "priceFor": "السعر لكل {{unit}}",
+    "priceConverted": "يُحوَّل تلقائيًا إلى: {{units}}.",
+    "priceRequired": "أدخل السعر."
   },
   "suppliers": {
     "title": "الموردون",

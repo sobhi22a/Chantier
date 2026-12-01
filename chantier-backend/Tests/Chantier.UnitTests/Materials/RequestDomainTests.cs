@@ -13,7 +13,7 @@ public class RequestDomainTests
 {
     private static readonly MaterialsOptions Options = new();
 
-    private static Product Cement() => Product.Create(new ProductInput("Ciment CPJ 42,5", null, ProductCategory.Binders, [MeasureUnit.Bag, MeasureUnit.Tonne, MeasureUnit.Kilogram], MeasureUnit.Bag, 50m));
+    private static Product Cement() => Product.Create(new ProductInput("Ciment CPJ 42,5", null, ProductCategory.Binders, [MeasureUnit.Bag, MeasureUnit.Tonne, MeasureUnit.Kilogram], MeasureUnit.Bag, 50m, [new ProductUnitPriceInput(MeasureUnit.Bag, 780m)]));
 
     private static RequestFields Fields(
         Guid? productId = null,
@@ -30,7 +30,7 @@ public class RequestDomainTests
     private static MaterialRequest NewRequest(decimal value = 300m)
     {
         var validated = RequestRules.Validate(Fields(value: value), null, Options);
-        return MaterialRequest.Create(Guid.NewGuid(), "DEM-001", Guid.NewGuid(), null, validated, null);
+        return MaterialRequest.Create(RequestGroup.Create(Guid.NewGuid(), "DEM-001", null, null), 1, Guid.NewGuid(), null, validated, null);
     }
 
     // --- Validation de saisie ---
@@ -394,7 +394,7 @@ public class RequestDomainTests
     [Test]
     public void The_mass_of_the_bag_is_dropped_when_the_bag_unit_is_not_allowed()
     {
-        var steel = Product.Create(new ProductInput("Rond HA", null, ProductCategory.Steel, [MeasureUnit.Tonne], MeasureUnit.Tonne, 50m));
+        var steel = Product.Create(new ProductInput("Rond HA", null, ProductCategory.Steel, [MeasureUnit.Tonne], MeasureUnit.Tonne, 50m, [new ProductUnitPriceInput(MeasureUnit.Tonne, 95000m)]));
 
         Assert.That(steel.BagMassKg, Is.Null);
     }

@@ -17,7 +17,7 @@ public sealed class SitesVisibleToUserSpecification : Specification<Site>
         Guid userId,
         bool seeAll,
         string? search,
-        SiteType? type,
+        string? type,
         string? wilaya,
         bool includeArchived,
         string sort = "name",
@@ -34,8 +34,9 @@ public sealed class SitesVisibleToUserSpecification : Specification<Site>
             Query.Where(site => site.ArchivedAt == null);
         }
 
-        if (type is { } siteType)
+        if (!string.IsNullOrWhiteSpace(type))
         {
+            var siteType = type.Trim();
             Query.Where(site => site.Type == siteType);
         }
 

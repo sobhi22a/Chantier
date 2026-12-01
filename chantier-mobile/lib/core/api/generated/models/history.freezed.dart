@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$History {
 
- String get id;/// Type d'evenement de l'historique. `OrderCommercialEdited` est sensible : rendu seulement avec `Prices.View`, jamais synchronise.
+ String get id;/// Type d'evenement de l'historique. `OrderCommercialEdited` et `DeliveryPriceEdited` sont sensibles : rendus seulement avec `Prices.View`, jamais synchronises.
  Type get type; FromStatus get fromStatus; ToStatus get toStatus; String? get reasonCode; String? get reasonNote; List<Changes>? get changes; String? get actorName; DateTime get occurredAt;/// « Saisi le » du telephone pour une saisie hors ligne : information seulement.
  DateTime? get deviceAt;/// Origine d'un evenement : API directe, push de synchronisation, ou systeme (recalcul).
  Source get source;
@@ -96,7 +96,7 @@ class _History implements History {
   factory _History.fromJson(Map<String, dynamic> json) => _$HistoryFromJson(json);
 
 @override final  String id;
-/// Type d'evenement de l'historique. `OrderCommercialEdited` est sensible : rendu seulement avec `Prices.View`, jamais synchronise.
+/// Type d'evenement de l'historique. `OrderCommercialEdited` et `DeliveryPriceEdited` sont sensibles : rendus seulement avec `Prices.View`, jamais synchronises.
 @override final  Type type;
 @override final  FromStatus fromStatus;
 @override final  ToStatus toStatus;

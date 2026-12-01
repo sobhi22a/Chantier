@@ -308,6 +308,12 @@ abstract class AppLocalizations {
   /// **'Cette demande est déjà commandée.'**
   String get errorCommandeExistante;
 
+  /// No description provided for @errorBonDeCommandePartage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce bon de commande regroupe d\'autres demandes : son fournisseur ne change pas.'**
+  String get errorBonDeCommandePartage;
+
   /// No description provided for @errorProduitDifferent.
   ///
   /// In fr, this message translates to:
@@ -1811,8 +1817,14 @@ abstract class AppLocalizations {
   /// No description provided for @requestFormSendAnother.
   ///
   /// In fr, this message translates to:
-  /// **'Envoyer et ajouter un autre matériau'**
+  /// **'Envoyer et ajouter un produit à la demande'**
   String get requestFormSendAnother;
+
+  /// No description provided for @requestDetailOtherLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres produits de la demande'**
+  String get requestDetailOtherLines;
 
   /// No description provided for @requestFormPastDate.
   ///
@@ -3008,6 +3020,48 @@ abstract class AppLocalizations {
   /// **'Remarque de réserve'**
   String get fieldReserveNote;
 
+  /// No description provided for @fieldOrderNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de commande'**
+  String get fieldOrderNumber;
+
+  /// No description provided for @historySubStatusChanged.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-statut modifié'**
+  String get historySubStatusChanged;
+
+  /// No description provided for @fieldSubStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-statut'**
+  String get fieldSubStatus;
+
+  /// No description provided for @errorSousStatutExistant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un sous-statut de même nom existe déjà pour ce statut.'**
+  String get errorSousStatutExistant;
+
+  /// No description provided for @errorSousStatutUtilise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des demandes portent ce sous-statut : désactivez-le.'**
+  String get errorSousStatutUtilise;
+
+  /// No description provided for @errorSousStatutIncompatible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce sous-statut ne correspond pas au statut de la demande.'**
+  String get errorSousStatutIncompatible;
+
+  /// No description provided for @errorSousStatutInactif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce sous-statut est désactivé.'**
+  String get errorSousStatutInactif;
+
   /// No description provided for @pendingEntityDelivery.
   ///
   /// In fr, this message translates to:
@@ -3073,6 +3127,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Historique indisponible hors ligne.'**
   String get historyUnavailableOffline;
+
+  /// No description provided for @errorModeleExistant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un modèle de même nom existe déjà.'**
+  String get errorModeleExistant;
+
+  /// No description provided for @allDeliveredAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout livré ({number})'**
+  String allDeliveredAction(String number);
+
+  /// No description provided for @allDeliveredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout livré · {number}'**
+  String allDeliveredTitle(String number);
+
+  /// No description provided for @allDeliveredIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantités restantes préremplies : corrigez les écarts et décochez ce qui n\'est pas arrivé. Une réserve se saisit commande par commande.'**
+  String get allDeliveredIntro;
+
+  /// No description provided for @allDeliveredSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Enregistrer la livraison} other{Enregistrer {count} livraisons}}'**
+  String allDeliveredSave(int count);
+
+  /// No description provided for @allDeliveredSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Livraison enregistrée. En attente d\'envoi.} other{{count} livraisons enregistrées. En attente d\'envoi.}}'**
+  String allDeliveredSaved(int count);
+
+  /// No description provided for @requestDetailOrderNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de commande'**
+  String get requestDetailOrderNumber;
+
+  /// No description provided for @requestActionDuplicate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dupliquer'**
+  String get requestActionDuplicate;
 }
 
 class _AppLocalizationsDelegate

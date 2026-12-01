@@ -28,6 +28,11 @@ public sealed record ProductResponse(
     DateTimeOffset? UpdatedAt,
     string? UpdatedByName)
 {
+    /// <summary>Prix par unité en DZD hors taxes, unité par défaut en tête. <b>Absent sans <c>Prices.View</c></b> et de toute synchronisation (ADR 0022).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ProductUnitPrice>? UnitPrices { get; init; }
+
+    /// <summary>Sans les prix : ils ne sont ajoutés que par le catalogue, pour qui a le droit de les voir.</summary>
     public static ProductResponse From(Product product, IReadOnlyDictionary<Guid, string> names) => new(
         product.Id, product.NameFr, product.NameAr, product.Category, product.AllowedUnits, product.DefaultUnit,
         product.BagMassKg is { } mass ? DecimalScale.Normalize(mass) : null,
@@ -107,15 +112,17 @@ public sealed record MaterialReasonsResponse(
 /// <param name="MaxPhotosPerDelivery">Nombre maximal de photos de bon de livraison par livraison.</param>
 /// <param name="MaxPhotoBytes">Taille maximale d'une photo, en octets.</param>
 /// <param name="NoteMaxLength">Longueur maximale d'une remarque.</param>
+/// <param name="StatusLabels">Libellés et couleurs choisis pour des statuts système ; vide : ceux de l'application.</param>
 public sealed record MaterialSettingsResponse(
     int DefaultNeededByDays,
     decimal DeliveryTolerancePercent,
     int MaxPhotosPerDelivery,
     long MaxPhotoBytes,
     int NoteMaxLength,
-    MaterialReasonsResponse Reasons)
+    MaterialReasonsResponse Reasons,
+    IReadOnlyList<RequestStatusSettingResponse> StatusLabels)
 {
-    public static MaterialSettingsResponse From(MaterialsOptions options, long maxPhotoBytes) => new(
+    public static MaterialSettingsResponse From(MaterialsOptions options, long maxPhotoBytes, IReadOnlyList<RequestStatusSettingResponse> statusLabels) => new(
         options.DefaultNeededByDays,
         DecimalScale.Normalize(options.DeliveryTolerancePercent),
         options.MaxPhotosPerDelivery,
@@ -123,7 +130,8 @@ public sealed record MaterialSettingsResponse(
         options.NoteMaxLength,
         new MaterialReasonsResponse(
             options.Reasons.Rejection, options.Reasons.RequestCancellation, options.Reasons.OrderCancellation,
-            options.Reasons.Settle, options.Reasons.DeliveryCancellation, options.Reasons.Reserve));
+            options.Reasons.Settle, options.Reasons.DeliveryCancellation, options.Reasons.Reserve),
+        statusLabels);
 }
 
 /// <summary>Stockage et limites des photos de bon de livraison (section <c>Storage</c>, ADR 0013).</summary>

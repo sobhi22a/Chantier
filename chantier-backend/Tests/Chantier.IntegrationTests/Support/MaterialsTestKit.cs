@@ -27,9 +27,26 @@ public static class MaterialsTestKit
             ["allowedUnits"] = units ?? ["sac", "t", "kg"],
             ["defaultUnit"] = defaultUnit,
             ["bagMassKg"] = bagMassKg,
+            ["unitPrices"] = Prices(units ?? ["sac", "t", "kg"], defaultUnit),
         };
         overrides?.Invoke(body);
         return body;
+    }
+
+    /// <summary>Prix fictif de 780 DA : pour l'unité par défaut, puis pour chaque unité sans conversion avec une unité déjà chiffrée.</summary>
+    private static object[] Prices(string[] units, string defaultUnit)
+    {
+        string[] mass = ["sac", "t", "kg"];
+        var priced = new List<string> { defaultUnit };
+        foreach (var unit in units)
+        {
+            if (!priced.Contains(unit) && !(mass.Contains(unit) && priced.Any(mass.Contains)))
+            {
+                priced.Add(unit);
+            }
+        }
+
+        return priced.Select(unit => (object)new { unit, price = 780m }).ToArray();
     }
 
     public static async Task<JsonElement> CreateProductAsync(this ApiSession admin, Dictionary<string, object?>? body = null)

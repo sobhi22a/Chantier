@@ -120,7 +120,12 @@ export const DeliveryDetailView = ({ delivery, requestReceived, requestHref, pho
           {delivery.cancelReason?.note ? ` — ${delivery.cancelReason.note}` : ""}
         </Field>
       ) : null}
-      {/* Valeur calculée par le serveur (quantité × prix de la commande) : présente seulement avec `Prices.View`. */}
+      {delivery.commercial?.unitPrice ? (
+        <Field label={t("deliveries.detail.fields.unitPrice")}>
+          <Ltr>{formatAmount(delivery.commercial.unitPrice)}</Ltr>
+        </Field>
+      ) : null}
+      {/* Valeur calculée par le serveur (prix propre, sinon prix de la commande) : présente seulement avec `Prices.View`. */}
       {delivery.commercial ? (
         <Field label={t("deliveries.detail.fields.amount")}>
           <Ltr>{formatAmount(delivery.commercial.amount)}</Ltr>

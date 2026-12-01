@@ -25,7 +25,28 @@ public static class ActiveUserValidator
         if (!await IsActiveAsync(context.HttpContext, context.Principal))
         {
             context.Fail("Compte inactif.");
+            return;
         }
+
+        if (!await HasCurrentRoleAsync(context.HttpContext, context.Principal))
+        {
+            context.Fail("Rôle modifié.");
+        }
+    }
+
+    /// <summary>Role change par l'administrateur : le jeton porte l'ancien role, il est refuse et le renouvellement en delivre un a jour.</summary>
+    private static async Task<bool> HasCurrentRoleAsync(HttpContext http, ClaimsPrincipal? principal)
+    {
+        var current = principal.GetUserId() is { } id
+            ? await http.RequestServices.GetRequiredService<IUserStatusProvider>().GetAsync(id, http.RequestAborted)
+            : null;
+        if (principal?.GetRole() is { } role && string.Equals(role, current?.Role, StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        http.Items[ProblemResponses.AuthFailureCodeItem] = ErrorCodes.NonAuthentifie;
+        return false;
     }
 
     /// <summary>

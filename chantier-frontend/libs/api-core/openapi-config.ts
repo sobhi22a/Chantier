@@ -9,6 +9,8 @@ const config: ConfigFile = {
   outputFile: "./src/generated/chantierApi.ts",
   exportName: "chantierApi",
   hooks: { queries: true, lazyQueries: true, mutations: true },
+  // L'aperçu d'une commande est un POST (il porte les prix saisis) mais ne modifie rien : une lecture, mise en cache.
+  endpointOverrides: [{ pattern: "orderSuggestionsPrices", type: "query" }],
 };
 
 export default config;

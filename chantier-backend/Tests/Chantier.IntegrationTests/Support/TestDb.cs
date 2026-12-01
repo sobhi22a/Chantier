@@ -38,13 +38,13 @@ public static class TestDb
 
     public static string UniqueCode(string prefix = "T") => $"{prefix}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 
-    public static SiteInput SiteInput(string name = "Chantier de test", SiteType type = SiteType.School) => new(
+    public static SiteInput SiteInput(string name = "Chantier de test", string type = SiteType.School) => new(
         name, null, type, "Blida", "Boufarik", null, null, "Maître d'ouvrage fictif", null, null, null, null);
 
     public static Site NewSite(string? code = null, SiteInput? input = null)
         => Site.Create(code ?? UniqueCode(), input ?? SiteInput());
 
-    public static ZoneInput ZoneInput(string block = "Bloc 01", decimal? elevation = null, RoomType? roomType = null, int? roomNumber = null, string? roomLabel = null)
+    public static ZoneInput ZoneInput(string block = "Bloc 01", decimal? elevation = null, string? roomType = null, int? roomNumber = null, string? roomLabel = null)
         => new(block, elevation, roomType, roomNumber, roomLabel);
 
     public static Zone NewZone(Guid siteId, ZoneInput? input = null, Guid? clientId = null)

@@ -7,16 +7,14 @@ public sealed record OrderFields(
     Guid? SupplierId,
     DateOnly? OrderDate,
     DateOnly? ExpectedDeliveryDate,
-    decimal? UnitPrice,
     string? PurchaseOrderNumber,
     string? Note);
 
-/// <summary>Champs d'une commande apres validation.</summary>
+/// <summary>Champs d'une commande apres validation. Le prix n'en fait pas partie : il vient de la fiche produit (<see cref="OrderPrice"/>).</summary>
 public sealed record ValidatedOrderFields(
     Guid SupplierId,
     DateOnly OrderDate,
     DateOnly? ExpectedDeliveryDate,
-    decimal? UnitPrice,
     string? PurchaseOrderNumber,
     string? Note);
 
@@ -28,13 +26,15 @@ public static class OrderFieldNames
     public const string Note = "note";
     public const string UnitPrice = "unitPrice";
     public const string PurchaseOrderNumber = "purchaseOrderNumber";
+
+    /// <summary>Numero BC-nnn du bon, note dans l'historique a la commande (non commercial).</summary>
+    public const string OrderNumber = "orderNumber";
 }
 
 /// <summary>Modification d'une commande : seuls les champs presents changent (la date de commande, la quantite et l'unite ne se modifient pas).</summary>
 public sealed record OrderChanges(
     Guid? SupplierId,
     DateOnly? ExpectedDeliveryDate,
-    decimal? UnitPrice,
     string? PurchaseOrderNumber,
     string? Note)
 {
@@ -42,7 +42,6 @@ public sealed record OrderChanges(
         SupplierId ?? current.SupplierId,
         current.OrderDate,
         ExpectedDeliveryDate ?? current.ExpectedDeliveryDate,
-        UnitPrice ?? current.UnitPrice,
         PurchaseOrderNumber ?? current.PurchaseOrderNumber,
         Note ?? current.Note);
 }
@@ -54,7 +53,7 @@ public static class OrderRules
 
     /// <summary>
     /// Valide une commande complete : fournisseur obligatoire, date de commande complete et pas dans le futur (heure d'Algerie), livraison prevue complete et pas avant
-    /// la commande (<c>DATE_INVALIDE</c>), prix facultatif mais superieur a 0 avec 2 decimales au plus. Le fournisseur existant et actif est controle par le service.
+    /// la commande (<c>DATE_INVALIDE</c>). Le fournisseur existant et actif et le prix du produit sont controles par le service.
     /// </summary>
     public static ValidatedOrderFields Validate(OrderFields fields, MaterialsOptions options, DateOnly today)
     {
@@ -79,12 +78,6 @@ public static class OrderRules
             errors.AddInvalidDate("expectedDeliveryDate", "La livraison prévue ne peut pas précéder la date de commande.");
         }
 
-        if (fields.UnitPrice is { } price
-            && (price <= 0m || price > UnitPriceMax || Math.Round(price, Money.Decimals, MidpointRounding.AwayFromZero) != price))
-        {
-            errors.Add("unitPrice", "Le prix unitaire doit être supérieur à 0, avec 2 décimales au plus.");
-        }
-
         var purchaseOrder = Clean(fields.PurchaseOrderNumber);
         if (purchaseOrder is { Length: > Entities.Materials.MaterialOrder.PurchaseOrderNumberMaxLength })
         {
@@ -99,8 +92,13 @@ public static class OrderRules
 
         errors.ThrowIfAny();
 
-        return new ValidatedOrderFields(fields.SupplierId!.Value, fields.OrderDate!.Value, fields.ExpectedDeliveryDate, fields.UnitPrice, purchaseOrder, note);
+        return new ValidatedOrderFields(fields.SupplierId!.Value, fields.OrderDate!.Value, fields.ExpectedDeliveryDate, purchaseOrder, note);
     }
+
+    public const string UnitPriceMessage = "Le prix unitaire doit être supérieur à 0, avec 2 décimales au plus.";
+
+    public static bool IsValidUnitPrice(decimal price)
+        => price > 0m && price <= UnitPriceMax && Math.Round(price, Money.Decimals, MidpointRounding.AwayFromZero) == price;
 
     /// <summary>Jours entre la date de besoin et la livraison prevue quand elle la depasse, sinon 0 : sert a l'avertissement « Livraison prevue N j apres le besoin » (jamais bloquant).</summary>
     public static int PlannedAfterNeedDays(DateOnly neededBy, DateOnly? expectedDeliveryDate)

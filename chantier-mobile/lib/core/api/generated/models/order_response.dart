@@ -9,7 +9,7 @@ import 'order_commercial_response.dart';
 part 'order_response.freezed.dart';
 part 'order_response.g.dart';
 
-/// Commande active d'une demande (une seule, sans numero propre) : fournisseur, date de commande, livraison prevue. Une commande annulee n'apparait plus ici.
+/// Commande active d'une demande (une seule), ligne d'un bon de commande : fournisseur, date de commande, livraison prevue. Une commande annulee n'apparait plus ici.
 /// (elle reste dans l'historique de la demande). Quantite et unite sont celles de la demande.
 @Freezed()
 abstract class OrderResponse with _$OrderResponse {
@@ -29,6 +29,12 @@ abstract class OrderResponse with _$OrderResponse {
 
     /// Jeton de concurrence de la commande (entier decimal en chaine).
     required String version,
+
+    /// Numero `BC-nnn` du bon qui porte cette commande ; absent d'une commande anterieure aux bons. Non commercial : visible de qui voit la demande.
+    String? number,
+
+    /// Identifiant de ce bon, pour le lire en entier ; absent d'une commande anterieure aux bons.
+    String? purchaseOrderId,
 
     /// Prix, montant, valeur recue et n° de bon de commande ; absent sans `Prices.View` (construit uniquement par CommercialProjection).
     OrderCommercialResponse? commercial,

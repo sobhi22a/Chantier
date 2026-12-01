@@ -50,8 +50,30 @@ public record MaterialRequestResponse
 
     public DateTimeOffset? ClientCreatedAt { get; init; }
 
-    /// <summary>Numero <c>DEM-nnn</c>, donne par le serveur.</summary>
+    /// <summary>Numero de la ligne, donne par le serveur : <c>DEM-014</c> pour la premiere, <c>DEM-014/02</c> ensuite.</summary>
     public required string Number { get; init; }
+
+    /// <summary>En-tete de la demande, partage par ses lignes.</summary>
+    public required Guid GroupId { get; init; }
+
+    /// <summary>Rang de la ligne dans la demande, a partir de 1.</summary>
+    public required int LineNumber { get; init; }
+
+    /// <summary>Nombre de lignes de la demande ; absent de la synchronisation (il serait perime).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? LineCount { get; init; }
+
+    /// <summary>Remarque generale de la demande.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? GroupNote { get; init; }
+
+    /// <summary>Identifiant de creation de la demande (hors ligne ou groupee) : le telephone y rattache ses lignes encore en attente.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? GroupClientId { get; init; }
+
+    /// <summary>Nombre de lignes de la demande par statut, a partir de deux lignes ; absent de la synchronisation.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<RequestStatusCount>? GroupStatuses { get; init; }
 
     public required ProductRefResponse Product { get; init; }
 
@@ -68,6 +90,10 @@ public record MaterialRequestResponse
     public string? Note { get; init; }
 
     public required RequestStatus Status { get; init; }
+
+    /// <summary>Sous-statut libre de la ligne (ADR 0020), sans effet sur les regles.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RequestSubStatusRef? SubStatus { get; init; }
 
     /// <summary>Motif du refus ou de l'annulation.</summary>
     public StatusReasonResponse? StatusReason { get; init; }
@@ -130,7 +156,27 @@ public record MaterialRequestDetailResponse : MaterialRequestResponse
     /// <summary>Livraisons de la demande, annulees comprises ; absentes de la synchronisation (l'entite <c>delivery</c> les porte).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<RequestDeliveryItem>? Deliveries { get; init; }
+
+    /// <summary>Toutes les lignes de la demande, celle-ci comprise, dans leur ordre ; absentes de la synchronisation.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<RequestLineSummary>? Lines { get; init; }
 }
+
+/// <summary>Nombre de lignes d'une demande dans un statut.</summary>
+public sealed record RequestStatusCount(RequestStatus Status, int Count);
+
+/// <summary>Resume d'une ligne d'une demande : de quoi la reconnaitre et voir ou elle en est.</summary>
+public sealed record RequestLineSummary(Guid Id, int LineNumber, string Number, ProductRefResponse Product, Quantity Quantity, RequestStatus Status);
+
+/// <summary>Demande creee avec ses lignes.</summary>
+public sealed record RequestGroupResponse(
+    Guid Id,
+    string Number,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Note,
+    IReadOnlyList<MaterialRequestResponse> Lines);
+
+/// <summary>Resultat d'une creation groupee idempotente : <c>Created = false</c> si le meme <c>clientId</c> avait deja ete recu.</summary>
+public sealed record RequestGroupCreationResult(RequestGroupResponse Group, bool Created);
 
 /// <summary>Ligne de la synchronisation <c>request</c> : le detail sans le code du chantier ni aucun champ commercial (ADR 0012).</summary>
 public sealed record RequestSyncData : MaterialRequestDetailResponse
@@ -147,6 +193,9 @@ public sealed record RequestSyncData : MaterialRequestDetailResponse
     public static RequestSyncData From(MaterialRequestDetailResponse detail) => new(detail with
     {
         SiteCode = null,
+        LineCount = null,
+        GroupStatuses = null,
+        Lines = null,
         Order = detail.Order is { } order ? order with { Commercial = null } : null,
         Deliveries = null,
         History = [],

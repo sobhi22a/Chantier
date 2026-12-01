@@ -1,6 +1,4 @@
-using System.Net;
 using Chantier.Core.Entities.Identity;
-using Chantier.Core.Entities.Sites;
 using Chantier.Infrastructure.Persistence;
 using Chantier.Infrastructure.SeedData.Demo;
 using Chantier.IntegrationTests.Support;
@@ -10,11 +8,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using static Chantier.IntegrationTests.Support.AuthTestHelpers;
 using static Chantier.IntegrationTests.Support.SitesTestKit;
-using static Chantier.IntegrationTests.Support.SyncTestKit;
 
 namespace Chantier.IntegrationTests.Persistence;
 
-/// <summary>CT-3, CT-16, US-SOCLE-018 : donnees de demonstration « Ecole UV18 », relancables, jamais hors developpement. Une base par test : les comptes sont exacts.</summary>
+/// <summary>CT-3, CT-16, US-SOCLE-018 : comptes de demonstration, relancables, jamais hors developpement, sans aucun chantier. Une base par test : les comptes sont exacts.</summary>
 [TestFixture]
 public class DemoDataTests
 {
@@ -74,59 +71,11 @@ public class DemoDataTests
     }
 
     [Test]
-    public async Task Loading_creates_exactly_2_sites_7_accounts_26_and_3_zones_and_the_assignments_of_the_table()
+    public async Task Loading_creates_the_7_accounts_and_no_site_zone_nor_assignment()
     {
         using var factory = await StartAsync();
 
-        var counts = await CountsAsync(factory);
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var zonesBySite = await db.Zones.GroupBy(zone => zone.SiteId).Select(group => new { group.Key, Count = group.Count() }).ToListAsync();
-        var sites = await db.Sites.ToDictionaryAsync(site => site.Code, site => site.Id);
-        var memberships = await db.SiteMembers
-            .Join(db.Users, member => member.UserId, user => user.Id, (member, user) => new { member.SiteId, user.UserName })
-            .ToListAsync();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(counts.Sites, Is.EqualTo(2));
-            Assert.That(counts.DemoUsers, Is.EqualTo(7));
-            Assert.That(counts.Users, Is.EqualTo(7), "Aucun autre compte.");
-            Assert.That(counts.Zones, Is.EqualTo(29));
-            Assert.That(zonesBySite.Single(group => group.Key == sites["CH-ECO-UV18"]).Count, Is.EqualTo(26));
-            Assert.That(zonesBySite.Single(group => group.Key == sites["CH-LOG-OL40"]).Count, Is.EqualTo(3));
-            Assert.That(counts.Members, Is.EqualTo(8));
-            Assert.That(
-                memberships.Where(member => member.SiteId == sites["CH-ECO-UV18"]).Select(member => member.UserName),
-                Is.EquivalentTo(new[] { "direction.dev", "conducteur.dev", "achats.dev", "chef.dev", "equipe.dev" }));
-            Assert.That(
-                memberships.Where(member => member.SiteId == sites["CH-LOG-OL40"]).Select(member => member.UserName),
-                Is.EquivalentTo(new[] { "direction.dev", "conducteur.dev", "achats.dev" }));
-            Assert.That(memberships.Select(member => member.UserName), Does.Not.Contain("nonaffecte.dev"));
-            Assert.That(memberships.Select(member => member.UserName), Does.Not.Contain("admin.dev"), "L'Admin voit tout par sa permission, sans affectation.");
-        });
-    }
-
-    [Test]
-    public async Task The_school_zones_follow_the_table_of_the_user_story()
-    {
-        using var factory = await StartAsync();
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var zones = await db.Zones.Join(db.Sites.Where(site => site.Code == "CH-ECO-UV18"), zone => zone.SiteId, site => site.Id, (zone, _) => zone).ToListAsync();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(zones.Count(zone => zone.Elevation is null && zone.RoomType is null), Is.EqualTo(2), "Bloc 01 et Bloc 02 entiers.");
-            Assert.That(zones.Count(zone => zone.Block == "Bloc 01" && zone.Elevation is not null && zone.RoomType is null), Is.EqualTo(5), "Cotes du bloc 01.");
-            Assert.That(zones.Where(zone => zone.Block == "Bloc 01" && zone.RoomType is not null).Select(zone => zone.Elevation).Distinct(), Is.EquivalentTo(new decimal?[] { 0.00m, 3.40m }));
-            Assert.That(zones.Count(zone => zone.Block == "Bloc 01" && zone.Elevation == 0.00m && zone.RoomType == RoomType.Classroom), Is.EqualTo(6));
-            Assert.That(zones.Count(zone => zone.Block == "Bloc 01" && zone.Elevation == 3.40m && zone.RoomType == RoomType.Corridor), Is.EqualTo(1));
-            Assert.That(zones.Select(zone => zone.Elevation).Where(elevation => elevation is not null), Does.Contain(-1.90m).And.Contain(10.20m));
-            Assert.That(zones.Single(zone => zone.RoomLabel == "Façade cantine").Elevation, Is.Null, "Façade cantine : sans cote.");
-            Assert.That(zones.Count(zone => zone.Block == "Bloc 02"), Is.EqualTo(6), "Bloc entier + cote ±0,00 + 4 locaux.");
-            Assert.That(zones.Where(zone => zone.Block == "Bloc 02" && zone.RoomType is RoomType.Canteen or RoomType.Refectory or RoomType.Kitchen).Select(zone => zone.RoomType), Is.EquivalentTo(new RoomType?[] { RoomType.Canteen, RoomType.Refectory, RoomType.Kitchen }));
-        });
+        Assert.That(await CountsAsync(factory), Is.EqualTo((0, 0, 0, 7, 7)));
     }
 
     [Test]
@@ -158,22 +107,16 @@ public class DemoDataTests
     }
 
     [Test]
-    public async Task Existing_data_is_never_modified_and_an_archived_demo_zone_is_not_created_again()
+    public async Task An_account_changed_by_hand_is_never_reset()
     {
         using var factory = await StartAsync();
-        var chef = await SignInDemoAsync(factory, "chef.dev");
         await using (var scope = factory.Services.CreateAsyncScope())
         {
-            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
             var user = await users.FindByNameAsync("chef.dev");
             user!.FullName = "Nom modifié à la main";
             await users.UpdateAsync(user);
             await users.ChangePasswordAsync(user, DemoPassword(factory), "Autre-Mot-De-Passe-9");
-
-            var zone = await db.Zones.FirstAsync(candidate => candidate.Block == "Bloc 01" && candidate.RoomType == RoomType.Classroom);
-            zone.Archive(SystemActorId, DateTimeOffset.UtcNow);
-            await db.SaveChangesAsync();
         }
 
         var before = await CountsAsync(factory);
@@ -187,7 +130,6 @@ public class DemoDataTests
             Assert.That(await CountsAsync(factory), Is.EqualTo(before));
             Assert.That(edited!.FullName, Is.EqualTo("Nom modifié à la main"));
             Assert.That(await manager.CheckPasswordAsync(edited, "Autre-Mot-De-Passe-9"), Is.True, "Un mot de passe changé n'est pas réinitialisé.");
-            Assert.That(chef.Account.UserName, Is.EqualTo("chef.dev"));
         });
     }
 
@@ -223,47 +165,15 @@ public class DemoDataTests
     }
 
     [Test]
-    public async Task CA_018_4_each_demo_account_sees_what_the_table_says()
+    public async Task Each_demo_account_signs_in_and_finds_no_site()
     {
         using var factory = await StartAsync();
 
-        var chef = await SignInDemoAsync(factory, "chef.dev");
-        var conductor = await SignInDemoAsync(factory, "conducteur.dev");
-        var unassigned = await SignInDemoAsync(factory, "nonaffecte.dev");
-        var crew = await SignInDemoAsync(factory, "equipe.dev");
-        var direction = await SignInDemoAsync(factory, "direction.dev");
-        var admin = await SignInDemoAsync(factory, "admin.dev");
-        var purchasing = await SignInDemoAsync(factory, "achats.dev");
-
-        var conductorSites = (await (await conductor.GetAsync($"{SiteBase}?pageSize=200")).JsonAsync()).GetProperty("items");
-        var oliviers = conductorSites.EnumerateArray().Single(site => site.GetProperty("code").GetString() == "CH-LOG-OL40");
-        var school = conductorSites.EnumerateArray().Single(site => site.GetProperty("code").GetString() == "CH-ECO-UV18");
-        var schoolId = school.GetProperty("id").GetGuid();
-
-        var chefOnOliviers = await chef.GetAsync($"{SiteBase}/{oliviers.GetProperty("id").GetGuid()}");
-        var chefOnMissing = await chef.GetAsync($"{SiteBase}/{Guid.NewGuid()}");
-        var crewSchool = await (await crew.GetAsync($"{SiteBase}/{schoolId}")).JsonAsync();
-        var zones = await (await chef.GetAsync($"{SiteBase}/{schoolId}/zones?pageSize=200")).JsonAsync();
-        var (pulled, _, _) = await crew.PullAllAsync();
-
-        Assert.Multiple(async () =>
+        foreach (var account in DemoData.Accounts)
         {
-            Assert.That(await SiteCodesOfAsync(chef), Is.EqualTo(new[] { "CH-ECO-UV18" }), "(a) chef.dev voit 1 chantier.");
-            Assert.That(await SiteCodesOfAsync(conductor), Is.EqualTo(new[] { "CH-ECO-UV18", "CH-LOG-OL40" }), "(b) conducteur.dev en voit 2.");
-            Assert.That(await SiteCodesOfAsync(unassigned), Is.Empty, "(c) nonaffecte.dev n'en voit aucun.");
-            Assert.That(chefOnOliviers.StatusCode, Is.EqualTo(HttpStatusCode.NotFound), "(d) CH-LOG-OL40 demandé par chef.dev : introuvable.");
-            Assert.That(WithoutTraceId(await chefOnOliviers.JsonAsync()), Is.EqualTo(WithoutTraceId(await chefOnMissing.JsonAsync())), "(d) même réponse qu'un chantier inexistant.");
-            Assert.That(school.GetProperty("contractualEndDate").GetString(), Is.EqualTo("2027-08-24"), "(e) fin contractuelle de l'École UV18 : 24/08/2027.");
-            Assert.That(oliviers.GetProperty("contractualEndDate").GetString(), Is.EqualTo("2027-08-09"));
-            Assert.That(crewSchool.TryGetProperty("contractAmount", out _), Is.False, "(f) equipe.dev ne voit pas le montant du marché.");
-            Assert.That(pulled.Of("site").Single().GetProperty("data").TryGetProperty("contractAmount", out _), Is.False, "(f) ni dans la synchronisation.");
-            Assert.That(school.GetProperty("contractAmount").GetDecimal(), Is.EqualTo(185_000_000.00m));
-            Assert.That(oliviers.GetProperty("contractAmount").GetDecimal(), Is.EqualTo(96_400_000.00m));
-            Assert.That(zones.GetProperty("items").GetArrayLength(), Is.EqualTo(26), "26 zones pour l'École UV18.");
-            Assert.That((await SiteCodesOfAsync(direction)), Is.EqualTo(new[] { "CH-ECO-UV18", "CH-LOG-OL40" }));
-            Assert.That(await SiteCodesOfAsync(purchasing), Is.EqualTo(new[] { "CH-ECO-UV18", "CH-LOG-OL40" }));
-            Assert.That(await SiteCodesOfAsync(admin), Is.EqualTo(new[] { "CH-ECO-UV18", "CH-LOG-OL40" }), "Admin : tous les chantiers.");
-        });
+            var session = await SignInDemoAsync(factory, account.UserName);
+            Assert.That(await SiteCodesOfAsync(session), Is.Empty, account.UserName);
+        }
     }
 
     [Test]

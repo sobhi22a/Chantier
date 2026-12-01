@@ -12,6 +12,7 @@ import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/features/materials/data/materials_repository.dart';
 import 'package:chantier_mobile/features/materials/domain/quantity.dart';
 import 'package:chantier_mobile/features/materials/domain/request_operations.dart';
+import 'package:chantier_mobile/features/materials/presentation/widgets/status_labels.dart';
 import 'package:chantier_mobile/features/zones/domain/zone_format.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:decimal/decimal.dart';
@@ -268,7 +269,11 @@ class _ReviewState extends State<_Review> {
     ];
   }
 
-  List<_Line> _serverLines(AppLocalizations l10n, Map<String, ZoneRow> zones) {
+  List<_Line> _serverLines(
+    BuildContext context,
+    AppLocalizations l10n,
+    Map<String, ZoneRow> zones,
+  ) {
     final server = _server;
     if (server.isEmpty) return const [];
     final fields = _op.operation == RequestEntity.update
@@ -281,10 +286,7 @@ class _ReviewState extends State<_Review> {
     final status = server['status'];
     return [
       if (status is String)
-        _Line(
-          null,
-          l10n.conflictServerStatus(requestStatusLabel(l10n, status)),
-        ),
+        _Line(null, l10n.conflictServerStatus(statusText(context, status))),
       for (final field in fields)
         _Line(
           requestFieldLabel(l10n, field),
@@ -327,7 +329,7 @@ class _ReviewState extends State<_Review> {
           for (final z in snapshot.data ?? const <ZoneRow>[]) z.id: z,
         };
         final yours = _yourLines(l10n, zones);
-        final servers = _serverLines(l10n, zones);
+        final servers = _serverLines(context, l10n, zones);
         return ListView(
           padding: const EdgeInsets.all(AppSizes.screenPadding),
           children: [

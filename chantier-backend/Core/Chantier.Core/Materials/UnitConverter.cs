@@ -31,6 +31,17 @@ public static class UnitConverter
         return true;
     }
 
+    /// <summary>Facteurs d'une conversion exacte : <c>quantite x From / To</c> ; <c>(1, 1)</c> pour la meme unite, <c>null</c> si elle n'existe pas.</summary>
+    public static (decimal From, decimal To)? Factors(MeasureUnit from, MeasureUnit to, decimal? bagMassKg)
+    {
+        if (from == to)
+        {
+            return (1m, 1m);
+        }
+
+        return KilogramsPer(from, bagMassKg) is { } fromFactor && KilogramsPer(to, bagMassKg) is { } toFactor ? (fromFactor, toFactor) : null;
+    }
+
     /// <summary>Convertit ou leve <c>UNITES_INCOMPATIBLES</c> (422).</summary>
     public static Quantity Convert(Quantity from, MeasureUnit to, decimal? bagMassKg)
         => TryConvert(from, to, bagMassKg, out var result)

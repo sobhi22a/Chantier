@@ -1,3 +1,4 @@
+using Chantier.Core.DTOs.Materials;
 using Chantier.Core.Entities.Materials;
 using Chantier.Core.Exceptions;
 using Chantier.Core.Materials;
@@ -16,12 +17,21 @@ public class OrderDeliveryDomainTests
 
     // --- Commande ---
 
+    private static PurchaseOrder Bon() => PurchaseOrder.Create(Guid.NewGuid(), "BC-001", null, Guid.NewGuid(), new DateOnly(2026, 11, 25));
+
+    private static readonly OrderPrice BagPrice = new(780m, MeasureUnit.Bag, 50m);
+
+    private static MaterialOrder Order(Quantity ordered, OrderPrice? price = null, string? reference = null)
+    {
+        var fields = OrderRules.Validate(new OrderFields(Supplier, Today, null, reference, null), Options, Today);
+        return MaterialOrder.Create(Bon(), Guid.NewGuid(), null, fields, ordered, price ?? BagPrice);
+    }
+
     [Test]
     public void An_order_amount_is_quantity_times_price_rounded_away_from_zero()
     {
-        var fields = OrderRules.Validate(new OrderFields(Supplier, Today, null, 780m, null, null), Options, Today);
-        var order = MaterialOrder.Create(Guid.NewGuid(), Guid.NewGuid(), null, fields, new Quantity(300m, MeasureUnit.Bag));
-        var rounded = MaterialOrder.Create(Guid.NewGuid(), Guid.NewGuid(), null, fields with { UnitPrice = 245.25m }, new Quantity(2.5m, MeasureUnit.Kilogram));
+        var order = Order(new Quantity(300m, MeasureUnit.Bag));
+        var rounded = Order(new Quantity(2.5m, MeasureUnit.Kilogram), new OrderPrice(245.25m, MeasureUnit.Kilogram, null));
 
         Assert.Multiple(() =>
         {
@@ -30,33 +40,125 @@ public class OrderDeliveryDomainTests
         });
     }
 
-    [TestCase(null, "supplierId")]
-    [TestCase("future", "orderDate")]
-    public void An_invalid_order_is_refused_by_field(string? case_, string field)
+    [Test]
+    public void The_price_unit_is_converted_without_intermediate_rounding()
     {
-        var fields = case_ == "future"
-            ? new OrderFields(Supplier, Today.AddDays(1), null, null, null, null)
-            : new OrderFields(null, Today, null, null, null, null);
+        // 2 t au prix du sac de 50 kg : 40 sacs x 900.
+        var inTonnes = Order(new Quantity(2m, MeasureUnit.Tonne), new OrderPrice(900m, MeasureUnit.Bag, 50m));
+        // 1 234,5 kg au prix de la tonne : 1,2345 t (et non 1,235) x 18 333.
+        var inKilograms = Order(new Quantity(1234.5m, MeasureUnit.Kilogram), new OrderPrice(18333m, MeasureUnit.Tonne, null));
 
-        var error = Assert.Throws<ValidationException>(() => OrderRules.Validate(fields, Options, Today))!;
-
-        Assert.That(error.Errors.Keys, Does.Contain(field));
+        Assert.Multiple(() =>
+        {
+            Assert.That(inTonnes.Amount, Is.EqualTo(36000.00m));
+            Assert.That(inKilograms.Amount, Is.EqualTo(22632.09m));
+            Assert.That(inTonnes.UnitPrice, Is.EqualTo(900m));
+            Assert.That(inTonnes.PriceUnit, Is.EqualTo(MeasureUnit.Bag));
+        });
     }
+
+    [Test]
+    public void Changing_the_price_of_an_order_recomputes_its_amount_and_keeps_the_unit()
+    {
+        var order = Order(new Quantity(2m, MeasureUnit.Tonne), new OrderPrice(900m, MeasureUnit.Bag, 50m));
+
+        var change = order.ChangePrice(1000m, new Quantity(2m, MeasureUnit.Tonne));
+        var same = order.ChangePrice(1000m, new Quantity(2m, MeasureUnit.Tonne));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(order.Amount, Is.EqualTo(40000.00m), "40 sacs x 1 000");
+            Assert.That(order.PriceUnit, Is.EqualTo(MeasureUnit.Bag));
+            Assert.That(change!.Old, Is.EqualTo("900.00"));
+            Assert.That(change.New, Is.EqualTo("1000.00"));
+            Assert.That(same, Is.Null);
+        });
+    }
+
+    [Test]
+    public void An_order_without_a_price_for_its_unit_is_refused()
+    {
+        var error = Assert.Throws<DomainRuleException>(() => Order(new Quantity(3m, MeasureUnit.CubicMeter)))!;
+
+        Assert.That(error.Code, Is.EqualTo(ErrorCodes.PrixProduitManquant));
+    }
+
+    // --- Prix du produit ---
+
+    private static ProductInput Sand(params ProductUnitPriceInput[] prices)
+        => new("Sable fictif", null, ProductCategory.Aggregates, [MeasureUnit.CubicMeter, MeasureUnit.Tonne], MeasureUnit.CubicMeter, null, prices);
+
+    private static ProductInput Binder(decimal bagMass, params ProductUnitPriceInput[] prices) => new(
+        "Liant fictif", null, ProductCategory.Binders, [MeasureUnit.Bag, MeasureUnit.Tonne, MeasureUnit.Kilogram], MeasureUnit.Bag, bagMass, prices);
 
     [TestCase(0)]
     [TestCase(-5)]
     [TestCase(10.001)]
     public void A_price_must_be_positive_with_two_decimals(double price)
     {
-        var error = Assert.Throws<ValidationException>(() => OrderRules.Validate(new OrderFields(Supplier, Today, null, (decimal)price, null, null), Options, Today))!;
+        var error = Assert.Throws<ValidationException>(() => Product.Create(Binder(50m, new ProductUnitPriceInput(MeasureUnit.Bag, (decimal)price))))!;
 
-        Assert.That(error.Errors.Keys, Does.Contain("unitPrice"));
+        Assert.That(error.Errors.Keys, Does.Contain("unitPrices[0].price"));
+    }
+
+    [Test]
+    public void Every_unit_needs_a_price_of_its_own_or_through_a_conversion()
+    {
+        var none = Assert.Throws<ValidationException>(() => Product.Create(Binder(50m)))!;
+        var tonnesMissing = Assert.Throws<ValidationException>(() => Product.Create(Sand(new ProductUnitPriceInput(MeasureUnit.CubicMeter, 3500m))))!;
+        var twice = Assert.Throws<ValidationException>(() => Product.Create(
+            Binder(50m, new ProductUnitPriceInput(MeasureUnit.Bag, 780m), new ProductUnitPriceInput(MeasureUnit.Tonne, 15000m))))!;
+        var binder = Product.Create(Binder(50m, new ProductUnitPriceInput(MeasureUnit.Bag, 780m)));
+        var sand = Product.Create(Sand(new ProductUnitPriceInput(MeasureUnit.Tonne, 2300m), new ProductUnitPriceInput(MeasureUnit.CubicMeter, 3500m)));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(none.Errors.Keys, Does.Contain("unitPrices"));
+            Assert.That(tonnesMissing.Errors.Keys, Does.Contain("unitPrices"));
+            Assert.That(twice.Errors.Keys, Does.Contain("unitPrices"));
+            Assert.That(ProductPricing.For(binder, MeasureUnit.Tonne), Is.EqualTo(new OrderPrice(780m, MeasureUnit.Bag, 50m)));
+            Assert.That(sand.UnitPrices[0].Unit, Is.EqualTo(MeasureUnit.CubicMeter), "l'unité par défaut en tête");
+            Assert.That(ProductPricing.For(sand, MeasureUnit.Tonne)!.UnitPrice, Is.EqualTo(2300m));
+            Assert.That(ProductPricing.For(sand, MeasureUnit.Piece), Is.Null);
+        });
+    }
+
+    [Test]
+    public void Changing_the_product_does_not_change_an_order_or_its_deliveries()
+    {
+        var product = Product.Create(Binder(50m, new ProductUnitPriceInput(MeasureUnit.Bag, 780m)));
+        var order = Order(new Quantity(2m, MeasureUnit.Tonne), ProductPricing.For(product, MeasureUnit.Tonne));
+
+        product.Update(Binder(25m, new ProductUnitPriceInput(MeasureUnit.Bag, 999m)));
+        var delivered = Chantier.Core.Entities.Materials.Delivery.Create(
+            Guid.NewGuid(), "LIV-001", null, null, DeliveryRules.Validate(Delivery(1m, MeasureUnit.Tonne), Options, Today), null, null, null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(order.Amount, Is.EqualTo(31200.00m), "40 sacs de 50 kg x 780");
+            // 1 t livrée = 20 sacs de 50 kg (masse figée), au prix figé.
+            Assert.That(delivered.ComputeAmount(new Quantity(1m, MeasureUnit.Tonne), order), Is.EqualTo(15600.00m));
+            Assert.That(delivered.ComputeAmount(null, order), Is.Null, "non rattachée : pas de montant");
+        });
+    }
+
+    [TestCase(null, "supplierId")]
+    [TestCase("future", "orderDate")]
+    public void An_invalid_order_is_refused_by_field(string? case_, string field)
+    {
+        var fields = case_ == "future"
+            ? new OrderFields(Supplier, Today.AddDays(1), null, null, null)
+            : new OrderFields(null, Today, null, null, null);
+
+        var error = Assert.Throws<ValidationException>(() => OrderRules.Validate(fields, Options, Today))!;
+
+        Assert.That(error.Errors.Keys, Does.Contain(field));
     }
 
     [Test]
     public void The_planned_delivery_cannot_precede_the_order_and_the_overrun_is_counted_in_days()
     {
-        var before = Assert.Throws<ValidationException>(() => OrderRules.Validate(new OrderFields(Supplier, Today, Today.AddDays(-1), null, null, null), Options, Today))!;
+        var before = Assert.Throws<ValidationException>(() => OrderRules.Validate(new OrderFields(Supplier, Today, Today.AddDays(-1), null, null), Options, Today))!;
 
         Assert.Multiple(() =>
         {
@@ -70,26 +172,24 @@ public class OrderDeliveryDomainTests
     [Test]
     public void Editing_an_order_separates_the_commercial_changes_from_the_others()
     {
-        var fields = OrderRules.Validate(new OrderFields(Supplier, Today, null, 780m, "BC-1", null), Options, Today);
-        var order = MaterialOrder.Create(Guid.NewGuid(), Guid.NewGuid(), null, fields, new Quantity(300m, MeasureUnit.Bag));
-        var changed = OrderRules.Validate(new OrderChanges(null, Today.AddDays(1), 800m, "BC-2", "remarque").ApplyTo(order.CurrentFields()), Options, Today);
+        var order = Order(new Quantity(300m, MeasureUnit.Bag), reference: "BC-1");
+        var changed = OrderRules.Validate(new OrderChanges(null, Today.AddDays(1), "BC-2", "remarque").ApplyTo(order.CurrentFields()), Options, Today);
 
-        var (general, commercial) = order.ApplyEdit(changed, new Quantity(300m, MeasureUnit.Bag));
+        var (general, commercial) = order.ApplyEdit(changed);
 
         Assert.Multiple(() =>
         {
             Assert.That(general.Select(change => change.Field), Is.EquivalentTo(new[] { "expectedDeliveryDate", "note" }));
-            Assert.That(commercial.Select(change => change.Field), Is.EquivalentTo(new[] { "unitPrice", "purchaseOrderNumber" }));
-            Assert.That(commercial[0].Old, Is.EqualTo("780.00"));
-            Assert.That(order.Amount, Is.EqualTo(240000.00m));
+            Assert.That(commercial.Select(change => change.Field), Is.EquivalentTo(new[] { "purchaseOrderNumber" }));
+            Assert.That(commercial[0].Old, Is.EqualTo("BC-1"));
+            Assert.That(order.Amount, Is.EqualTo(234000.00m), "les champs de la commande ne touchent pas au prix");
         });
     }
 
     [Test]
     public void Commercial_data_are_built_only_for_the_roles_that_see_prices()
     {
-        var fields = OrderRules.Validate(new OrderFields(Supplier, Today, null, 780m, "BC-1", null), Options, Today);
-        var order = MaterialOrder.Create(Guid.NewGuid(), Guid.NewGuid(), null, fields, new Quantity(300m, MeasureUnit.Bag));
+        var order = Order(new Quantity(300m, MeasureUnit.Bag), reference: "BC-1");
 
         Assert.Multiple(() =>
         {
@@ -252,7 +352,7 @@ public class OrderDeliveryDomainTests
     {
         var fields = RequestRules.Validate(
             new RequestFields(Guid.NewGuid(), null, 600m, MeasureUnit.Bag, null, Today, null, null), null, Options);
-        return MaterialRequest.Create(Guid.NewGuid(), "DEM-001", null, null, fields, null);
+        return MaterialRequest.Create(RequestGroup.Create(Guid.NewGuid(), "DEM-001", null, null), 1, null, null, fields, null);
     }
 
     // --- JPEG, EXIF, empreinte ---

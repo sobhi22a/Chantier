@@ -15,14 +15,17 @@ import 'package:chantier_mobile/core/sync/sync_status.dart';
 import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/database/tables/outbox_operations.dart';
 import 'package:chantier_mobile/features/materials/data/materials_repository.dart';
+import 'package:chantier_mobile/features/materials/data/materials_sync_decoder.dart';
 import 'package:chantier_mobile/features/materials/domain/material_enums.dart';
 import 'package:chantier_mobile/features/materials/domain/material_row_extensions.dart';
 import 'package:chantier_mobile/features/materials/domain/material_settings.dart';
 import 'package:chantier_mobile/features/materials/domain/quantity.dart';
+import 'package:chantier_mobile/features/materials/domain/request_listing.dart';
 import 'package:chantier_mobile/features/materials/domain/request_operations.dart';
 import 'package:chantier_mobile/features/materials/domain/request_overlay.dart';
 import 'package:chantier_mobile/features/sites/data/sites_repository.dart';
 import 'package:decimal/decimal.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -314,10 +317,19 @@ void main() {
 
     test('reglages : copie locale gardee pour le hors ligne', () async {
       h.remote.settingsResponse = MaterialSettingsResponse.fromJson(
-        materialSettingsJson(defaultNeededByDays: 5),
+        materialSettingsJson(
+          defaultNeededByDays: 5,
+          statusLabels: [
+            {'status': 'Ordered', 'labelFr': 'Chez le fournisseur'},
+          ],
+        ),
       );
       await h.engine.run();
       expect((await h.repo.settings()).defaultNeededByDays, 5);
+      expect(
+        (await h.repo.settings()).statusLabels['Ordered']?.fr,
+        'Chez le fournisseur',
+      );
 
       // Plus de reseau : la derniere copie reste lisible.
       h.remote.settingsError = const NetworkApiException();
@@ -556,6 +568,127 @@ void main() {
         );
         await expectLater(h.create('c-11'), throwsA(anything));
         expect(await h.db.outboxDao.getByClientId('c-11'), isNull);
+      },
+    );
+  });
+
+  group('demande a plusieurs produits (ADR 0019)', () {
+    test(
+      'les produits saisis a la suite partagent la demande, meme apres correction',
+      () async {
+        final grouped = h.draft().inGroup('g-1');
+        await h.create('c-20', input: grouped);
+        await h.create('c-21', input: grouped);
+
+        // La correction d'une saisie en attente ne la sort pas de sa demande.
+        await h.repo.editRequest(
+          view: await h.view('c-21'),
+          draft: h.draft(quantity: 20),
+          userId: _user,
+          clientId: 'edit-ignored',
+          label: 'Demande Ciment',
+        );
+
+        final operations = await h.db.outboxDao.allFor(_user);
+        expect(operations.map((o) => o.payload['groupClientId']), [
+          'g-1',
+          'g-1',
+        ]);
+        expect((await h.row('c-20')).groupClientId, 'g-1');
+        expect((await h.row('c-21')).groupClientId, 'g-1');
+        expect(
+          draftFromCreatePayload(operations.last.payload)?.groupClientId,
+          'g-1',
+        );
+      },
+    );
+
+    test('une demande du serveur est decodee avec son en-tete', () {
+      final row = decodeRequestResource({
+        'id': 'srv-2',
+        'siteId': _siteId,
+        'number': 'DEM-014/02',
+        'groupId': 'srv-1',
+        'groupClientId': 'g-1',
+        'lineNumber': 2,
+        'groupNote': 'Coulage de la dalle',
+        'product': {'productId': _productId, 'name': 'Ciment'},
+        'quantity': {'value': 20, 'unit': 'sac'},
+        'neededBy': '2026-11-28',
+        'priority': 'Normal',
+        'status': 'Requested',
+        'createdAt': '2026-11-25T07:00:00Z',
+        'version': '12',
+      });
+
+      expect(row.groupId, 'srv-1');
+      expect(row.groupClientId, 'g-1');
+      expect(row.lineNumber, 2);
+      expect(row.groupNote, 'Coulage de la dalle');
+      expect(row.subStatusName, isNull);
+    });
+
+    test('le sous-statut et les libelles choisis sont lus et gardes', () {
+      final row = decodeRequestResource({
+        'id': 'srv-3',
+        'siteId': _siteId,
+        'number': 'DEM-015',
+        'product': {'productId': _productId, 'name': 'Ciment'},
+        'quantity': {'value': 20, 'unit': 'sac'},
+        'neededBy': '2026-11-28',
+        'status': 'Ordered',
+        'subStatus': {
+          'id': 's-1',
+          'nameFr': 'Camion en route',
+          'nameAr': 'الشاحنة في الطريق',
+          'color': 'yellow',
+        },
+        'createdAt': '2026-11-25T07:00:00Z',
+        'version': '13',
+      });
+      final settings = MaterialSettings.fromJson({
+        'statusLabels': [
+          {'status': 'Ordered', 'labelFr': 'Chez le fournisseur'},
+          {'status': 'Received'},
+        ],
+      });
+
+      expect(row.subStatusName, 'Camion en route');
+      expect(row.subStatusNameAr, 'الشاحنة في الطريق');
+      expect(MaterialSettings.fromStorage(settings.toStorage()).statusLabels, {
+        'Ordered': (fr: 'Chez le fournisseur', ar: null),
+      });
+    });
+
+    test(
+      'les autres lignes relient les saisies en attente aux lignes deja envoyees',
+      () {
+        final sent = pendingRequestRow(clientId: 'c-30', siteId: _siteId)
+            .copyWith(
+              groupId: const Value('srv-1'),
+              groupClientId: const Value('g-1'),
+              lineNumber: const Value(1),
+            );
+        final pending = pendingRequestRow(
+          clientId: 'c-31',
+          siteId: _siteId,
+        ).copyWith(groupClientId: const Value('g-1'));
+        final alone = pendingRequestRow(clientId: 'c-32', siteId: _siteId);
+        final rows = [pending, alone, sent];
+
+        expect(otherLinesOf(sent, rows).map((r) => r.id), ['c-31']);
+        expect(otherLinesOf(pending, rows).map((r) => r.id), ['c-30']);
+        expect(otherLinesOf(alone, rows), isEmpty);
+        // Deux produits de la demande en cours ne sont pas des doublons l'un de l'autre.
+        expect(
+          findPossibleDuplicate(
+            [pending],
+            productId: pending.productId,
+            zoneId: pending.zoneId,
+            ignoringGroupClientId: 'g-1',
+          ),
+          isNull,
+        );
       },
     );
   });

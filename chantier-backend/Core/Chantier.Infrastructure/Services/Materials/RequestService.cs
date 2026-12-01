@@ -114,9 +114,20 @@ public sealed class RequestService(
             lateOrderRequestIds = await orders.Where(order => order.ExpectedDeliveryDate < today).Select(order => order.RequestId).ToListAsync(cancellationToken);
         }
 
+        // Recherche par numero de bon (BC-003) : les demandes sont retrouvees par leur commande active, dans le meme perimetre de chantiers.
+        IReadOnlyCollection<Guid>? orderNumberRequestIds = null;
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var wanted = query.Search.Trim().ToUpperInvariant();
+            orderNumberRequestIds = await orders
+                .Where(order => db.PurchaseOrders.Any(purchaseOrder => purchaseOrder.Id == order.PurchaseOrderId && purchaseOrder.Number.Contains(wanted)))
+                .Select(order => order.RequestId)
+                .ToListAsync(cancellationToken);
+        }
+
         var specification = new RequestsListSpecification(
             query.SiteId, visible, query.View, query.Mine ? userId : null, query.Status, query.Priority, query.ZoneId, query.ProductId,
-            query.From, query.To, query.Search, matchingProducts, sort, query.Page, query.PageSize, today, supplierRequestIds, lateOrderRequestIds);
+            query.From, query.To, query.Search, matchingProducts, sort, query.Page, query.PageSize, today, supplierRequestIds, lateOrderRequestIds, orderNumberRequestIds);
 
         var total = await requests.CountAsync(specification, cancellationToken);
         var rows = await requests.ListAsync(specification, cancellationToken);
@@ -139,6 +150,11 @@ public sealed class RequestService(
             throw new Core.Exceptions.ValidationException("clientId", "L'identifiant client est invalide.");
         }
 
+        if (dto.GroupClientId == Guid.Empty)
+        {
+            throw new Core.Exceptions.ValidationException("groupClientId", "L'identifiant client est invalide.");
+        }
+
         // Renvoi du meme clientId : meme demande, meme numero, aucun effet (meme si le chantier a ete archive depuis).
         if (await FindByClientIdAsync(siteId, dto.ClientId, cancellationToken) is { } existing)
         {
@@ -150,23 +166,58 @@ public sealed class RequestService(
         var product = await LoadProductAsync(dto.Fields.ProductId, cancellationToken);
         var validated = RequestRules.Validate(dto.Fields, product, Rules);
         await EnsureZoneAsync(siteId, validated.ZoneId, cancellationToken);
+        var groupNote = CleanGroupNote(dto.GroupNote, "groupNote");
 
-        Guid? duplicateOf = null;
-        if (validated.ProductId is { } productId)
-        {
-            duplicateOf = (await requests.FirstOrDefaultAsync(new OpenRequestsForDuplicateSpecification(siteId, productId, validated.ZoneId), cancellationToken))?.Id;
-        }
+        var knownGroupId = dto.GroupClientId is { } wanted
+            ? (await FindGroupAsync(siteId, wanted, cancellationToken))?.Id
+            : null;
+        var duplicateOf = await FindDuplicateAsync(siteId, validated, knownGroupId, cancellationToken);
+        var approvesOwn = await permissions.HasAsync(Permissions.RequestsApprove, cancellationToken);
 
         try
         {
             var created = await DbTransactions.RunAsync(db, async () =>
             {
-                // Le numero est demande dans la transaction qui ecrit la demande : une annulation le libere (aucun trou).
-                var number = await numbering.NextAsync(siteId, NumberPrefixes.Request, cancellationToken);
-                var request = MaterialRequest.Create(siteId, number, dto.ClientId, dto.ClientCreatedAt, validated, duplicateOf);
+                RequestGroup? group = null;
+                var lineNumber = 1;
+                if (dto.GroupClientId is { } groupClientId)
+                {
+                    // Les lignes d'une meme demande saisie hors ligne passent une par une : la premiere cree l'en-tete, les suivantes prennent le rang suivant.
+                    await AppLocks.AcquireAsync(db, $"request-group:{siteId}:{groupClientId}", cancellationToken);
+                    group = await FindGroupAsync(siteId, groupClientId, cancellationToken);
+                    if (group is not null)
+                    {
+                        EnsureAuthor(group, "groupClientId");
+                        var last = await db.MaterialRequests.IgnoreQueryFilters()
+                            .Where(line => line.GroupId == group.Id)
+                            .MaxAsync(line => (int?)line.LineNumber, cancellationToken) ?? 0;
+                        if (last >= RequestGroup.MaxLines)
+                        {
+                            throw new Core.Exceptions.ValidationException("groupClientId", $"{RequestGroup.MaxLines} lignes au plus par demande.");
+                        }
+
+                        lineNumber = last + 1;
+                    }
+                }
+
+                if (group is null)
+                {
+                    // Le numero est demande dans la transaction qui ecrit la demande : une annulation le libere (aucun trou).
+                    var number = await numbering.NextAsync(siteId, NumberPrefixes.Request, cancellationToken);
+                    group = RequestGroup.Create(siteId, number, dto.GroupClientId, groupNote);
+                    db.RequestGroups.Add(group);
+                }
+
+                var request = MaterialRequest.Create(group, lineNumber, dto.ClientId, dto.ClientCreatedAt, validated, duplicateOf);
                 db.MaterialRequests.Add(request);
-                events.Add(request, MaterialEventType.Created, action with { DeviceAt = action.DeviceAt ?? dto.ClientCreatedAt }, toStatus: RequestStatus.Requested);
+                var trace = action with { DeviceAt = action.DeviceAt ?? dto.ClientCreatedAt };
+                events.Add(request, MaterialEventType.Created, trace, toStatus: RequestStatus.Requested);
                 await db.SaveChangesAsync(cancellationToken);
+                if (approvesOwn)
+                {
+                    await ApproveByAuthorAsync([request], trace, cancellationToken);
+                }
+
                 return request;
             }, cancellationToken);
 
@@ -183,6 +234,195 @@ public sealed class RequestService(
 
             throw;
         }
+    }
+
+    public async Task<RequestGroupCreationResult> CreateGroupAsync(Guid siteId, CreateRequestGroupDto dto, CancellationToken cancellationToken = default)
+    {
+        await RequireAsync(Permissions.RequestsCreate, cancellationToken);
+
+        if (dto.ClientId == Guid.Empty)
+        {
+            throw new Core.Exceptions.ValidationException("clientId", "L'identifiant client est invalide.");
+        }
+
+        if (dto.Lines.Count == 0)
+        {
+            throw new Core.Exceptions.ValidationException("lines", "Ajoutez au moins un produit.");
+        }
+
+        if (dto.Lines.Count > RequestGroup.MaxLines)
+        {
+            throw new Core.Exceptions.ValidationException("lines", $"{RequestGroup.MaxLines} lignes au plus par demande.");
+        }
+
+        // Renvoi du meme clientId : meme demande, aucun effet (meme si le chantier a ete archive depuis).
+        if (await ReplayGroupAsync(siteId, dto, cancellationToken) is { } replayed)
+        {
+            return replayed;
+        }
+
+        await EnsureSiteWritableAsync(siteId, cancellationToken);
+        var note = CleanGroupNote(dto.Note, "note");
+        var lines = await ValidateLinesAsync(siteId, dto.Lines, cancellationToken);
+        var approvesOwn = await permissions.HasAsync(Permissions.RequestsApprove, cancellationToken);
+
+        try
+        {
+            var group = await DbTransactions.RunAsync(db, async () =>
+            {
+                var number = await numbering.NextAsync(siteId, NumberPrefixes.Request, cancellationToken);
+                var created = RequestGroup.Create(siteId, number, dto.ClientId, note);
+                db.RequestGroups.Add(created);
+                var context = RequestActionContext.Api with { DeviceAt = dto.ClientCreatedAt };
+                var added = new List<MaterialRequest>();
+                for (var index = 0; index < lines.Count; index++)
+                {
+                    var request = MaterialRequest.Create(created, index + 1, null, dto.ClientCreatedAt, lines[index].Fields, lines[index].DuplicateOf);
+                    db.MaterialRequests.Add(request);
+                    events.Add(request, MaterialEventType.Created, context, toStatus: RequestStatus.Requested);
+                    added.Add(request);
+                }
+
+                await db.SaveChangesAsync(cancellationToken);
+                if (approvesOwn)
+                {
+                    await ApproveByAuthorAsync(added, context, cancellationToken);
+                }
+
+                return created;
+            }, cancellationToken);
+
+            return new RequestGroupCreationResult(await GroupResponseAsync(group, cancellationToken), Created: true);
+        }
+        catch (DbUpdateException exception) when (exception.IsUniqueViolation())
+        {
+            // Deux envois du meme clientId en parallele : l'index unique tranche, le second recoit la demande du premier.
+            db.ChangeTracker.Clear();
+            if (await ReplayGroupAsync(siteId, dto, cancellationToken) is { } winner)
+            {
+                return winner;
+            }
+
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// ADR 0021 : la demande dont l'auteur a le droit de valider est validee d'office. Second enregistrement dans la meme transaction,
+    /// pour que l'historique garde l'ordre « creee » puis « validee ».
+    /// </summary>
+    private async Task ApproveByAuthorAsync(IReadOnlyList<MaterialRequest> created, RequestActionContext context, CancellationToken cancellationToken)
+    {
+        foreach (var request in created)
+        {
+            request.Approve(null, out _);
+            events.Add(request, MaterialEventType.Approved, context, RequestStatus.Requested, request.Status);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task<RequestGroupCreationResult?> ReplayGroupAsync(Guid siteId, CreateRequestGroupDto dto, CancellationToken cancellationToken)
+    {
+        if (dto.ClientId is not { } clientId || await FindGroupAsync(siteId, clientId, cancellationToken) is not { } group)
+        {
+            return null;
+        }
+
+        EnsureAuthor(group, "clientId");
+        var response = await GroupResponseAsync(group, cancellationToken);
+        if (response.Lines.Count != dto.Lines.Count)
+        {
+            throw new Core.Exceptions.ValidationException("clientId", "Cet identifiant a déjà servi à une autre demande.");
+        }
+
+        return new RequestGroupCreationResult(response, Created: false);
+    }
+
+    private async Task<RequestGroupResponse> GroupResponseAsync(RequestGroup group, CancellationToken cancellationToken)
+    {
+        var rows = await db.MaterialRequests.AsNoTracking()
+            .Where(request => request.GroupId == group.Id)
+            .OrderBy(request => request.LineNumber)
+            .ToListAsync(cancellationToken);
+        var lines = await projector.ToResponsesAsync(rows, includeSiteCode: true, await permissions.HasAsync(Permissions.PricesView, cancellationToken), cancellationToken);
+        return new RequestGroupResponse(group.Id, group.Number, group.Note, lines);
+    }
+
+    /// <summary>Toutes les lignes sont controlees avant d'en refuser une : l'appelant corrige tout en une fois.</summary>
+    private async Task<IReadOnlyList<(ValidatedRequestFields Fields, Guid? DuplicateOf)>> ValidateLinesAsync(
+        Guid siteId,
+        IReadOnlyList<RequestFields> lines,
+        CancellationToken cancellationToken)
+    {
+        var accepted = new List<(ValidatedRequestFields, Guid?)>();
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        Core.Exceptions.ValidationException? invalid = null;
+        DomainException? refused = null;
+
+        for (var index = 0; index < lines.Count; index++)
+        {
+            try
+            {
+                var product = await LoadProductAsync(lines[index].ProductId, cancellationToken);
+                var validated = RequestRules.Validate(lines[index], product, Rules);
+                await EnsureZoneAsync(siteId, validated.ZoneId, cancellationToken);
+                accepted.Add((validated, await FindDuplicateAsync(siteId, validated, exceptGroupId: null, cancellationToken)));
+            }
+            catch (Core.Exceptions.ValidationException exception)
+            {
+                invalid ??= exception;
+                foreach (var (field, messages) in exception.Errors)
+                {
+                    errors[$"lines[{index}].{field}"] = messages;
+                }
+            }
+            catch (DomainRuleException exception)
+            {
+                refused ??= exception;
+                errors[$"lines[{index}]"] = [exception.Code];
+            }
+        }
+
+        if (invalid is not null)
+        {
+            throw new Core.Exceptions.ValidationException(errors, invalid.Code);
+        }
+
+        if (refused is not null)
+        {
+            throw new DomainRuleException(refused.Code, refused.Message) { Errors = errors };
+        }
+
+        return accepted;
+    }
+
+    private async Task<Guid?> FindDuplicateAsync(Guid siteId, ValidatedRequestFields fields, Guid? exceptGroupId, CancellationToken cancellationToken)
+        => fields.ProductId is { } productId
+            ? (await requests.FirstOrDefaultAsync(new OpenRequestsForDuplicateSpecification(siteId, productId, fields.ZoneId, exceptGroupId), cancellationToken))?.Id
+            : null;
+
+    private Task<RequestGroup?> FindGroupAsync(Guid siteId, Guid clientId, CancellationToken cancellationToken)
+        => db.RequestGroups.AsNoTracking().FirstOrDefaultAsync(group => group.SiteId == siteId && group.ClientId == clientId, cancellationToken);
+
+    /// <summary>Seul l'auteur d'une demande y ajoute des lignes ou la renvoie : un identifiant deja pris par quelqu'un d'autre est refuse sans rien montrer.</summary>
+    private void EnsureAuthor(RequestGroup group, string field)
+    {
+        if (group.CreatedBy != currentUser.Id)
+        {
+            throw new Core.Exceptions.ValidationException(field, "L'identifiant client est déjà utilisé.");
+        }
+    }
+
+    private string? CleanGroupNote(string? value, string field)
+    {
+        var note = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        if (note is { } text && text.Length > Rules.NoteMaxLength)
+        {
+            throw new Core.Exceptions.ValidationException(field, $"Trop long ({Rules.NoteMaxLength} caractères au maximum).");
+        }
+
+        return note;
     }
 
     // --- Modification ---
@@ -468,6 +708,28 @@ public sealed class RequestService(
             }
 
             events.Add(request, MaterialEventType.ProductLinked, RequestActionContext.Api, changes: [new FieldChange(RequestFieldNames.ProductId, null, productId.ToString())]);
+            return true;
+        }, cancellationToken);
+
+    public Task<RequestActionResult> SetSubStatusAsync(Guid siteId, Guid requestId, Guid? subStatusId, CancellationToken cancellationToken = default)
+        => TransitionAsync(siteId, requestId, async request =>
+        {
+            await RequireAsync(Permissions.RequestsSetSubStatus, cancellationToken);
+
+            var next = subStatusId is { } wanted
+                ? await db.RequestSubStatuses.AsNoTracking().FirstOrDefaultAsync(subStatus => subStatus.Id == wanted, cancellationToken)
+                    ?? throw new Core.Exceptions.ValidationException("subStatusId", "Ce sous-statut n'existe pas.")
+                : null;
+            var previousName = request.SubStatusId is { } current
+                ? await db.RequestSubStatuses.AsNoTracking().Where(subStatus => subStatus.Id == current).Select(subStatus => subStatus.NameFr).FirstOrDefaultAsync(cancellationToken)
+                : null;
+
+            if (request.SetSubStatus(next) == TransitionOutcome.AlreadyDone)
+            {
+                return false;
+            }
+
+            events.Add(request, MaterialEventType.SubStatusChanged, RequestActionContext.Api, changes: [new FieldChange("subStatus", previousName, next?.NameFr)]);
             return true;
         }, cancellationToken);
 

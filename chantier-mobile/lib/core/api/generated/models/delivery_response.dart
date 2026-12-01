@@ -19,7 +19,7 @@ part 'delivery_response.freezed.dart';
 part 'delivery_response.g.dart';
 
 /// Livraison telle que renvoyee par l'API (liste, detail, actions). Les cles absentes ne sont pas ecrites. Le montant (`commercial`) n'est rendu.
-/// qu'avec `Prices.View` ; la livraison n'a pas de prix propre : prix de la commande x quantite convertie.
+/// qu'avec `Prices.View` : au prix propre de la livraison, sinon prix de la commande x quantite convertie.
 @Freezed()
 abstract class DeliveryResponse with _$DeliveryResponse {
   const factory DeliveryResponse({
@@ -70,7 +70,7 @@ abstract class DeliveryResponse with _$DeliveryResponse {
     /// Photos du bon ; absentes sans `DeliveryPhotos.View` et de la synchronisation.
     List<DeliveryPhotoItem>? photos,
 
-    /// Montant de la livraison ; absent sans `Prices.View` ou sans prix de commande, et de la synchronisation.
+    /// Montant de la livraison ; absent sans `Prices.View` ou sans aucun prix, et de la synchronisation.
     DeliveryCommercialResponse? commercial,
     String? createdByName,
     DateTime? updatedAt,

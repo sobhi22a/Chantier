@@ -18,7 +18,9 @@ mixin _$UpdateDeliveryRequest {
 
 /// Version lue avec la livraison.
  String get version; QuantityBody? get quantity; DateTime? get deliveryDate;/// N° de BL ; une valeur déjà posée se remplace, elle ne s'efface pas.
- String? get deliveryNoteNumber; Conformity? get conformity; String? get reserveReasonCode; String? get reserveNote;
+ String? get deliveryNoteNumber; Conformity? get conformity; String? get reserveReasonCode; String? get reserveNote;/// Prix d'une unité <b>de la livraison</b> en DZD, un prix déjà posé se remplace, il ne s'efface pas. Demande.
+/// `Prices.View` (403 sinon).
+ double? get unitPrice;
 /// Create a copy of UpdateDeliveryRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,16 +33,16 @@ $UpdateDeliveryRequestCopyWith<UpdateDeliveryRequest> get copyWith => _$UpdateDe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateDeliveryRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.deliveryDate, deliveryDate) || other.deliveryDate == deliveryDate)&&(identical(other.deliveryNoteNumber, deliveryNoteNumber) || other.deliveryNoteNumber == deliveryNoteNumber)&&(identical(other.conformity, conformity) || other.conformity == conformity)&&(identical(other.reserveReasonCode, reserveReasonCode) || other.reserveReasonCode == reserveReasonCode)&&(identical(other.reserveNote, reserveNote) || other.reserveNote == reserveNote));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateDeliveryRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.deliveryDate, deliveryDate) || other.deliveryDate == deliveryDate)&&(identical(other.deliveryNoteNumber, deliveryNoteNumber) || other.deliveryNoteNumber == deliveryNoteNumber)&&(identical(other.conformity, conformity) || other.conformity == conformity)&&(identical(other.reserveReasonCode, reserveReasonCode) || other.reserveReasonCode == reserveReasonCode)&&(identical(other.reserveNote, reserveNote) || other.reserveNote == reserveNote)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,quantity,deliveryDate,deliveryNoteNumber,conformity,reserveReasonCode,reserveNote);
+int get hashCode => Object.hash(runtimeType,version,quantity,deliveryDate,deliveryNoteNumber,conformity,reserveReasonCode,reserveNote,unitPrice);
 
 @override
 String toString() {
-  return 'UpdateDeliveryRequest(version: $version, quantity: $quantity, deliveryDate: $deliveryDate, deliveryNoteNumber: $deliveryNoteNumber, conformity: $conformity, reserveReasonCode: $reserveReasonCode, reserveNote: $reserveNote)';
+  return 'UpdateDeliveryRequest(version: $version, quantity: $quantity, deliveryDate: $deliveryDate, deliveryNoteNumber: $deliveryNoteNumber, conformity: $conformity, reserveReasonCode: $reserveReasonCode, reserveNote: $reserveNote, unitPrice: $unitPrice)';
 }
 
 
@@ -51,7 +53,7 @@ abstract mixin class $UpdateDeliveryRequestCopyWith<$Res>  {
   factory $UpdateDeliveryRequestCopyWith(UpdateDeliveryRequest value, $Res Function(UpdateDeliveryRequest) _then) = _$UpdateDeliveryRequestCopyWithImpl;
 @useResult
 $Res call({
- String version, QuantityBody? quantity, DateTime? deliveryDate, String? deliveryNoteNumber, Conformity? conformity, String? reserveReasonCode, String? reserveNote
+ String version, QuantityBody? quantity, DateTime? deliveryDate, String? deliveryNoteNumber, Conformity? conformity, String? reserveReasonCode, String? reserveNote, double? unitPrice
 });
 
 
@@ -67,7 +69,7 @@ class _$UpdateDeliveryRequestCopyWithImpl<$Res>
 
 /// Create a copy of UpdateDeliveryRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? quantity = freezed,Object? deliveryDate = freezed,Object? deliveryNoteNumber = freezed,Object? conformity = freezed,Object? reserveReasonCode = freezed,Object? reserveNote = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? quantity = freezed,Object? deliveryDate = freezed,Object? deliveryNoteNumber = freezed,Object? conformity = freezed,Object? reserveReasonCode = freezed,Object? reserveNote = freezed,Object? unitPrice = freezed,}) {
   return _then(_self.copyWith(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
@@ -76,7 +78,8 @@ as DateTime?,deliveryNoteNumber: freezed == deliveryNoteNumber ? _self.deliveryN
 as String?,conformity: freezed == conformity ? _self.conformity : conformity // ignore: cast_nullable_to_non_nullable
 as Conformity?,reserveReasonCode: freezed == reserveReasonCode ? _self.reserveReasonCode : reserveReasonCode // ignore: cast_nullable_to_non_nullable
 as String?,reserveNote: freezed == reserveNote ? _self.reserveNote : reserveNote // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,unitPrice: freezed == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 
@@ -87,7 +90,7 @@ as String?,
 @JsonSerializable()
 
 class _UpdateDeliveryRequest implements UpdateDeliveryRequest {
-  const _UpdateDeliveryRequest({required this.version, this.quantity, this.deliveryDate, this.deliveryNoteNumber, this.conformity, this.reserveReasonCode, this.reserveNote});
+  const _UpdateDeliveryRequest({required this.version, this.quantity, this.deliveryDate, this.deliveryNoteNumber, this.conformity, this.reserveReasonCode, this.reserveNote, this.unitPrice});
   factory _UpdateDeliveryRequest.fromJson(Map<String, dynamic> json) => _$UpdateDeliveryRequestFromJson(json);
 
 /// Version lue avec la livraison.
@@ -99,6 +102,9 @@ class _UpdateDeliveryRequest implements UpdateDeliveryRequest {
 @override final  Conformity? conformity;
 @override final  String? reserveReasonCode;
 @override final  String? reserveNote;
+/// Prix d'une unité <b>de la livraison</b> en DZD, un prix déjà posé se remplace, il ne s'efface pas. Demande.
+/// `Prices.View` (403 sinon).
+@override final  double? unitPrice;
 
 /// Create a copy of UpdateDeliveryRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -113,16 +119,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateDeliveryRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.deliveryDate, deliveryDate) || other.deliveryDate == deliveryDate)&&(identical(other.deliveryNoteNumber, deliveryNoteNumber) || other.deliveryNoteNumber == deliveryNoteNumber)&&(identical(other.conformity, conformity) || other.conformity == conformity)&&(identical(other.reserveReasonCode, reserveReasonCode) || other.reserveReasonCode == reserveReasonCode)&&(identical(other.reserveNote, reserveNote) || other.reserveNote == reserveNote));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateDeliveryRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.deliveryDate, deliveryDate) || other.deliveryDate == deliveryDate)&&(identical(other.deliveryNoteNumber, deliveryNoteNumber) || other.deliveryNoteNumber == deliveryNoteNumber)&&(identical(other.conformity, conformity) || other.conformity == conformity)&&(identical(other.reserveReasonCode, reserveReasonCode) || other.reserveReasonCode == reserveReasonCode)&&(identical(other.reserveNote, reserveNote) || other.reserveNote == reserveNote)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,quantity,deliveryDate,deliveryNoteNumber,conformity,reserveReasonCode,reserveNote);
+int get hashCode => Object.hash(runtimeType,version,quantity,deliveryDate,deliveryNoteNumber,conformity,reserveReasonCode,reserveNote,unitPrice);
 
 @override
 String toString() {
-  return 'UpdateDeliveryRequest(version: $version, quantity: $quantity, deliveryDate: $deliveryDate, deliveryNoteNumber: $deliveryNoteNumber, conformity: $conformity, reserveReasonCode: $reserveReasonCode, reserveNote: $reserveNote)';
+  return 'UpdateDeliveryRequest(version: $version, quantity: $quantity, deliveryDate: $deliveryDate, deliveryNoteNumber: $deliveryNoteNumber, conformity: $conformity, reserveReasonCode: $reserveReasonCode, reserveNote: $reserveNote, unitPrice: $unitPrice)';
 }
 
 
@@ -133,7 +139,7 @@ abstract mixin class _$UpdateDeliveryRequestCopyWith<$Res> implements $UpdateDel
   factory _$UpdateDeliveryRequestCopyWith(_UpdateDeliveryRequest value, $Res Function(_UpdateDeliveryRequest) _then) = __$UpdateDeliveryRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String version, QuantityBody? quantity, DateTime? deliveryDate, String? deliveryNoteNumber, Conformity? conformity, String? reserveReasonCode, String? reserveNote
+ String version, QuantityBody? quantity, DateTime? deliveryDate, String? deliveryNoteNumber, Conformity? conformity, String? reserveReasonCode, String? reserveNote, double? unitPrice
 });
 
 
@@ -149,7 +155,7 @@ class __$UpdateDeliveryRequestCopyWithImpl<$Res>
 
 /// Create a copy of UpdateDeliveryRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? quantity = freezed,Object? deliveryDate = freezed,Object? deliveryNoteNumber = freezed,Object? conformity = freezed,Object? reserveReasonCode = freezed,Object? reserveNote = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? quantity = freezed,Object? deliveryDate = freezed,Object? deliveryNoteNumber = freezed,Object? conformity = freezed,Object? reserveReasonCode = freezed,Object? reserveNote = freezed,Object? unitPrice = freezed,}) {
   return _then(_UpdateDeliveryRequest(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
@@ -158,7 +164,8 @@ as DateTime?,deliveryNoteNumber: freezed == deliveryNoteNumber ? _self.deliveryN
 as String?,conformity: freezed == conformity ? _self.conformity : conformity // ignore: cast_nullable_to_non_nullable
 as Conformity?,reserveReasonCode: freezed == reserveReasonCode ? _self.reserveReasonCode : reserveReasonCode // ignore: cast_nullable_to_non_nullable
 as String?,reserveNote: freezed == reserveNote ? _self.reserveNote : reserveNote // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,unitPrice: freezed == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 

@@ -16,9 +16,16 @@
   },
   "views": {
     "toFollow": "قيد المتابعة",
-    "received": "المنتهية",
+    "toApprove": "بانتظار المصادقة",
+    "toOrder": "للطلبية",
+    "expected": "قيد التسليم",
+    "toReceive": "للاستلام",
+    "late": "المتأخرة",
+    "done": "المنتهية",
+    "received": "المستلمة",
     "closed": "المرفوضة والملغاة",
-    "archived": "المؤرشفة"
+    "archived": "المؤرشفة",
+    "deliveries": "وصولات التسليم"
   },
   "reasons": {
     "AlreadyOrdered": "سبق طلبها",
@@ -61,7 +68,9 @@
     "Archived": "تمت أرشفة الطلب",
     "Restored": "تمت استعادة الطلب",
     "ProductLinked": "تم ربط مادة من الفهرس",
-    "PhotoAdded": "تمت إضافة صورة"
+    "PhotoAdded": "تمت إضافة صورة",
+    "DeliveryPriceEdited": "تم تعديل سعر التسليم",
+    "SubStatusChanged": "تغيّرت الحالة الفرعية"
   },
   "fields": {
     "productId": "المادة",
@@ -80,14 +89,18 @@
     "supplierId": "المورّد",
     "expectedDeliveryDate": "التسليم المنتظر في",
     "unitPrice": "سعر الوحدة دون رسوم",
-    "purchaseOrderNumber": "رقم سند الطلبية"
+    "purchaseOrderNumber": "المرجع الخارجي",
+    "orderNumber": "سند الطلبية",
+    "subStatus": "الحالة الفرعية"
   },
   "list": {
     "title": "طلبات المواد",
     "create": "طلب جديد",
     "viewsLabel": "العرض",
+    "doneViewsLabel": "الطلبات المنتهية",
+    "moreActions": "إجراءات أخرى {{number, ltr}}",
     "searchLabel": "بحث",
-    "searchPlaceholder": "DEM-014 أو مادة أو ملاحظة",
+    "searchPlaceholder": "DEM-014 أو BC-003 أو مادة أو ملاحظة",
     "siteFilter": "الورشة",
     "allSites": "كل ورشاتي",
     "priorityFilter": "الأولوية",
@@ -134,7 +147,22 @@
     "overdue_many": "متأخر بـ {{count}} يومًا",
     "overdue_other": "متأخر بـ {{count}} يوم",
     "archiveSelection": "أرشفة المحدد",
-    "archiveLimit": "100 طلب كحد أقصى في الدفعة."
+    "archiveLimit": "100 طلب كحد أقصى في الدفعة.",
+    "moreGroupActions": "إجراءات أخرى على الطلب {{number}}",
+    "selectGroup": "تحديد كامل الطلب {{number}}",
+    "groupLines_zero": "{{count}} مادة",
+    "groupLines_one": "مادة واحدة",
+    "groupLines_two": "مادتان",
+    "groupLines_few": "{{count}} مواد",
+    "groupLines_many": "{{count}} مادة",
+    "groupLines_other": "{{count}} مادة",
+    "groupShown_zero": "المعروض: {{shown}} من {{count}}",
+    "groupShown_one": "المعروض: {{shown}} من {{count}}",
+    "groupShown_two": "المعروض: {{shown}} من {{count}}",
+    "groupShown_few": "المعروض: {{shown}} من {{count}}",
+    "groupShown_many": "المعروض: {{shown}} من {{count}}",
+    "groupShown_other": "المعروض: {{shown}} من {{count}}",
+    "groupStatus": "{{count}} × {{status}}"
   },
   "detail": {
     "title": "الطلب {{number, ltr}}",
@@ -176,7 +204,8 @@
       "note": "وصل التسليم",
       "status": "الحالة"
     },
-    "equivalentTo": "= {{quantity}}"
+    "equivalentTo": "= {{quantity}}",
+    "lines": "الطلب {{number}}: الأسطر ({{count}})"
   },
   "actions": {
     "edit": "تعديل",
@@ -193,7 +222,9 @@
     "cancelOrder": "إلغاء الطلبية",
     "settle": "تسوية",
     "receive": "استلام",
-    "registerDelivery": "تسجيل تسليم"
+    "registerDelivery": "تسجيل تسليم",
+    "deliveryShort": "تسليم",
+    "duplicate": "نسخ الطلب"
   },
   "form": {
     "createTitle": "طلب جديد",
@@ -236,7 +267,28 @@
     "noteTooLong": "الملاحظة طويلة جدًا.",
     "conflictTitle": "تم تعديل الطلب في الأثناء",
     "conflictMessage": "قام {{name, isolate}} بتعديل هذا الطلب أثناء إدخالك.",
-    "conflictReload": "إعادة تحميل النسخة الحالية"
+    "conflictReload": "إعادة تحميل النسخة الحالية",
+    "addLine": "إضافة مادة أخرى",
+    "createLines_zero": "إنشاء الطلب ({{count}} مادة)",
+    "createLines_one": "إنشاء الطلب (مادة واحدة)",
+    "createLines_two": "إنشاء الطلب (مادتان)",
+    "createLines_few": "إنشاء الطلب ({{count}} مواد)",
+    "createLines_many": "إنشاء الطلب ({{count}} مادة)",
+    "createLines_other": "إنشاء الطلب ({{count}} مادة)",
+    "groupNote": "ملاحظة عامة للطلب",
+    "groupCreated_zero": "تم إنشاء الطلب {{number}} ({{count}} مادة).",
+    "groupCreated_one": "تم إنشاء الطلب {{number}} بمادة واحدة.",
+    "groupCreated_two": "تم إنشاء الطلب {{number}} بمادتين.",
+    "groupCreated_few": "تم إنشاء الطلب {{number}} بـ {{count}} مواد.",
+    "groupCreated_many": "تم إنشاء الطلب {{number}} بـ {{count}} مادة.",
+    "groupCreated_other": "تم إنشاء الطلب {{number}} بـ {{count}} مادة.",
+    "lines": "مواد الطلب",
+    "removeLine": "إزالة السطر {{line}}",
+    "siteLocked": "أزل المواد المضافة لتغيير الورشة.",
+    "linesRefused": "لم يُسجَّل الطلب: صحّح هذه الأسطر",
+    "lineRefused": "السطر {{line}} ({{product}}): {{reason}}",
+    "recent": "المستعملة مؤخرًا:",
+    "duplicateTitle": "نسخة من {{number}}"
   },
   "reason": {
     "label": "السبب",
@@ -259,7 +311,10 @@
     "title": "رفض الطلب {{number, ltr}}؟",
     "intro": "سيطّلع صاحب الطلب على سبب الرفض.",
     "confirm": "رفض الطلب",
-    "done": "تم رفض الطلب {{number, ltr}}."
+    "done": "تم رفض الطلب {{number, ltr}}.",
+    "group": "رفض الأسطر ({{count}})",
+    "groupTitle": "رفض أسطر {{number}} ({{count}})",
+    "groupDone": "{{number}}: تم رفض الأسطر ({{count}})."
   },
   "approve": {
     "done": "تمت المصادقة على الطلب {{number, ltr}}.",
@@ -269,7 +324,11 @@
     "newQuantity": "الكمية المصادق عليها",
     "unitFixed": "تبقى الوحدة هي وحدة الطلب ({{unit}}).",
     "confirm": "المصادقة بهذه الكمية",
-    "quantityInvalid": "يجب أن تكون الكمية أكبر من 0 مع ثلاث خانات عشرية على الأكثر."
+    "quantityInvalid": "يجب أن تكون الكمية أكبر من 0 مع ثلاث خانات عشرية على الأكثر.",
+    "group": "المصادقة على أسطر {{number}} ({{count}})",
+    "groupShort": "المصادقة على {{count}}",
+    "groupDone": "{{number}}: تمت المصادقة على الأسطر ({{count}}).",
+    "lineRefused": "لم تتم المصادقة على {{number}}: {{reason}}"
   },
   "linkProduct": {
     "title": "ربط {{number, ltr}} بمادة من الفهرس",
@@ -291,7 +350,6 @@
     "batchMessage": "تتم أرشفة كل طلب وتتبعه على حدة. وتُعرض الطلبات التي تعذّرت أرشفتها مع سببها."
   },
   "toApprove": {
-    "title": "طلبات بانتظار المصادقة",
     "empty": "لا توجد طلبات بانتظار المصادقة.",
     "approveSelection": "المصادقة على المحدد",
     "selectionLimit": "50 طلبًا كحد أقصى في الدفعة.",
@@ -316,17 +374,15 @@
   "order": {
     "createTitle": "تقديم طلبية للطلب {{number, ltr}}",
     "editTitle": "تعديل طلبية الطلب {{number, ltr}}",
-    "intro": "الكمية والوحدة هما نفسهما في الطلب: لا يمكن تعديلهما.",
-    "orderedQuantity": "الكمية المطلوبة: {{quantity}}",
+    "intro": "الكمية والوحدة هما كمية الطلب ووحدته. السعر من بطاقة المادة، وتغييره هنا يخص هذه الطلبية فقط.",
     "supplier": "المورّد",
     "supplierPlaceholder": "ابحث عن مورّد",
     "supplierNothing": "لم يتم العثور على مورّد",
     "orderDate": "تاريخ الطلبية",
     "expectedDate": "تاريخ التسليم المنتظر (اختياري)",
     "dateHelp": "اختر التاريخ من التقويم.",
-    "unitPrice": "سعر الوحدة دون رسوم (اختياري)",
-    "unitPriceHelp": "بالدينار (DZD) لكل {{unit}}. يحسب الخادم المبلغ.",
-    "purchaseOrderNumber": "رقم سند الطلبية (اختياري)",
+    "unitPrice": "سعر الوحدة دون رسوم",
+    "purchaseOrderNumber": "المرجع الخارجي (اختياري)",
     "note": "ملاحظة (اختياري)",
     "cannotErase": "القيمة المدخلة سابقًا تُستبدل ولا تُمحى.",
     "plannedAfterNeed_zero": "التسليم المنتظر بعد تاريخ الحاجة بـ {{count}} يوم.",
@@ -335,18 +391,15 @@
     "plannedAfterNeed_few": "التسليم المنتظر بعد تاريخ الحاجة بـ {{count}} أيام.",
     "plannedAfterNeed_many": "التسليم المنتظر بعد تاريخ الحاجة بـ {{count}} يومًا.",
     "plannedAfterNeed_other": "التسليم المنتظر بعد تاريخ الحاجة بـ {{count}} يوم.",
-    "created": "تم تسجيل طلبية الطلب {{number, ltr}}.",
-    "createdWithAmount": "تم تسجيل طلبية الطلب {{number, ltr}}: المبلغ {{amount, ltr}}.",
     "updated": "تم تعديل طلبية الطلب {{number, ltr}}.",
     "generalError": "تعذّر حفظ الطلبية.",
-    "alreadyOrdered": "تم تقديم طلبية من قبل.",
     "supplierRequired": "اختر المورّد.",
     "dateRequired": "اختر تاريخًا كاملًا.",
     "orderDateFuture": "لا يمكن أن يكون تاريخ الطلبية في المستقبل.",
     "expectedBeforeOrder": "لا يمكن أن يسبق التسليم المنتظر تاريخ الطلبية.",
     "priceInvalid": "يجب أن يكون السعر أكبر من 0 مع خانتين عشريتين على الأكثر.",
     "noteTooLong": "الملاحظة طويلة جدًا.",
-    "purchaseOrderTooLong": "الرقم طويل جدًا (50 حرفًا على الأكثر).",
+    "purchaseOrderTooLong": "المرجع طويل جدًا (50 حرفًا على الأكثر).",
     "conflictTitle": "تم تعديل الطلبية في الأثناء",
     "conflictMessage": "قام {{name, isolate}} بتعديل هذه الطلبية أثناء إدخالك.",
     "conflictReload": "إعادة تحميل النسخة الحالية",
@@ -361,7 +414,8 @@
       "toFill": "يُستكمل لاحقًا",
       "amount": "المبلغ دون رسوم",
       "receivedValue": "قيمة المستلم",
-      "purchaseOrderNumber": "رقم سند الطلبية"
+      "purchaseOrderNumber": "المرجع الخارجي",
+      "number": "سند الطلبية"
     },
     "cancel": {
       "title": "إلغاء طلبية الطلب {{number, ltr}}؟",
@@ -370,7 +424,40 @@
       "keep": "الاحتفاظ بالطلبية",
       "done": "تم إلغاء طلبية الطلب {{number, ltr}}."
     },
-    "noteWarning": "هذه الملاحظة ظاهرة للميدان (رئيس الورشة، رئيس الفريق): لا تكتب فيها سعرًا ولا تخفيضًا ولا شروطًا تجارية."
+    "noteWarning": "هذه الملاحظة ظاهرة للميدان (رئيس الورشة، رئيس الفريق): لا تكتب فيها سعرًا ولا تخفيضًا ولا شروطًا تجارية.",
+    "table": {
+      "request": "الطلب",
+      "product": "المادة",
+      "quantity": "الكمية",
+      "unit": "الوحدة",
+      "supplier": "المورّد",
+      "unitPrice": "سعر الوحدة دون رسوم",
+      "amount": "المبلغ دون رسوم"
+    },
+    "total": "المجموع دون رسوم: {{amount}}",
+    "totalMissing_zero": "{{count}} سطر بلا مبلغ.",
+    "totalMissing_one": "سطر واحد بلا مبلغ.",
+    "totalMissing_two": "سطران بلا مبلغ.",
+    "totalMissing_few": "{{count}} أسطر بلا مبلغ.",
+    "totalMissing_many": "{{count}} سطرًا بلا مبلغ.",
+    "totalMissing_other": "{{count}} سطر بلا مبلغ.",
+    "openProduct": "بطاقة المادة",
+    "openProductFor": "فتح بطاقة مادة الطلب {{number}}",
+    "addProduct": "إضافة إلى الدليل",
+    "addProductFor": "إضافة مادة الطلب {{number}} إلى الدليل",
+    "previewError": "تعذّرت قراءة الأسعار.",
+    "priceChanged": "تغيّر سعر: تحقق من المبالغ ثم أعد تقديم الطلبية.",
+    "done_zero": "لم يُنشأ أي سند طلبية.",
+    "done_one": "أُنشئ سند طلبية واحد.",
+    "done_two": "أُنشئ سندا طلبية.",
+    "done_few": "أُنشئت {{count}} سندات طلبية.",
+    "done_many": "أُنشئ {{count}} سند طلبية.",
+    "done_other": "أُنشئ {{count}} سند طلبية.",
+    "priceFieldFor": "سعر الوحدة دون رسوم — {{number}}",
+    "perUnitOnly": "لكل {{unit}}",
+    "sheetPrice": "بطاقة المادة: {{price}}",
+    "resetPrice": "إلغاء التغيير",
+    "recomputed": "سيُعاد حساب المبلغ عند الحفظ."
   },
   "settle": {
     "title": "تسوية الطلب {{number, ltr}}؟",
@@ -388,7 +475,6 @@
     "later": "لاحقًا"
   },
   "toOrder": {
-    "title": "طلبات للطلبية",
     "empty": "لا توجد طلبات للطلبية.",
     "totalsTitle": "المجاميع المطلوب طلبها",
     "totalsNeedSite": "اختر الورشة لعرض المجاميع حسب المادة.",
@@ -405,7 +491,41 @@
     "requestCount_few": "{{count}} طلبات",
     "requestCount_many": "{{count}} طلبًا",
     "requestCount_other": "{{count}} طلب",
-    "orderRow": "تقديم طلبية للطلب {{number, ltr}}"
+    "orderRow": "تقديم طلبية للطلب {{number, ltr}}",
+    "group": {
+      "open": "الطلب من مورد واحد",
+      "clear": "إلغاء التحديد",
+      "limit": "50 طلبا على الأكثر في طلبية جماعية.",
+      "title": "طلبية جماعية",
+      "intro": "سند طلبية واحد للطلبات المختارة: يُمنح رقمه (BC) عند التسجيل.",
+      "late": "التسليم المتوقع بعد تاريخ الحاجة: {{numbers}}.",
+      "confirm": "تقديم الطلبية ({{total}})",
+      "introSites": "سند طلبية لكل ورشة: عدد السندات {{total}}.",
+      "lastSupplier": "آخر مورّد استُعمل لهذه المواد.",
+      "done": "تم تسجيل سند الطلبية {{bon, ltr}}: {{numbers}}.",
+      "refused": "السند المرفوض لا يُنشأ إطلاقًا. أزل الطلبات المشار إليها ثم أعد المحاولة.",
+      "removeRefused": "إزالة الطلبات المرفوضة"
+    },
+    "split": {
+      "open": "التوزيع حسب المورّد المعتاد",
+      "title": "الطلب حسب المورّد المعتاد",
+      "intro_zero": "لن يُنشأ أي سند.",
+      "intro_one": "سيُنشأ سند طلبية واحد.",
+      "intro_two": "سيُنشأ سندا طلبية.",
+      "intro_few": "ستُنشأ {{count}} سندات: سند لكل مورّد وكل ورشة.",
+      "intro_many": "سيُنشأ {{count}} سندًا: سند لكل مورّد وكل ورشة.",
+      "intro_other": "سيُنشأ {{count}} سند: سند لكل مورّد وكل ورشة.",
+      "supplier": "المورّد",
+      "fallback": "مورّد المواد غير المعتادة",
+      "fallbackHelp": "للمواد التي لم تُطلب من قبل وللأسماء الحرة.",
+      "toChoose": "يجب اختياره",
+      "confirm_zero": "إنشاء {{count}} سند",
+      "confirm_one": "إنشاء سند واحد",
+      "confirm_two": "إنشاء سندين",
+      "confirm_few": "إنشاء {{count}} سندات",
+      "confirm_many": "إنشاء {{count}} سندًا",
+      "confirm_other": "إنشاء {{count}} سند"
+    }
   },
   "recompute": {
     "OrderPlaced": "إعادة حساب بعد تسجيل الطلبية",
@@ -488,7 +608,8 @@
         "conformity": "المطابقة",
         "reserve": "سبب التحفظ",
         "amount": "قيمة التسليم",
-        "cancelReason": "سبب الإلغاء"
+        "cancelReason": "سبب الإلغاء",
+        "unitPrice": "سعر الوحدة دون رسوم"
       },
       "noNote": "غير مدخل",
       "createdBy": "سجّله {{name, isolate}} بتاريخ {{date, ltr}}",
@@ -569,7 +690,12 @@
       "reasonNoteTooLong": "الملاحظة طويلة جدًا.",
       "conflictTitle": "تم تعديل التسليم في الأثناء",
       "conflictMessage": "قام {{name, isolate}} بتعديل هذا التسليم أثناء إدخالك.",
-      "conflictReload": "إعادة تحميل النسخة الحالية"
+      "conflictReload": "إعادة تحميل النسخة الحالية",
+      "unitPrice": "سعر الوحدة دون رسوم (اختياري)",
+      "unitPriceHelp": "بالدينار (دج) لكل {{unit}}. المبلغ يحسبه الخادم.",
+      "priceHelpNoUnit": "بالدينار (دج) لكل وحدة مستلمة.",
+      "orderPriceHelp": "سعر الطلبية: {{price}} لكل {{unit}}. اتركه فارغا لتطبيقه.",
+      "priceKeep": "السعر المسجل يستبدل ولا يمحى."
     },
     "photos": {
       "title": "صور وصل التسليم",
@@ -608,6 +734,18 @@
       "nothing": "لا يوجد طلب مناسب",
       "confirm": "ربط",
       "done": "تم ربط التسليم {{number, ltr}} بالطلب {{request, ltr}}."
+    },
+    "group": {
+      "open": "عدة تسليمات",
+      "title": "عدة تسليمات",
+      "intro": "ورشة ومورد وتاريخ ووصل واحد، ثم سطر لكل مادة. كل سطر يصبح تسليما مرقما.",
+      "line": "السطر {{number}}",
+      "addLine": "إضافة سطر",
+      "removeLine": "حذف السطر {{number}}",
+      "requestTaken": "هذا الطلب موجود في سطر آخر.",
+      "confirm": "تسجيل ({{total}})",
+      "allTitle": "تم تسليم الكل: السند {{number}}",
+      "allIntro": "الكميات الباقية مملوءة مسبقا: صحّح الفوارق واحذف ما لم يصل."
     }
   },
   "followUp": {
@@ -646,5 +784,130 @@
       "open": "أرشفة الطلبات المنتهية",
       "restore": "عرض الطلبات المؤرشفة"
     }
+  },
+  "subStatus": {
+    "label": "الحالة الفرعية",
+    "none": "بدون",
+    "saved": "تم حفظ الحالة الفرعية للطلب {{number}}."
+  },
+  "statusAdmin": {
+    "title": "حالات الطلبات",
+    "system": "حالات المسار",
+    "systemHelp": "يتغيّر الاسم واللون فقط: القواعد لا تتغيّر. الحقل الفارغ يعيد القيمة الأصلية.",
+    "systemTitle": "الحالة « {{status}} »",
+    "subStatuses": "الحالات الفرعية",
+    "create": "حالة فرعية جديدة",
+    "createTitle": "حالة فرعية جديدة",
+    "editTitle": "تعديل الحالة الفرعية",
+    "empty": "لا توجد حالات فرعية. أمثلة: « طُلب عرض سعر »، « الشاحنة في الطريق ».",
+    "parent": "حالة المسار",
+    "parentRequired": "اختر الحالة.",
+    "name": "الاسم",
+    "nameFr": "الاسم (بالفرنسية)",
+    "nameAr": "الاسم (بالعربية)",
+    "nameRequired": "أدخل اسمًا.",
+    "labelFr": "التسمية (بالفرنسية)",
+    "labelAr": "التسمية (بالعربية)",
+    "color": "اللون",
+    "defaultColor": "اللون الأصلي",
+    "sortOrder": "ترتيب العرض",
+    "state": "الوضع",
+    "edit": "تعديل {{name}}",
+    "activate": "إعادة تفعيل {{name}}",
+    "deactivate": "تعطيل {{name}}",
+    "delete": "حذف {{name}}",
+    "deleteTitle": "حذف هذه الحالة الفرعية؟",
+    "deleteMessage": "لن يتم اقتراح « {{name}} » بعد الآن. غير ممكن إذا كان طلب يحملها.",
+    "deleteConfirm": "حذف",
+    "saved": "تم حفظ الحالة.",
+    "deleted": "تم حذف الحالة الفرعية.",
+    "generalError": "تعذّر الحفظ",
+    "conflictMessage": "عُدّلت هذه الحالة الفرعية في الأثناء.",
+    "colors": {
+      "gray": "رمادي",
+      "blue": "أزرق",
+      "cyan": "سماوي",
+      "teal": "فيروزي",
+      "green": "أخضر",
+      "yellow": "أصفر",
+      "orange": "برتقالي",
+      "red": "أحمر",
+      "grape": "أرجواني",
+      "violet": "بنفسجي"
+    }
+  },
+  "purchaseOrder": {
+    "title": "سند الطلبية {{number}}",
+    "back": "العودة إلى الطلبات",
+    "open": "فتح السند {{number}}",
+    "supplier": "المورّد",
+    "phone": "الهاتف",
+    "site": "الورشة",
+    "orderDate": "تاريخ الطلب",
+    "columns": {
+      "number": "الطلب",
+      "product": "المادة",
+      "quantity": "الكمية",
+      "remaining": "الباقي",
+      "expected": "التسليم المتوقع",
+      "status": "الحالة",
+      "unitPrice": "سعر الوحدة دون رسوم",
+      "amount": "المبلغ دون رسوم",
+      "unit": "الوحدة"
+    },
+    "total": "المجموع دون رسوم: {{amount}}",
+    "unpriced_zero": "{{count}} سطر بلا سعر غير محسوب.",
+    "unpriced_one": "سطر واحد بلا سعر غير محسوب.",
+    "unpriced_two": "سطران بلا سعر غير محسوبين.",
+    "unpriced_few": "{{count}} أسطر بلا سعر غير محسوبة.",
+    "unpriced_many": "{{count}} سطرا بلا سعر غير محسوب.",
+    "unpriced_other": "{{count}} سطر بلا سعر غير محسوب.",
+    "empty": "لم يعد في هذا السند أي طلب جارٍ.",
+    "allDelivered": "تم تسليم الكل",
+    "print": "طباعة",
+    "documentLanguage": "لغة الوثيقة",
+    "withPrices": "مع الأسعار",
+    "whatsapp": "إرسال عبر واتساب",
+    "copy": "نسخ النص",
+    "copied": "تم نسخ نص السند.",
+    "copyFailed": "تعذّر النسخ.",
+    "shareHeader": "سند الطلبية {{number}} بتاريخ {{date, ltr}}",
+    "shareSite": "الورشة: {{site, isolate}}",
+    "shareLine": "- {{product, isolate}}: {{quantity}}",
+    "shareExpected": "التسليم المتوقع يوم {{date, ltr}}",
+    "signature": "الختم والإمضاء",
+    "printShort": "طباعة",
+    "printNumber": "طباعة السند {{number}}",
+    "openShort": "فتح السند"
+  },
+  "templates": {
+    "pick": "الانطلاق من نموذج",
+    "pickPlaceholder": "اختر نموذجا",
+    "needsSite": "اختر الورشة أولا.",
+    "none": "لا يوجد نموذج",
+    "save": "حفظ كنموذج",
+    "saveTitle": "نموذج طلب جديد",
+    "name": "اسم النموذج",
+    "namePlaceholder": "صب البلاطة",
+    "nameRequired": "الاسم إجباري.",
+    "saved": "تم حفظ النموذج « {{name}} ».",
+    "manage": "تسيير النماذج",
+    "manageTitle": "نماذج الطلبات",
+    "delete": "حذف {{name}}",
+    "confirmDelete": "تأكيد حذف {{name}}",
+    "deleted": "تم حذف النموذج « {{name}} ».",
+    "lines_zero": "{{count}} مادة",
+    "lines_one": "مادة واحدة",
+    "lines_two": "مادتان",
+    "lines_few": "{{count}} مواد",
+    "lines_many": "{{count}} مادة",
+    "lines_other": "{{count}} مادة",
+    "skipped_zero": "لم تُضف {{count}} مادة معطّلة.",
+    "skipped_one": "لم تُضف مادة واحدة معطّلة.",
+    "skipped_two": "لم تُضف مادتان معطّلتان.",
+    "skipped_few": "لم تُضف {{count}} مواد معطّلة.",
+    "skipped_many": "لم تُضف {{count}} مادة معطّلة.",
+    "skipped_other": "لم تُضف {{count}} مادة معطّلة.",
+    "full": "الطلب ممتلئ: لم تُضف بعض المواد."
   }
 }

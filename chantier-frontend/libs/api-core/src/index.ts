@@ -25,4 +25,6 @@ export { enhancedApi } from "./lib/enhancedApi";
 export { usePhotoContentQuery } from "./lib/photoContent";
 export { useZoneDirectoryQuery } from "./lib/zoneDirectory";
 export type { PhotoContentArg } from "./lib/photoContent";
+export { usePayrollFileMutation } from "./lib/payrollExport";
+export type { PayrollFileArg } from "./lib/payrollExport";
 export * from "./generated/chantierApi";

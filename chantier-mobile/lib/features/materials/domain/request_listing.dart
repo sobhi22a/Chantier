@@ -96,10 +96,16 @@ MaterialRequestRow? findPossibleDuplicate(
   required String? productId,
   required String? zoneId,
   String? ignoringId,
+  String? ignoringGroupClientId,
 }) {
   if (productId == null) return null;
   for (final row in rows) {
     if (row.id == ignoringId || row.archivedAt != null) continue;
+    // Deux produits de la demande en cours de saisie ne sont pas des doublons l'un de l'autre.
+    if (ignoringGroupClientId != null &&
+        row.groupClientId == ignoringGroupClientId) {
+      continue;
+    }
     final status = row.statusValue;
     if (status != RequestStatus.requested &&
         status != RequestStatus.validated) {
@@ -205,4 +211,25 @@ List<RequestHistoryEvent> parseHistory(String? historyJson) {
   }
   events.sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
   return events;
+}
+
+/// Les autres lignes de la demande de [row] (ADR 0019), par rang puis par saisie : memes `groupId` du serveur ou meme
+/// `groupClientId` du telephone (lignes encore en attente).
+List<MaterialRequestRow> otherLinesOf(
+  MaterialRequestRow row,
+  Iterable<MaterialRequestRow> rows,
+) {
+  bool same(String? a, String? b) => a != null && a == b;
+  return rows
+      .where(
+        (other) =>
+            other.id != row.id &&
+            (same(other.groupId, row.groupId) ||
+                same(other.groupClientId, row.groupClientId)),
+      )
+      .toList()
+    ..sort((a, b) {
+      final rank = (a.lineNumber ?? 1 << 20).compareTo(b.lineNumber ?? 1 << 20);
+      return rank != 0 ? rank : a.createdAt.compareTo(b.createdAt);
+    });
 }

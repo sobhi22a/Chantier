@@ -18,7 +18,7 @@ abstract class History2 with _$History2 {
   const factory History2({
     required String id,
 
-    /// Type d'evenement de l'historique. `OrderCommercialEdited` est sensible : rendu seulement avec `Prices.View`, jamais synchronise.
+    /// Type d'evenement de l'historique. `OrderCommercialEdited` et `DeliveryPriceEdited` sont sensibles : rendus seulement avec `Prices.View`, jamais synchronises.
     required Type type,
     required FromStatus fromStatus,
     required ToStatus toStatus,

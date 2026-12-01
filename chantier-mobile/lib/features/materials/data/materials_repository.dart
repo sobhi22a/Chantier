@@ -211,6 +211,10 @@ class MaterialsRepository {
   Future<List<MaterialRequestRow>> requestsOf(String siteId) =>
       _db.materialRequestsDao.watchBySite(siteId).first;
 
+  /// Demandes d'un chantier, sans leur historique.
+  Stream<List<MaterialRequestRow>> watchSiteRequests(String siteId) =>
+      _db.materialRequestsDao.watchBySiteLight(siteId);
+
   /// Reglages du serveur (derniere copie), ou valeurs par defaut avant la premiere synchronisation.
   Stream<MaterialSettings> watchSettings() => _db.appSettingsDao
       .watch(MaterialSettings.storageKey)
@@ -237,10 +241,18 @@ class MaterialsRepository {
     OutboxRow? replacing,
   }) async {
     final now = _now().toUtc();
+    // « Corriger » une saisie refusee : elle reste dans la meme demande que les produits saisis avec elle.
+    final replacedGroup = replacing?.operation == RequestEntity.create
+        ? replacing?.payload['groupClientId'] as String?
+        : null;
+    final grouped = replacedGroup == null
+        ? draft
+        : draft.inGroup(replacedGroup);
     final row = MaterialRequestRow(
       id: clientId,
       siteId: siteId,
       clientId: clientId,
+      groupClientId: grouped.groupClientId,
       productId: draft.productId,
       productName: product?.nameFr,
       productNameAr: product?.nameAr,
@@ -270,7 +282,7 @@ class MaterialsRepository {
         operation: RequestEntity.create,
         siteId: Value(siteId),
         label: label,
-        payloadJson: jsonEncode(RequestPayloads.create(draft, now)),
+        payloadJson: jsonEncode(RequestPayloads.create(grouped, now)),
         createdAt: now,
       ),
       localWrite: () async {
@@ -364,7 +376,13 @@ class MaterialsRepository {
     final replaced = await _db.transaction(() async {
       final done = await _db.outboxDao.replacePendingPayload(
         createOperation.id,
-        payloadJson: jsonEncode(RequestPayloads.create(draft, firstSavedAt)),
+        // La correction ne sort pas la ligne de sa demande.
+        payloadJson: jsonEncode(
+          RequestPayloads.create(
+            draft.inGroup(row.groupClientId),
+            firstSavedAt,
+          ),
+        ),
         label: label,
       );
       if (done) await _db.materialRequestsDao.replacePending(next);

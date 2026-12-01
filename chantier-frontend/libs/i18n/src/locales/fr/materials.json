@@ -16,9 +16,16 @@
   },
   "views": {
     "toFollow": "À suivre",
-    "received": "Terminées",
+    "toApprove": "À valider",
+    "toOrder": "À commander",
+    "expected": "En livraison",
+    "toReceive": "À réceptionner",
+    "late": "En retard",
+    "done": "Terminées",
+    "received": "Réceptionnées",
     "closed": "Refusées et annulées",
-    "archived": "Archivées"
+    "archived": "Archivées",
+    "deliveries": "Bons de livraison"
   },
   "reasons": {
     "AlreadyOrdered": "Déjà commandé",
@@ -61,7 +68,9 @@
     "Archived": "Demande archivée",
     "Restored": "Demande restaurée",
     "ProductLinked": "Produit du catalogue rattaché",
-    "PhotoAdded": "Photo ajoutée"
+    "PhotoAdded": "Photo ajoutée",
+    "DeliveryPriceEdited": "Prix de la livraison modifié",
+    "SubStatusChanged": "Sous-statut modifié"
   },
   "fields": {
     "productId": "Produit",
@@ -80,14 +89,18 @@
     "supplierId": "Fournisseur",
     "expectedDeliveryDate": "Livraison prévue le",
     "unitPrice": "Prix unitaire HT",
-    "purchaseOrderNumber": "N° du bon de commande"
+    "purchaseOrderNumber": "Référence externe",
+    "orderNumber": "Bon de commande",
+    "subStatus": "Sous-statut"
   },
   "list": {
     "title": "Demandes de matériaux",
     "create": "Nouvelle demande",
     "viewsLabel": "Vue",
+    "doneViewsLabel": "Demandes terminées",
+    "moreActions": "Autres actions {{number}}",
     "searchLabel": "Rechercher",
-    "searchPlaceholder": "DEM-014, produit ou remarque",
+    "searchPlaceholder": "DEM-014, BC-003, produit ou remarque",
     "siteFilter": "Chantier",
     "allSites": "Tous mes chantiers",
     "priorityFilter": "Urgence",
@@ -126,7 +139,14 @@
     "overdue_one": "En retard de {{count}} jour",
     "overdue_other": "En retard de {{count}} jours",
     "archiveSelection": "Archiver la sélection",
-    "archiveLimit": "100 demandes au plus par lot."
+    "archiveLimit": "100 demandes au plus par lot.",
+    "moreGroupActions": "Autres actions sur la demande {{number}}",
+    "selectGroup": "Sélectionner toute la demande {{number}}",
+    "groupLines_one": "{{count}} produit",
+    "groupLines_other": "{{count}} produits",
+    "groupShown_one": "{{shown}} affiché sur {{count}}",
+    "groupShown_other": "{{shown}} affichés sur {{count}}",
+    "groupStatus": "{{count}} × {{status}}"
   },
   "detail": {
     "title": "Demande {{number}}",
@@ -168,7 +188,8 @@
       "note": "Bon de livraison",
       "status": "État"
     },
-    "equivalentTo": "= {{quantity}}"
+    "equivalentTo": "= {{quantity}}",
+    "lines": "Demande {{number}} : {{count}} lignes"
   },
   "actions": {
     "edit": "Modifier",
@@ -185,7 +206,9 @@
     "cancelOrder": "Annuler la commande",
     "settle": "Solder",
     "receive": "Réceptionner",
-    "registerDelivery": "Enregistrer une livraison"
+    "registerDelivery": "Enregistrer une livraison",
+    "deliveryShort": "Livraison",
+    "duplicate": "Dupliquer"
   },
   "form": {
     "createTitle": "Nouvelle demande",
@@ -228,7 +251,20 @@
     "noteTooLong": "La remarque est trop longue.",
     "conflictTitle": "Demande modifiée entre-temps",
     "conflictMessage": "{{name}} a modifié cette demande pendant votre saisie.",
-    "conflictReload": "Recharger la version actuelle"
+    "conflictReload": "Recharger la version actuelle",
+    "addLine": "Ajouter un autre produit",
+    "createLines_one": "Créer la demande ({{count}} produit)",
+    "createLines_other": "Créer la demande ({{count}} produits)",
+    "groupNote": "Remarque générale de la demande",
+    "groupCreated_one": "Demande {{number}} créée avec {{count}} produit.",
+    "groupCreated_other": "Demande {{number}} créée avec {{count}} produits.",
+    "lines": "Produits de la demande",
+    "removeLine": "Retirer la ligne {{line}}",
+    "siteLocked": "Retirez les produits ajoutés pour changer de chantier.",
+    "linesRefused": "Demande non enregistrée : corrigez ces lignes",
+    "lineRefused": "Ligne {{line}} ({{product}}) : {{reason}}",
+    "recent": "Récents :",
+    "duplicateTitle": "Copie de {{number}}"
   },
   "reason": {
     "label": "Motif",
@@ -251,7 +287,10 @@
     "title": "Refuser la demande {{number}} ?",
     "intro": "Le demandeur verra le motif du refus.",
     "confirm": "Refuser la demande",
-    "done": "Demande {{number}} refusée."
+    "done": "Demande {{number}} refusée.",
+    "group": "Refuser les {{count}} lignes",
+    "groupTitle": "Refuser les {{count}} lignes de {{number}}",
+    "groupDone": "{{number}} : {{count}} lignes refusées."
   },
   "approve": {
     "done": "Demande {{number}} validée.",
@@ -261,7 +300,11 @@
     "newQuantity": "Quantité validée",
     "unitFixed": "L'unité reste celle de la demande ({{unit}}).",
     "confirm": "Valider avec cette quantité",
-    "quantityInvalid": "La quantité doit être supérieure à 0, avec trois décimales au plus."
+    "quantityInvalid": "La quantité doit être supérieure à 0, avec trois décimales au plus.",
+    "group": "Valider les {{count}} lignes de {{number}}",
+    "groupShort": "Valider les {{count}}",
+    "groupDone": "{{number}} : {{count}} lignes validées.",
+    "lineRefused": "{{number}} non validée : {{reason}}"
   },
   "linkProduct": {
     "title": "Rattacher {{number}} à un produit du catalogue",
@@ -283,7 +326,6 @@
     "batchMessage": "Chaque demande est archivée et tracée individuellement. Celles qui ne peuvent pas l'être sont listées avec leur motif."
   },
   "toApprove": {
-    "title": "Demandes à valider",
     "empty": "Aucune demande à valider.",
     "approveSelection": "Valider la sélection",
     "selectionLimit": "50 demandes au plus par lot.",
@@ -308,33 +350,28 @@
   "order": {
     "createTitle": "Commander {{number}}",
     "editTitle": "Modifier la commande de {{number}}",
-    "intro": "La quantité et l'unité sont celles de la demande : elles ne se modifient pas.",
-    "orderedQuantity": "Quantité commandée : {{quantity}}",
+    "intro": "La quantité et l'unité sont celles de la demande. Le prix vient de la fiche produit : le changer ici ne concerne que cette commande.",
     "supplier": "Fournisseur",
     "supplierPlaceholder": "Rechercher un fournisseur",
     "supplierNothing": "Aucun fournisseur trouvé",
     "orderDate": "Date de commande",
     "expectedDate": "Livraison prévue le (facultatif)",
     "dateHelp": "Choisir la date dans le calendrier.",
-    "unitPrice": "Prix unitaire HT (facultatif)",
-    "unitPriceHelp": "En dinars (DZD) par {{unit}}. Le montant est calculé par le serveur.",
-    "purchaseOrderNumber": "N° du bon de commande (facultatif)",
+    "unitPrice": "Prix unitaire HT",
+    "purchaseOrderNumber": "Référence externe (facultatif)",
     "note": "Remarque (facultatif)",
     "cannotErase": "Une valeur déjà saisie se remplace, elle ne s'efface pas.",
     "plannedAfterNeed_one": "Livraison prévue {{count}} jour après le besoin.",
     "plannedAfterNeed_other": "Livraison prévue {{count}} jours après le besoin.",
-    "created": "Commande de {{number}} enregistrée.",
-    "createdWithAmount": "Commande de {{number}} enregistrée : montant {{amount}}.",
     "updated": "Commande de {{number}} modifiée.",
     "generalError": "La commande n'a pas pu être enregistrée.",
-    "alreadyOrdered": "Déjà commandée.",
     "supplierRequired": "Choisissez un fournisseur.",
     "dateRequired": "Choisissez une date complète.",
     "orderDateFuture": "La date de commande ne peut pas être dans le futur.",
     "expectedBeforeOrder": "La livraison prévue ne peut pas précéder la date de commande.",
     "priceInvalid": "Le prix doit être supérieur à 0, avec deux décimales au plus.",
     "noteTooLong": "La remarque est trop longue.",
-    "purchaseOrderTooLong": "Le numéro est trop long (50 caractères au plus).",
+    "purchaseOrderTooLong": "La référence est trop longue (50 caractères au plus).",
     "conflictTitle": "Commande modifiée entre-temps",
     "conflictMessage": "{{name}} a modifié cette commande pendant votre saisie.",
     "conflictReload": "Recharger la version actuelle",
@@ -349,7 +386,8 @@
       "toFill": "À renseigner",
       "amount": "Montant HT",
       "receivedValue": "Valeur reçue",
-      "purchaseOrderNumber": "N° du bon de commande"
+      "purchaseOrderNumber": "Référence externe",
+      "number": "Bon de commande"
     },
     "cancel": {
       "title": "Annuler la commande de {{number}} ?",
@@ -358,7 +396,32 @@
       "keep": "Garder la commande",
       "done": "Commande de {{number}} annulée."
     },
-    "noteWarning": "Cette remarque est visible du terrain (chef de chantier, chef d'équipe) : n'y saisissez ni prix, ni remise, ni conditions commerciales."
+    "noteWarning": "Cette remarque est visible du terrain (chef de chantier, chef d'équipe) : n'y saisissez ni prix, ni remise, ni conditions commerciales.",
+    "table": {
+      "request": "Demande",
+      "product": "Produit",
+      "quantity": "Quantité",
+      "unit": "Unité",
+      "supplier": "Fournisseur",
+      "unitPrice": "Prix unitaire HT",
+      "amount": "Montant HT"
+    },
+    "total": "Total HT : {{amount}}",
+    "totalMissing_one": "{{count}} ligne sans montant.",
+    "totalMissing_other": "{{count}} lignes sans montant.",
+    "openProduct": "Fiche produit",
+    "openProductFor": "Ouvrir la fiche produit pour {{number}}",
+    "addProduct": "Ajouter au catalogue",
+    "addProductFor": "Ajouter au catalogue le produit de {{number}}",
+    "previewError": "Les prix n'ont pas pu être lus.",
+    "priceChanged": "Un prix a changé : vérifiez les montants puis commandez à nouveau.",
+    "done_one": "{{count}} bon de commande créé.",
+    "done_other": "{{count}} bons de commande créés.",
+    "priceFieldFor": "Prix unitaire HT — {{number}}",
+    "perUnitOnly": "Par {{unit}}",
+    "sheetPrice": "Fiche produit : {{price}}",
+    "resetPrice": "Annuler le changement",
+    "recomputed": "Le montant sera recalculé à l'enregistrement."
   },
   "settle": {
     "title": "Solder {{number}} ?",
@@ -376,7 +439,6 @@
     "later": "Plus tard"
   },
   "toOrder": {
-    "title": "Demandes à commander",
     "empty": "Aucune demande à commander.",
     "totalsTitle": "Totaux à commander",
     "totalsNeedSite": "Choisissez un chantier pour voir les totaux par produit.",
@@ -389,7 +451,33 @@
     },
     "requestCount_one": "{{count}} demande",
     "requestCount_other": "{{count}} demandes",
-    "orderRow": "Commander {{number}}"
+    "orderRow": "Commander {{number}}",
+    "group": {
+      "open": "Commander chez un fournisseur",
+      "clear": "Tout décocher",
+      "limit": "50 demandes au plus par commande groupée.",
+      "title": "Commande groupée",
+      "intro": "Un seul bon de commande pour les demandes choisies : son numéro (BC) est attribué à l'enregistrement.",
+      "late": "Livraison prévue après le besoin : {{numbers}}.",
+      "confirm": "Commander ({{total}})",
+      "introSites": "Un bon de commande par chantier : {{total}} bons seront créés.",
+      "lastSupplier": "Dernier fournisseur utilisé pour ces produits.",
+      "done": "Bon de commande {{bon}} enregistré : {{numbers}}.",
+      "refused": "Un bon refusé n'est pas créé du tout. Retirez les demandes signalées, puis recommencez.",
+      "removeRefused": "Retirer les demandes refusées"
+    },
+    "split": {
+      "open": "Répartir par fournisseur habituel",
+      "title": "Commander par fournisseur habituel",
+      "intro_one": "{{count}} bon de commande sera créé.",
+      "intro_other": "{{count}} bons de commande seront créés : un par fournisseur et par chantier.",
+      "supplier": "Fournisseur",
+      "fallback": "Fournisseur des produits sans habitude",
+      "fallbackHelp": "Pour les produits jamais commandés et les noms libres.",
+      "toChoose": "À choisir",
+      "confirm_one": "Créer {{count}} bon",
+      "confirm_other": "Créer {{count}} bons"
+    }
   },
   "recompute": {
     "OrderPlaced": "Recalcul suite à la commande",
@@ -472,7 +560,8 @@
         "conformity": "Conformité",
         "reserve": "Motif de réserve",
         "amount": "Valeur de la livraison",
-        "cancelReason": "Motif d'annulation"
+        "cancelReason": "Motif d'annulation",
+        "unitPrice": "Prix unitaire HT"
       },
       "noNote": "Non renseigné",
       "createdBy": "Enregistrée par {{name}} le {{date}}",
@@ -553,7 +642,12 @@
       "reasonNoteTooLong": "La remarque est trop longue.",
       "conflictTitle": "Livraison modifiée entre-temps",
       "conflictMessage": "{{name}} a modifié cette livraison pendant votre saisie.",
-      "conflictReload": "Recharger la version actuelle"
+      "conflictReload": "Recharger la version actuelle",
+      "unitPrice": "Prix unitaire HT (facultatif)",
+      "unitPriceHelp": "En dinars (DZD) par {{unit}}. Le montant est calculé par le serveur.",
+      "priceHelpNoUnit": "En dinars (DZD) par unité reçue.",
+      "orderPriceHelp": "Prix de la commande : {{price}} par {{unit}}. Laissez vide pour l’appliquer.",
+      "priceKeep": "Un prix déjà saisi se remplace, il ne s’efface pas."
     },
     "photos": {
       "title": "Photos du bon de livraison",
@@ -592,6 +686,18 @@
       "nothing": "Aucune demande compatible",
       "confirm": "Rattacher",
       "done": "Livraison {{number}} rattachée à {{request}}."
+    },
+    "group": {
+      "open": "Plusieurs livraisons",
+      "title": "Plusieurs livraisons",
+      "intro": "Un chantier, un fournisseur, une date et un bon ; puis une ligne par matériau. Chaque ligne devient une livraison numérotée.",
+      "line": "Ligne {{number}}",
+      "addLine": "Ajouter une ligne",
+      "removeLine": "Retirer la ligne {{number}}",
+      "requestTaken": "Cette demande est déjà sur une autre ligne.",
+      "confirm": "Enregistrer ({{total}})",
+      "allTitle": "Tout livré : bon {{number}}",
+      "allIntro": "Les quantités restantes sont préremplies : corrigez les écarts et retirez ce qui n'est pas arrivé."
     }
   },
   "followUp": {
@@ -630,5 +736,118 @@
       "open": "Archiver des demandes terminées",
       "restore": "Voir les demandes archivées"
     }
+  },
+  "subStatus": {
+    "label": "Sous-statut",
+    "none": "Aucun",
+    "saved": "Sous-statut de {{number}} enregistré."
+  },
+  "statusAdmin": {
+    "title": "Statuts des demandes",
+    "system": "Statuts du flux",
+    "systemHelp": "Seuls le libellé et la couleur changent : les règles restent les mêmes. Un champ vide revient à la valeur d'origine.",
+    "systemTitle": "Statut « {{status}} »",
+    "subStatuses": "Sous-statuts",
+    "create": "Nouveau sous-statut",
+    "createTitle": "Nouveau sous-statut",
+    "editTitle": "Modifier le sous-statut",
+    "empty": "Aucun sous-statut. Exemples : « Devis demandé », « Camion en route ».",
+    "parent": "Statut du flux",
+    "parentRequired": "Choisissez le statut.",
+    "name": "Nom",
+    "nameFr": "Nom (français)",
+    "nameAr": "Nom (arabe)",
+    "nameRequired": "Saisissez un nom.",
+    "labelFr": "Libellé (français)",
+    "labelAr": "Libellé (arabe)",
+    "color": "Couleur",
+    "defaultColor": "Couleur d'origine",
+    "sortOrder": "Ordre d'affichage",
+    "state": "État",
+    "edit": "Modifier {{name}}",
+    "activate": "Réactiver {{name}}",
+    "deactivate": "Désactiver {{name}}",
+    "delete": "Supprimer {{name}}",
+    "deleteTitle": "Supprimer ce sous-statut ?",
+    "deleteMessage": "« {{name}} » ne sera plus proposé. Impossible si une demande le porte.",
+    "deleteConfirm": "Supprimer",
+    "saved": "Statut enregistré.",
+    "deleted": "Sous-statut supprimé.",
+    "generalError": "Enregistrement impossible",
+    "conflictMessage": "Ce sous-statut a été modifié entre-temps.",
+    "colors": {
+      "gray": "Gris",
+      "blue": "Bleu",
+      "cyan": "Cyan",
+      "teal": "Turquoise",
+      "green": "Vert",
+      "yellow": "Jaune",
+      "orange": "Orange",
+      "red": "Rouge",
+      "grape": "Prune",
+      "violet": "Violet"
+    }
+  },
+  "purchaseOrder": {
+    "title": "Bon de commande {{number}}",
+    "back": "Retour aux demandes",
+    "open": "Ouvrir le bon {{number}}",
+    "supplier": "Fournisseur",
+    "phone": "Téléphone",
+    "site": "Chantier",
+    "orderDate": "Date de commande",
+    "columns": {
+      "number": "Demande",
+      "product": "Produit",
+      "quantity": "Quantité",
+      "remaining": "Reste",
+      "expected": "Livraison prévue",
+      "status": "Statut",
+      "unitPrice": "Prix unitaire HT",
+      "amount": "Montant HT",
+      "unit": "Unité"
+    },
+    "total": "Total HT : {{amount}}",
+    "unpriced_one": "{{count}} ligne sans prix n'est pas comptée.",
+    "unpriced_other": "{{count}} lignes sans prix ne sont pas comptées.",
+    "empty": "Ce bon ne porte plus aucune commande active.",
+    "allDelivered": "Tout livré",
+    "print": "Imprimer",
+    "documentLanguage": "Langue du document",
+    "withPrices": "Avec les prix",
+    "whatsapp": "Envoyer par WhatsApp",
+    "copy": "Copier le texte",
+    "copied": "Texte du bon copié.",
+    "copyFailed": "La copie a échoué.",
+    "shareHeader": "Bon de commande {{number}} du {{date, ltr}}",
+    "shareSite": "Chantier : {{site, isolate}}",
+    "shareLine": "- {{product, isolate}} : {{quantity}}",
+    "shareExpected": "livraison prévue le {{date, ltr}}",
+    "signature": "Cachet et signature",
+    "printShort": "Imprimer",
+    "printNumber": "Imprimer le bon {{number}}",
+    "openShort": "Ouvrir le bon"
+  },
+  "templates": {
+    "pick": "Partir d'un modèle",
+    "pickPlaceholder": "Choisir un modèle",
+    "needsSite": "Choisissez d'abord le chantier.",
+    "none": "Aucun modèle",
+    "save": "Enregistrer comme modèle",
+    "saveTitle": "Nouveau modèle de demande",
+    "name": "Nom du modèle",
+    "namePlaceholder": "Coulage de dalle",
+    "nameRequired": "Le nom est obligatoire.",
+    "saved": "Modèle « {{name}} » enregistré.",
+    "manage": "Gérer les modèles",
+    "manageTitle": "Modèles de demande",
+    "delete": "Supprimer {{name}}",
+    "confirmDelete": "Confirmer la suppression de {{name}}",
+    "deleted": "Modèle « {{name}} » supprimé.",
+    "lines_one": "{{count}} produit",
+    "lines_other": "{{count}} produits",
+    "skipped_one": "{{count}} produit désactivé n'a pas été ajouté.",
+    "skipped_other": "{{count}} produits désactivés n'ont pas été ajoutés.",
+    "full": "La demande est pleine : certains produits n'ont pas été ajoutés."
   }
 }

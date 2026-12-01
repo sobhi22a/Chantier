@@ -67,7 +67,7 @@ abstract class DeliveryDetailResponse with _$DeliveryDetailResponse {
     /// Photos du bon ; absentes sans `DeliveryPhotos.View` et de la synchronisation.
     List<DeliveryPhotoItem>? photos,
 
-    /// Montant de la livraison ; absent sans `Prices.View` ou sans prix de commande, et de la synchronisation.
+    /// Montant de la livraison ; absent sans `Prices.View` ou sans aucun prix, et de la synchronisation.
     DeliveryCommercialResponse? commercial,
 
     /// Jeton de concurrence (entier decimal en chaine), a renvoyer a la correction.

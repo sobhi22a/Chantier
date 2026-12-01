@@ -17,18 +17,13 @@ import {
 } from "@chantier-frontend/user-interface";
 
 import DashboardLayout from "../../layouts/structure/dashboard/DashboardLayout.component";
+import { LegacyRequestsRedirect } from "./LegacyRequestsRedirect.component";
 import { BACK_OFFICE_ROUTES } from "./navigationRoutes";
 import { DEFAULT_ROUTES } from "./routesMapping";
 
 // Pages des matériaux chargées à la demande (une copie de code par route).
 const loadRequestsSection = async () => ({
   Component: (await import("../../../features/materials/sections/Requests.section")).default,
-});
-const loadToApproveSection = async () => ({
-  Component: (await import("../../../features/materials/sections/ToApprove.section")).default,
-});
-const loadToOrderSection = async () => ({
-  Component: (await import("../../../features/materials/sections/ToOrder.section")).default,
 });
 const loadDeliveriesSection = async () => ({
   Component: (await import("../../../features/materials/sections/Deliveries.section")).default,
@@ -95,6 +90,22 @@ export const backOfficeRoutes: RouteObject[] = [
                   Component: (await import("../../../features/sites/sections/SiteDetail.section")).default,
                 }),
               },
+              {
+                path: ":siteId/work",
+                element: (
+                  <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.TASKS}>
+                    <Outlet />
+                  </PermissionsGuardComponent>
+                ),
+                children: [
+                  {
+                    index: true,
+                    lazy: async () => ({
+                      Component: (await import("../../../features/works/sections/SiteWork.section")).default,
+                    }),
+                  },
+                ],
+              },
             ],
           },
           {
@@ -111,29 +122,19 @@ export const backOfficeRoutes: RouteObject[] = [
             ],
           },
           {
-            path: BACK_OFFICE_ROUTES.MATERIAL_TO_APPROVE,
+            path: BACK_OFFICE_ROUTES.MATERIAL_PURCHASE_ORDER,
             element: (
-              <PermissionsGuardComponent permission="Requests.Approve">
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.REQUESTS}>
                 <Outlet />
               </PermissionsGuardComponent>
             ),
             children: [
-              { index: true, lazy: loadToApproveSection },
-              { path: ":siteId/:requestId", lazy: loadToApproveSection },
+              { index: true, lazy: async () => ({ Component: (await import("../../../features/materials/sections/PurchaseOrder.section")).default }) },
             ],
           },
-          {
-            path: BACK_OFFICE_ROUTES.MATERIAL_TO_ORDER,
-            element: (
-              <PermissionsGuardComponent permission="Orders.Create">
-                <Outlet />
-              </PermissionsGuardComponent>
-            ),
-            children: [
-              { index: true, lazy: loadToOrderSection },
-              { path: ":siteId/:requestId", lazy: loadToOrderSection },
-            ],
-          },
+          // Anciennes pages devenues des onglets : les droits sont ceux de la page « Demandes ».
+          { path: `${BACK_OFFICE_ROUTES.MATERIAL_TO_APPROVE}/*`, element: <LegacyRequestsRedirect view="toApprove" /> },
+          { path: `${BACK_OFFICE_ROUTES.MATERIAL_TO_ORDER}/*`, element: <LegacyRequestsRedirect view="toOrder" /> },
           {
             path: BACK_OFFICE_ROUTES.MATERIAL_DELIVERIES,
             element: (
@@ -175,6 +176,96 @@ export const backOfficeRoutes: RouteObject[] = [
               </PermissionsGuardComponent>
             ),
             children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/catalog/sections/Suppliers.section")).default }) }],
+          },
+          {
+            path: BACK_OFFICE_ROUTES.CATALOG_REQUEST_STATUSES,
+            element: (
+              <PermissionsGuardComponent permission="RequestStatuses.Update">
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/catalog/sections/RequestStatuses.section")).default }) }],
+          },
+          {
+            path: BACK_OFFICE_ROUTES.TEAM_TIERS,
+            element: (
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.TIERS}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/tiers/sections/Tiers.section")).default }) }],
+          },
+          {
+            path: BACK_OFFICE_ROUTES.ROOM_TYPES,
+            element: (
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.ROOM_TYPES}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/sites/sections/RoomTypes.section")).default }) }],
+          },
+          {
+            path: BACK_OFFICE_ROUTES.SITE_TYPES,
+            element: (
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.SITE_TYPES}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/sites/sections/SiteTypes.section")).default }) }],
+          },
+          {
+            path: BACK_OFFICE_ROUTES.TEAM_WORK,
+            element: (
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.TASKS}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/works/sections/Work.section")).default }) }],
+          },
+          {
+            path: BACK_OFFICE_ROUTES.TEAM_UNIT_RATES,
+            element: (
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.PAYROLL}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/payroll/sections/UnitRates.section")).default }) }],
+          },
+          {
+            path: BACK_OFFICE_ROUTES.TEAM_TRADES,
+            element: (
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.TRADES}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/tiers/sections/Trades.section")).default }) }],
+          },
+          {
+            path: BACK_OFFICE_ROUTES.TEAM_PAYROLL,
+            element: (
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.PAYROLL}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/payroll/sections/Payroll.section")).default }) }],
+          },
+          {
+            path: BACK_OFFICE_ROUTES.ADMIN_USERS,
+            element: (
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.USERS}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/admin/sections/Users.section")).default }) }],
+          },
+          {
+            path: BACK_OFFICE_ROUTES.ADMIN_ROLES,
+            element: (
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.ROLES}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/admin/sections/Roles.section")).default }) }],
           },
           { path: BACK_OFFICE_ROUTES.UNAUTHORIZED, element: <GenericUnauthorizedComponent /> },
         ],

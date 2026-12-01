@@ -1,20 +1,22 @@
-import { Button, Group, Table } from "@mantine/core";
+import { Badge, Button, Group, Stack, Table, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import type { ProductResponse } from "@chantier-frontend/api-core";
-import { QuantityText, pickLocalizedName, useLanguage, useQuantityFormatter } from "@chantier-frontend/i18n";
+import { formatAmount, QuantityText, pickLocalizedName, useLanguage, useQuantityFormatter } from "@chantier-frontend/i18n";
 
 import { ActiveStateBadge } from "./ActiveStateBadge.component";
 
 export interface ProductsTableProps {
   products: readonly ProductResponse[];
   canUpdate: boolean;
+  /** Colonne des prix : seulement avec `Prices.View` (le serveur les omet sinon). */
+  showPrices: boolean;
   onEdit: (product: ProductResponse) => void;
   onToggle: (product: ProductResponse) => void;
 }
 
-/** Catalogue : produit dans la langue, catégorie, unités autorisées, unité par défaut, masse du sac (avec son unité), état. */
-export const ProductsTable = ({ products, canUpdate, onEdit, onToggle }: ProductsTableProps) => {
+/** Catalogue : produit dans la langue, catégorie, unités autorisées, unité par défaut, prix, masse du sac (avec son unité), état. */
+export const ProductsTable = ({ products, canUpdate, showPrices, onEdit, onToggle }: ProductsTableProps) => {
   const { t } = useTranslation(["catalog", "common"]);
   const { language } = useLanguage();
   const { unitLabel } = useQuantityFormatter();
@@ -28,6 +30,7 @@ export const ProductsTable = ({ products, canUpdate, onEdit, onToggle }: Product
             <Table.Th>{t("catalog:products.columns.category")}</Table.Th>
             <Table.Th>{t("catalog:products.columns.units")}</Table.Th>
             <Table.Th>{t("catalog:products.columns.defaultUnit")}</Table.Th>
+            {showPrices ? <Table.Th>{t("catalog:products.columns.price")}</Table.Th> : null}
             <Table.Th>{t("catalog:products.columns.bagMass")}</Table.Th>
             <Table.Th>{t("catalog:products.columns.state")}</Table.Th>
             {canUpdate ? <Table.Th>{t("catalog:products.columns.actions")}</Table.Th> : null}
@@ -44,6 +47,23 @@ export const ProductsTable = ({ products, canUpdate, onEdit, onToggle }: Product
                 <Table.Td>{t(`catalog:categories.${product.category}`)}</Table.Td>
                 <Table.Td>{product.allowedUnits.map((unit) => unitLabel(unit, 2)).join(" · ")}</Table.Td>
                 <Table.Td>{unitLabel(product.defaultUnit, 2)}</Table.Td>
+                {showPrices ? (
+                  <Table.Td>
+                    {(product.unitPrices ?? []).length === 0 ? (
+                      <Badge color="orange" variant="light">
+                        {t("catalog:products.priceMissing")}
+                      </Badge>
+                    ) : (
+                      <Stack gap={0}>
+                        {(product.unitPrices ?? []).map((price) => (
+                          <Text key={price.unit} size="sm">
+                            {t("catalog:products.pricePerUnit", { price: formatAmount(price.price), unit: unitLabel(price.unit, 1) })}
+                          </Text>
+                        ))}
+                      </Stack>
+                    )}
+                  </Table.Td>
+                ) : null}
                 <Table.Td>
                   {product.bagMassKg === null ? (
                     t("catalog:products.noBag")

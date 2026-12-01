@@ -11,11 +11,10 @@ _UpdateZoneRequest _$UpdateZoneRequestFromJson(Map<String, dynamic> json) =>
       version: json['version'] as String,
       block: json['block'] as String,
       elevation: (json['elevation'] as num?)?.toDouble(),
-      roomType: json['roomType'] == null
-          ? null
-          : RoomType.fromJson(json['roomType'] as String),
+      roomType: json['roomType'] as String?,
       roomNumber: (json['roomNumber'] as num?)?.toInt(),
       roomLabel: json['roomLabel'] as String?,
+      area: (json['area'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$UpdateZoneRequestToJson(_UpdateZoneRequest instance) =>
@@ -26,4 +25,5 @@ Map<String, dynamic> _$UpdateZoneRequestToJson(_UpdateZoneRequest instance) =>
       'roomType': instance.roomType,
       'roomNumber': instance.roomNumber,
       'roomLabel': instance.roomLabel,
+      'area': instance.area,
     };

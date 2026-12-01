@@ -49,6 +49,10 @@ abstract class CreateDeliveryRequest with _$CreateDeliveryRequest {
     /// Motif de réserve, de la liste de `GET /settings/materials` ; `Other` impose une remarque.
     String? reserveReasonCode,
     String? reserveNote,
+
+    /// Prix d'une unité <b>de la livraison</b> en DZD, facultatif (2 décimales au plus) : il remplace celui de la commande. Demande.
+    /// `Prices.View` (403 sinon).
+    double? unitPrice,
   }) = _CreateDeliveryRequest;
 
   factory CreateDeliveryRequest.fromJson(Map<String, Object?> json) =>

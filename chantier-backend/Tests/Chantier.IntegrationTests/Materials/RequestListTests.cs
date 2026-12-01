@@ -332,7 +332,9 @@ public class RequestListTests : MaterialsFixtureBase
                     new RequestFields(CementId, null, 10 + index % 50, MeasureUnit.Bag, null, new DateOnly(2026, 12, 1).AddDays(index % 30), (Priority)(index % 3), null),
                     null,
                     new MaterialsOptions());
-                db.MaterialRequests.Add(MaterialRequest.Create(site.Id, $"DEM-{index:000}", null, null, fields, null));
+                var group = RequestGroup.Create(site.Id, $"DEM-{index:000}", null, null);
+                db.RequestGroups.Add(group);
+                db.MaterialRequests.Add(MaterialRequest.Create(group, 1, null, null, fields, null));
             }
 
             await db.SaveChangesAsync();

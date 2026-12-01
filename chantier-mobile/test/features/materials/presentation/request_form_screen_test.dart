@@ -336,7 +336,7 @@ void main() {
       await tester.tap(
         find.widgetWithText(
           OutlinedButton,
-          'Envoyer et ajouter un autre matériau',
+          'Envoyer et ajouter un produit à la demande',
         ),
       );
       await tester.pump();

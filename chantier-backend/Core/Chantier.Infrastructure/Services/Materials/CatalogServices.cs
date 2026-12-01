@@ -63,12 +63,20 @@ public sealed class ProductService(
     IRepositoryBase<Product> products,
     ApplicationDbContext db,
     IUserDirectory directory,
+    IUserPermissions permissions,
     TimeProvider time) : IProductService
 {
     public async Task<PagedResult<ProductResponse>> ListAsync(ProductListQuery query, CancellationToken cancellationToken = default)
     {
         var sort = ListRules.Check(query.Page, query.PageSize, query.Sort, ProductsSearchSpecification.SortValues);
-        var specification = new ProductsSearchSpecification(query.Search, query.Category, query.IsActive, sort, query.Page, query.PageSize);
+        // « Prix manquant » renseigne sur les prix : meme droit que les lire.
+        if (query.MissingPrice is not null && !await permissions.HasAsync(Permissions.PricesView, cancellationToken))
+        {
+            throw new ForbiddenException();
+        }
+
+        var specification = new ProductsSearchSpecification(
+            query.Search, query.Category, query.IsActive, sort, query.Page, query.PageSize, query.MissingPrice);
 
         var total = await products.CountAsync(specification, cancellationToken);
         var rows = await products.ListAsync(specification, cancellationToken);
@@ -80,6 +88,7 @@ public sealed class ProductService(
 
     public async Task<ProductResponse> CreateAsync(ProductInput input, CancellationToken cancellationToken = default)
     {
+        await RequirePricesAsync(cancellationToken);
         var product = Product.Create(input);
         await EnsureNameFreeAsync(product.NormalizedNameFr, null, cancellationToken);
 
@@ -97,6 +106,7 @@ public sealed class ProductService(
 
     public async Task<ProductResponse> UpdateAsync(Guid productId, UpdateProductDto dto, CancellationToken cancellationToken = default)
     {
+        await RequirePricesAsync(cancellationToken);
         var product = await LoadAsync(productId, cancellationToken);
         await ListRules.EnsureVersionAsync(product, dto.Version, async () => await ToResponseAsync(product, cancellationToken));
 
@@ -160,7 +170,17 @@ public sealed class ProductService(
     private async Task<List<ProductResponse>> ToResponsesAsync(IReadOnlyCollection<Product> rows, CancellationToken cancellationToken)
     {
         var names = await directory.GetNamesAsync(rows.SelectMany(ProductResponse.AuditUsers), cancellationToken);
-        return rows.Select(product => ProductResponse.From(product, names)).ToList();
+        var includePrices = await permissions.HasAsync(Permissions.PricesView, cancellationToken);
+        return rows.Select(product => ProductResponse.From(product, names) with { UnitPrices = includePrices ? product.UnitPrices : null }).ToList();
+    }
+
+    /// <summary>Le prix est obligatoire sur la fiche : la saisir demande aussi de voir les prix.</summary>
+    private async Task RequirePricesAsync(CancellationToken cancellationToken)
+    {
+        if (!await permissions.HasAsync(Permissions.PricesView, cancellationToken))
+        {
+            throw new ForbiddenException();
+        }
     }
 }
 

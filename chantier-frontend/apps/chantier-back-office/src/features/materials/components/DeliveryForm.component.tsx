@@ -7,6 +7,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { isApiError, type MaterialRequestResponse, type ProductResponse, type SiteResponse } from "@chantier-frontend/api-core";
+import { usePermissions } from "@chantier-frontend/authentication";
 import { formatPercent, MEASURE_UNITS, pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter, type MeasureUnitCode } from "@chantier-frontend/i18n";
 import { applyServerErrors, useFieldError, type CodeToField } from "@chantier-frontend/user-interface";
 
@@ -29,6 +30,7 @@ import {
   parseMilli,
   type MilliQuantity,
 } from "../types/quantityMirror";
+import { DeliveryPriceInput } from "./DeliveryPriceInput.component";
 import { DeliveryRequestSelect } from "./DeliveryRequestSelect.component";
 import { ProductSelect, useCatalogProduct } from "./ProductSelect.component";
 import { SupplierSelect } from "./SupplierSelect.component";
@@ -98,6 +100,7 @@ export const DeliveryForm = ({
   const { language } = useLanguage();
   const { quantityText, unitName } = useQuantityFormatter();
   const fieldError = useFieldError();
+  const { can } = usePermissions();
   const [submitError, setSubmitError] = useState<unknown>(null);
   const [selectedRequest, setSelectedRequest] = useState<MaterialRequestResponse | null>(initialRequest);
   const isEdit = mode === "edit";
@@ -206,6 +209,7 @@ export const DeliveryForm = ({
                   placeholder={t("materials:deliveries.form.sitePlaceholder")}
                   required
                   searchable
+                  allowDeselect={false}
                   data={siteOptions}
                   error={fieldError(errors.siteId)}
                   value={field.value === "" ? null : field.value}
@@ -334,6 +338,23 @@ export const DeliveryForm = ({
             )}
           />
         </Group>
+
+        {can("Prices.View") ? (
+          <Controller
+            control={control}
+            name="unitPrice"
+            render={({ field }) => (
+              <DeliveryPriceInput
+                value={field.value}
+                onChange={field.onChange}
+                unit={unit}
+                request={selectedRequest}
+                alreadySet={isEdit && initialValues.unitPrice !== ""}
+                error={fieldError(errors.unitPrice)}
+              />
+            )}
+          />
+        ) : null}
 
         {equivalent && enteredMilli !== null && unit !== "" ? (
           <Text size="sm" aria-live="polite">

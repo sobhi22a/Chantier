@@ -22,6 +22,7 @@ _UpdateDeliveryRequest _$UpdateDeliveryRequestFromJson(
       : Conformity.fromJson(json['conformity'] as String),
   reserveReasonCode: json['reserveReasonCode'] as String?,
   reserveNote: json['reserveNote'] as String?,
+  unitPrice: (json['unitPrice'] as num?)?.toDouble(),
 );
 
 Map<String, dynamic> _$UpdateDeliveryRequestToJson(
@@ -34,4 +35,5 @@ Map<String, dynamic> _$UpdateDeliveryRequestToJson(
   'conformity': instance.conformity,
   'reserveReasonCode': instance.reserveReasonCode,
   'reserveNote': instance.reserveNote,
+  'unitPrice': instance.unitPrice,
 };

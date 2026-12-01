@@ -1,4 +1,4 @@
-import { HttpResponse } from "msw";
+import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
 /** Base de l'API dans les tests (`test.env.VITE_BACKEND_API_BASE_URL` des vite.config). */
@@ -14,7 +14,14 @@ export const problem = (status: number, code: string, extra: Record<string, unkn
     { status, headers: { "Content-Type": "application/problem+json" } },
   );
 
-export const server = setupServer();
+/** Lue par la mise en page pour nommer les types de local ; vide : les noms embarqués servent. */
+export const server = setupServer(
+  http.get(apiUrl("/room-types"), () => HttpResponse.json({ items: [] })),
+  http.get(apiUrl("/site-types"), () => HttpResponse.json({ items: [] })),
+  // Lue par les badges de statut ; vide : libellés et couleurs de l'application.
+  http.get(apiUrl("/request-statuses"), () => HttpResponse.json({ statuses: [], subStatuses: [] })),
+  http.get(apiUrl("/request-templates"), () => HttpResponse.json([])),
+);
 
 /**
  * À appeler en haut d'un fichier de test : démarre le faux serveur et refuse toute requête non prévue

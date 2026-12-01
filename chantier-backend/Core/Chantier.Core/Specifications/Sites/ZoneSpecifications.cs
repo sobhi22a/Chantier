@@ -65,7 +65,7 @@ public sealed class ZoneByClientIdSpecification : Specification<Zone>, ISingleRe
 /// </summary>
 public sealed class ZoneByPositionSpecification : Specification<Zone>, ISingleResultSpecification<Zone>
 {
-    public ZoneByPositionSpecification(Guid siteId, string block, decimal? elevation, RoomType? roomType, int? roomNumber, string? roomLabel, Guid? exceptZoneId = null)
+    public ZoneByPositionSpecification(Guid siteId, string block, decimal? elevation, string? roomType, int? roomNumber, string? roomLabel, Guid? exceptZoneId = null)
     {
         // La comparaison avec une valeur nulle devient « IS NULL » (semantique C# d'EF Core).
         Query.Where(zone => zone.SiteId == siteId

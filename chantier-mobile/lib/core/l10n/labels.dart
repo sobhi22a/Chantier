@@ -156,6 +156,7 @@ String requestEventLabel(AppLocalizations l10n, String type) => switch (type) {
   'DeliveryAttached' => l10n.historyDeliveryAttached,
   'StatusRecomputed' => l10n.historyStatusRecomputed,
   'PhotoAdded' => l10n.historyPhotoAdded,
+  'SubStatusChanged' => l10n.historySubStatusChanged,
   _ => type,
 };
 
@@ -173,6 +174,8 @@ String requestFieldLabel(AppLocalizations l10n, String field) =>
       'conformity' => l10n.fieldConformity,
       'reserveReasonCode' => l10n.fieldReserveReason,
       'reserveNote' => l10n.fieldReserveNote,
+      'orderNumber' => l10n.fieldOrderNumber,
+      'subStatus' => l10n.fieldSubStatus,
       _ => field,
     };
 

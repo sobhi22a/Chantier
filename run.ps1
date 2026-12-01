@@ -1,15 +1,16 @@
 <#
 .SYNOPSIS
-  Lance l'application Chantier en local : base SQL Server + API + back-office web (+ mobile en option).
+  Lance l'application Chantier en local, sans Docker : SQL Server du poste + API + back-office web (+ mobile en option).
 .DESCRIPTION
   Raccourci vers scripts/dev.ps1 (la logique reste la-bas).
   Sans option : base + API + web, puis ouvre le navigateur sur http://localhost:3600.
   -Mobile  lance aussi Flutter (emulateur ou telephone) apres l'API.
   -Phone   avec -Mobile : telephone reel branche en USB.
-  -Stop    arrete web, API et base (les donnees sont conservees).
+  -Stop    arrete web et API (SQL Server reste actif, donnees conservees).
   -Status  affiche l'etat sans rien demarrer.
   -NoBrowser  n'ouvre pas le navigateur.
-  Prerequis : Docker Desktop demarre, .NET SDK, Node.js, et Flutter pour -Mobile.
+  Prerequis : SQL Server installe sur le poste, .NET SDK, Node.js, et Flutter pour -Mobile.
+  Docker sert uniquement aux images de pre-production : scripts/preprod.ps1.
   Comptes de demonstration : admin.dev, conducteur.dev, chef.dev, equipe.dev (mot de passe :
   chantier-backend/WebApi/Chantier.WebApi/appsettings.Development.json).
 .EXAMPLE
@@ -30,10 +31,6 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $dev = Join-Path $PSScriptRoot 'scripts\dev.ps1'
-
-if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    throw "Docker est introuvable : installe et demarre Docker Desktop."
-}
 
 if ($Stop)   { & $dev -Down;   return }
 if ($Status) { & $dev -Status; return }

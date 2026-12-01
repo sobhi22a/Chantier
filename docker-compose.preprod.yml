@@ -1,0 +1,78 @@
+# PRE-PRODUCTION locale : construit les images et les teste avant la production (ADR 0022).
+# Jamais pour le developpement (voir scripts/dev.ps1) ni pour la production.
+# Lancement : scripts/preprod.ps1 (cree .env.preprod avec des secrets aleatoires).
+name: chantier-preprod
+
+x-connexion: &connexion
+  ConnectionStrings__ChantierDb: Server=db;Database=ChantierPreprod;User Id=sa;Password=${PREPROD_SA_PASSWORD:?Lancer scripts/preprod.ps1};TrustServerCertificate=True
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${PREPROD_SA_PASSWORD:?Lancer scripts/preprod.ps1}
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+    volumes:
+      - mssql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  migrations:
+    image: chantier-migrations:${CHANTIER_TAG:-preprod}
+    build:
+      context: ./chantier-backend
+      target: migrations
+    environment: *connexion
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: chantier-api:${CHANTIER_TAG:-preprod}
+    build:
+      context: ./chantier-backend
+      target: api
+    environment:
+      <<: *connexion
+      ASPNETCORE_ENVIRONMENT: Production
+      JwtSettings__Key: ${PREPROD_JWT_KEY:?Lancer scripts/preprod.ps1}
+      Database__MigrateOnStartup: "false"
+      Storage__PhotosRoot: /data/photos
+      Storage__DataProtectionKeys: /data/dp-keys
+      # Derogation reservee a la recette : en production, certificat obligatoire.
+      DataProtection__AllowUnencryptedKeys: "true"
+      ForwardedHeaders__Enabled: "true"
+      ForwardedHeaders__KnownNetworks__0: 172.30.57.0/24
+      Bootstrap__AdminUserName: admin
+      Bootstrap__AdminPassword: ${PREPROD_ADMIN_PASSWORD:?Lancer scripts/preprod.ps1}
+    volumes:
+      - data:/data
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+
+  web:
+    image: chantier-web:${CHANTIER_TAG:-preprod}
+    build:
+      context: ./chantier-frontend
+    ports:
+      # Boucle locale seulement ; la base et l'API ne sont pas publiees.
+      - "127.0.0.1:${PREPROD_PORT:-8080}:80"
+    depends_on:
+      - api
+
+volumes:
+  mssql:
+  data:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.57.0/24

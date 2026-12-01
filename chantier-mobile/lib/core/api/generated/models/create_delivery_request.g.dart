@@ -30,6 +30,7 @@ _CreateDeliveryRequest _$CreateDeliveryRequestFromJson(
       : Conformity.fromJson(json['conformity'] as String),
   reserveReasonCode: json['reserveReasonCode'] as String?,
   reserveNote: json['reserveNote'] as String?,
+  unitPrice: (json['unitPrice'] as num?)?.toDouble(),
 );
 
 Map<String, dynamic> _$CreateDeliveryRequestToJson(
@@ -48,4 +49,5 @@ Map<String, dynamic> _$CreateDeliveryRequestToJson(
   'conformity': instance.conformity,
   'reserveReasonCode': instance.reserveReasonCode,
   'reserveNote': instance.reserveNote,
+  'unitPrice': instance.unitPrice,
 };

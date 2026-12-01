@@ -10,9 +10,7 @@ _CreateSiteRequest _$CreateSiteRequestFromJson(Map<String, dynamic> json) =>
     _CreateSiteRequest(
       code: json['code'] as String,
       name: json['name'] as String,
-      type: json['type'] == null
-          ? null
-          : SiteType.fromJson(json['type'] as String),
+      type: json['type'] as String,
       wilaya: json['wilaya'] as String,
       commune: json['commune'] as String,
       owner: json['owner'] as String,

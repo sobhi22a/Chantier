@@ -7,7 +7,7 @@ namespace Chantier.Core.Sites;
 /// <summary>Filtres de la liste « Mes chantiers » (back-office : pagination par page avec total).</summary>
 public sealed record SiteListQuery(
     string? Search,
-    SiteType? Type,
+    string? Type,
     string? Wilaya,
     bool IncludeArchived,
     string? Sort,
@@ -32,7 +32,7 @@ public interface ISiteService
 
     Task<SiteResponse> GetAsync(Guid siteId, CancellationToken cancellationToken = default);
 
-    Task<SiteCodeSuggestion> SuggestCodeAsync(SiteType type, string name, CancellationToken cancellationToken = default);
+    Task<SiteCodeSuggestion> SuggestCodeAsync(string type, string name, CancellationToken cancellationToken = default);
 
     Task<SiteResponse> CreateAsync(CreateSiteDto dto, CancellationToken cancellationToken = default);
 

@@ -22,7 +22,8 @@ public abstract class SiteRequestBase
 
     /// <summary>Type d'ouvrage.</summary>
     [Required(ErrorMessage = "Le champ est obligatoire.")]
-    public SiteType? Type { get; set; }
+    [StringLength(SiteType.CodeMaxLength, ErrorMessage = "Le type d'ouvrage est invalide.")]
+    public string? Type { get; set; }
 
     /// <summary>Wilaya (liste de référence).</summary>
     /// <example>Blida</example>
@@ -68,7 +69,7 @@ public abstract class SiteRequestBase
     public DateOnly? OdsDate { get; set; }
 
     protected SiteInput ToInput() => new(
-        Name!, NameAr, Type!.Value, Wilaya!, Commune!, Latitude, Longitude, Owner!, ContractNumber, ContractAmount, DelayDays, OdsDate);
+        Name!, NameAr, Type!, Wilaya!, Commune!, Latitude, Longitude, Owner!, ContractNumber, ContractAmount, DelayDays, OdsDate);
 }
 
 public sealed class CreateSiteRequest : SiteRequestBase

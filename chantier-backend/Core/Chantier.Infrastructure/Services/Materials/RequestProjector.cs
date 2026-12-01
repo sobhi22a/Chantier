@@ -57,13 +57,42 @@ public sealed class RequestProjector(ApplicationDbContext db, IUserDirectory dir
         var lookups = await LoadAsync(requests, includeSiteCode, includeCommercial, includeDeliveries, cancellationToken, events.Select(materialEvent => materialEvent.CreatedBy));
         var byRequest = events.ToLookup(materialEvent => materialEvent.SubjectId);
 
+        // Les lignes de la demande ne sont lues que pour le detail (jamais pour la synchronisation, qui les porte une a une).
+        var lines = includeDeliveries ? await LinesByGroupAsync(requests, cancellationToken) : null;
+
         return requests
             .Select(request => new MaterialRequestDetailResponse(Map(request, lookups))
             {
                 History = byRequest[request.Id].Select(materialEvent => ToHistoryItem(materialEvent, lookups.Names)).ToList(),
                 Deliveries = includeDeliveries ? lookups.DeliveriesByRequest[request.Id].Select(delivery => ToDeliveryItem(delivery, request.Unit)).ToList() : null,
+                Lines = lines?[request.GroupId].ToList(),
             })
             .ToList();
+    }
+
+    private async Task<ILookup<Guid, RequestLineSummary>> LinesByGroupAsync(IReadOnlyCollection<MaterialRequest> requests, CancellationToken cancellationToken)
+    {
+        var groupIds = requests.Select(request => request.GroupId).Distinct().ToList();
+        var siblings = await db.MaterialRequests.AsNoTracking()
+            .Where(request => groupIds.Contains(request.GroupId))
+            .OrderBy(request => request.LineNumber)
+            .ToListAsync(cancellationToken);
+        var productIds = siblings.Select(request => request.ProductId).OfType<Guid>().Distinct().ToList();
+        var products = await db.Products.AsNoTracking().Where(product => productIds.Contains(product.Id)).ToDictionaryAsync(product => product.Id, cancellationToken);
+
+        return siblings.ToLookup(
+            request => request.GroupId,
+            request =>
+            {
+                products.TryGetValue(request.ProductId ?? Guid.Empty, out var product);
+                return new RequestLineSummary(
+                    request.Id,
+                    request.LineNumber,
+                    request.Number,
+                    new ProductRefResponse(request.ProductId, product?.NameFr, product?.NameAr, request.FreeProductName),
+                    Quantity.Of(request.QuantityValue, request.Unit),
+                    request.Status);
+            });
     }
 
     public async Task<MaterialRequestDetailResponse> ToDetailAsync(
@@ -117,6 +146,12 @@ public sealed class RequestProjector(ApplicationDbContext db, IUserDirectory dir
             ClientId = request.ClientId,
             ClientCreatedAt = request.ClientCreatedAt,
             Number = request.Number,
+            GroupId = request.GroupId,
+            LineNumber = request.LineNumber,
+            LineCount = lookups.LineStatuses.TryGetValue(request.GroupId, out var statuses) ? statuses.Sum(entry => entry.Count) : 1,
+            GroupStatuses = statuses is not null && statuses.Sum(entry => entry.Count) > 1 ? statuses : null,
+            GroupNote = lookups.Groups.GetValueOrDefault(request.GroupId)?.Note,
+            GroupClientId = lookups.Groups.GetValueOrDefault(request.GroupId)?.ClientId,
             Product = new ProductRefResponse(request.ProductId, product?.NameFr, product?.NameAr, request.FreeProductName),
             Quantity = Quantity.Of(ordered, request.Unit),
             ZoneId = request.ZoneId,
@@ -124,6 +159,9 @@ public sealed class RequestProjector(ApplicationDbContext db, IUserDirectory dir
             Priority = request.Priority,
             Note = request.Note,
             Status = request.Status,
+            SubStatus = request.SubStatusId is { } subStatusId && lookups.SubStatuses.TryGetValue(subStatusId, out var subStatus)
+                ? new RequestSubStatusRef(subStatus.Id, subStatus.NameFr, subStatus.NameAr, subStatus.Color)
+                : null,
             StatusReason = request.Status is RequestStatus.Rejected or RequestStatus.Cancelled && request.StatusReasonCode is { } code
                 ? new StatusReasonResponse(code, request.StatusReasonNote)
                 : null,
@@ -164,6 +202,8 @@ public sealed class RequestProjector(ApplicationDbContext db, IUserDirectory dir
         order.Note,
         order.Version)
     {
+        Number = order.PurchaseOrderId is { } purchaseOrderId ? lookups.PurchaseOrderNumbers.GetValueOrDefault(purchaseOrderId) : null,
+        PurchaseOrderId = order.PurchaseOrderId,
         Commercial = CommercialProjection.ForOrder(order, lookups.ReceivedValues.GetValueOrDefault(request.Id), lookups.IncludeCommercial),
     };
 
@@ -211,6 +251,11 @@ public sealed class RequestProjector(ApplicationDbContext db, IUserDirectory dir
             ? new Dictionary<Guid, string>()
             : await db.Suppliers.AsNoTracking().Where(supplier => supplierIds.Contains(supplier.Id)).ToDictionaryAsync(supplier => supplier.Id, supplier => supplier.Name, cancellationToken);
 
+        var purchaseOrderIds = orders.Values.Select(order => order.PurchaseOrderId).OfType<Guid>().Distinct().ToList();
+        var purchaseOrderNumbers = purchaseOrderIds.Count == 0
+            ? new Dictionary<Guid, string>()
+            : await db.PurchaseOrders.AsNoTracking().Where(order => purchaseOrderIds.Contains(order.Id)).ToDictionaryAsync(order => order.Id, order => order.Number, cancellationToken);
+
         // Valeur recue (somme des montants arrondis des livraisons) : seulement pour qui voit les prix.
         var receivedValues = !includeCommercial || orders.Count == 0
             ? new Dictionary<Guid, decimal>()
@@ -229,7 +274,27 @@ public sealed class RequestProjector(ApplicationDbContext db, IUserDirectory dir
                 .ToListAsync(cancellationToken))
                 .ToLookup(delivery => delivery.RequestId!.Value);
 
-        return new Lookups(products, duplicateNumbers, siteCodes, names, AlgeriaDate.Today(time), orders, supplierNames, receivedValues, deliveries, includeCommercial);
+        // En-tete et lignes par statut de chaque demande de la page : deux lectures groupees.
+        var groupIds = requests.Select(request => request.GroupId).Distinct().ToList();
+        var lineStatuses = (await db.MaterialRequests.AsNoTracking()
+                .Where(request => groupIds.Contains(request.GroupId))
+                .GroupBy(request => new { request.GroupId, request.Status })
+                .Select(group => new { group.Key.GroupId, group.Key.Status, Count = group.Count() })
+                .ToListAsync(cancellationToken))
+            .GroupBy(row => row.GroupId)
+            .ToDictionary(
+                rows => rows.Key,
+                rows => (IReadOnlyList<RequestStatusCount>)rows.OrderBy(row => row.Status).Select(row => new RequestStatusCount(row.Status, row.Count)).ToList());
+        var groups = await db.RequestGroups.AsNoTracking()
+            .Where(group => groupIds.Contains(group.Id))
+            .ToDictionaryAsync(group => group.Id, cancellationToken);
+
+        var subStatusIds = requests.Select(request => request.SubStatusId).OfType<Guid>().Distinct().ToList();
+        var subStatuses = subStatusIds.Count == 0
+            ? new Dictionary<Guid, RequestSubStatus>()
+            : await db.RequestSubStatuses.AsNoTracking().Where(subStatus => subStatusIds.Contains(subStatus.Id)).ToDictionaryAsync(subStatus => subStatus.Id, cancellationToken);
+
+        return new Lookups(products, duplicateNumbers, siteCodes, names, AlgeriaDate.Today(time), orders, supplierNames, receivedValues, deliveries, includeCommercial, purchaseOrderNumbers, lineStatuses, groups, subStatuses);
     }
 
     private sealed record Lookups(
@@ -242,5 +307,9 @@ public sealed class RequestProjector(ApplicationDbContext db, IUserDirectory dir
         Dictionary<Guid, string> SupplierNames,
         Dictionary<Guid, decimal> ReceivedValues,
         ILookup<Guid, Delivery> DeliveriesByRequest,
-        bool IncludeCommercial);
+        bool IncludeCommercial,
+        Dictionary<Guid, string> PurchaseOrderNumbers,
+        Dictionary<Guid, IReadOnlyList<RequestStatusCount>> LineStatuses,
+        Dictionary<Guid, RequestGroup> Groups,
+        Dictionary<Guid, RequestSubStatus> SubStatuses);
 }

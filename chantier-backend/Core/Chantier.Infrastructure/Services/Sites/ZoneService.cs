@@ -66,7 +66,8 @@ public sealed class ZoneService(
         var site = await sites.GetByIdAsync(siteId, cancellationToken) ?? throw new NotFoundException();
         site.EnsureWritable();
 
-        var zone = Zone.Create(siteId, dto, Rules);
+        var roomType = await RoomTypeCatalog.ResolveAsync(db, dto.Data.RoomType, null, cancellationToken);
+        var zone = Zone.Create(siteId, dto with { Data = dto.Data with { RoomType = roomType } }, Rules);
 
         if (await IsPositionTakenAsync(zone.SiteId, zone.Block, zone.Elevation, zone.RoomType, zone.RoomNumber, zone.RoomLabel, null, cancellationToken))
         {
@@ -93,7 +94,8 @@ public sealed class ZoneService(
         await EnsureVersionAsync(zone, dto.Version, cancellationToken);
         await EnsureSiteWritableAsync(siteId, cancellationToken);
 
-        var input = Zone.Normalize(dto.Data, Rules);
+        var roomType = await RoomTypeCatalog.ResolveAsync(db, dto.Data.RoomType, zone.RoomType, cancellationToken);
+        var input = Zone.Normalize(dto.Data with { RoomType = roomType }, Rules);
         await EnsurePositionFreeAsync(siteId, input, zone.Id, cancellationToken);
         zone.Update(input, Rules);
 
@@ -169,7 +171,7 @@ public sealed class ZoneService(
         }
     }
 
-    private Task<bool> IsPositionTakenAsync(Guid siteId, string block, decimal? elevation, RoomType? roomType, int? roomNumber, string? roomLabel, Guid? exceptZoneId, CancellationToken cancellationToken)
+    private Task<bool> IsPositionTakenAsync(Guid siteId, string block, decimal? elevation, string? roomType, int? roomNumber, string? roomLabel, Guid? exceptZoneId, CancellationToken cancellationToken)
         => zones.AnyAsync(new ZoneByPositionSpecification(siteId, block, elevation, roomType, roomNumber, roomLabel, exceptZoneId), cancellationToken);
 
     /// <summary>

@@ -1,0 +1,307 @@
+// Demandes de matériaux. Propriétés logiques uniquement : la mise en page s'inverse seule en arabe.
+// Palette : noir #111111, gris acier #8a939b, jaune #ffc300 en accent seulement.
+
+.page-hero.page-hero {
+  background-color: #111111;
+  border-inline-start: 8px solid #ffc300;
+  color: #ffffff;
+
+  .mantine-focus-auto:focus-visible {
+    outline-color: #ffc300;
+  }
+}
+
+// Sur téléphone, les vues défilent au lieu de déborder.
+.page-hero__scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.page-hero__views.page-hero__views {
+  background-color: #2b3035;
+
+  .mantine-SegmentedControl-label {
+    color: #ffffff;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &[data-active] {
+      color: #111111;
+
+      // L'onglet ouvert est déjà jaune : son compteur passe en noir pour rester lisible en plein soleil.
+      .page-hero__count:not([data-alert]) {
+        background-color: #111111;
+        color: #ffffff;
+      }
+    }
+  }
+
+  .mantine-SegmentedControl-control::before {
+    display: none;
+  }
+
+  input:focus-visible + .mantine-SegmentedControl-label {
+    outline-color: #ffc300;
+  }
+}
+
+// Compteur d'un onglet : jaune ; orange foncé pour les retards (toujours doublé du libellé « En retard »).
+.page-hero__count {
+  display: inline-block;
+  min-inline-size: 1.5rem;
+  margin-inline-start: 0.25rem;
+  padding-inline: 0.375rem;
+  border-radius: 999px;
+  background-color: #ffc300;
+  color: #111111;
+  text-align: center;
+
+  &[data-alert] {
+    background-color: #b3470a;
+    color: #ffffff;
+  }
+}
+
+.selection-bar {
+  border: 1px solid #ffc300;
+  border-radius: var(--mantine-radius-md);
+  background-color: #fff8e0;
+}
+
+.requests-card {
+  overflow: hidden;
+}
+
+.requests-table {
+  .mantine-Table-thead {
+    background-color: #111111;
+    border-block-end: 3px solid #ffc300;
+    color: #ffffff;
+
+    .mantine-focus-auto:focus-visible,
+    button:focus-visible {
+      outline-color: #ffc300;
+    }
+  }
+
+  .mantine-Table-th {
+    white-space: nowrap;
+  }
+
+  // Numéros, codes, dates et badges restent d'un seul tenant (le tableau défile si nécessaire).
+  bdi[dir="ltr"] {
+    white-space: nowrap;
+  }
+
+  .mantine-Badge-root {
+    min-inline-size: max-content;
+  }
+
+  // La colonne des actions reste à l'écran quand le tableau défile : le bouton de l'étape suivante n'est jamais caché.
+  .requests-table__actions {
+    position: sticky;
+    z-index: 1;
+    inset-inline-end: 0;
+    inline-size: 1%;
+  }
+
+  .mantine-Table-thead .requests-table__actions {
+    background-color: #111111;
+  }
+
+  .mantine-Table-tbody .requests-table__actions {
+    border-inline-start: 1px solid #dde0e3;
+    background-color: inherit;
+  }
+
+  .mantine-Table-tbody .mantine-Table-tr {
+    // Fond opaque : les colonnes qui défilent ne transparaissent pas sous les actions.
+    background-color: #ffffff;
+
+    &:hover {
+      background-color: #fff8e0;
+    }
+
+    // Liseré d'urgence au début de la ligne : le badge (icône et texte) dit la même chose.
+    .mantine-Table-td:first-child {
+      border-inline-start: 4px solid transparent;
+    }
+
+    &[data-priority="Urgent"] .mantine-Table-td:first-child {
+      border-inline-start-color: var(--mantine-color-orange-7);
+    }
+
+    &[data-priority="Blocking"] .mantine-Table-td:first-child {
+      border-inline-start-color: var(--mantine-color-red-7);
+    }
+  }
+}
+
+.request-number {
+  display: inline-block;
+  padding-block: 0.25rem;
+  padding-inline: 0.625rem;
+  border-radius: var(--mantine-radius-sm);
+  background-color: #111111;
+  font-size: 0.875rem;
+  white-space: nowrap;
+
+  // Spécificité supérieure à la couleur des liens Mantine.
+  &.request-number {
+    color: #ffffff;
+  }
+
+  &:hover {
+    background-color: #32383d;
+  }
+}
+
+.request-product {
+  min-inline-size: 9rem;
+}
+
+.request-quantity {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.request-drawer__header.request-drawer__header {
+  padding-block: 1rem;
+  border-block-end: 4px solid #ffc300;
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.request-drawer__title.request-drawer__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.request-drawer__close.request-drawer__close {
+  color: #ffffff;
+
+  &:hover {
+    background-color: rgb(255 255 255 / 12%);
+  }
+
+  &:focus-visible {
+    outline-color: #ffc300;
+  }
+}
+
+.request-drawer__body.request-drawer__body {
+  // L'en-tête de Mantine reste en haut ; le pied d'actions se colle en bas.
+  min-block-size: calc(100% - 4.5rem);
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background-color: #f1f2f3;
+
+  > :only-child {
+    flex: 1;
+  }
+}
+
+// Toujours au pied du tiroir, à portée de main.
+.request-drawer__actions {
+  position: sticky;
+  z-index: 2;
+  inset-block-end: 0;
+  // Beaucoup d'actions sur un petit écran : la barre défile au lieu de masquer la fiche.
+  max-block-size: 35dvh;
+  overflow-y: auto;
+  flex: none;
+  margin-block: auto -1rem;
+  margin-inline: -1rem;
+  padding: 0.75rem 1rem;
+  border-block-start: 1px solid #ced2d6;
+  background-color: #ffffff;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.request-summary {
+  border-inline-start: 6px solid #111111;
+}
+
+.request-summary__quantity {
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  border-radius: var(--mantine-radius-md);
+  background-color: #ffc300;
+  color: #111111;
+}
+
+.request-field {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.request-stat {
+  padding: 0.75rem 1rem;
+  border: 1px solid #dde0e3;
+  border-block-start: 4px solid #111111;
+  border-radius: var(--mantine-radius-md);
+  background-color: #ffffff;
+}
+
+// Frise : un point par événement, reliés par un trait.
+.request-timeline {
+  margin: 0;
+  padding: 0;
+
+  li {
+    position: relative;
+    padding-block-end: 1.25rem;
+    padding-inline-start: 1.75rem;
+
+    &::before {
+      position: absolute;
+      inset-block-start: 0.375rem;
+      inset-inline-start: 0;
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+      border: 2px solid #111111;
+      border-radius: 50%;
+      background-color: #ffffff;
+      content: "";
+    }
+
+    &::after {
+      position: absolute;
+      inset-block: 1.25rem -0.125rem;
+      inset-inline-start: 0.3125rem;
+      inline-size: 2px;
+      background-color: #ced2d6;
+      content: "";
+    }
+
+    // Le dernier événement est le plus récent : point plein jaune.
+    &:last-child {
+      padding-block-end: 0;
+
+      &::before {
+        background-color: #ffc300;
+      }
+
+      &::after {
+        display: none;
+      }
+    }
+  }
+}
+
+/* Demande de plusieurs lignes : un en-tête discret, ses lignes en retrait. */
+.requests-table__group {
+  background: var(--mantine-color-default-hover);
+}
+
+.requests-table__line > td:first-child {
+  border-inline-start: 4px solid var(--mantine-color-primary-3);
+}
+
+.draft-line {
+  list-style: none;
+}

@@ -92,7 +92,7 @@ public sealed class ZoneSyncPushHandler(
         DateTimeOffset? ClientCreatedAt,
         string? Block,
         decimal? Elevation,
-        RoomType? RoomType,
+        string? RoomType,
         int? RoomNumber,
         string? RoomLabel);
 }

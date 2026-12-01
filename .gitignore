@@ -18,7 +18,8 @@ coverage/
 .nx/
 dist/
 chantier-frontend/build/
-**/Storage/
+# Donnees locales de l'API (photos, cles) ; ne pas ignorer le dossier source Infrastructure/Storage
+chantier-backend/WebApi/Chantier.WebApi/Storage/
 
 # Signature Android : jamais dans le depot
 *.jks

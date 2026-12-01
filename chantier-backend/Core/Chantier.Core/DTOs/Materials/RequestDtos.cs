@@ -3,8 +3,19 @@ using Chantier.Core.Materials;
 
 namespace Chantier.Core.DTOs.Materials;
 
-/// <summary>Creation d'une demande (REST ou synchronisation) : <c>clientId</c> rend l'envoi idempotent.</summary>
-public sealed record CreateRequestDto(Guid? ClientId, DateTimeOffset? ClientCreatedAt, RequestFields Fields);
+/// <summary>
+/// Creation d'une demande d'une ligne (REST ou synchronisation) : <c>clientId</c> rend l'envoi idempotent. <paramref name="GroupClientId"/> (synchronisation) :
+/// la ligne rejoint la demande de cet identifiant, creee par la premiere ligne recue avec la remarque <paramref name="GroupNote"/>.
+/// </summary>
+public sealed record CreateRequestDto(
+    Guid? ClientId,
+    DateTimeOffset? ClientCreatedAt,
+    RequestFields Fields,
+    Guid? GroupClientId = null,
+    string? GroupNote = null);
+
+/// <summary>Creation d'une demande de plusieurs lignes, toutes ou aucune ; <c>ClientId</c> rend l'envoi idempotent.</summary>
+public sealed record CreateRequestGroupDto(Guid? ClientId, DateTimeOffset? ClientCreatedAt, string? Note, IReadOnlyList<RequestFields> Lines);
 
 /// <summary>Modification avec la version lue (REST) : une version perimee donne 409 <c>CONFLIT_VERSION</c>.</summary>
 public sealed record UpdateRequestDto(string Version, RequestChanges Changes);

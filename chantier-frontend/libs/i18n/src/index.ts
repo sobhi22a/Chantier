@@ -31,8 +31,10 @@ export {
 } from "./formatters";
 export type { NumberFormatOptions } from "./formatters";
 export { pickLocalizedName } from "./localizedName";
-export { ROOM_TYPES, ZONE_LABEL_SEPARATOR, buildZoneLabelParts, formatZoneLabel } from "./zoneLabelParts";
-export type { RoomType, ZoneLabelInput, ZoneLabelParts, ZoneLabelTexts } from "./zoneLabelParts";
+export { ROOM_TYPES, ZONE_LABEL_SEPARATOR, buildZoneLabelParts, formatZoneLabel, isBuiltInRoomType } from "./zoneLabelParts";
+export type { BuiltInRoomType, RoomType, ZoneLabelInput, ZoneLabelParts, ZoneLabelTexts } from "./zoneLabelParts";
+export { RoomTypesContext, useRoomTypeName, useRoomTypes } from "./roomTypeNames";
+export type { RoomTypeName } from "./roomTypeNames";
 export { Ltr } from "./Ltr";
 export type { LtrProps } from "./Ltr";
 export { ZoneLabel } from "./ZoneLabel";

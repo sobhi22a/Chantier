@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Chantier.Core.Sites;
 
-/// <summary>Prefixes des numeros de document par chantier (regle 5) : DEM-001, LIV-001, T-001, PB-001, SIT-001.</summary>
+/// <summary>Prefixes des numeros de document par chantier (regle 5) : DEM-001, LIV-001, T-001, PB-001, SIT-001, BC-001.</summary>
 public static class NumberPrefixes
 {
     public const string Request = "DEM";
@@ -10,10 +10,11 @@ public static class NumberPrefixes
     public const string Task = "T";
     public const string Issue = "PB";
     public const string Statement = "SIT";
+    public const string PurchaseOrder = "BC";
 
     public const int MaxLength = 10;
 
-    public static readonly IReadOnlyList<string> All = [Request, Delivery, Task, Issue, Statement];
+    public static readonly IReadOnlyList<string> All = [Request, Delivery, Task, Issue, Statement, PurchaseOrder];
 
     public static bool IsKnown(string? prefix) => prefix is not null && All.Contains(prefix, StringComparer.Ordinal);
 }

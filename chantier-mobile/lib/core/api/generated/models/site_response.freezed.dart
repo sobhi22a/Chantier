@@ -18,7 +18,7 @@ mixin _$SiteResponse {
 
  String get id;/// Code unique et immuable, par exemple `CH-ECO-UV18`.
  String get code; String get name;/// Nom en arabe, s'il existe.
- String? get nameAr; SiteType get type; String get wilaya; String get commune; double? get latitude; double? get longitude; String get owner; String? get contractNumber;/// Délai contractuel en jours calendaires.
+ String? get nameAr; String get type; String get wilaya; String get commune; double? get latitude; double? get longitude; String get owner; String? get contractNumber;/// Délai contractuel en jours calendaires.
  int? get delayDays;/// Date de l'ordre de service de démarrage.
  DateTime? get odsDate;/// Fin contractuelle = date de l'ODS + délai, calculée par le serveur ; `null` si l'un des deux manque (« À définir »).
  DateTime? get contractualEndDate;/// Date d'archivage ; un chantier archivé est en lecture seule.
@@ -62,7 +62,7 @@ abstract mixin class $SiteResponseCopyWith<$Res>  {
   factory $SiteResponseCopyWith(SiteResponse value, $Res Function(SiteResponse) _then) = _$SiteResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String code, String name, String? nameAr, SiteType type, String wilaya, String commune, double? latitude, double? longitude, String owner, String? contractNumber, int? delayDays, DateTime? odsDate, DateTime? contractualEndDate, DateTime? archivedAt, String? archivedByName, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName, double? contractAmount
+ String id, String code, String name, String? nameAr, String type, String wilaya, String commune, double? latitude, double? longitude, String owner, String? contractNumber, int? delayDays, DateTime? odsDate, DateTime? contractualEndDate, DateTime? archivedAt, String? archivedByName, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName, double? contractAmount
 });
 
 
@@ -85,7 +85,7 @@ as String,code: null == code ? _self.code : code // ignore: cast_nullable_to_non
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,nameAr: freezed == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable
 as String?,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as SiteType,wilaya: null == wilaya ? _self.wilaya : wilaya // ignore: cast_nullable_to_non_nullable
+as String,wilaya: null == wilaya ? _self.wilaya : wilaya // ignore: cast_nullable_to_non_nullable
 as String,commune: null == commune ? _self.commune : commune // ignore: cast_nullable_to_non_nullable
 as String,latitude: freezed == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
@@ -122,7 +122,7 @@ class _SiteResponse implements SiteResponse {
 @override final  String name;
 /// Nom en arabe, s'il existe.
 @override final  String? nameAr;
-@override final  SiteType type;
+@override final  String type;
 @override final  String wilaya;
 @override final  String commune;
 @override final  double? latitude;
@@ -185,7 +185,7 @@ abstract mixin class _$SiteResponseCopyWith<$Res> implements $SiteResponseCopyWi
   factory _$SiteResponseCopyWith(_SiteResponse value, $Res Function(_SiteResponse) _then) = __$SiteResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String code, String name, String? nameAr, SiteType type, String wilaya, String commune, double? latitude, double? longitude, String owner, String? contractNumber, int? delayDays, DateTime? odsDate, DateTime? contractualEndDate, DateTime? archivedAt, String? archivedByName, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName, double? contractAmount
+ String id, String code, String name, String? nameAr, String type, String wilaya, String commune, double? latitude, double? longitude, String owner, String? contractNumber, int? delayDays, DateTime? odsDate, DateTime? contractualEndDate, DateTime? archivedAt, String? archivedByName, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName, double? contractAmount
 });
 
 
@@ -208,7 +208,7 @@ as String,code: null == code ? _self.code : code // ignore: cast_nullable_to_non
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,nameAr: freezed == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable
 as String?,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as SiteType,wilaya: null == wilaya ? _self.wilaya : wilaya // ignore: cast_nullable_to_non_nullable
+as String,wilaya: null == wilaya ? _self.wilaya : wilaya // ignore: cast_nullable_to_non_nullable
 as String,commune: null == commune ? _self.commune : commune // ignore: cast_nullable_to_non_nullable
 as String,latitude: freezed == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable

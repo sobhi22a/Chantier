@@ -45,6 +45,9 @@ const mockSite = (site: SiteResponse = makeSite(), zones: ZoneResponse[] = uv18Z
   server.use(
     http.get(apiUrl("/sites/:siteId"), () => HttpResponse.json(site)),
     http.get(apiUrl("/sites/:siteId/zones"), () => HttpResponse.json({ items: zones, nextCursor: null })),
+    http.get(apiUrl("/sites/:siteId/tiers"), () => HttpResponse.json({ items: [] })), http.get(apiUrl("/sites/:siteId/zone-workers"), () => HttpResponse.json({ items: [] })),
+    http.get(apiUrl("/users"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
+    http.get(apiUrl("/tiers"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
     http.get(apiUrl("/sites/:siteId/members"), () =>
       HttpResponse.json({
         items: [

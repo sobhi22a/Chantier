@@ -25,7 +25,7 @@ mixin _$DeliveryDetailResponse {
  StatusReasonResponse? get cancelReason;/// Livraison du meme fournisseur, du meme produit et du meme n° de BL deja enregistree (avertissement, jamais un blocage).
  DuplicateRefResponse? get possibleDuplicateOf;/// Nombre de photos du bon.
  int? get photoCount;/// Photos du bon ; absentes sans `DeliveryPhotos.View` et de la synchronisation.
- List<DeliveryPhotoItem>? get photos;/// Montant de la livraison ; absent sans `Prices.View` ou sans prix de commande, et de la synchronisation.
+ List<DeliveryPhotoItem>? get photos;/// Montant de la livraison ; absent sans `Prices.View` ou sans aucun prix, et de la synchronisation.
  DeliveryCommercialResponse? get commercial;/// Jeton de concurrence (entier decimal en chaine), a renvoyer a la correction.
  String? get version; DateTime? get createdAt; String? get createdByName; DateTime? get updatedAt; String? get updatedByName;
 /// Create a copy of DeliveryDetailResponse
@@ -174,7 +174,7 @@ class _DeliveryDetailResponse implements DeliveryDetailResponse {
   return EqualUnmodifiableListView(value);
 }
 
-/// Montant de la livraison ; absent sans `Prices.View` ou sans prix de commande, et de la synchronisation.
+/// Montant de la livraison ; absent sans `Prices.View` ou sans aucun prix, et de la synchronisation.
 @override final  DeliveryCommercialResponse? commercial;
 /// Jeton de concurrence (entier decimal en chaine), a renvoyer a la correction.
 @override final  String? version;

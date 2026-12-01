@@ -25,7 +25,13 @@ public sealed class UserStatusProvider(IServiceScopeFactory scopes, IOptions<Aut
         var status = await db.Users
             .AsNoTracking()
             .Where(user => user.Id == userId)
-            .Select(user => new UserStatus(user.IsActive, user.MustChangePassword, user.SecurityStamp))
+            .Select(user => new UserStatus(
+                user.IsActive,
+                user.MustChangePassword,
+                user.SecurityStamp,
+                db.UserRoles.Where(link => link.UserId == user.Id)
+                    .Join(db.Roles, link => link.RoleId, role => role.Id, (link, role) => role.Name)
+                    .FirstOrDefault()))
             .FirstOrDefaultAsync(cancellationToken);
 
         _cache[userId] = (status, now.AddSeconds(Math.Max(0, options.Value.UserStatusCacheSeconds)));

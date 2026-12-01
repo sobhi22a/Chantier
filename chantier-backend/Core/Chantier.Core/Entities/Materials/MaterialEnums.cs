@@ -32,7 +32,7 @@ public enum ProductCategory
     Other,
 }
 
-/// <summary>Type d'evenement de l'historique. <c>OrderCommercialEdited</c> est sensible : rendu seulement avec <c>Prices.View</c>, jamais synchronise.</summary>
+/// <summary>Type d'evenement de l'historique. <c>OrderCommercialEdited</c> et <c>DeliveryPriceEdited</c> sont sensibles : rendus seulement avec <c>Prices.View</c>, jamais synchronises.</summary>
 public enum MaterialEventType
 {
     Created,
@@ -56,6 +56,8 @@ public enum MaterialEventType
     Restored,
     ProductLinked,
     PhotoAdded,
+    DeliveryPriceEdited,
+    SubStatusChanged,
 }
 
 /// <summary>Origine d'un evenement : API directe, push de synchronisation, ou systeme (recalcul).</summary>

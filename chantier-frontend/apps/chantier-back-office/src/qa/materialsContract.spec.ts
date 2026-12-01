@@ -27,10 +27,10 @@ const contractMatrix = (): Record<string, TestRole[]> => {
 };
 
 describe("Droits des matériaux : le web lit le même tableau que le contrat", () => {
-  it("compte les 28 permissions du contrat, ni plus ni moins", () => {
+  it("compte les 34 permissions du contrat, ni plus ni moins", () => {
     const fromContract = contractMatrix();
     expect(Object.keys(fromContract).sort()).toEqual(Object.keys(MATERIAL_MATRIX).sort());
-    expect(Object.keys(fromContract)).toHaveLength(28);
+    expect(Object.keys(fromContract)).toHaveLength(34);
   });
 
   it.each(Object.keys(MATERIAL_MATRIX))("%s : mêmes rôles dans le contrat et dans le jeu de données du web", (permission) => {
@@ -39,7 +39,7 @@ describe("Droits des matériaux : le web lit le même tableau que le contrat", (
 
   it("n'accorde aucun droit d'écriture à la Direction ni aucun prix au terrain (règles 8 et 9 du métier)", () => {
     const fromContract = contractMatrix();
-    const writes = Object.entries(fromContract).filter(([permission]) => /\.(Create|Update|UpdateAny|Approve|Cancel|CancelAny|Receive|Settle|Archive|LinkProduct|Attach)$/.test(permission));
+    const writes = Object.entries(fromContract).filter(([permission]) => /\.(Create|Update|UpdateAny|Approve|Cancel|CancelAny|Delete|Receive|Settle|Archive|LinkProduct|SetSubStatus|Attach)$/.test(permission));
     expect(writes.length).toBeGreaterThan(15);
     expect(writes.filter(([, roles]) => roles.includes("Direction"))).toEqual([]);
     expect(fromContract["Prices.View"]).not.toContain("ChefChantier");

@@ -12,7 +12,7 @@ public sealed record DeliveryPhotoItem(Guid Id, PhotoContentStatus ContentStatus
 
 /// <summary>
 /// Livraison telle que renvoyee par l'API (liste, detail, actions). Les cles absentes ne sont pas ecrites. Le montant (<c>commercial</c>) n'est rendu
-/// qu'avec <c>Prices.View</c> ; la livraison n'a pas de prix propre : prix de la commande x quantite convertie.
+/// qu'avec <c>Prices.View</c> : au prix propre de la livraison, sinon prix de la commande x quantite convertie.
 /// </summary>
 public record DeliveryResponse
 {
@@ -76,7 +76,7 @@ public record DeliveryResponse
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<DeliveryPhotoItem>? Photos { get; init; }
 
-    /// <summary>Montant de la livraison ; absent sans <c>Prices.View</c> ou sans prix de commande, et de la synchronisation.</summary>
+    /// <summary>Montant de la livraison ; absent sans <c>Prices.View</c> ou sans aucun prix, et de la synchronisation.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DeliveryCommercialResponse? Commercial { get; init; }
 

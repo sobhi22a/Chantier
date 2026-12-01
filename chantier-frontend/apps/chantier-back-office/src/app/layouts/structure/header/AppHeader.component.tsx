@@ -33,7 +33,7 @@ export const AppHeader = ({ menuOpened, onToggleMenu }: AppHeaderProps) => {
   return (
     <Group h="100%" px="md" justify="space-between" wrap="nowrap">
       <Group gap="sm" wrap="nowrap">
-        <Burger opened={menuOpened} onClick={onToggleMenu} hiddenFrom="sm" size="sm" aria-label={t("nav.menu")} />
+        <Burger color="var(--mantine-color-white)" opened={menuOpened} onClick={onToggleMenu} hiddenFrom="sm" size="sm" aria-label={t("nav.menu")} />
         <Text fw={700} size="lg">
           {t("app.title")}
         </Text>

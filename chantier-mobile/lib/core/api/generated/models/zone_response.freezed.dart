@@ -21,9 +21,10 @@ mixin _$ZoneResponse {
  DateTime? get clientCreatedAt;/// Bloc, par exemple `Bloc 01`.
  String get block;/// Cote en mètres, 2 décimales (affichage signé côté client : −1,90 ; ±0,00 ; +3,40).
  double? get elevation;/// Type de local.
- RoomType? get roomType;/// Numéro du local (classe 02).
+ String? get roomType;/// Numéro du local (classe 02).
  int? get roomNumber;/// Libellé libre, seulement si le type est `Other`.
- String? get roomLabel;/// Date d'archivage ; une zone archivée n'est plus proposée à la saisie.
+ String? get roomLabel;/// Superficie en m².
+ double? get area;/// Date d'archivage ; une zone archivée n'est plus proposée à la saisie.
  DateTime? get archivedAt;/// Nom de la personne qui a archivé.
  String? get archivedByName;/// Jeton de concurrence (entier décimal en chaîne), à renvoyer à la modification.
  String get version;/// Création (heure du serveur, UTC).
@@ -43,16 +44,16 @@ $ZoneResponseCopyWith<ZoneResponse> get copyWith => _$ZoneResponseCopyWithImpl<Z
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ZoneResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.siteId, siteId) || other.siteId == siteId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.block, block) || other.block == block)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel)&&(identical(other.archivedAt, archivedAt) || other.archivedAt == archivedAt)&&(identical(other.archivedByName, archivedByName) || other.archivedByName == archivedByName)&&(identical(other.version, version) || other.version == version)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdByName, createdByName) || other.createdByName == createdByName)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.updatedByName, updatedByName) || other.updatedByName == updatedByName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ZoneResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.siteId, siteId) || other.siteId == siteId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.block, block) || other.block == block)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel)&&(identical(other.area, area) || other.area == area)&&(identical(other.archivedAt, archivedAt) || other.archivedAt == archivedAt)&&(identical(other.archivedByName, archivedByName) || other.archivedByName == archivedByName)&&(identical(other.version, version) || other.version == version)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdByName, createdByName) || other.createdByName == createdByName)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.updatedByName, updatedByName) || other.updatedByName == updatedByName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,siteId,clientId,clientCreatedAt,block,elevation,roomType,roomNumber,roomLabel,archivedAt,archivedByName,version,createdAt,createdByName,updatedAt,updatedByName);
+int get hashCode => Object.hash(runtimeType,id,siteId,clientId,clientCreatedAt,block,elevation,roomType,roomNumber,roomLabel,area,archivedAt,archivedByName,version,createdAt,createdByName,updatedAt,updatedByName);
 
 @override
 String toString() {
-  return 'ZoneResponse(id: $id, siteId: $siteId, clientId: $clientId, clientCreatedAt: $clientCreatedAt, block: $block, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel, archivedAt: $archivedAt, archivedByName: $archivedByName, version: $version, createdAt: $createdAt, createdByName: $createdByName, updatedAt: $updatedAt, updatedByName: $updatedByName)';
+  return 'ZoneResponse(id: $id, siteId: $siteId, clientId: $clientId, clientCreatedAt: $clientCreatedAt, block: $block, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel, area: $area, archivedAt: $archivedAt, archivedByName: $archivedByName, version: $version, createdAt: $createdAt, createdByName: $createdByName, updatedAt: $updatedAt, updatedByName: $updatedByName)';
 }
 
 
@@ -63,7 +64,7 @@ abstract mixin class $ZoneResponseCopyWith<$Res>  {
   factory $ZoneResponseCopyWith(ZoneResponse value, $Res Function(ZoneResponse) _then) = _$ZoneResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String siteId, String? clientId, DateTime? clientCreatedAt, String block, double? elevation, RoomType? roomType, int? roomNumber, String? roomLabel, DateTime? archivedAt, String? archivedByName, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName
+ String id, String siteId, String? clientId, DateTime? clientCreatedAt, String block, double? elevation, String? roomType, int? roomNumber, String? roomLabel, double? area, DateTime? archivedAt, String? archivedByName, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName
 });
 
 
@@ -79,7 +80,7 @@ class _$ZoneResponseCopyWithImpl<$Res>
 
 /// Create a copy of ZoneResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? siteId = null,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? block = null,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,Object? archivedAt = freezed,Object? archivedByName = freezed,Object? version = null,Object? createdAt = null,Object? createdByName = freezed,Object? updatedAt = freezed,Object? updatedByName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? siteId = null,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? block = null,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,Object? area = freezed,Object? archivedAt = freezed,Object? archivedByName = freezed,Object? version = null,Object? createdAt = null,Object? createdByName = freezed,Object? updatedAt = freezed,Object? updatedByName = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,siteId: null == siteId ? _self.siteId : siteId // ignore: cast_nullable_to_non_nullable
@@ -88,9 +89,10 @@ as String?,clientCreatedAt: freezed == clientCreatedAt ? _self.clientCreatedAt :
 as DateTime?,block: null == block ? _self.block : block // ignore: cast_nullable_to_non_nullable
 as String,elevation: freezed == elevation ? _self.elevation : elevation // ignore: cast_nullable_to_non_nullable
 as double?,roomType: freezed == roomType ? _self.roomType : roomType // ignore: cast_nullable_to_non_nullable
-as RoomType?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
+as String?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
 as int?,roomLabel: freezed == roomLabel ? _self.roomLabel : roomLabel // ignore: cast_nullable_to_non_nullable
-as String?,archivedAt: freezed == archivedAt ? _self.archivedAt : archivedAt // ignore: cast_nullable_to_non_nullable
+as String?,area: freezed == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
+as double?,archivedAt: freezed == archivedAt ? _self.archivedAt : archivedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,archivedByName: freezed == archivedByName ? _self.archivedByName : archivedByName // ignore: cast_nullable_to_non_nullable
 as String?,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -108,7 +110,7 @@ as String?,
 @JsonSerializable()
 
 class _ZoneResponse implements ZoneResponse {
-  const _ZoneResponse({required this.id, required this.siteId, required this.clientId, required this.clientCreatedAt, required this.block, required this.elevation, required this.roomType, required this.roomNumber, required this.roomLabel, required this.archivedAt, required this.archivedByName, required this.version, required this.createdAt, required this.createdByName, required this.updatedAt, required this.updatedByName});
+  const _ZoneResponse({required this.id, required this.siteId, required this.clientId, required this.clientCreatedAt, required this.block, required this.elevation, required this.roomType, required this.roomNumber, required this.roomLabel, required this.area, required this.archivedAt, required this.archivedByName, required this.version, required this.createdAt, required this.createdByName, required this.updatedAt, required this.updatedByName});
   factory _ZoneResponse.fromJson(Map<String, dynamic> json) => _$ZoneResponseFromJson(json);
 
 @override final  String id;
@@ -122,11 +124,13 @@ class _ZoneResponse implements ZoneResponse {
 /// Cote en mètres, 2 décimales (affichage signé côté client : −1,90 ; ±0,00 ; +3,40).
 @override final  double? elevation;
 /// Type de local.
-@override final  RoomType? roomType;
+@override final  String? roomType;
 /// Numéro du local (classe 02).
 @override final  int? roomNumber;
 /// Libellé libre, seulement si le type est `Other`.
 @override final  String? roomLabel;
+/// Superficie en m².
+@override final  double? area;
 /// Date d'archivage ; une zone archivée n'est plus proposée à la saisie.
 @override final  DateTime? archivedAt;
 /// Nom de la personne qui a archivé.
@@ -155,16 +159,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ZoneResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.siteId, siteId) || other.siteId == siteId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.block, block) || other.block == block)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel)&&(identical(other.archivedAt, archivedAt) || other.archivedAt == archivedAt)&&(identical(other.archivedByName, archivedByName) || other.archivedByName == archivedByName)&&(identical(other.version, version) || other.version == version)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdByName, createdByName) || other.createdByName == createdByName)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.updatedByName, updatedByName) || other.updatedByName == updatedByName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ZoneResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.siteId, siteId) || other.siteId == siteId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.block, block) || other.block == block)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel)&&(identical(other.area, area) || other.area == area)&&(identical(other.archivedAt, archivedAt) || other.archivedAt == archivedAt)&&(identical(other.archivedByName, archivedByName) || other.archivedByName == archivedByName)&&(identical(other.version, version) || other.version == version)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdByName, createdByName) || other.createdByName == createdByName)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.updatedByName, updatedByName) || other.updatedByName == updatedByName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,siteId,clientId,clientCreatedAt,block,elevation,roomType,roomNumber,roomLabel,archivedAt,archivedByName,version,createdAt,createdByName,updatedAt,updatedByName);
+int get hashCode => Object.hash(runtimeType,id,siteId,clientId,clientCreatedAt,block,elevation,roomType,roomNumber,roomLabel,area,archivedAt,archivedByName,version,createdAt,createdByName,updatedAt,updatedByName);
 
 @override
 String toString() {
-  return 'ZoneResponse(id: $id, siteId: $siteId, clientId: $clientId, clientCreatedAt: $clientCreatedAt, block: $block, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel, archivedAt: $archivedAt, archivedByName: $archivedByName, version: $version, createdAt: $createdAt, createdByName: $createdByName, updatedAt: $updatedAt, updatedByName: $updatedByName)';
+  return 'ZoneResponse(id: $id, siteId: $siteId, clientId: $clientId, clientCreatedAt: $clientCreatedAt, block: $block, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel, area: $area, archivedAt: $archivedAt, archivedByName: $archivedByName, version: $version, createdAt: $createdAt, createdByName: $createdByName, updatedAt: $updatedAt, updatedByName: $updatedByName)';
 }
 
 
@@ -175,7 +179,7 @@ abstract mixin class _$ZoneResponseCopyWith<$Res> implements $ZoneResponseCopyWi
   factory _$ZoneResponseCopyWith(_ZoneResponse value, $Res Function(_ZoneResponse) _then) = __$ZoneResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String siteId, String? clientId, DateTime? clientCreatedAt, String block, double? elevation, RoomType? roomType, int? roomNumber, String? roomLabel, DateTime? archivedAt, String? archivedByName, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName
+ String id, String siteId, String? clientId, DateTime? clientCreatedAt, String block, double? elevation, String? roomType, int? roomNumber, String? roomLabel, double? area, DateTime? archivedAt, String? archivedByName, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName
 });
 
 
@@ -191,7 +195,7 @@ class __$ZoneResponseCopyWithImpl<$Res>
 
 /// Create a copy of ZoneResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? siteId = null,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? block = null,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,Object? archivedAt = freezed,Object? archivedByName = freezed,Object? version = null,Object? createdAt = null,Object? createdByName = freezed,Object? updatedAt = freezed,Object? updatedByName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? siteId = null,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? block = null,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,Object? area = freezed,Object? archivedAt = freezed,Object? archivedByName = freezed,Object? version = null,Object? createdAt = null,Object? createdByName = freezed,Object? updatedAt = freezed,Object? updatedByName = freezed,}) {
   return _then(_ZoneResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,siteId: null == siteId ? _self.siteId : siteId // ignore: cast_nullable_to_non_nullable
@@ -200,9 +204,10 @@ as String?,clientCreatedAt: freezed == clientCreatedAt ? _self.clientCreatedAt :
 as DateTime?,block: null == block ? _self.block : block // ignore: cast_nullable_to_non_nullable
 as String,elevation: freezed == elevation ? _self.elevation : elevation // ignore: cast_nullable_to_non_nullable
 as double?,roomType: freezed == roomType ? _self.roomType : roomType // ignore: cast_nullable_to_non_nullable
-as RoomType?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
+as String?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
 as int?,roomLabel: freezed == roomLabel ? _self.roomLabel : roomLabel // ignore: cast_nullable_to_non_nullable
-as String?,archivedAt: freezed == archivedAt ? _self.archivedAt : archivedAt // ignore: cast_nullable_to_non_nullable
+as String?,area: freezed == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
+as double?,archivedAt: freezed == archivedAt ? _self.archivedAt : archivedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,archivedByName: freezed == archivedByName ? _self.archivedByName : archivedByName // ignore: cast_nullable_to_non_nullable
 as String?,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable

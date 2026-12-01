@@ -23,6 +23,15 @@ public class AppUser : IdentityUser<Guid>
 
     public DateTimeOffset? DeactivatedAt { get; set; }
 
+    // Tracabilite (CA-016.1) ; nulle pour les comptes crees avant l'ecran d'administration.
+    public DateTimeOffset? CreatedAt { get; set; }
+
+    public Guid? CreatedBy { get; set; }
+
+    public DateTimeOffset? UpdatedAt { get; set; }
+
+    public Guid? UpdatedBy { get; set; }
+
     public static bool IsSupportedLanguage(string? language)
         => language is French or Arabic;
 

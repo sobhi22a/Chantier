@@ -131,6 +131,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorCommandeExistante => 'Cette demande est déjà commandée.';
 
   @override
+  String get errorBonDeCommandePartage =>
+      'Ce bon de commande regroupe d\'autres demandes : son fournisseur ne change pas.';
+
+  @override
   String get errorProduitDifferent =>
       'Le produit de la livraison n\'est pas celui de la demande.';
 
@@ -963,7 +967,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get requestFormSend => 'Envoyer';
 
   @override
-  String get requestFormSendAnother => 'Envoyer et ajouter un autre matériau';
+  String get requestFormSendAnother =>
+      'Envoyer et ajouter un produit à la demande';
+
+  @override
+  String get requestDetailOtherLines => 'Autres produits de la demande';
 
   @override
   String get requestFormPastDate => 'Cette date est déjà passée.';
@@ -1623,6 +1631,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fieldReserveNote => 'Remarque de réserve';
 
   @override
+  String get fieldOrderNumber => 'Bon de commande';
+
+  @override
+  String get historySubStatusChanged => 'Sous-statut modifié';
+
+  @override
+  String get fieldSubStatus => 'Sous-statut';
+
+  @override
+  String get errorSousStatutExistant =>
+      'Un sous-statut de même nom existe déjà pour ce statut.';
+
+  @override
+  String get errorSousStatutUtilise =>
+      'Des demandes portent ce sous-statut : désactivez-le.';
+
+  @override
+  String get errorSousStatutIncompatible =>
+      'Ce sous-statut ne correspond pas au statut de la demande.';
+
+  @override
+  String get errorSousStatutInactif => 'Ce sous-statut est désactivé.';
+
+  @override
   String get pendingEntityDelivery => 'Livraison';
 
   @override
@@ -1662,4 +1694,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get historyUnavailableOffline => 'Historique indisponible hors ligne.';
+
+  @override
+  String get errorModeleExistant => 'Un modèle de même nom existe déjà.';
+
+  @override
+  String allDeliveredAction(String number) {
+    return 'Tout livré ($number)';
+  }
+
+  @override
+  String allDeliveredTitle(String number) {
+    return 'Tout livré · $number';
+  }
+
+  @override
+  String get allDeliveredIntro =>
+      'Quantités restantes préremplies : corrigez les écarts et décochez ce qui n\'est pas arrivé. Une réserve se saisit commande par commande.';
+
+  @override
+  String allDeliveredSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enregistrer $count livraisons',
+      one: 'Enregistrer la livraison',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String allDeliveredSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count livraisons enregistrées. En attente d\'envoi.',
+      one: 'Livraison enregistrée. En attente d\'envoi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get requestDetailOrderNumber => 'Bon de commande';
+
+  @override
+  String get requestActionDuplicate => 'Dupliquer';
 }

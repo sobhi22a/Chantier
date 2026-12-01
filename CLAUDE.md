@@ -29,7 +29,7 @@ Aucune réorganisation, aucun renommage massif, aucune réécriture « parce que
 2. **Date complète obligatoire** : refuser « ../08/2026 ».
 3. **Calculs côté serveur** en `decimal` (métrés, montants, totaux, avancement) ; le client affiche, il ne fait pas foi.
 4. **Montants en DZD**, 2 décimales, arrondi au centime « loin de zéro » (`MidpointRounding.AwayFromZero`).
-5. **Numérotation par chantier** : DEM-001, LIV-001, T-001, PB-001, SIT-001 ; unique, générée par le serveur.
+5. **Numérotation par chantier** : DEM-001, BC-001 (bon de commande), LIV-001, T-001, PB-001, SIT-001 ; unique, générée par le serveur.
 6. **Hors ligne d'abord** : toute création mobile porte un `clientId` (GUID) ; le serveur est idempotent.
 7. **Interface français + arabe (RTL)** ; une saisie terrain prend moins de 30 secondes.
 8. **Données personnelles** (téléphones, évaluations des ouvriers) : visibles seulement par les rôles autorisés, jamais dans les logs.

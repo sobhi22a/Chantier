@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { CreateRequestRequest, UpdateRequestRequest } from "@chantier-frontend/api-core";
+import type { ApiError, CreateRequestGroupRequest, CreateRequestRequest, RequestLineBody, UpdateRequestRequest } from "@chantier-frontend/api-core";
 import { MEASURE_UNITS } from "@chantier-frontend/i18n";
 
 import { checkQuantity, normalizeQuantityText } from "./quantityMirror";
@@ -9,6 +9,8 @@ import { REQUEST_PRIORITIES, type RequestDetail } from "./requestTypes";
 export const FREE_NAME_MIN = 3;
 export const FREE_NAME_MAX = 100;
 export const NOTE_MAX = 200;
+/** Lignes au plus par demande (contrat). */
+export const MAX_LINES = 30;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export type ProductMode = "catalog" | "free";
@@ -89,8 +91,22 @@ const quantityBody = (values: RequestFormValues) => ({
   unit: values.unit === "" ? null : values.unit,
 });
 
+/** Ligne en cours encore vide : rien à ajouter à la demande (chantier, zone, date et urgence restent préremplis). */
+export const isBlankLine = (values: RequestFormValues): boolean =>
+  values.productId === "" && values.freeProductName.trim() === "" && values.quantity.trim() === "";
+
+/** Après « Ajouter un autre produit » : le produit repart à vide ; chantier, zone, date et urgence servent à la ligne suivante. */
+export const nextLineValues = (values: RequestFormValues): RequestFormValues => ({
+  ...values,
+  productId: "",
+  freeProductName: "",
+  quantity: "",
+  unit: "",
+  note: "",
+});
+
 /** Création depuis le back-office : pas de `clientId` (réservé au mobile hors ligne). */
-export const toCreateRequestRequest = (values: RequestFormValues): CreateRequestRequest => ({
+export const toRequestLine = (values: RequestFormValues): RequestLineBody => ({
   productId: values.productMode === "catalog" ? values.productId : null,
   freeProductName: values.productMode === "free" ? values.freeProductName.trim() : null,
   quantity: quantityBody(values),
@@ -99,6 +115,29 @@ export const toCreateRequestRequest = (values: RequestFormValues): CreateRequest
   priority: values.priority,
   note: values.note.trim() === "" ? null : values.note.trim(),
 });
+
+export const toCreateRequestRequest = (values: RequestFormValues): CreateRequestRequest => toRequestLine(values);
+
+export const toCreateRequestGroupRequest = (lines: readonly RequestFormValues[], groupNote: string): CreateRequestGroupRequest => ({
+  note: groupNote.trim() === "" ? null : groupNote.trim(),
+  lines: lines.map(toRequestLine),
+});
+
+const LINE_ERROR_KEY = /^lines\[(\d+)\](?:\.\w+)?$/;
+
+/**
+ * Lignes refusées par une création groupée : rang (à partir de 0) et motifs, qui sont soit un code métier, soit un message du serveur.
+ */
+export const lineErrors = (error: ApiError): { index: number; reasons: string[] }[] => {
+  const byLine = new Map<number, string[]>();
+  for (const [key, messages] of Object.entries(error.errors ?? {})) {
+    const match = LINE_ERROR_KEY.exec(key);
+    if (!match) continue;
+    const index = Number(match[1]);
+    byLine.set(index, [...(byLine.get(index) ?? []), ...messages]);
+  }
+  return [...byLine.entries()].sort(([a], [b]) => a - b).map(([index, reasons]) => ({ index, reasons }));
+};
 
 /**
  * Modification : seuls les champs présents changent. Après la validation, produit, quantité, unité et zone sont verrouillés

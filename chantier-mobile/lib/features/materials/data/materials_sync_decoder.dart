@@ -65,6 +65,7 @@ MaterialRequestRow requestRowFromJson(Map<String, Object?> json, int version) {
     final remaining = _map(json['remainingQuantity']);
     final variance = _map(json['variance']);
     final duplicate = _map(json['possibleDuplicateOf']);
+    final subStatus = _map(json['subStatus']);
     final order = json['order'];
     final history = json['history'];
 
@@ -80,6 +81,12 @@ MaterialRequestRow requestRowFromJson(Map<String, Object?> json, int version) {
       siteId: _requiredString(json, 'siteId', 'request'),
       clientId: _optionalString(json, 'clientId'),
       number: _optionalString(json, 'number'),
+      groupId: _optionalString(json, 'groupId'),
+      groupClientId: _optionalString(json, 'groupClientId'),
+      lineNumber: json['lineNumber'] as int?,
+      groupNote: _optionalString(json, 'groupNote'),
+      subStatusName: _optionalString(subStatus, 'nameFr'),
+      subStatusNameAr: _optionalString(subStatus, 'nameAr'),
       productId: _optionalString(product, 'productId'),
       productName: _optionalString(product, 'name'),
       productNameAr: _optionalString(product, 'nameAr'),

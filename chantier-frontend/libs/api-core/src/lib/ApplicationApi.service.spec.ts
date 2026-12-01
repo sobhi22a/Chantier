@@ -6,6 +6,9 @@ import { networkActivityReducer, type NetworkActivityState } from "./networkActi
 const pingApi = ApplicationApiService.injectEndpoints({
   endpoints: (builder) => ({
     ping: builder.query<{ ok: boolean }, void>({ query: () => "/api/v1/ping" }),
+    search: builder.query<{ ok: boolean }, { productId: string[]; q?: string }>({
+      query: (params) => ({ url: "/api/v1/search", params }),
+    }),
   }),
 });
 
@@ -45,6 +48,19 @@ describe("ApplicationApiService", () => {
     expect(seen[0].headers.get("accept")).toBe("application/json");
     expect(activitySeenDuringCall[0].activeRequests).toBe(1);
     expect(store.getState().networkActivity.activeRequests).toBe(0);
+  });
+
+  it("répète le nom pour chaque valeur d'une liste et ignore les paramètres absents", async () => {
+    const seen: Request[] = [];
+    const store = createStore();
+    vi.stubGlobal("fetch", async (request: Request) => {
+      seen.push(request);
+      return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
+    });
+
+    await store.dispatch(pingApi.endpoints.search.initiate({ productId: ["a", "b"], q: undefined }));
+
+    expect(seen[0].url).toBe("http://api.test/api/v1/search?productId=a&productId=b");
   });
 
   it("remet le compteur à zéro même quand la requête échoue", async () => {

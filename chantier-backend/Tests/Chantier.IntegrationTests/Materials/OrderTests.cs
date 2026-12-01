@@ -13,10 +13,10 @@ namespace Chantier.IntegrationTests.Materials;
 [TestFixture]
 public class OrderTests : DeliveryFixtureBase
 {
-    private async Task<JsonElement> OrderedAsync(decimal value = 600m, decimal? price = 780m, DateOnly? expected = null)
+    private async Task<JsonElement> OrderedAsync(decimal value = 600m, DateOnly? expected = null)
     {
         var id = await ValidatedAsync(value);
-        var response = await Achats.PostAsync(OrderUrl(Site.Id, id), OrderBody(SupplierId, price, expected: expected));
+        var response = await Achats.PostAsync(OrderUrl(Site.Id, id), OrderBody(SupplierId, expected: expected));
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created), await response.Content.ReadAsStringAsync());
         return await response.JsonAsync();
     }
@@ -26,7 +26,7 @@ public class OrderTests : DeliveryFixtureBase
     {
         var id = await ValidatedAsync(300m);
 
-        var response = await Achats.PostAsync(OrderUrl(Site.Id, id), OrderBody(SupplierId, 780m));
+        var response = await Achats.PostAsync(OrderUrl(Site.Id, id), OrderBody(SupplierId));
         var json = await response.JsonAsync();
         var commercial = json.GetProperty("order").GetProperty("commercial");
 
@@ -46,32 +46,87 @@ public class OrderTests : DeliveryFixtureBase
     [Test]
     public async Task The_amount_rounds_away_from_zero()
     {
-        var id = await Chef.NewRequestIdAsync(Site.Id, SteelId, 2.5m, "kg");
+        var product = await KilogramProductAsync(245.25m);
+        var id = await Chef.NewRequestIdAsync(Site.Id, product, 2.5m, "kg");
         await Conducteur.PostAsync($"{RequestUrl(Site.Id, id)}/approve");
 
-        var json = await (await Achats.PostAsync(OrderUrl(Site.Id, id), OrderBody(SupplierId, 245.25m))).JsonAsync();
+        var json = await (await Achats.PostAsync(OrderUrl(Site.Id, id), OrderBody(SupplierId))).JsonAsync();
 
         Assert.That(json.GetProperty("order").GetProperty("commercial").GetProperty("amount").GetDecimal(), Is.EqualTo(613.13m), "2,5 x 245,25 = 613,125 -> 613,13 (jamais l'arrondi bancaire)");
     }
 
     [Test]
-    public async Task The_price_is_optional_but_must_be_positive_when_given()
+    public async Task The_order_copies_the_product_price_and_keeps_it_when_the_product_changes()
     {
-        var withoutPrice = await ValidatedAsync();
-        var zero = await ValidatedAsync();
-        var tooPrecise = await ValidatedAsync();
+        var product = (await Admin.CreateProductAsync()).Id();
+        var first = await ValidatedAsync(300m, productId: product);
+        var second = await ValidatedAsync(2m, "t", productId: product);
 
-        var none = await Achats.PostAsync(OrderUrl(Site.Id, withoutPrice), OrderBody(SupplierId, null));
-        var refusedZero = await Achats.PostAsync(OrderUrl(Site.Id, zero), OrderBody(SupplierId, 0m));
-        var refusedPrecision = await Achats.PostAsync(OrderUrl(Site.Id, tooPrecise), OrderBody(SupplierId, 10.123m));
+        var ordered = await Achats.PostAsync(OrderUrl(Site.Id, first), OrderBody(SupplierId));
+        await Factory.SetProductPriceAsync(product, 900m);
+        var kept = (await ReadRequestAsync(first)).GetProperty("order").GetProperty("commercial");
+        var next = await (await Achats.PostAsync(OrderUrl(Site.Id, second), OrderBody(SupplierId))).JsonAsync();
+        var commercial = next.GetProperty("order").GetProperty("commercial");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ordered.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            Assert.That(kept.GetProperty("unitPrice").GetDecimal(), Is.EqualTo(780m));
+            Assert.That(kept.GetProperty("priceUnit").GetString(), Is.EqualTo("sac"));
+            Assert.That(kept.GetProperty("amount").GetDecimal(), Is.EqualTo(234000.00m), "la fiche a change, pas la commande");
+            Assert.That(commercial.GetProperty("unitPrice").GetDecimal(), Is.EqualTo(900m));
+            Assert.That(commercial.GetProperty("amount").GetDecimal(), Is.EqualTo(36000.00m), "2 t = 40 sacs de 50 kg x 900");
+        });
+    }
+
+    [Test]
+    public async Task A_price_typed_in_the_order_applies_to_it_only_and_is_traced()
+    {
+        var product = (await Admin.CreateProductAsync()).Id();
+        var typed = await ValidatedAsync(300m, productId: product);
+        var next = await ValidatedAsync(300m, productId: product);
+        var invalid = await ValidatedAsync(300m, productId: product);
+
+        var response = await Achats.PostAsync(OrderUrl(Site.Id, typed), OrderBody(SupplierId, overrides: body => body["unitPrice"] = 800m));
+        var json = await response.JsonAsync();
+        var asSheet = await (await Achats.PostAsync(OrderUrl(Site.Id, next), OrderBody(SupplierId))).JsonAsync();
+        var refused = await Achats.PostAsync(OrderUrl(Site.Id, invalid), OrderBody(SupplierId, overrides: body => body["unitPrice"] = 0m));
+        var seenByChef = await (await Chef.GetAsync(RequestUrl(Site.Id, typed))).Content.ReadAsStringAsync();
+        var edit = json.GetProperty("history").EnumerateArray().Single(item => item.GetProperty("type").GetString() == "OrderCommercialEdited");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created), json.ToString());
+            Assert.That(json.GetProperty("order").GetProperty("commercial").GetProperty("amount").GetDecimal(), Is.EqualTo(240000.00m), "300 sacs x 800");
+            Assert.That(asSheet.GetProperty("order").GetProperty("commercial").GetProperty("unitPrice").GetDecimal(), Is.EqualTo(780m), "la fiche n'a pas bouge");
+            Assert.That(edit.GetProperty("changes")[0].GetProperty("old").GetString(), Is.EqualTo("780.00"));
+            Assert.That(edit.GetProperty("changes")[0].GetProperty("new").GetString(), Is.EqualTo("800.00"));
+            Assert.That(asSheet.HistoryTypes(), Does.Not.Contain("OrderCommercialEdited"), "au prix de la fiche : rien a tracer");
+            Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            // « 800 » seul peut figurer dans un identifiant : on cherche les prix tels qu'ils seraient ecrits.
+            Assert.That(seenByChef, Does.Not.Contain("OrderCommercialEdited").And.Not.Contain("800.00").And.Not.Contain("\"commercial\"").And.Not.Contain("\"unitPrice\""));
+        });
+    }
+
+    [Test]
+    public async Task A_product_without_a_price_or_outside_the_catalogue_cannot_be_ordered()
+    {
+        var priceless = (await Admin.CreateProductAsync()).Id();
+        var withoutPrice = await ValidatedAsync(productId: priceless);
+        await Factory.RemoveProductPriceAsync(priceless);
+        var free = (await (await Chef.PostAsync(RequestsUrl(Site.Id), RequestBody(null, 5m, "u", freeName: "Cales fictives"))).JsonAsync()).Id();
+        await Conducteur.PostAsync($"{RequestUrl(Site.Id, free)}/approve");
+
+        var missing = await Achats.PostAsync(OrderUrl(Site.Id, withoutPrice), OrderBody(SupplierId));
+        var outside = await Achats.PostAsync(OrderUrl(Site.Id, free), OrderBody(SupplierId));
 
         Assert.Multiple(async () =>
         {
-            Assert.That(none.StatusCode, Is.EqualTo(HttpStatusCode.Created));
-            Assert.That((await none.JsonAsync()).GetProperty("order").GetProperty("commercial").TryGetProperty("amount", out _), Is.False, "sans prix : pas de montant");
-            Assert.That(refusedZero.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-            Assert.That(refusedPrecision.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(missing.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+            Assert.That(await CodeOf(missing), Is.EqualTo("PRIX_PRODUIT_MANQUANT"));
+            Assert.That(await CodeOf(outside), Is.EqualTo("PRODUIT_HORS_CATALOGUE"));
         });
+        Assert.That((await ReadRequestAsync(withoutPrice)).StatusOf(), Is.EqualTo("Validated"), "rien n'est ecrit");
     }
 
     [Test]
@@ -227,12 +282,12 @@ public class OrderTests : DeliveryFixtureBase
     [Test]
     public async Task Prices_never_reach_the_field_roles_on_any_route()
     {
-        var ordered = await OrderedAsync(600m, 780m, Factory.Today().AddDays(1));
+        var ordered = await OrderedAsync(600m, Factory.Today().AddDays(1));
         var id = ordered.Id();
         await Factory.SeedDeliveryRowAsync(Site.Id, id, 100m);
-        await Achats.PutAsync(OrderUrl(Site.Id, id), new { version = ordered.GetProperty("order").Version(), unitPrice = 800m });
+        await Achats.PutAsync(OrderUrl(Site.Id, id), new { version = ordered.GetProperty("order").Version(), purchaseOrderNumber = "REF-2026-9" });
 
-        var banned = new[] { "unitPrice", "\"amount\"", "receivedValue", "purchaseOrderNumber", "commercial", "OrderCommercialEdited", "orderedAmount", "BC-2026-044" };
+        var banned = new[] { "unitPrice", "priceUnit", "\"amount\"", "receivedValue", "purchaseOrderNumber", "commercial", "OrderCommercialEdited", "orderedAmount", "BC-2026-044", "REF-2026-9" };
         var urls = new[]
         {
             RequestUrl(Site.Id, id), RequestsUrl(Site.Id), $"/api/v1/requests?siteId={Site.Id}", DeliveriesUrl(Site.Id), FollowUpUrl(Site.Id),
@@ -259,7 +314,7 @@ public class OrderTests : DeliveryFixtureBase
     [Test]
     public async Task The_field_roles_still_see_the_supplier_the_planned_date_and_the_status()
     {
-        var id = (await OrderedAsync(600m, 780m, Factory.Today().AddDays(2))).Id();
+        var id = (await OrderedAsync(600m, Factory.Today().AddDays(2))).Id();
 
         var json = await (await Chef.GetAsync(RequestUrl(Site.Id, id))).JsonAsync();
         var order = json.GetProperty("order");
@@ -277,22 +332,25 @@ public class OrderTests : DeliveryFixtureBase
     // --- Modification et annulation ---
 
     [Test]
-    public async Task Changing_the_price_recomputes_the_amount_and_keeps_the_old_value_in_the_sensitive_history()
+    public async Task Changing_the_price_recomputes_the_amount_and_keeps_the_old_values_in_the_sensitive_history()
     {
-        var ordered = await OrderedAsync(300m, 780m);
+        var ordered = await OrderedAsync(300m);
         var id = ordered.Id();
 
-        var response = await Achats.PutAsync(OrderUrl(Site.Id, id), new { version = ordered.GetProperty("order").Version(), unitPrice = 800m });
+        var response = await Achats.PutAsync(
+            OrderUrl(Site.Id, id), new { version = ordered.GetProperty("order").Version(), unitPrice = 800m, purchaseOrderNumber = "REF-2" });
         var json = await response.JsonAsync();
         var edit = json.GetProperty("history").EnumerateArray().Single(item => item.GetProperty("type").GetString() == "OrderCommercialEdited");
-        var change = edit.GetProperty("changes")[0];
+        var changes = edit.GetProperty("changes").EnumerateArray().ToDictionary(change => change.GetProperty("field").GetString()!);
 
         Assert.Multiple(() =>
         {
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), json.ToString());
-            Assert.That(json.GetProperty("order").GetProperty("commercial").GetProperty("amount").GetDecimal(), Is.EqualTo(240000.00m));
-            Assert.That(change.GetProperty("old").GetString(), Is.EqualTo("780.00"));
-            Assert.That(change.GetProperty("new").GetString(), Is.EqualTo("800.00"));
+            Assert.That(json.GetProperty("order").GetProperty("commercial").GetProperty("amount").GetDecimal(), Is.EqualTo(240000.00m), "300 sacs x 800");
+            Assert.That(changes["unitPrice"].GetProperty("old").GetString(), Is.EqualTo("780.00"));
+            Assert.That(changes["unitPrice"].GetProperty("new").GetString(), Is.EqualTo("800.00"));
+            Assert.That(changes["purchaseOrderNumber"].GetProperty("old").GetString(), Is.EqualTo("BC-2026-044"));
+            Assert.That(changes["purchaseOrderNumber"].GetProperty("new").GetString(), Is.EqualTo("REF-2"));
         });
     }
 

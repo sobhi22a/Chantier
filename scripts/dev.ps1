@@ -1,19 +1,26 @@
 <#
 .SYNOPSIS
-  Demarrage local de l'environnement de developpement Chantier (D0 base, D2 API + web + mobile).
+  Demarrage local de Chantier SANS Docker : SQL Server installe sur le poste + API + back-office web + mobile.
 .DESCRIPTION
-  Sans option : demarre seulement la base SQL Server 2022 (conteneur) et attend qu'elle soit saine.
+  Docker n'est pas utilise ici : il sert uniquement a construire et tester les images avant la production
+  (scripts/preprod.ps1, docs/exploitation/images-preprod.md, ADR 0022).
+  Sans option : verifie le serveur SQL local et cree la base si elle manque.
   -Api     base + API (http://localhost:8195, Seed:Demo=true : comptes de demonstration *.dev).
   -Web     base + API + back-office web (http://localhost:3600).
   -All     equivalent de -Web.
   -Mobile  base + API, puis lance l'application Flutter au premier plan sur l'emulateur ou le telephone.
   -Phone   avec -Mobile : telephone reel (adb reverse tcp:8195, API_BASE_URL=http://localhost:8195/api/v1).
   -Status  affiche l'etat de la base, de l'API et du web, sans rien demarrer.
-  -Down    arrete le web, l'API (processus lances par ce script) et la base (le volume de donnees est conserve).
-  -Reset   arrete la base ET supprime le volume (perte des donnees locales) : demande une confirmation.
-  Secrets : .env (mot de passe SA, genere aleatoirement, jamais affiche) ; cle JWT de developpement creee dans les
-  user-secrets du projet WebApi si elle n'y est pas deja. La chaine de connexion est passee au processus API par variable
-  d'environnement (jamais ecrite dans un fichier). Journaux et PID : .dev/ (ignore par git).
+  -Down    arrete le web et l'API lances par ce script (le service SQL Server reste actif, donnees conservees).
+  -Reset   supprime la base locale (perte des donnees locales) : demande une confirmation.
+  Connexion SQL : authentification Windows (aucun mot de passe). La chaine est passee a l'API par variable
+  d'environnement et enregistree dans les user-secrets (pour `dotnet run`, l'IDE et `dotnet ef`).
+  Cle JWT de developpement : creee dans les user-secrets si absente (jamais affichee). Journaux et PID : .dev/.
+.PARAMETER SqlServer
+  Instance SQL Server. Defaut : variable CHANTIER_SQL_SERVER, sinon localhost.
+  Exemples : localhost, .\SQLEXPRESS, (localdb)\MSSQLLocalDB
+.PARAMETER Database
+  Nom de la base (defaut : ChantierDev).
 .PARAMETER DeviceId
   Identifiant de l'appareil pour `flutter run -d` (liste : `flutter devices`). Sans valeur : Flutter choisit.
 .EXAMPLE
@@ -31,32 +38,35 @@ param(
     [switch]$Status,
     [switch]$Down,
     [switch]$Reset,
+    [string]$SqlServer = $(if ($env:CHANTIER_SQL_SERVER) { $env:CHANTIER_SQL_SERVER } else { 'localhost' }),
+    [ValidatePattern('^[A-Za-z0-9_]+$')]
+    [string]$Database = 'ChantierDev',
     [string]$DeviceId
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$compose = Join-Path $root 'docker-compose.dev.yml'
-$envFile = Join-Path $root '.env'
 $devDir = Join-Path $root '.dev'
 $apiProject = Join-Path $root 'chantier-backend\WebApi\Chantier.WebApi'
 $webDir = Join-Path $root 'chantier-frontend'
 $mobileDir = Join-Path $root 'chantier-mobile'
 $apiPort = 8195
 $webPort = 3600
+$connectionString = "Server=$SqlServer;Database=$Database;Integrated Security=True;TrustServerCertificate=True"
 
-function Invoke-Compose {
-    param([string[]]$ComposeArgs)
-    & docker compose -f $compose --project-directory $root @ComposeArgs
-    if ($LASTEXITCODE -ne 0) { throw "docker compose a echoue (code $LASTEXITCODE)." }
+function Open-Sql {
+    param([string]$Catalog = 'master')
+    $c = New-Object System.Data.SqlClient.SqlConnection("Server=$SqlServer;Database=$Catalog;Integrated Security=True;TrustServerCertificate=True;Connect Timeout=15")
+    $c.Open()
+    return $c
 }
 
-function Get-EnvValue {
-    param([string]$Name)
-    if (-not (Test-Path $envFile)) { return $null }
-    $m = Select-String -Path $envFile -Pattern ("^" + [regex]::Escape($Name) + "=(.*)$") | Select-Object -First 1
-    if ($m) { return $m.Matches[0].Groups[1].Value.Trim() }
-    return $null
+function Invoke-Sql {
+    param([System.Data.SqlClient.SqlConnection]$Connection, [string]$Query)
+    $cmd = $Connection.CreateCommand()
+    $cmd.CommandText = $Query
+    $cmd.CommandTimeout = 120
+    return $cmd.ExecuteScalar()
 }
 
 function Test-Url {
@@ -106,73 +116,72 @@ function Get-Adb {
     return $null
 }
 
-# --- Arret et remise a zero ---------------------------------------------------------------------------------
+# --- Arret, remise a zero, etat -----------------------------------------------------------------------------
 
 if ($Reset) {
-    $answer = Read-Host 'Supprimer la base locale et son volume ? (oui/non)'
+    $answer = Read-Host "Supprimer la base locale $Database sur $SqlServer ? (oui/non)"
     if ($answer -ne 'oui') { Write-Host 'Annule.'; return }
     Stop-Tracked 'web'
     Stop-Tracked 'api'
-    Invoke-Compose @('down', '-v')
+    $sql = Open-Sql
+    try {
+        Invoke-Sql $sql "IF DB_ID(N'$Database') IS NOT NULL BEGIN ALTER DATABASE [$Database] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$Database]; END" | Out-Null
+    } finally { $sql.Close() }
+    Write-Host "Base $Database supprimee."
     return
 }
 
 if ($Down) {
     Stop-Tracked 'web'
     Stop-Tracked 'api'
-    Invoke-Compose @('down')
     return
 }
 
 if ($Status) {
-    $db = (& docker inspect --format '{{.State.Health.Status}}' chantier-dev-db 2>$null)
-    if (-not $db) { $db = 'arretee' }
+    try {
+        $sql = Open-Sql
+        try { $exists = Invoke-Sql $sql "SELECT COUNT(*) FROM sys.databases WHERE name = N'$Database'" } finally { $sql.Close() }
+        $db = if ($exists -eq 1) { "prete ($SqlServer, $Database)" } else { "serveur $SqlServer en ligne, base $Database absente" }
+    } catch { $db = "serveur $SqlServer injoignable" }
     Write-Host "Base  : $db"
     Write-Host ("API   : " + $(if (Test-Url "http://localhost:$apiPort/health/live") { "en ligne (http://localhost:$apiPort)" } else { 'arretee' }))
     Write-Host ("Web   : " + $(if (Test-Url "http://localhost:$webPort") { "en ligne (http://localhost:$webPort)" } else { 'arrete' }))
     return
 }
 
-# --- Base de donnees (D0) -----------------------------------------------------------------------------------
+# --- Base de donnees (SQL Server du poste) ------------------------------------------------------------------
 
-if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    throw 'Docker est introuvable. Installer Docker Desktop (ou utiliser MSSQLLocalDB, voir README).'
+try {
+    $sql = Open-Sql
+} catch {
+    throw "SQL Server injoignable ($SqlServer). Demarrer le service (PowerShell administrateur : Start-Service MSSQLSERVER) ou choisir une autre instance avec -SqlServer. Detail : $($_.Exception.Message)"
 }
-
-if (-not (Test-Path $envFile)) {
-    $chars = (48..57) + (65..90) + (97..122) | ForEach-Object { [char]$_ }
-    $random = -join (1..24 | ForEach-Object { $chars | Get-Random })
-    # Prefixe/suffixe garantissent majuscule, minuscule, chiffre et symbole (regle SQL Server).
-    $password = "Aa1!$random"
-    $template = Get-Content (Join-Path $root '.env.example') -Raw
-    $content = $template -replace 'MSSQL_SA_PASSWORD=.*', "MSSQL_SA_PASSWORD=$password"
-    [System.IO.File]::WriteAllText($envFile, $content, (New-Object System.Text.UTF8Encoding($false)))
-    Write-Host '.env cree avec un mot de passe aleatoire (non affiche).'
-}
-
-Invoke-Compose @('up', '-d')
-
-Write-Host 'Attente de la base (healthcheck)...'
-$deadline = (Get-Date).AddMinutes(3)
-do {
-    Start-Sleep -Seconds 5
-    $dbHealth = (& docker inspect --format '{{.State.Health.Status}}' chantier-dev-db 2>$null)
-    if ($dbHealth -eq 'healthy') { break }
-} while ((Get-Date) -lt $deadline)
-
-if ($dbHealth -ne 'healthy') {
-    throw "La base n'est pas saine (etat : $dbHealth). Voir : docker logs chantier-dev-db"
-}
-
-$port = 14335
-$m = Select-String -Path $envFile -Pattern '^MSSQL_PORT=(\d+)' | Select-Object -First 1
-if ($m) { $port = $m.Matches[0].Groups[1].Value }
-Write-Host "Base prete : 127.0.0.1,$port (utilisateur sa, mot de passe dans .env)."
+try {
+    if ((Invoke-Sql $sql "SELECT COUNT(*) FROM sys.databases WHERE name = N'$Database'") -eq 0) {
+        # Meme interclassement et meme niveau de compatibilite que SQL Server 2022 en production (ADR 0022).
+        # READ_COMMITTED_SNAPSHOT : ce qu'EF Core active quand il cree lui-meme la base.
+        Invoke-Sql $sql "CREATE DATABASE [$Database] COLLATE SQL_Latin1_General_CP1_CI_AS" | Out-Null
+        if ([int](Invoke-Sql $sql "SELECT CAST(SERVERPROPERTY('ProductMajorVersion') AS int)") -ge 16) {
+            Invoke-Sql $sql "ALTER DATABASE [$Database] SET COMPATIBILITY_LEVEL = 160" | Out-Null
+        }
+        Invoke-Sql $sql "ALTER DATABASE [$Database] SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE" | Out-Null
+        Write-Host "Base $Database creee sur $SqlServer."
+    }
+} finally { $sql.Close() }
+Write-Host "Base prete : $SqlServer, $Database (authentification Windows)."
 
 $startApi = $Api -or $Web -or $All -or $Mobile
 $startWeb = $Web -or $All
+
+# La chaine est aussi enregistree dans les user-secrets (aucun mot de passe) pour `dotnet run`, l'IDE et `dotnet ef`.
+# Remplacee seulement si absente ou si elle vise encore l'ancienne base Docker (port 14335).
+$secrets = (& dotnet user-secrets list --project $apiProject 2>$null) -join "`n"
+if ($secrets -notmatch '(?m)^ConnectionStrings:ChantierDb\s*=' -or $secrets -match '(?m)^ConnectionStrings:ChantierDb\s*=.*14335') {
+    & dotnet user-secrets set 'ConnectionStrings:ChantierDb' $connectionString --project $apiProject | Out-Null
+    Write-Host 'Chaine de connexion locale enregistree dans les user-secrets.'
+}
+
 if (-not $startApi) {
-    Write-Host "Chaine de connexion : definir ConnectionStrings__ChantierDb (user-secrets ou variable d'environnement), voir README."
     Write-Host 'Pour tout demarrer : scripts/dev.ps1 -All (base, API, web) ou -Mobile.'
     return
 }
@@ -184,23 +193,18 @@ New-Item -ItemType Directory -Force -Path $devDir | Out-Null
 if (Test-Url "http://localhost:$apiPort/health/live") {
     Write-Host "API deja en ligne sur http://localhost:$apiPort (non relancee). -Down puis relancer pour la redemarrer."
 } else {
-    $saPassword = Get-EnvValue 'MSSQL_SA_PASSWORD'
-    if (-not $saPassword) { throw 'MSSQL_SA_PASSWORD absent de .env.' }
-
     # Cle JWT de developpement : creee une fois dans les user-secrets (jamais affichee), sauf si deja fournie.
-    if (-not $env:JwtSettings__Key) {
-        $secrets = (& dotnet user-secrets list --project $apiProject 2>$null) -join "`n"
-        if ($secrets -notmatch '(?m)^JwtSettings:Key\s*=') {
-            $bytes = New-Object byte[] 48
-            [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-            & dotnet user-secrets set 'JwtSettings:Key' ([Convert]::ToBase64String($bytes)) --project $apiProject | Out-Null
-            Write-Host 'Cle JWT de developpement creee dans les user-secrets (non affichee).'
-        }
+    if (-not $env:JwtSettings__Key -and $secrets -notmatch '(?m)^JwtSettings:Key\s*=') {
+        $bytes = New-Object byte[] 48
+        [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+        & dotnet user-secrets set 'JwtSettings:Key' ([Convert]::ToBase64String($bytes)) --project $apiProject | Out-Null
+        Write-Host 'Cle JWT de developpement creee dans les user-secrets (non affichee).'
     }
 
+    $previousConnection = $env:ConnectionStrings__ChantierDb
     $env:ASPNETCORE_ENVIRONMENT = 'Development'
     $env:Seed__Demo = 'true'
-    $env:ConnectionStrings__ChantierDb = "Server=127.0.0.1,$port;Database=ChantierDev;User Id=sa;Password=$saPassword;TrustServerCertificate=True"
+    $env:ConnectionStrings__ChantierDb = $connectionString
 
     Write-Host 'Compilation et demarrage de l API...'
     $apiLog = Join-Path $devDir 'api.log'
@@ -210,7 +214,8 @@ if (Test-Url "http://localhost:$apiPort/health/live") {
     Set-Content -Path (Join-Path $devDir 'api.pid') -Value $apiProc.Id
 
     # Variables retirees de ce processus : elles ne servaient qu'a l'enfant.
-    Remove-Item Env:\Seed__Demo, Env:\ConnectionStrings__ChantierDb -ErrorAction SilentlyContinue
+    Remove-Item Env:\Seed__Demo -ErrorAction SilentlyContinue
+    $env:ConnectionStrings__ChantierDb = $previousConnection
 
     Wait-Url "http://localhost:$apiPort/health/ready" 180 'API' $apiLog
     Write-Host "API prete : http://localhost:$apiPort (Scalar : /scalar/v1). Journaux : .dev/api.log"

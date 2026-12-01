@@ -1,8 +1,11 @@
 import { z } from "zod";
 
-import type { CreateSiteRequest, SiteResponse, SiteType, UpdateSiteRequest } from "@chantier-frontend/api-core";
+import type { CreateSiteRequest, SiteResponse, UpdateSiteRequest } from "@chantier-frontend/api-core";
 
-export const SITE_TYPES = ["School", "Housing", "PublicFacility", "Other"] as const satisfies readonly SiteType[];
+/** Types d'ouvrage de départ ; la liste complète vient du serveur. */
+export const SITE_TYPES = ["School", "Housing", "PublicFacility", "Other"] as const;
+export type BuiltInSiteType = (typeof SITE_TYPES)[number];
+export const isBuiltInSiteType = (code: string): code is BuiltInSiteType => (SITE_TYPES as readonly string[]).includes(code);
 
 // Les messages sont des clés de traduction, traduites à l'affichage (ADR 0007). Le serveur reste juge :
 // ces règles évitent seulement un aller-retour inutile.
@@ -15,7 +18,7 @@ export const siteFormSchema = z.object({
   code: z.string().trim().regex(/^[A-Z0-9][A-Z0-9-]{2,29}$/, "sites:form.codeInvalid"),
   name: z.string().trim().min(1, required).max(200),
   nameAr: z.string().trim().max(200),
-  type: z.enum(SITE_TYPES, { error: required }),
+  type: z.string().min(1, required).max(50),
   wilaya: z.string().trim().min(1, required).max(100),
   commune: z.string().trim().min(1, required).max(100),
   owner: z.string().trim().min(1, required).max(200),

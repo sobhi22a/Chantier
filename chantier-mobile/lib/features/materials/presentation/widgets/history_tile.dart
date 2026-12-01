@@ -2,6 +2,7 @@ import 'package:chantier_mobile/core/l10n/formatters.dart';
 import 'package:chantier_mobile/core/l10n/labels.dart';
 import 'package:chantier_mobile/core/theme/app_colors.dart';
 import 'package:chantier_mobile/features/materials/domain/request_listing.dart';
+import 'package:chantier_mobile/features/materials/presentation/widgets/status_labels.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -34,8 +35,8 @@ class HistoryTile extends StatelessWidget {
     final theme = Theme.of(context);
     final status = event.fromStatus != null && event.toStatus != null
         ? l10n.historyStatusChange(
-            requestStatusLabel(l10n, event.fromStatus!),
-            requestStatusLabel(l10n, event.toStatus!),
+            statusText(context, event.fromStatus!),
+            statusText(context, event.toStatus!),
           )
         : null;
     return Card(

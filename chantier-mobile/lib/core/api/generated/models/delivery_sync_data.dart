@@ -71,7 +71,7 @@ abstract class DeliverySyncData with _$DeliverySyncData {
     /// Photos du bon ; absentes sans `DeliveryPhotos.View` et de la synchronisation.
     List<Photos>? photos,
 
-    /// Montant d'une livraison : prix de la commande x quantite convertie, arrondi au centime (DZD). Absent sans `Prices.View`.
+    /// Montant d'une livraison, arrondi au centime (DZD). Absent sans `Prices.View`.
     Commercial? commercial,
 
     /// Jeton de concurrence (entier decimal en chaine), a renvoyer a la correction.

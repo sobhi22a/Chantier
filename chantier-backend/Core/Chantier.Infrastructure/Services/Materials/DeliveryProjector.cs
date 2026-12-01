@@ -50,7 +50,10 @@ public sealed class DeliveryProjector(ApplicationDbContext db, IUserDirectory di
         return deliveries
             .Select(delivery => new DeliveryDetailResponse(Map(delivery, lookups, includeCommercial, includePhotos))
             {
-                History = byDelivery[delivery.Id].Select(materialEvent => RequestProjector.ToHistoryItem(materialEvent, lookups.Names)).ToList(),
+                History = byDelivery[delivery.Id]
+                    .Where(materialEvent => includeCommercial || !materialEvent.IsSensitive)
+                    .Select(materialEvent => RequestProjector.ToHistoryItem(materialEvent, lookups.Names))
+                    .ToList(),
             })
             .ToList();
     }

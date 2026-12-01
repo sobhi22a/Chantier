@@ -4,8 +4,6 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'room_type.dart';
-
 part 'zone_response.freezed.dart';
 part 'zone_response.g.dart';
 
@@ -29,13 +27,16 @@ abstract class ZoneResponse with _$ZoneResponse {
     required double? elevation,
 
     /// Type de local.
-    required RoomType? roomType,
+    required String? roomType,
 
     /// Numéro du local (classe 02).
     required int? roomNumber,
 
     /// Libellé libre, seulement si le type est `Other`.
     required String? roomLabel,
+
+    /// Superficie en m².
+    required double? area,
 
     /// Date d'archivage ; une zone archivée n'est plus proposée à la saisie.
     required DateTime? archivedAt,

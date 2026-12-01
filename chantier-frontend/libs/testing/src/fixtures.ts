@@ -46,6 +46,12 @@ export const MATERIAL_MATRIX: Record<string, readonly TestRole[]> = {
   "Requests.Settle": ["Admin", "ConducteurTravaux", "Achats"],
   "Requests.Archive": ["Admin", "ConducteurTravaux"],
   "Requests.LinkProduct": ["Admin", "Achats"],
+  "Requests.SetSubStatus": ["Admin", "ConducteurTravaux", "Achats", "ChefChantier"],
+  "RequestStatuses.Create": ["Admin"],
+  "RequestStatuses.Update": ["Admin"],
+  "RequestStatuses.Delete": ["Admin"],
+  "RequestTemplates.Create": ["Admin", "ConducteurTravaux", "ChefChantier"],
+  "RequestTemplates.Delete": ["Admin", "ConducteurTravaux", "ChefChantier"],
   "Orders.Create": ["Admin", "Achats"],
   "Orders.Update": ["Admin", "Achats"],
   "Orders.Cancel": ["Admin", "Achats"],
@@ -61,6 +67,30 @@ const materialPermissions = (role: TestRole): string[] =>
     .filter(([, roles]) => roles.includes(role))
     .map(([permission]) => permission);
 
+/** Droits de gestion des ouvriers (matrice `RolePermissionMatrix` du serveur). */
+const TEAM_MANAGE = [
+  "Trades.View",
+  "Trades.Create",
+  "Trades.Update",
+  "RoomTypes.View",
+  "RoomTypes.Create",
+  "RoomTypes.Update",
+  "RoomTypes.Delete",
+  "SiteTypes.View",
+  "SiteTypes.Create",
+  "SiteTypes.Update",
+  "SiteTypes.Delete",
+  "Tiers.View",
+  "Tiers.Create",
+  "Tiers.Update",
+  "TierPhone.View",
+  "SiteTiers.View",
+  "SiteTiers.Update",
+  "Tasks.View",
+  "Tasks.Create",
+  "Tasks.Update",
+];
+
 /** Permissions par rôle : matrice de l'ADR 0005 (socle) et du contrat des matériaux (ADR 0012). */
 export const PERMISSIONS_BY_ROLE: Record<TestRole, string[]> = {
   Admin: [
@@ -74,20 +104,41 @@ export const PERMISSIONS_BY_ROLE: Record<TestRole, string[]> = {
     "Zones.Delete",
     "SiteMembers.Update",
     "ContractAmount.View",
+    "Users.View",
+    "Users.Create",
+    "Users.Update",
+    "UserPhone.View",
+    "Roles.View",
+    "Roles.Create",
+    "Roles.Update",
+    ...TEAM_MANAGE,
+    "Tasks.Approve",
+    "Payroll.View",
+    "Payroll.Create",
+    "Payroll.Update",
+    "Payroll.Approve",
     ...materialPermissions("Admin"),
   ],
-  Direction: [...VIEW, "ContractAmount.View", ...materialPermissions("Direction")],
+  Direction: [...VIEW, "ContractAmount.View", "RoomTypes.View", "SiteTypes.View", "Trades.View", "Tiers.View", "SiteTiers.View", "Tasks.View", ...materialPermissions("Direction")],
   ConducteurTravaux: [
     ...VIEW,
     "Zones.Create",
     "Zones.Update",
     "Zones.Delete",
     "ContractAmount.View",
+    ...TEAM_MANAGE,
+    "Tasks.Approve",
     ...materialPermissions("ConducteurTravaux"),
   ],
-  Achats: [...VIEW, ...materialPermissions("Achats")],
-  ChefChantier: [...VIEW, "Zones.Create", "Zones.Update", ...materialPermissions("ChefChantier")],
-  ChefEquipe: [...VIEW, ...materialPermissions("ChefEquipe")],
+  Achats: [...VIEW, "RoomTypes.View", "SiteTypes.View", "Trades.View", "SiteTiers.View", ...materialPermissions("Achats")],
+  ChefChantier: [
+    ...VIEW,
+    "Zones.Create",
+    "Zones.Update",
+    ...TEAM_MANAGE.filter((permission) => permission !== "Trades.Create" && permission !== "Trades.Update" && !["RoomTypes.Create", "RoomTypes.Update", "RoomTypes.Delete", "SiteTypes.Create", "SiteTypes.Update", "SiteTypes.Delete"].includes(permission)),
+    ...materialPermissions("ChefChantier"),
+  ],
+  ChefEquipe: [...VIEW, "RoomTypes.View", "SiteTypes.View", "Trades.View", "SiteTiers.View", "Tasks.View", ...materialPermissions("ChefEquipe")],
 };
 
 export const makeMe = (role: TestRole = "ChefChantier", overrides: Partial<MeResponse> = {}): MeResponse => ({
@@ -142,6 +193,7 @@ export const makeZone = (overrides: Partial<ZoneResponse> = {}): ZoneResponse =>
   roomType: "Classroom",
   roomNumber: 2,
   roomLabel: null,
+  area: null,
   archivedAt: null,
   archivedByName: null,
   version: "48230",
@@ -176,6 +228,7 @@ export const makeProduct = (overrides: Partial<ProductResponse> = {}): ProductRe
   allowedUnits: ["sac", "t", "kg"],
   defaultUnit: "sac",
   bagMassKg: 50,
+  unitPrices: [{ unit: "sac", price: 780 }],
   isActive: true,
   deactivatedAt: null,
   version: "47000",
@@ -203,6 +256,10 @@ export const makeSupplier = (overrides: Partial<SupplierResponse> = {}): Supplie
 
 /** DEM-009 : 300 sacs de ciment pour le Bloc 01, urgence bloquante (plan, contrat « Réponses »). */
 export const makeRequest = (overrides: Partial<MaterialRequestResponse> = {}): MaterialRequestResponse => ({
+  // Par défaut, une demande d'une seule ligne dont l'en-tête porte l'identifiant (comme après la migration).
+  groupId: overrides.id ?? "00000000-0000-7000-8000-0000000000f1",
+  lineNumber: 1,
+  lineCount: 1,
   id: REQUEST_DEM009_ID,
   siteId: SITE_UV18_ID,
   siteCode: "CH-ECO-UV18",
@@ -260,6 +317,7 @@ export const makeMaterialSettings = (overrides: Partial<MaterialSettingsResponse
   maxPhotosPerDelivery: 5,
   maxPhotoBytes: 5242880,
   noteMaxLength: 200,
+  statusLabels: [],
   reasons: {
     rejection: ["AlreadyOrdered", "StockSufficient", "QuantityToReview", "OverBudget", "Other"],
     requestCancellation: ["EntryError", "NoLongerNeeded", "Duplicate", "Other"],

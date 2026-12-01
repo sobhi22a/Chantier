@@ -120,6 +120,9 @@ describe("formulaire chantier : valeurs par défaut (CA-008.6, D-5)", () => {
     server.use(
       http.get(apiUrl("/sites/:siteId"), () => HttpResponse.json(makeSite({ wilaya: "Alger", owner: "MOA propre" }))),
       http.get(apiUrl("/sites/:siteId/zones"), () => HttpResponse.json({ items: [], nextCursor: null })),
+      http.get(apiUrl("/sites/:siteId/tiers"), () => HttpResponse.json({ items: [] })), http.get(apiUrl("/sites/:siteId/zone-workers"), () => HttpResponse.json({ items: [] })),
+      http.get(apiUrl("/tiers"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
+      http.get(apiUrl("/users"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
       http.get(apiUrl("/sites/:siteId/members"), () => HttpResponse.json({ items: [] })),
       http.get(apiUrl("/reference/wilayas"), () => HttpResponse.json(wilayas)),
       http.get(apiUrl("/reference/wilayas/:code/communes"), () => HttpResponse.json([])),

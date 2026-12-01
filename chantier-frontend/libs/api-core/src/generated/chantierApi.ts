@@ -45,6 +45,169 @@ const injectedRtkApi = api.injectEndpoints({
         body: queryArg.refreshRequest,
       }),
     }),
+    orderSuggestionsPrices: build.query<
+      OrderSuggestionsPricesApiResponse,
+      OrderSuggestionsPricesApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/order-suggestions/prices`,
+        method: "POST",
+        body: queryArg.orderPreviewRequest,
+      }),
+    }),
+    orderSuggestionsLastSuppliers: build.query<
+      OrderSuggestionsLastSuppliersApiResponse,
+      OrderSuggestionsLastSuppliersApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/order-suggestions/suppliers`,
+        params: {
+          productId: queryArg.productId,
+        },
+      }),
+    }),
+    payrollMonth: build.query<PayrollMonthApiResponse, PayrollMonthApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll`,
+        params: {
+          month: queryArg.month,
+          kind: queryArg.kind,
+        },
+      }),
+    }),
+    payrollBonus: build.mutation<PayrollBonusApiResponse, PayrollBonusApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/bonus`,
+        method: "POST",
+        body: queryArg.payrollBonusRequest,
+      }),
+    }),
+    payrollExport: build.query<PayrollExportApiResponse, PayrollExportApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/export`,
+        params: {
+          month: queryArg.month,
+          kind: queryArg.kind,
+        },
+      }),
+    }),
+    payrollGenerate: build.mutation<
+      PayrollGenerateApiResponse,
+      PayrollGenerateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/generate`,
+        method: "POST",
+        body: queryArg.generatePayrollRequest,
+      }),
+    }),
+    payrollCreate: build.mutation<
+      PayrollCreateApiResponse,
+      PayrollCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/payslips`,
+        method: "POST",
+        body: queryArg.createPayslipRequest,
+      }),
+    }),
+    payrollDelete: build.mutation<
+      PayrollDeleteApiResponse,
+      PayrollDeleteApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/payslips/${queryArg.payslipId}`,
+        method: "DELETE",
+      }),
+    }),
+    payrollGet: build.query<PayrollGetApiResponse, PayrollGetApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/payslips/${queryArg.payslipId}`,
+      }),
+    }),
+    payrollUpdate: build.mutation<
+      PayrollUpdateApiResponse,
+      PayrollUpdateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/payslips/${queryArg.payslipId}`,
+        method: "PUT",
+        body: queryArg.updatePayslipRequest,
+      }),
+    }),
+    payrollPay: build.mutation<PayrollPayApiResponse, PayrollPayApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/payslips/${queryArg.payslipId}/pay`,
+        method: "POST",
+        body: queryArg.payPayslipRequest,
+      }),
+    }),
+    unitRatesList: build.query<UnitRatesListApiResponse, UnitRatesListApiArg>({
+      query: () => ({ url: `/api/v1/payroll/unit-rates` }),
+    }),
+    unitRatesCreate: build.mutation<
+      UnitRatesCreateApiResponse,
+      UnitRatesCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/unit-rates`,
+        method: "POST",
+        body: queryArg.createUnitRateRequest,
+      }),
+    }),
+    unitRatesDelete: build.mutation<
+      UnitRatesDeleteApiResponse,
+      UnitRatesDeleteApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/unit-rates/${queryArg.unitRateId}`,
+        method: "DELETE",
+      }),
+    }),
+    unitRatesUpdate: build.mutation<
+      UnitRatesUpdateApiResponse,
+      UnitRatesUpdateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/unit-rates/${queryArg.unitRateId}`,
+        method: "PUT",
+        body: queryArg.updateUnitRateRequest,
+      }),
+    }),
+    payrollGetSettings: build.query<
+      PayrollGetSettingsApiResponse,
+      PayrollGetSettingsApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/workers/${queryArg.tierId}`,
+      }),
+    }),
+    payrollSetSettings: build.mutation<
+      PayrollSetSettingsApiResponse,
+      PayrollSetSettingsApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/workers/${queryArg.tierId}`,
+        method: "PUT",
+        body: queryArg.setTierPayRequest,
+      }),
+    }),
+    payrollHistory: build.query<
+      PayrollHistoryApiResponse,
+      PayrollHistoryApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/workers/${queryArg.tierId}/payslips`,
+      }),
+    }),
+    payrollTasks: build.query<PayrollTasksApiResponse, PayrollTasksApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/workers/${queryArg.tierId}/tasks`,
+        params: {
+          month: queryArg.month,
+        },
+      }),
+    }),
     productsList: build.query<ProductsListApiResponse, ProductsListApiArg>({
       query: (queryArg) => ({
         url: `/api/v1/products`,
@@ -55,6 +218,7 @@ const injectedRtkApi = api.injectEndpoints({
           sort: queryArg.sort,
           page: queryArg.page,
           pageSize: queryArg.pageSize,
+          missingPrice: queryArg.missingPrice,
         },
       }),
     }),
@@ -113,6 +277,99 @@ const injectedRtkApi = api.injectEndpoints({
         url: `/api/v1/reference/wilayas/${queryArg.code}/communes`,
       }),
     }),
+    requestStatusesGet: build.query<
+      RequestStatusesGetApiResponse,
+      RequestStatusesGetApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses`,
+        params: {
+          includeInactive: queryArg.includeInactive,
+        },
+      }),
+    }),
+    requestStatusesCreate: build.mutation<
+      RequestStatusesCreateApiResponse,
+      RequestStatusesCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/sub-statuses`,
+        method: "POST",
+        body: queryArg.createSubStatusRequest,
+      }),
+    }),
+    requestStatusesDelete: build.mutation<
+      RequestStatusesDeleteApiResponse,
+      RequestStatusesDeleteApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/sub-statuses/${queryArg.subStatusId}`,
+        method: "DELETE",
+      }),
+    }),
+    requestStatusesUpdate: build.mutation<
+      RequestStatusesUpdateApiResponse,
+      RequestStatusesUpdateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/sub-statuses/${queryArg.subStatusId}`,
+        method: "PUT",
+        body: queryArg.updateSubStatusRequest,
+      }),
+    }),
+    requestStatusesActivate: build.mutation<
+      RequestStatusesActivateApiResponse,
+      RequestStatusesActivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/sub-statuses/${queryArg.subStatusId}/activate`,
+        method: "POST",
+      }),
+    }),
+    requestStatusesDeactivate: build.mutation<
+      RequestStatusesDeactivateApiResponse,
+      RequestStatusesDeactivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/sub-statuses/${queryArg.subStatusId}/deactivate`,
+        method: "POST",
+      }),
+    }),
+    requestStatusesSaveSetting: build.mutation<
+      RequestStatusesSaveSettingApiResponse,
+      RequestStatusesSaveSettingApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/${queryArg.status}`,
+        method: "PUT",
+        body: queryArg.requestStatusSettingRequest,
+      }),
+    }),
+    requestTemplatesList: build.query<
+      RequestTemplatesListApiResponse,
+      RequestTemplatesListApiArg
+    >({
+      query: () => ({ url: `/api/v1/request-templates` }),
+    }),
+    requestTemplatesCreate: build.mutation<
+      RequestTemplatesCreateApiResponse,
+      RequestTemplatesCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-templates`,
+        method: "POST",
+        body: queryArg.createRequestTemplateRequest,
+      }),
+    }),
+    requestTemplatesDelete: build.mutation<
+      RequestTemplatesDeleteApiResponse,
+      RequestTemplatesDeleteApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-templates/${queryArg.templateId}`,
+        method: "DELETE",
+      }),
+    }),
     crossSiteRequestsList: build.query<
       CrossSiteRequestsListApiResponse,
       CrossSiteRequestsListApiArg
@@ -137,11 +394,144 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    rolesList: build.query<RolesListApiResponse, RolesListApiArg>({
+      query: () => ({ url: `/api/v1/roles` }),
+    }),
+    rolesCreate: build.mutation<RolesCreateApiResponse, RolesCreateApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/roles`,
+        method: "POST",
+        body: queryArg.createRoleRequest,
+      }),
+    }),
+    rolesPermissions: build.query<
+      RolesPermissionsApiResponse,
+      RolesPermissionsApiArg
+    >({
+      query: () => ({ url: `/api/v1/roles/permissions` }),
+    }),
+    rolesUpdate: build.mutation<RolesUpdateApiResponse, RolesUpdateApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/roles/${queryArg.roleId}`,
+        method: "PUT",
+        body: queryArg.updateRoleRequest,
+      }),
+    }),
+    roomTypesList: build.query<RoomTypesListApiResponse, RoomTypesListApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/room-types`,
+        params: {
+          includeInactive: queryArg.includeInactive,
+        },
+      }),
+    }),
+    roomTypesCreate: build.mutation<
+      RoomTypesCreateApiResponse,
+      RoomTypesCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/room-types`,
+        method: "POST",
+        body: queryArg.createRoomTypeRequest,
+      }),
+    }),
+    roomTypesDelete: build.mutation<
+      RoomTypesDeleteApiResponse,
+      RoomTypesDeleteApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/room-types/${queryArg.roomTypeId}`,
+        method: "DELETE",
+      }),
+    }),
+    roomTypesUpdate: build.mutation<
+      RoomTypesUpdateApiResponse,
+      RoomTypesUpdateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/room-types/${queryArg.roomTypeId}`,
+        method: "PUT",
+        body: queryArg.updateRoomTypeRequest,
+      }),
+    }),
+    roomTypesActivate: build.mutation<
+      RoomTypesActivateApiResponse,
+      RoomTypesActivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/room-types/${queryArg.roomTypeId}/activate`,
+        method: "POST",
+      }),
+    }),
+    roomTypesDeactivate: build.mutation<
+      RoomTypesDeactivateApiResponse,
+      RoomTypesDeactivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/room-types/${queryArg.roomTypeId}/deactivate`,
+        method: "POST",
+      }),
+    }),
     materialSettingsGet: build.query<
       MaterialSettingsGetApiResponse,
       MaterialSettingsGetApiArg
     >({
       query: () => ({ url: `/api/v1/settings/materials` }),
+    }),
+    siteTypesList: build.query<SiteTypesListApiResponse, SiteTypesListApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/site-types`,
+        params: {
+          includeInactive: queryArg.includeInactive,
+        },
+      }),
+    }),
+    siteTypesCreate: build.mutation<
+      SiteTypesCreateApiResponse,
+      SiteTypesCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/site-types`,
+        method: "POST",
+        body: queryArg.createSiteTypeRequest,
+      }),
+    }),
+    siteTypesDelete: build.mutation<
+      SiteTypesDeleteApiResponse,
+      SiteTypesDeleteApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/site-types/${queryArg.siteTypeId}`,
+        method: "DELETE",
+      }),
+    }),
+    siteTypesUpdate: build.mutation<
+      SiteTypesUpdateApiResponse,
+      SiteTypesUpdateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/site-types/${queryArg.siteTypeId}`,
+        method: "PUT",
+        body: queryArg.updateSiteTypeRequest,
+      }),
+    }),
+    siteTypesActivate: build.mutation<
+      SiteTypesActivateApiResponse,
+      SiteTypesActivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/site-types/${queryArg.siteTypeId}/activate`,
+        method: "POST",
+      }),
+    }),
+    siteTypesDeactivate: build.mutation<
+      SiteTypesDeactivateApiResponse,
+      SiteTypesDeactivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/site-types/${queryArg.siteTypeId}/deactivate`,
+        method: "POST",
+      }),
     }),
     sitesList: build.query<SitesListApiResponse, SitesListApiArg>({
       query: (queryArg) => ({
@@ -313,6 +703,34 @@ const injectedRtkApi = api.injectEndpoints({
         body: queryArg.body,
       }),
     }),
+    purchaseOrdersCreate: build.mutation<
+      PurchaseOrdersCreateApiResponse,
+      PurchaseOrdersCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/purchase-orders`,
+        method: "POST",
+        body: queryArg.createPurchaseOrderRequest,
+      }),
+    }),
+    purchaseOrdersGet: build.query<
+      PurchaseOrdersGetApiResponse,
+      PurchaseOrdersGetApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/purchase-orders/${queryArg.purchaseOrderId}`,
+      }),
+    }),
+    requestGroupsCreate: build.mutation<
+      RequestGroupsCreateApiResponse,
+      RequestGroupsCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/request-groups`,
+        method: "POST",
+        body: queryArg.createRequestGroupRequest,
+      }),
+    }),
     requestsList: build.query<RequestsListApiResponse, RequestsListApiArg>({
       query: (queryArg) => ({
         url: `/api/v1/sites/${queryArg.siteId}/requests`,
@@ -477,10 +895,141 @@ const injectedRtkApi = api.injectEndpoints({
         body: queryArg.reasonBody,
       }),
     }),
+    requestsSetSubStatus: build.mutation<
+      RequestsSetSubStatusApiResponse,
+      RequestsSetSubStatusApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/requests/${queryArg.requestId}/sub-status`,
+        method: "POST",
+        body: queryArg.setSubStatusBody,
+      }),
+    }),
     sitesRestore: build.mutation<SitesRestoreApiResponse, SitesRestoreApiArg>({
       query: (queryArg) => ({
         url: `/api/v1/sites/${queryArg.siteId}/restore`,
         method: "POST",
+      }),
+    }),
+    workTasksList: build.query<WorkTasksListApiResponse, WorkTasksListApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/tasks`,
+        params: {
+          zoneId: queryArg.zoneId,
+          tierId: queryArg.tierId,
+          taskStatus: queryArg.taskStatus,
+          month: queryArg.month,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    workTasksCreate: build.mutation<
+      WorkTasksCreateApiResponse,
+      WorkTasksCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/tasks`,
+        method: "POST",
+        body: queryArg.createWorkTasksRequest,
+      }),
+    }),
+    workTasksUpdate: build.mutation<
+      WorkTasksUpdateApiResponse,
+      WorkTasksUpdateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/tasks/${queryArg.taskId}`,
+        method: "PUT",
+        body: queryArg.updateWorkTaskRequest,
+      }),
+    }),
+    workTasksAccept: build.mutation<
+      WorkTasksAcceptApiResponse,
+      WorkTasksAcceptApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/tasks/${queryArg.taskId}/accept`,
+        method: "POST",
+      }),
+    }),
+    workTasksCancel: build.mutation<
+      WorkTasksCancelApiResponse,
+      WorkTasksCancelApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/tasks/${queryArg.taskId}/cancel`,
+        method: "POST",
+        body: queryArg.cancelTaskBody,
+      }),
+    }),
+    workTasksComplete: build.mutation<
+      WorkTasksCompleteApiResponse,
+      WorkTasksCompleteApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/tasks/${queryArg.taskId}/complete`,
+        method: "POST",
+        body: queryArg.completeTaskBody,
+      }),
+    }),
+    workTasksProgress: build.mutation<
+      WorkTasksProgressApiResponse,
+      WorkTasksProgressApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/tasks/${queryArg.taskId}/progress`,
+        method: "POST",
+        body: queryArg.taskProgressBody,
+      }),
+    }),
+    workTasksStart: build.mutation<
+      WorkTasksStartApiResponse,
+      WorkTasksStartApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/tasks/${queryArg.taskId}/start`,
+        method: "POST",
+      }),
+    }),
+    siteTiersList: build.query<SiteTiersListApiResponse, SiteTiersListApiArg>({
+      query: (queryArg) => ({ url: `/api/v1/sites/${queryArg.siteId}/tiers` }),
+    }),
+    siteTiersRemove: build.mutation<
+      SiteTiersRemoveApiResponse,
+      SiteTiersRemoveApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/tiers/${queryArg.tierId}`,
+        method: "DELETE",
+      }),
+    }),
+    siteTiersAssign: build.mutation<
+      SiteTiersAssignApiResponse,
+      SiteTiersAssignApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/tiers/${queryArg.tierId}`,
+        method: "PUT",
+      }),
+    }),
+    workTasksReport: build.query<
+      WorkTasksReportApiResponse,
+      WorkTasksReportApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/work-report`,
+        params: {
+          month: queryArg.month,
+        },
+      }),
+    }),
+    workTasksZoneWorkers: build.query<
+      WorkTasksZoneWorkersApiResponse,
+      WorkTasksZoneWorkersApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/zone-workers`,
       }),
     }),
     zonesList: build.query<ZonesListApiResponse, ZonesListApiArg>({
@@ -598,6 +1147,151 @@ const injectedRtkApi = api.injectEndpoints({
         body: queryArg.syncPushRequest,
       }),
     }),
+    tiersList: build.query<TiersListApiResponse, TiersListApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/tiers`,
+        params: {
+          q: queryArg.q,
+          tradeId: queryArg.tradeId,
+          isActive: queryArg.isActive,
+          sort: queryArg.sort,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    tiersCreate: build.mutation<TiersCreateApiResponse, TiersCreateApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/tiers`,
+        method: "POST",
+        body: queryArg.createTierRequest,
+      }),
+    }),
+    tiersGet: build.query<TiersGetApiResponse, TiersGetApiArg>({
+      query: (queryArg) => ({ url: `/api/v1/tiers/${queryArg.tierId}` }),
+    }),
+    tiersUpdate: build.mutation<TiersUpdateApiResponse, TiersUpdateApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/tiers/${queryArg.tierId}`,
+        method: "PUT",
+        body: queryArg.updateTierRequest,
+      }),
+    }),
+    tiersActivate: build.mutation<
+      TiersActivateApiResponse,
+      TiersActivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/tiers/${queryArg.tierId}/activate`,
+        method: "POST",
+      }),
+    }),
+    tiersDeactivate: build.mutation<
+      TiersDeactivateApiResponse,
+      TiersDeactivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/tiers/${queryArg.tierId}/deactivate`,
+        method: "POST",
+      }),
+    }),
+    tradesList: build.query<TradesListApiResponse, TradesListApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/trades`,
+        params: {
+          includeInactive: queryArg.includeInactive,
+        },
+      }),
+    }),
+    tradesCreate: build.mutation<TradesCreateApiResponse, TradesCreateApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/trades`,
+        method: "POST",
+        body: queryArg.createTradeRequest,
+      }),
+    }),
+    tradesUpdate: build.mutation<TradesUpdateApiResponse, TradesUpdateApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/trades/${queryArg.tradeId}`,
+        method: "PUT",
+        body: queryArg.updateTradeRequest,
+      }),
+    }),
+    tradesActivate: build.mutation<
+      TradesActivateApiResponse,
+      TradesActivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/trades/${queryArg.tradeId}/activate`,
+        method: "POST",
+      }),
+    }),
+    tradesDeactivate: build.mutation<
+      TradesDeactivateApiResponse,
+      TradesDeactivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/trades/${queryArg.tradeId}/deactivate`,
+        method: "POST",
+      }),
+    }),
+    usersList: build.query<UsersListApiResponse, UsersListApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/users`,
+        params: {
+          q: queryArg.q,
+          roleName: queryArg.roleName,
+          isActive: queryArg.isActive,
+          sort: queryArg.sort,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    usersCreate: build.mutation<UsersCreateApiResponse, UsersCreateApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/users`,
+        method: "POST",
+        body: queryArg.createUserRequest,
+      }),
+    }),
+    usersGet: build.query<UsersGetApiResponse, UsersGetApiArg>({
+      query: (queryArg) => ({ url: `/api/v1/users/${queryArg.userId}` }),
+    }),
+    usersUpdate: build.mutation<UsersUpdateApiResponse, UsersUpdateApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/users/${queryArg.userId}`,
+        method: "PUT",
+        body: queryArg.updateUserRequest,
+      }),
+    }),
+    usersActivate: build.mutation<
+      UsersActivateApiResponse,
+      UsersActivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/users/${queryArg.userId}/activate`,
+        method: "POST",
+      }),
+    }),
+    usersDeactivate: build.mutation<
+      UsersDeactivateApiResponse,
+      UsersDeactivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/users/${queryArg.userId}/deactivate`,
+        method: "POST",
+      }),
+    }),
+    usersResetPassword: build.mutation<
+      UsersResetPasswordApiResponse,
+      UsersResetPasswordApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/users/${queryArg.userId}/reset-password`,
+        method: "POST",
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -624,6 +1318,103 @@ export type AuthRefreshApiResponse = /** status 200 OK */ AuthResult;
 export type AuthRefreshApiArg = {
   refreshRequest: RefreshRequest;
 };
+export type OrderSuggestionsPricesApiResponse =
+  /** status 200 OK */ OrderPreviewResponse;
+export type OrderSuggestionsPricesApiArg = {
+  orderPreviewRequest: OrderPreviewRequest;
+};
+export type OrderSuggestionsLastSuppliersApiResponse =
+  /** status 200 OK */ LastSupplierResponse[];
+export type OrderSuggestionsLastSuppliersApiArg = {
+  /** Produits du catalogue (50 au plus), paramètre répété. */
+  productId?: string[];
+};
+export type PayrollMonthApiResponse = /** status 200 OK */ PayrollMonthResponse;
+export type PayrollMonthApiArg = {
+  /** Mois (`AAAA-MM`). */
+  month?: string;
+  /** Ouvriers ou utilisateurs seulement ; absent : tout le monde. */
+  kind?: PayrollPersonKind;
+};
+export type PayrollBonusApiResponse = /** status 200 OK */ PayrollBonusResponse;
+export type PayrollBonusApiArg = {
+  payrollBonusRequest: PayrollBonusRequest;
+};
+export type PayrollExportApiResponse =
+  /** status 200 Le classeur Excel (.xlsx). */ Blob;
+export type PayrollExportApiArg = {
+  /** Mois (`AAAA-MM`). */
+  month?: string;
+  /** Ouvriers ou utilisateurs seulement ; absent : tout le monde. */
+  kind?: PayrollPersonKind;
+};
+export type PayrollGenerateApiResponse =
+  /** status 200 OK */ PayrollGenerationResponse;
+export type PayrollGenerateApiArg = {
+  generatePayrollRequest: GeneratePayrollRequest;
+};
+export type PayrollCreateApiResponse = /** status 200 OK */ PayslipResponse;
+export type PayrollCreateApiArg = {
+  createPayslipRequest: CreatePayslipRequest;
+};
+export type PayrollDeleteApiResponse = unknown;
+export type PayrollDeleteApiArg = {
+  payslipId: string;
+};
+export type PayrollGetApiResponse = /** status 200 OK */ PayslipResponse;
+export type PayrollGetApiArg = {
+  payslipId: string;
+};
+export type PayrollUpdateApiResponse = /** status 200 OK */ PayslipResponse;
+export type PayrollUpdateApiArg = {
+  payslipId: string;
+  updatePayslipRequest: UpdatePayslipRequest;
+};
+export type PayrollPayApiResponse = /** status 200 OK */ PayslipResponse;
+export type PayrollPayApiArg = {
+  payslipId: string;
+  payPayslipRequest: PayPayslipRequest;
+};
+export type UnitRatesListApiResponse =
+  /** status 200 OK */ ItemsResponseOfUnitRateResponse;
+export type UnitRatesListApiArg = void;
+export type UnitRatesCreateApiResponse =
+  /** status 201 Created */ UnitRateResponse;
+export type UnitRatesCreateApiArg = {
+  createUnitRateRequest: CreateUnitRateRequest;
+};
+export type UnitRatesDeleteApiResponse = unknown;
+export type UnitRatesDeleteApiArg = {
+  unitRateId: string;
+};
+export type UnitRatesUpdateApiResponse = /** status 200 OK */ UnitRateResponse;
+export type UnitRatesUpdateApiArg = {
+  unitRateId: string;
+  updateUnitRateRequest: UpdateUnitRateRequest;
+};
+export type PayrollGetSettingsApiResponse =
+  /** status 200 OK */ TierPayResponse;
+export type PayrollGetSettingsApiArg = {
+  tierId: string;
+};
+export type PayrollSetSettingsApiResponse =
+  /** status 200 OK */ TierPayResponse;
+export type PayrollSetSettingsApiArg = {
+  tierId: string;
+  setTierPayRequest: SetTierPayRequest;
+};
+export type PayrollHistoryApiResponse =
+  /** status 200 OK */ ItemsResponseOfPayslipResponse;
+export type PayrollHistoryApiArg = {
+  tierId: string;
+};
+export type PayrollTasksApiResponse = /** status 200 OK */ PayrollTasksResponse;
+export type PayrollTasksApiArg = {
+  /** Personne. */
+  tierId: string;
+  /** Mois (`AAAA-MM`). */
+  month?: string;
+};
 export type ProductsListApiResponse =
   /** status 200 OK */ PagedResultOfProductResponse;
 export type ProductsListApiArg = {
@@ -639,6 +1430,8 @@ export type ProductsListApiArg = {
   page?: number;
   /** Taille de page (1 à 200). */
   pageSize?: number;
+  /** Limiter aux produits sans prix (`true`) ou avec prix (`false`) ; demande `Prices.View`. */
+  missingPrice?: boolean;
 };
 export type ProductsCreateApiResponse =
   /** status 201 Created */ ProductResponse;
@@ -669,6 +1462,55 @@ export type ReferenceCommunesApiResponse =
   /** status 200 OK */ CommuneResponse[];
 export type ReferenceCommunesApiArg = {
   code: string;
+};
+export type RequestStatusesGetApiResponse =
+  /** status 200 OK */ RequestStatusCatalogResponse;
+export type RequestStatusesGetApiArg = {
+  /** Inclure les sous-statuts désactivés. */
+  includeInactive?: boolean;
+};
+export type RequestStatusesCreateApiResponse =
+  /** status 201 Created */ RequestSubStatusResponse;
+export type RequestStatusesCreateApiArg = {
+  createSubStatusRequest: CreateSubStatusRequest;
+};
+export type RequestStatusesDeleteApiResponse = unknown;
+export type RequestStatusesDeleteApiArg = {
+  subStatusId: string;
+};
+export type RequestStatusesUpdateApiResponse =
+  /** status 200 OK */ RequestSubStatusResponse;
+export type RequestStatusesUpdateApiArg = {
+  subStatusId: string;
+  updateSubStatusRequest: UpdateSubStatusRequest;
+};
+export type RequestStatusesActivateApiResponse =
+  /** status 200 OK */ RequestSubStatusResponse;
+export type RequestStatusesActivateApiArg = {
+  subStatusId: string;
+};
+export type RequestStatusesDeactivateApiResponse =
+  /** status 200 OK */ RequestSubStatusResponse;
+export type RequestStatusesDeactivateApiArg = {
+  subStatusId: string;
+};
+export type RequestStatusesSaveSettingApiResponse =
+  /** status 200 OK */ RequestStatusSettingResponse;
+export type RequestStatusesSaveSettingApiArg = {
+  status: RequestStatus;
+  requestStatusSettingRequest: RequestStatusSettingRequest;
+};
+export type RequestTemplatesListApiResponse =
+  /** status 200 OK */ RequestTemplateResponse[];
+export type RequestTemplatesListApiArg = void;
+export type RequestTemplatesCreateApiResponse =
+  /** status 201 Created */ RequestTemplateResponse;
+export type RequestTemplatesCreateApiArg = {
+  createRequestTemplateRequest: CreateRequestTemplateRequest;
+};
+export type RequestTemplatesDeleteApiResponse = unknown;
+export type RequestTemplatesDeleteApiArg = {
+  templateId: string;
 };
 export type CrossSiteRequestsListApiResponse =
   /** status 200 OK */ PagedResultOfMaterialRequestResponse;
@@ -702,16 +1544,91 @@ export type CrossSiteRequestsListApiArg = {
   /** Taille de page (1 à 200). */
   pageSize?: number;
 };
+export type RolesListApiResponse =
+  /** status 200 OK */ ItemsResponseOfRoleResponse;
+export type RolesListApiArg = void;
+export type RolesCreateApiResponse = /** status 201 Created */ RoleResponse;
+export type RolesCreateApiArg = {
+  createRoleRequest: CreateRoleRequest;
+};
+export type RolesPermissionsApiResponse =
+  /** status 200 OK */ ItemsResponseOfPermissionResponse;
+export type RolesPermissionsApiArg = void;
+export type RolesUpdateApiResponse = /** status 200 OK */ RoleResponse;
+export type RolesUpdateApiArg = {
+  roleId: string;
+  updateRoleRequest: UpdateRoleRequest;
+};
+export type RoomTypesListApiResponse =
+  /** status 200 OK */ ItemsResponseOfRoomTypeResponse;
+export type RoomTypesListApiArg = {
+  /** Inclure les types désactivés. */
+  includeInactive?: boolean;
+};
+export type RoomTypesCreateApiResponse =
+  /** status 201 Created */ RoomTypeResponse;
+export type RoomTypesCreateApiArg = {
+  createRoomTypeRequest: CreateRoomTypeRequest;
+};
+export type RoomTypesDeleteApiResponse = unknown;
+export type RoomTypesDeleteApiArg = {
+  roomTypeId: string;
+};
+export type RoomTypesUpdateApiResponse = /** status 200 OK */ RoomTypeResponse;
+export type RoomTypesUpdateApiArg = {
+  roomTypeId: string;
+  updateRoomTypeRequest: UpdateRoomTypeRequest;
+};
+export type RoomTypesActivateApiResponse =
+  /** status 200 OK */ RoomTypeResponse;
+export type RoomTypesActivateApiArg = {
+  roomTypeId: string;
+};
+export type RoomTypesDeactivateApiResponse =
+  /** status 200 OK */ RoomTypeResponse;
+export type RoomTypesDeactivateApiArg = {
+  roomTypeId: string;
+};
 export type MaterialSettingsGetApiResponse =
   /** status 200 OK */ MaterialSettingsResponse;
 export type MaterialSettingsGetApiArg = void;
+export type SiteTypesListApiResponse =
+  /** status 200 OK */ ItemsResponseOfSiteTypeResponse;
+export type SiteTypesListApiArg = {
+  /** Inclure les types désactivés. */
+  includeInactive?: boolean;
+};
+export type SiteTypesCreateApiResponse =
+  /** status 201 Created */ SiteTypeResponse;
+export type SiteTypesCreateApiArg = {
+  createSiteTypeRequest: CreateSiteTypeRequest;
+};
+export type SiteTypesDeleteApiResponse = unknown;
+export type SiteTypesDeleteApiArg = {
+  siteTypeId: string;
+};
+export type SiteTypesUpdateApiResponse = /** status 200 OK */ SiteTypeResponse;
+export type SiteTypesUpdateApiArg = {
+  siteTypeId: string;
+  updateSiteTypeRequest: UpdateSiteTypeRequest;
+};
+export type SiteTypesActivateApiResponse =
+  /** status 200 OK */ SiteTypeResponse;
+export type SiteTypesActivateApiArg = {
+  siteTypeId: string;
+};
+export type SiteTypesDeactivateApiResponse =
+  /** status 200 OK */ SiteTypeResponse;
+export type SiteTypesDeactivateApiArg = {
+  siteTypeId: string;
+};
 export type SitesListApiResponse =
   /** status 200 OK */ PagedResultOfSiteResponse;
 export type SitesListApiArg = {
   /** Recherche dans le code et les noms. */
   q?: string;
   /** Type d'ouvrage. */
-  type?: SiteType;
+  type?: string;
   /** Nom de la wilaya. */
   wilaya?: string;
   /** Inclure les chantiers archivés. */
@@ -731,7 +1648,7 @@ export type SitesSuggestCodeApiResponse =
   /** status 200 OK */ SiteCodeSuggestion;
 export type SitesSuggestCodeApiArg = {
   /** Type d'ouvrage. */
-  type?: SiteType;
+  type: string;
   /** Nom du chantier, dont on tire le code. */
   name?: string;
 };
@@ -853,6 +1770,26 @@ export type PhotosUploadApiArg = {
   photoId: string;
   /** Le fichier JPEG lui-même (5 Mo au plus) ; `Content-Type: image/jpeg`. */
   body: Blob;
+};
+export type PurchaseOrdersCreateApiResponse =
+  | /** status 200 OK */ PurchaseOrderResponse
+  | /** status 201 Created */ PurchaseOrderResponse;
+export type PurchaseOrdersCreateApiArg = {
+  siteId: string;
+  createPurchaseOrderRequest: CreatePurchaseOrderRequest;
+};
+export type PurchaseOrdersGetApiResponse =
+  /** status 200 OK */ PurchaseOrderDetailResponse;
+export type PurchaseOrdersGetApiArg = {
+  siteId: string;
+  purchaseOrderId: string;
+};
+export type RequestGroupsCreateApiResponse =
+  | /** status 200 OK */ RequestGroupResponse
+  | /** status 201 Created */ RequestGroupResponse;
+export type RequestGroupsCreateApiArg = {
+  siteId: string;
+  createRequestGroupRequest: CreateRequestGroupRequest;
 };
 export type RequestsListApiResponse =
   /** status 200 OK */ PagedResultOfMaterialRequestResponse;
@@ -993,8 +1930,105 @@ export type RequestsSettleApiArg = {
   requestId: string;
   reasonBody: ReasonBody;
 };
+export type RequestsSetSubStatusApiResponse =
+  /** status 200 OK */ MaterialRequestDetailResponse;
+export type RequestsSetSubStatusApiArg = {
+  siteId: string;
+  requestId: string;
+  setSubStatusBody: SetSubStatusBody;
+};
 export type SitesRestoreApiResponse = /** status 200 OK */ SiteResponse;
 export type SitesRestoreApiArg = {
+  siteId: string;
+};
+export type WorkTasksListApiResponse =
+  /** status 200 OK */ PagedResultOfWorkTaskResponse;
+export type WorkTasksListApiArg = {
+  /** Chantier. */
+  siteId: string;
+  /** Limiter à une zone. */
+  zoneId?: string;
+  /** Limiter à une personne. */
+  tierId?: string;
+  /** Limiter à un statut. */
+  taskStatus?: WorkTaskStatus;
+  /** Limiter aux tâches terminées dans un mois (`AAAA-MM`). */
+  month?: string;
+  /** Numéro de page, à partir de 1. */
+  page?: number;
+  /** Taille de page (1 à 200). */
+  pageSize?: number;
+};
+export type WorkTasksCreateApiResponse =
+  /** status 200 OK */ ItemsResponseOfWorkTaskResponse;
+export type WorkTasksCreateApiArg = {
+  siteId: string;
+  createWorkTasksRequest: CreateWorkTasksRequest;
+};
+export type WorkTasksUpdateApiResponse = /** status 200 OK */ WorkTaskResponse;
+export type WorkTasksUpdateApiArg = {
+  siteId: string;
+  taskId: string;
+  updateWorkTaskRequest: UpdateWorkTaskRequest;
+};
+export type WorkTasksAcceptApiResponse = /** status 200 OK */ WorkTaskResponse;
+export type WorkTasksAcceptApiArg = {
+  siteId: string;
+  taskId: string;
+};
+export type WorkTasksCancelApiResponse = /** status 200 OK */ WorkTaskResponse;
+export type WorkTasksCancelApiArg = {
+  siteId: string;
+  taskId: string;
+  cancelTaskBody: CancelTaskBody;
+};
+export type WorkTasksCompleteApiResponse =
+  /** status 200 OK */ WorkTaskResponse;
+export type WorkTasksCompleteApiArg = {
+  siteId: string;
+  taskId: string;
+  completeTaskBody: CompleteTaskBody;
+};
+export type WorkTasksProgressApiResponse =
+  /** status 200 OK */ WorkTaskResponse;
+export type WorkTasksProgressApiArg = {
+  siteId: string;
+  taskId: string;
+  taskProgressBody: TaskProgressBody;
+};
+export type WorkTasksStartApiResponse = /** status 200 OK */ WorkTaskResponse;
+export type WorkTasksStartApiArg = {
+  siteId: string;
+  taskId: string;
+};
+export type SiteTiersListApiResponse =
+  /** status 200 OK */ ItemsResponseOfSiteTierResponse;
+export type SiteTiersListApiArg = {
+  siteId: string;
+};
+export type SiteTiersRemoveApiResponse = unknown;
+export type SiteTiersRemoveApiArg = {
+  siteId: string;
+  tierId: string;
+};
+export type SiteTiersAssignApiResponse =
+  | /** status 200 OK */ SiteTierResponse
+  | /** status 201 Created */ SiteTierResponse;
+export type SiteTiersAssignApiArg = {
+  siteId: string;
+  tierId: string;
+};
+export type WorkTasksReportApiResponse =
+  /** status 200 OK */ WorkReportResponse;
+export type WorkTasksReportApiArg = {
+  /** Chantier. */
+  siteId: string;
+  /** Mois (`AAAA-MM`) ; absent : tout le chantier. */
+  month?: string;
+};
+export type WorkTasksZoneWorkersApiResponse =
+  /** status 200 OK */ ItemsResponseOfZoneWorkerResponse;
+export type WorkTasksZoneWorkersApiArg = {
   siteId: string;
 };
 export type ZonesListApiResponse =
@@ -1090,6 +2124,109 @@ export type SyncPushApiResponse = /** status 200 OK */ SyncPushResponse;
 export type SyncPushApiArg = {
   syncPushRequest: SyncPushRequest;
 };
+export type TiersListApiResponse =
+  /** status 200 OK */ PagedResultOfTierResponse;
+export type TiersListApiArg = {
+  /** Recherche dans le nom. */
+  q?: string;
+  /** Limiter aux personnes ayant ce métier. */
+  tradeId?: string;
+  /** Limiter aux personnes actives (`true`) ou désactivées (`false`). */
+  isActive?: boolean;
+  /** `name` (défaut), `-name`, `createdAt`, `-createdAt`. */
+  sort?: string;
+  /** Numéro de page, à partir de 1. */
+  page?: number;
+  /** Taille de page (1 à 200). */
+  pageSize?: number;
+};
+export type TiersCreateApiResponse = /** status 201 Created */ TierResponse;
+export type TiersCreateApiArg = {
+  createTierRequest: CreateTierRequest;
+};
+export type TiersGetApiResponse = /** status 200 OK */ TierResponse;
+export type TiersGetApiArg = {
+  tierId: string;
+};
+export type TiersUpdateApiResponse = /** status 200 OK */ TierResponse;
+export type TiersUpdateApiArg = {
+  tierId: string;
+  updateTierRequest: UpdateTierRequest;
+};
+export type TiersActivateApiResponse = /** status 200 OK */ TierResponse;
+export type TiersActivateApiArg = {
+  tierId: string;
+};
+export type TiersDeactivateApiResponse = /** status 200 OK */ TierResponse;
+export type TiersDeactivateApiArg = {
+  tierId: string;
+};
+export type TradesListApiResponse =
+  /** status 200 OK */ ItemsResponseOfTradeResponse;
+export type TradesListApiArg = {
+  /** Inclure les métiers désactivés. */
+  includeInactive?: boolean;
+};
+export type TradesCreateApiResponse = /** status 201 Created */ TradeResponse;
+export type TradesCreateApiArg = {
+  createTradeRequest: CreateTradeRequest;
+};
+export type TradesUpdateApiResponse = /** status 200 OK */ TradeResponse;
+export type TradesUpdateApiArg = {
+  tradeId: string;
+  updateTradeRequest: UpdateTradeRequest;
+};
+export type TradesActivateApiResponse = /** status 200 OK */ TradeResponse;
+export type TradesActivateApiArg = {
+  tradeId: string;
+};
+export type TradesDeactivateApiResponse = /** status 200 OK */ TradeResponse;
+export type TradesDeactivateApiArg = {
+  tradeId: string;
+};
+export type UsersListApiResponse =
+  /** status 200 OK */ PagedResultOfUserResponse;
+export type UsersListApiArg = {
+  /** Recherche dans le nom complet et l'identifiant. */
+  q?: string;
+  /** Limiter à un rôle. */
+  roleName?: string;
+  /** Limiter aux comptes actifs (`true`) ou désactivés (`false`). */
+  isActive?: boolean;
+  /** `fullName` (défaut), `-fullName`, `userName`, `-userName`, `createdAt`, `-createdAt`. */
+  sort?: string;
+  /** Numéro de page, à partir de 1. */
+  page?: number;
+  /** Taille de page (1 à 200). */
+  pageSize?: number;
+};
+export type UsersCreateApiResponse =
+  /** status 201 Created */ UserCredentialsResponse;
+export type UsersCreateApiArg = {
+  createUserRequest: CreateUserRequest;
+};
+export type UsersGetApiResponse = /** status 200 OK */ UserResponse;
+export type UsersGetApiArg = {
+  userId: string;
+};
+export type UsersUpdateApiResponse = /** status 200 OK */ UserResponse;
+export type UsersUpdateApiArg = {
+  userId: string;
+  updateUserRequest: UpdateUserRequest;
+};
+export type UsersActivateApiResponse = /** status 200 OK */ UserResponse;
+export type UsersActivateApiArg = {
+  userId: string;
+};
+export type UsersDeactivateApiResponse = /** status 200 OK */ UserResponse;
+export type UsersDeactivateApiArg = {
+  userId: string;
+};
+export type UsersResetPasswordApiResponse =
+  /** status 200 OK */ UserCredentialsResponse;
+export type UsersResetPasswordApiArg = {
+  userId: string;
+};
 export type ProblemDetails = {
   /** URI stable du type d'erreur, dérivée de `code`. */
   type: string;
@@ -1160,6 +2297,323 @@ export type RefreshRequest = {
   /** Jeton de rafraîchissement reçu à la connexion ou au dernier renouvellement (il n'est valable qu'une fois). */
   refreshToken: string;
 };
+export type MeasureUnit =
+  "u" | "ml" | "m2" | "m3" | "kg" | "t" | "sac" | "l" | "h" | "j" | "pj" | "ft";
+export type OrderPreviewLineCommercialResponse = {
+  /** Prix appliqué : celui saisi, sinon celui de la fiche. */
+  unitPrice: number;
+  priceUnit: MeasureUnit;
+  amount: number;
+  /** Prix de la fiche produit, dans la même unité. */
+  productUnitPrice: number;
+};
+export type OrderPreviewLineResponse = {
+  requestId: string;
+  /** Produit du catalogue ; absent d'une demande au nom libre. */
+  productId?: null | string;
+  /** Code qui empêche de commander (`PRIX_PRODUIT_MANQUANT`, `PRODUIT_HORS_CATALOGUE`...) ; absent si la ligne est commandable. */
+  blocker?: null | string;
+  commercial?: null | OrderPreviewLineCommercialResponse;
+};
+export type PurchaseOrderCommercialResponse = {
+  total: number;
+  unpricedLineCount: number;
+};
+export type OrderPreviewResponse = {
+  lines: OrderPreviewLineResponse[];
+  commercial?: null | PurchaseOrderCommercialResponse;
+};
+export type OrderPreviewLineRequest = {
+  requestId: string;
+  /** Prix saisi, s'il diffère de la fiche produit. */
+  unitPrice?: null | number;
+};
+export type OrderPreviewRequest = {
+  /** 1 à 50 demandes distinctes. */
+  lines: OrderPreviewLineRequest[];
+};
+export type LastSupplierResponse = {
+  productId: string;
+  supplierId: string;
+};
+export type PayrollPersonKind = "Worker" | "User";
+export type PayMode = "Monthly" | "PerTask";
+export type Quantity = {
+  /** Valeur, 3 decimales au plus. */
+  value: number;
+  /** Code de l'unite : `u ml m2 m3 kg t sac l h j pj ft`. */
+  unit: MeasureUnit;
+};
+export type PayslipLineResponse = {
+  taskId: string;
+  taskNumber: string;
+  siteId: string;
+  siteName: string;
+  tradeNameFr: string;
+  tradeNameAr: null | string;
+  quantity: Quantity;
+  unitPrice: number;
+  /** Avancement de la tâche à la saisie, en %. */
+  progress: number;
+  /** Part du salaire de la tâche sur cette fiche, en %. */
+  percent: number;
+  amount: number;
+  completedOn: null | string;
+};
+export type PayslipResponse = {
+  id: string;
+  tierId: string;
+  fullName: string;
+  /** Mois payé (`AAAA-MM`). */
+  month: string;
+  mode: PayMode;
+  baseSalary: number;
+  absenceDays: number;
+  absenceAmount: number;
+  taskAmount: number;
+  bonus: number;
+  deduction: number;
+  netAmount: number;
+  note: null | string;
+  isPaid: boolean;
+  paidOn: null | string;
+  paidByName: null | string;
+  lines: PayslipLineResponse[];
+  version: string;
+  createdAt: string;
+  createdByName: null | string;
+  updatedAt: null | string;
+  updatedByName: null | string;
+};
+export type PayrollRow = {
+  tierId: string;
+  kind: PayrollPersonKind;
+  fullName: string;
+  isActive: boolean;
+  mode: null | PayMode;
+  monthlySalary: null | number;
+  /** Tâches terminées jusqu'à la fin du mois et sur aucune fiche (paiement à la tâche). */
+  pendingTaskCount: number;
+  /** Leur montant, pour celles qui ont un prix. */
+  pendingAmount: number;
+  /** Tâches en attente sans prix unitaire. */
+  missingRateCount: number;
+  payslip: null | PayslipResponse;
+};
+export type PayrollMonthResponse = {
+  month: string;
+  total: number;
+  paid: number;
+  remaining: number;
+  /** Fiches non payées du mois, toutes personnes confondues (celles qu'une prime touche). */
+  unpaidCount: number;
+  rows: PayrollRow[];
+};
+export type PayrollBonusResponse = {
+  updatedCount: number;
+};
+export type PayrollBonusRequest = {
+  /** Mois (`AAAA-MM`). */
+  month: string;
+  /** Prime en DZD. */
+  amount: number;
+  /** Identifiant de la saisie : le même envoi répété n'ajoute rien de plus. */
+  operationId: string;
+};
+export type PayrollSkipReason = "NoTask" | "MissingRate";
+export type PayrollSkipped = {
+  tierId: string;
+  fullName: string;
+  reason: PayrollSkipReason;
+};
+export type PayrollGenerationResponse = {
+  createdCount: number;
+  skipped: PayrollSkipped[];
+};
+export type GeneratePayrollRequest = {
+  /** Mois (`AAAA-MM`). */
+  month: string;
+};
+export type CreatePayslipRequest = {
+  /** Personne. */
+  tierId: string;
+  /** Mois payé (`AAAA-MM`). */
+  month: string;
+  /** Jours d'absence (au mois), un jour = salaire / 26. */
+  absenceDays?: number;
+  /** Prime en DZD. */
+  bonus?: number;
+  /** Autre retenue en DZD (avance, casse…). */
+  deduction?: number;
+  /** Remarque. */
+  note?: null | string;
+};
+export type UpdatePayslipRequest = {
+  /** Version lue avec la fiche. */
+  version: string;
+  /** Jours d'absence. */
+  absenceDays?: number;
+  /** Prime. */
+  bonus?: number;
+  /** Autre retenue. */
+  deduction?: number;
+  /** Remarque. */
+  note?: null | string;
+};
+export type PayPayslipRequest = {
+  /** Version lue : le montant payé est celui affiché. */
+  version: string;
+  /** Date du paiement, jamais dans le futur. */
+  paidOn: null | string;
+};
+export type UnitRateResponse = {
+  id: string;
+  unit: MeasureUnit;
+  unitPrice: number;
+  version: string;
+};
+export type ItemsResponseOfUnitRateResponse = {
+  items: UnitRateResponse[];
+};
+export type CreateUnitRateRequest = {
+  unit: null | MeasureUnit;
+  /** Prix d'une unité en DZD, supérieur à 0. */
+  unitPrice: number;
+};
+export type UpdateUnitRateRequest = {
+  /** Version lue avec le prix ; une version périmée donne 409 `CONFLIT_VERSION`. */
+  version: string;
+  /** Prix d'une unité en DZD, supérieur à 0. */
+  unitPrice: number;
+};
+export type PayRateResponse = {
+  tradeId: string;
+  tradeNameFr: string;
+  tradeNameAr: null | string;
+  unit: MeasureUnit;
+  unitPrice: number;
+};
+export type MissingRateResponse = {
+  tradeId: string;
+  tradeNameFr: string;
+  tradeNameAr: null | string;
+  unit: MeasureUnit;
+};
+export type TierPayResponse = {
+  tierId: string;
+  fullName: string;
+  mode: null | PayMode;
+  /** Salaire mensuel (paiement au mois). */
+  monthlySalary: null | number;
+  /** Paiement à la tâche : tâches terminées à partir de cette date. */
+  taskPayFrom: null | string;
+  rates: PayRateResponse[];
+  /** Travaux de la personne, non payés, sans prix unitaire. */
+  missingRates: MissingRateResponse[];
+  /** Absente tant que rien n'est réglé. */
+  version: null | string;
+};
+export type PayRateBody = {
+  /** Métier. */
+  tradeId: string;
+  unit: null | MeasureUnit;
+  /** Prix d'une unité en DZD, supérieur à 0. */
+  unitPrice: number;
+};
+export type TaskPaymentBody = {
+  /** Tâche. */
+  taskId: string;
+  /** Prix d'une unité en DZD pour cette tâche. */
+  unitPrice: number;
+  /** Avancement de la tâche, en % ; absent : inchangé. */
+  progress?: null | number;
+  /** Part du salaire de la tâche à payer sur cette fiche, en %. */
+  percent: number;
+};
+export type TaskPaymentRequest = {
+  /** Mois (`AAAA-MM`). */
+  month: null | string;
+  /** Version de la fiche du mois ; absente s'il n'y en a pas. */
+  slipVersion?: null | string;
+  /** Tâches de la fiche. */
+  tasks: null | TaskPaymentBody[];
+};
+export type SetTierPayRequest = {
+  /** Version lue avec le réglage ; absente pour le premier réglage. */
+  version?: null | string;
+  mode: null | PayMode;
+  /** Salaire mensuel en DZD (au mois). */
+  monthlySalary?: null | number;
+  /** Tâches terminées à partir de cette date (à la tâche). */
+  taskPayFrom?: null | string;
+  /** Prix unitaires (à la tâche). */
+  rates?: null | PayRateBody[];
+  payment?: null | TaskPaymentRequest;
+};
+export type ItemsResponseOfPayslipResponse = {
+  items: PayslipResponse[];
+};
+export type WorkTaskZone = {
+  zoneId: string;
+  block: string;
+  elevation: null | number;
+  roomType: null | string;
+  roomNumber: null | number;
+  roomLabel: null | string;
+  /** Superficie de la zone en m². */
+  area: null | number;
+};
+export type WorkTaskStatus =
+  "Planned" | "InProgress" | "Done" | "Accepted" | "Cancelled";
+export type TaskOnPayslip = {
+  percent: number;
+  unitPrice: number;
+  amount: number;
+};
+export type TaskPaymentHistory = {
+  payslipId: string;
+  month: string;
+  progress: number;
+  percent: number;
+  unitPrice: number;
+  amount: number;
+  /** `null` : la fiche n'est pas encore payée. */
+  paidOn: null | string;
+  paidByName: null | string;
+};
+export type PayrollTaskResponse = {
+  taskId: string;
+  taskNumber: string;
+  siteId: string;
+  siteName: string;
+  zone: WorkTaskZone;
+  tradeId: string;
+  tradeNameFr: string;
+  tradeNameAr: null | string;
+  quantity: Quantity;
+  status: WorkTaskStatus;
+  progress: number;
+  completedOn: null | string;
+  /** Part payée (fiches payées), en %. */
+  paidPercent: number;
+  isPaid: boolean;
+  /** Part portée par les autres fiches, payées ou non : elle ne peut plus être choisie. */
+  otherPercent: number;
+  /** Prix de la fiche du mois, sinon du dernier paiement, sinon du réglage. */
+  suggestedUnitPrice: null | number;
+  onPayslip: null | TaskOnPayslip;
+  /** Paiements, du plus ancien au plus récent. */
+  history: TaskPaymentHistory[];
+};
+export type PayrollTasksResponse = {
+  tierId: string;
+  month: string;
+  /** Version de la fiche du mois ; absente s'il n'y en a pas. */
+  slipVersion: null | string;
+  /** La fiche du mois est payée : ses tâches ne changent plus. */
+  slipIsPaid: boolean;
+  items: PayrollTaskResponse[];
+};
 export type ProductResponse = {
   id: string;
   /** Nom en français. */
@@ -1215,6 +2669,27 @@ export type ProductResponse = {
   createdByName: null | string;
   updatedAt: null | string;
   updatedByName: null | string;
+  /** Prix par unité en DZD hors taxes, unité par défaut en tête. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0022). */
+  unitPrices?:
+    | null
+    | {
+        /** Unites du referentiel (skill `metier-chantier`), identifiees par leur <b>code stable</b> dans le JSON, la base et les vecteurs de calcul :
+        `u ml m2 m3 kg t sac l h j pj ft`. Une quantite n'existe jamais sans unite (regle 1). */
+        unit:
+          | "u"
+          | "ml"
+          | "m2"
+          | "m3"
+          | "kg"
+          | "t"
+          | "sac"
+          | "l"
+          | "h"
+          | "j"
+          | "pj"
+          | "ft";
+        price: number;
+      }[];
 };
 export type PagedResultOfProductResponse = {
   items: ProductResponse[];
@@ -1230,8 +2705,11 @@ export type ProductCategory =
   | "Admixtures"
   | "FinishingWorks"
   | "Other";
-export type MeasureUnit =
-  "u" | "ml" | "m2" | "m3" | "kg" | "t" | "sac" | "l" | "h" | "j" | "pj" | "ft";
+export type ProductUnitPriceRequest = {
+  unit: null | MeasureUnit;
+  /** Supérieur à 0, 2 décimales au plus. */
+  price: number;
+};
 export type CreateProductRequest = {
   /** Nom en français (obligatoire, unique sans tenir compte de la casse, des accents ni des espaces superflus). */
   nameFr: string;
@@ -1243,6 +2721,9 @@ export type CreateProductRequest = {
   defaultUnit: null | MeasureUnit;
   /** Masse d'un sac en kg ; obligatoire si l'unité `sac` est autorisée (422 `MASSE_SAC_OBLIGATOIRE`). */
   bagMassKg?: null | number;
+  /** Prix par unité en DZD hors taxes : obligatoire pour l'unité par défaut et pour chaque unité qui ne se convertit pas avec elle
+    (sac, kg et T se convertissent). Demande aussi le droit `Prices.View`. */
+  unitPrices: ProductUnitPriceRequest[];
 };
 export type UpdateProductRequest = {
   /** Version lue avec le produit ; une version périmée donne 409 `CONFLIT_VERSION`. */
@@ -1257,6 +2738,9 @@ export type UpdateProductRequest = {
   defaultUnit: null | MeasureUnit;
   /** Masse d'un sac en kg ; obligatoire si l'unité `sac` est autorisée (422 `MASSE_SAC_OBLIGATOIRE`). */
   bagMassKg?: null | number;
+  /** Prix par unité en DZD hors taxes : obligatoire pour l'unité par défaut et pour chaque unité qui ne se convertit pas avec elle
+    (sac, kg et T se convertissent). Demande aussi le droit `Prices.View`. */
+  unitPrices: ProductUnitPriceRequest[];
 };
 export type WilayaResponse = {
   code: string;
@@ -1267,19 +2751,6 @@ export type CommuneResponse = {
   nameFr: string;
   nameAr: string;
 };
-export type ProductRefResponse = {
-  productId: null | string;
-  name: null | string;
-  nameAr: null | string;
-  freeName: null | string;
-};
-export type Quantity = {
-  /** Valeur, 3 decimales au plus. */
-  value: number;
-  /** Code de l'unite : `u ml m2 m3 kg t sac l h j pj ft`. */
-  unit: MeasureUnit;
-};
-export type Priority = "Normal" | "Urgent" | "Blocking";
 export type RequestStatus =
   | "Requested"
   | "Validated"
@@ -1289,6 +2760,94 @@ export type RequestStatus =
   | "Delivered"
   | "Received"
   | "Cancelled";
+export type RequestStatusSettingResponse = {
+  status: RequestStatus;
+  labelFr?: null | string;
+  labelAr?: null | string;
+  color?: null | string;
+};
+export type RequestSubStatusResponse = {
+  id: string;
+  parentStatus: RequestStatus;
+  nameFr: string;
+  nameAr?: null | string;
+  color: string;
+  sortOrder: number;
+  isActive: boolean;
+  version: string;
+};
+export type RequestStatusCatalogResponse = {
+  statuses: RequestStatusSettingResponse[];
+  subStatuses: RequestSubStatusResponse[];
+};
+export type CreateSubStatusRequest = {
+  parentStatus: null | RequestStatus;
+  nameFr: string;
+  nameAr?: null | string;
+  /** `gray blue cyan teal green yellow orange red grape violet`. */
+  color: string;
+  /** Ordre d'affichage (0 à 999). */
+  sortOrder?: null | number;
+};
+export type UpdateSubStatusRequest = {
+  /** Version lue avec le sous-statut. */
+  version: string;
+  nameFr: string;
+  nameAr?: null | string;
+  /** `gray blue cyan teal green yellow orange red grape violet`. */
+  color: string;
+  /** Ordre d'affichage (0 à 999). */
+  sortOrder?: null | number;
+};
+export type RequestStatusSettingRequest = {
+  labelFr?: null | string;
+  labelAr?: null | string;
+  /** `gray blue cyan teal green yellow orange red grape violet`. */
+  color?: null | string;
+};
+export type ProductRefResponse = {
+  productId: null | string;
+  name: null | string;
+  nameAr: null | string;
+  freeName: null | string;
+};
+export type RequestTemplateLineResponse = {
+  product: ProductRefResponse;
+  quantity: Quantity;
+  productActive: boolean;
+};
+export type RequestTemplateResponse = {
+  id: string;
+  name: string;
+  lines: RequestTemplateLineResponse[];
+};
+export type QuantityBody = {
+  /** Valeur strictement positive, 3 décimales au plus ; entier pour `sac` et `u` (422 `QUANTITE_INVALIDE`, `QUANTITE_ENTIERE_REQUISE`). */
+  value?: null | number;
+  unit?: null | MeasureUnit;
+};
+export type RequestTemplateLineBody = {
+  /** Produit du catalogue (actif). Exactement un de `productId` et `freeProductName`. */
+  productId?: null | string;
+  /** « Autre produit » : nom libre de 3 à 100 caractères. */
+  freeProductName?: null | string;
+  quantity: null | QuantityBody;
+};
+export type CreateRequestTemplateRequest = {
+  name: string;
+  lines: RequestTemplateLineBody[];
+};
+export type RequestStatusCount = {
+  status: RequestStatus;
+  count: number;
+};
+export type Priority = "Normal" | "Urgent" | "Blocking";
+export type RequestSubStatusRef = {
+  id: string;
+  nameFr: string;
+  nameAr: null | string;
+  color: string;
+};
 export type StatusReasonResponse = {
   code: string;
   note: null | string;
@@ -1307,6 +2866,7 @@ export type OrderCommercialResponse = {
   amount: null | number;
   receivedValue: null | number;
   purchaseOrderNumber: null | string;
+  priceUnit?: null | MeasureUnit;
 };
 export type OrderResponse = {
   id: string;
@@ -1316,9 +2876,15 @@ export type OrderResponse = {
   expectedDeliveryDate: null | string;
   /** Jours entre la date de besoin et la livraison prevue quand elle la depasse (avertissement, jamais un blocage) ; 0 sinon. */
   plannedAfterNeedDays: number;
+  /** Remarque libre de la commande (200 caracteres), visible de tous les roles qui voient la demande, ChefChantier et ChefEquipe compris, et copiee sur leur telephone :
+    ne jamais y saisir de prix, de remise ni de condition commerciale (le prix a son champ reserve a `Prices.View`). Aucun controle automatique ne peut le garantir sur un texte libre. */
   note: null | string;
   /** Jeton de concurrence de la commande (entier decimal en chaine). */
   version: string;
+  /** Numero `BC-nnn` du bon qui porte cette commande ; absent d'une commande anterieure aux bons. Non commercial : visible de qui voit la demande. */
+  number?: null | string;
+  /** Identifiant de ce bon, pour le lire en entier ; absent d'une commande anterieure aux bons. */
+  purchaseOrderId?: null | string;
   commercial?: null | OrderCommercialResponse;
 };
 export type MaterialRequestResponse = {
@@ -1329,8 +2895,20 @@ export type MaterialRequestResponse = {
   /** Identifiant genere par le telephone qui a cree la demande (creation hors ligne), sinon `null`. */
   clientId?: null | string;
   clientCreatedAt?: null | string;
-  /** Numero `DEM-nnn`, donne par le serveur. */
+  /** Numero de la ligne, donne par le serveur : `DEM-014` pour la premiere, `DEM-014/02` ensuite. */
   number: string;
+  /** En-tete de la demande, partage par ses lignes. */
+  groupId: string;
+  /** Rang de la ligne dans la demande, a partir de 1. */
+  lineNumber: number;
+  /** Nombre de lignes de la demande ; absent de la synchronisation (il serait perime). */
+  lineCount?: null | number;
+  /** Remarque generale de la demande. */
+  groupNote?: null | string;
+  /** Identifiant de creation de la demande (hors ligne ou groupee) : le telephone y rattache ses lignes encore en attente. */
+  groupClientId?: null | string;
+  /** Nombre de lignes de la demande par statut, a partir de deux lignes ; absent de la synchronisation. */
+  groupStatuses?: null | RequestStatusCount[];
   product: ProductRefResponse;
   /** Quantite demandee et son unite. */
   quantity: Quantity;
@@ -1340,6 +2918,7 @@ export type MaterialRequestResponse = {
   priority: Priority;
   note?: null | string;
   status: RequestStatus;
+  subStatus?: null | RequestSubStatusRef;
   statusReason?: null | StatusReasonResponse;
   receivedQuantity?: null | Quantity;
   remainingQuantity?: null | Quantity;
@@ -1369,6 +2948,76 @@ export type PagedResultOfMaterialRequestResponse = {
   pageSize: number;
   totalCount: number;
 };
+export type RoleResponse = {
+  id: string;
+  name: string;
+  description: null | string;
+  /** Rôle fixe fourni par l'application. */
+  isSystem: boolean;
+  /** Droits non modifiables (administrateur). */
+  isLocked: boolean;
+  /** Nombre de comptes qui ont ce rôle. */
+  userCount: number;
+  permissions: string[];
+  version: string;
+};
+export type ItemsResponseOfRoleResponse = {
+  items: RoleResponse[];
+};
+export type CreateRoleRequest = {
+  /** Nom unique ; il ne pourra plus être changé. */
+  name: string;
+  /** Description facultative. */
+  description?: null | string;
+  /** Permissions `Ressource.Action` données au rôle. */
+  permissions: string[];
+};
+export type PermissionResponse = {
+  code: string;
+  resource: string;
+  action: string;
+  /** Réservée au rôle Admin : ne peut être donnée à aucun autre. */
+  reservedToAdmin: boolean;
+};
+export type ItemsResponseOfPermissionResponse = {
+  items: PermissionResponse[];
+};
+export type UpdateRoleRequest = {
+  /** Version lue avec le rôle ; une version périmée donne 409 `CONFLIT_VERSION`. */
+  version: string;
+  /** Description facultative. */
+  description?: null | string;
+  /** Liste complète des permissions du rôle. */
+  permissions: string[];
+};
+export type RoomTypeResponse = {
+  id: string;
+  /** Valeur portée par `roomType` sur les zones ; ne change jamais. */
+  code: string;
+  nameFr: string;
+  nameAr: null | string;
+  /** Type de départ : se renomme et se désactive, ne se supprime pas. */
+  isSystem: boolean;
+  isActive: boolean;
+  version: string;
+};
+export type ItemsResponseOfRoomTypeResponse = {
+  items: RoomTypeResponse[];
+};
+export type CreateRoomTypeRequest = {
+  /** Nom en français. */
+  nameFr: string;
+  /** Nom en arabe (facultatif). */
+  nameAr?: null | string;
+};
+export type UpdateRoomTypeRequest = {
+  /** Version lue avec le type ; une version périmée donne 409 `CONFLIT_VERSION`. */
+  version: string;
+  /** Nom en français. */
+  nameFr: string;
+  /** Nom en arabe (facultatif). */
+  nameAr?: null | string;
+};
 export type MaterialReasonsResponse = {
   rejection: string[];
   requestCancellation: string[];
@@ -1389,8 +3038,37 @@ export type MaterialSettingsResponse = {
   /** Longueur maximale d'une remarque. */
   noteMaxLength: number;
   reasons: MaterialReasonsResponse;
+  /** Libellés et couleurs choisis pour des statuts système ; vide : ceux de l'application. */
+  statusLabels: RequestStatusSettingResponse[];
 };
-export type SiteType = "School" | "Housing" | "PublicFacility" | "Other";
+export type SiteTypeResponse = {
+  id: string;
+  /** Valeur portée par `type` sur les chantiers ; ne change jamais. */
+  code: string;
+  nameFr: string;
+  nameAr: null | string;
+  /** Type de départ : se renomme et se désactive, ne se supprime pas. */
+  isSystem: boolean;
+  isActive: boolean;
+  version: string;
+};
+export type ItemsResponseOfSiteTypeResponse = {
+  items: SiteTypeResponse[];
+};
+export type CreateSiteTypeRequest = {
+  /** Nom en français. */
+  nameFr: string;
+  /** Nom en arabe (facultatif). */
+  nameAr?: null | string;
+};
+export type UpdateSiteTypeRequest = {
+  /** Version lue avec le type ; une version périmée donne 409 `CONFLIT_VERSION`. */
+  version: string;
+  /** Nom en français. */
+  nameFr: string;
+  /** Nom en arabe (facultatif). */
+  nameAr?: null | string;
+};
 export type SiteResponse = {
   id: string;
   /** Code unique et immuable, par exemple `CH-ECO-UV18`. */
@@ -1398,7 +3076,7 @@ export type SiteResponse = {
   name: string;
   /** Nom en arabe, s'il existe. */
   nameAr: null | string;
-  type: SiteType;
+  type: string;
   wilaya: string;
   commune: string;
   latitude: null | number;
@@ -1441,7 +3119,8 @@ export type CreateSiteRequest = {
   name: string;
   /** Nom en arabe (facultatif) : affiché à la place du nom français s'il est présent. */
   nameAr?: null | string;
-  type: null | SiteType;
+  /** Type d'ouvrage. */
+  type: string;
   /** Wilaya (liste de référence). */
   wilaya: string;
   /** Commune (liste de la wilaya ; une saisie libre est acceptée). */
@@ -1471,7 +3150,8 @@ export type UpdateSiteRequest = {
   name: string;
   /** Nom en arabe (facultatif) : affiché à la place du nom français s'il est présent. */
   nameAr?: null | string;
-  type: null | SiteType;
+  /** Type d'ouvrage. */
+  type: string;
   /** Wilaya (liste de référence). */
   wilaya: string;
   /** Commune (liste de la wilaya ; une saisie libre est acceptée). */
@@ -1507,7 +3187,10 @@ export type DeliveryPhotoItem = {
   takenAt: string;
 };
 export type DeliveryCommercialResponse = {
+  /** Quantité livrée × prix propre, sinon quantité convertie × prix de la commande. */
   amount: number;
+  /** Prix propre d'une unité de la livraison ; absent : celui de la commande s'applique. */
+  unitPrice?: null | number;
 };
 export type DeliveryResponse = {
   id: string;
@@ -1575,7 +3258,9 @@ export type MaterialEventType =
   | "Archived"
   | "Restored"
   | "ProductLinked"
-  | "PhotoAdded";
+  | "PhotoAdded"
+  | "DeliveryPriceEdited"
+  | "SubStatusChanged";
 export type FieldChange = {
   field: string;
   old: null | string;
@@ -1636,11 +3321,6 @@ export type DeliveryDetailResponse = {
   updatedAt?: null | string;
   updatedByName?: null | string;
 };
-export type QuantityBody = {
-  /** Valeur strictement positive, 3 décimales au plus ; entier pour `sac` et `u` (422 `QUANTITE_INVALIDE`, `QUANTITE_ENTIERE_REQUISE`). */
-  value?: null | number;
-  unit?: null | MeasureUnit;
-};
 export type CreateDeliveryRequest = {
   /** Identifiant généré par le téléphone : un renvoi donne 200 et la même livraison, sans nouveau numéro. */
   clientId?: null | string;
@@ -1664,6 +3344,9 @@ export type CreateDeliveryRequest = {
   /** Motif de réserve, de la liste de `GET /settings/materials` ; `Other` impose une remarque. */
   reserveReasonCode?: null | string;
   reserveNote?: null | string;
+  /** Prix d'une unité <b>de la livraison</b> en DZD, facultatif (2 décimales au plus) : il remplace celui de la commande. Demande
+    `Prices.View` (403 sinon). */
+  unitPrice?: null | number;
 };
 export type UpdateDeliveryRequest = {
   /** Version lue avec la livraison. */
@@ -1675,6 +3358,9 @@ export type UpdateDeliveryRequest = {
   conformity?: null | Conformity;
   reserveReasonCode?: null | string;
   reserveNote?: null | string;
+  /** Prix d'une unité <b>de la livraison</b> en DZD, un prix déjà posé se remplace, il ne s'efface pas. Demande
+    `Prices.View` (403 sinon). */
+  unitPrice?: null | number;
 };
 export type AttachBody = {
   requestId: string;
@@ -1751,6 +3437,85 @@ export type SiteMemberResponse = {
 export type ItemsResponseOfSiteMemberResponse = {
   items: SiteMemberResponse[];
 };
+export type PurchaseOrderLineResponse = {
+  requestId: string;
+  requestNumber: string;
+};
+export type PurchaseOrderResponse = {
+  id: string;
+  number: string;
+  supplierId: string;
+  supplierName: null | string;
+  orderDate: string;
+  lines: PurchaseOrderLineResponse[];
+};
+export type PurchaseOrderLineRequest = {
+  requestId: string;
+  /** Montant affiché à l'aperçu. S'il ne correspond plus au montant calculé, la ligne est refusée (`PRIX_MODIFIE`). */
+  expectedAmount?: null | number;
+  /** Prix propre à cette commande, par unité du prix de la fiche ; absent : celui de la fiche. Demande `Prices.View`. */
+  unitPrice?: null | number;
+};
+export type CreatePurchaseOrderRequest = {
+  /** Identifiant généré par le client : un renvoi des mêmes demandes donne 200 et le même bon. */
+  clientId: string;
+  /** Fournisseur du catalogue, actif (422 `FOURNISSEUR_INACTIF` sinon). */
+  supplierId: string;
+  /** Date de commande complète, pas dans le futur (heure d'Algérie). */
+  orderDate?: null | string;
+  /** Livraison prévue de toutes les demandes du bon, complète et pas avant la date de commande. */
+  expectedDeliveryDate?: null | string;
+  /** Référence externe (comptabilité, bon papier), 50 caractères au plus ; donnée commerciale. */
+  purchaseOrderNumber?: null | string;
+  /** Remarque (200 caractères au plus), visible du chantier : aucun prix. */
+  note?: null | string;
+  /** 1 à 50 demandes distinctes du chantier. */
+  lines: PurchaseOrderLineRequest[];
+};
+export type PurchaseOrderDetailResponse = {
+  id: string;
+  number: string;
+  orderDate: string;
+  supplierId: string;
+  supplierName: null | string;
+  supplierPhone?: null | string;
+  siteId: string;
+  siteCode: string;
+  siteName: string;
+  siteNameAr?: null | string;
+  lines: MaterialRequestResponse[];
+  commercial?: null | PurchaseOrderCommercialResponse;
+};
+export type RequestGroupResponse = {
+  id: string;
+  number: string;
+  note?: null | string;
+  lines: MaterialRequestResponse[];
+};
+export type RequestLineBody = {
+  /** Produit du catalogue (actif). Exactement un de `productId` et `freeProductName`. */
+  productId?: null | string;
+  /** « Autre produit » : nom libre de 3 à 100 caractères. */
+  freeProductName?: null | string;
+  quantity: null | QuantityBody;
+  /** Zone du chantier (facultative). */
+  zoneId?: null | string;
+  /** Date de besoin complète (« pour le »). */
+  neededBy?: null | string;
+  priority?: null | Priority;
+  /** Usage ou remarque de la ligne (200 caractères au plus). */
+  note?: null | string;
+};
+export type CreateRequestGroupRequest = {
+  /** Identifiant généré par le client : un renvoi avec le même `clientId` donne 200 et la même demande. */
+  clientId?: null | string;
+  /** Heure de l'appareil à la saisie : information seulement. */
+  clientCreatedAt?: null | string;
+  /** Remarque générale de la demande (200 caractères au plus). */
+  note?: null | string;
+  /** 1 à 30 lignes. */
+  lines: RequestLineBody[];
+};
 export type RequestDeliveryItem = {
   id: string;
   number: string;
@@ -1762,10 +3527,20 @@ export type RequestDeliveryItem = {
   conformity: Conformity;
   photoCount: number;
 };
+export type RequestLineSummary = {
+  id: string;
+  lineNumber: number;
+  number: string;
+  product: ProductRefResponse;
+  quantity: Quantity;
+  status: RequestStatus;
+};
 export type MaterialRequestDetailResponse = {
   history?: RequestHistoryItem[];
   /** Livraisons de la demande, annulees comprises ; absentes de la synchronisation (l'entite `delivery` les porte). */
   deliveries?: null | RequestDeliveryItem[];
+  /** Toutes les lignes de la demande, celle-ci comprise, dans leur ordre ; absentes de la synchronisation. */
+  lines?: null | RequestLineSummary[];
   id?: string;
   siteId?: string;
   /** Code du chantier (liste transversale et REST) ; absent de la synchronisation. */
@@ -1773,8 +3548,20 @@ export type MaterialRequestDetailResponse = {
   /** Identifiant genere par le telephone qui a cree la demande (creation hors ligne), sinon `null`. */
   clientId?: null | string;
   clientCreatedAt?: null | string;
-  /** Numero `DEM-nnn`, donne par le serveur. */
+  /** Numero de la ligne, donne par le serveur : `DEM-014` pour la premiere, `DEM-014/02` ensuite. */
   number?: string;
+  /** En-tete de la demande, partage par ses lignes. */
+  groupId?: string;
+  /** Rang de la ligne dans la demande, a partir de 1. */
+  lineNumber?: number;
+  /** Nombre de lignes de la demande ; absent de la synchronisation (il serait perime). */
+  lineCount?: null | number;
+  /** Remarque generale de la demande. */
+  groupNote?: null | string;
+  /** Identifiant de creation de la demande (hors ligne ou groupee) : le telephone y rattache ses lignes encore en attente. */
+  groupClientId?: null | string;
+  /** Nombre de lignes de la demande par statut, a partir de deux lignes ; absent de la synchronisation. */
+  groupStatuses?: null | RequestStatusCount[];
   product?: ProductRefResponse;
   /** Quantite demandee et son unite. */
   quantity?: Quantity;
@@ -1784,6 +3571,7 @@ export type MaterialRequestDetailResponse = {
   priority?: Priority;
   note?: null | string;
   status?: RequestStatus;
+  subStatus?: null | RequestSubStatusRef;
   statusReason?: null | StatusReasonResponse;
   receivedQuantity?: null | Quantity;
   remainingQuantity?: null | Quantity;
@@ -1867,7 +3655,7 @@ export type CreateOrderRequest = {
   orderDate?: null | string;
   /** Livraison prévue, complète et pas avant la date de commande. Au-delà de la date de besoin : avertissement (`plannedAfterNeedDays`), jamais un blocage. */
   expectedDeliveryDate?: null | string;
-  /** Prix unitaire hors taxes par unité de commande, en DZD, supérieur à 0, 2 décimales au plus. Facultatif (« à renseigner »). */
+  /** Prix propre à cette commande, par unité du prix de la fiche, supérieur à 0 ; absent : celui de la fiche. Demande `Prices.View`. */
   unitPrice?: null | number;
   /** N° du bon de commande (50 caractères au plus). */
   purchaseOrderNumber?: null | string;
@@ -1879,7 +3667,7 @@ export type UpdateOrderRequest = {
   version: string;
   supplierId?: null | string;
   expectedDeliveryDate?: null | string;
-  /** Nouveau prix : recalcule le montant de la commande et de chaque livraison (événement sensible `OrderCommercialEdited`). */
+  /** Nouveau prix de cette commande : recalcule son montant et celui de ses livraisons (historique sensible). Demande `Prices.View`. */
   unitPrice?: null | number;
   purchaseOrderNumber?: null | string;
   note?: null | string;
@@ -1888,17 +3676,171 @@ export type ReceiveBody = {
   /** Remarque facultative (200 caractères au plus). */
   note?: null | string;
 };
-export type RoomType =
-  | "Classroom"
-  | "Corridor"
-  | "Canteen"
-  | "Refectory"
-  | "Kitchen"
-  | "Office"
-  | "Sanitary"
-  | "TechnicalRoom"
-  | "Facade"
-  | "Other";
+export type SetSubStatusBody = {
+  subStatusId?: null | string;
+};
+export type WorkTaskHistory = {
+  fromStatus: null | WorkTaskStatus;
+  toStatus: WorkTaskStatus;
+  progress: null | number;
+  reason: null | string;
+  byName: null | string;
+  at: string;
+};
+export type WorkTaskResponse = {
+  id: string;
+  siteId: string;
+  clientId: null | string;
+  /** Numéro du chantier (`T-001`). */
+  number: string;
+  zone: WorkTaskZone;
+  tierId: string;
+  workerName: string;
+  tradeId: string;
+  tradeNameFr: string;
+  tradeNameAr: null | string;
+  /** Quantité à réaliser ou réalisée, avec son unité. */
+  quantity: Quantity;
+  plannedDate: string;
+  /** Date de fin réelle. */
+  completedOn: null | string;
+  status: WorkTaskStatus;
+  /** Avancement en % (0 à 100). */
+  progress: number;
+  /** La tâche est sur une fiche de paie : elle ne se modifie ni ne s'annule. */
+  inPayslip: boolean;
+  /** Part déjà payée, en % ; 100 : la tâche est payée. */
+  paidPercent: number;
+  note: null | string;
+  cancelReason: null | string;
+  history: WorkTaskHistory[];
+  version: string;
+  createdAt: string;
+  createdByName: null | string;
+  updatedAt: null | string;
+  updatedByName: null | string;
+};
+export type PagedResultOfWorkTaskResponse = {
+  items: WorkTaskResponse[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+};
+export type ItemsResponseOfWorkTaskResponse = {
+  items: WorkTaskResponse[];
+};
+export type WorkTaskLineBody = {
+  /** Identifiant généré par le client : le même envoi répété ne crée pas une seconde tâche. */
+  clientId?: null | string;
+  /** Zone du chantier. */
+  zoneId: string;
+  /** Quantité, supérieure à 0, 3 décimales au plus. */
+  quantity: number;
+};
+export type CreateWorkTasksRequest = {
+  /** Personne, affectée au chantier. */
+  tierId: string;
+  /** Métier de la tâche, parmi ceux de la personne. */
+  tradeId: string;
+  unit: null | MeasureUnit;
+  /** Date prévue (complète). */
+  plannedDate: null | string;
+  /** Date de fin, si le travail est déjà fait ; jamais dans le futur. */
+  completedOn?: null | string;
+  /** Remarque. */
+  note?: null | string;
+  /** Une ligne par zone (1 à 100). */
+  lines: WorkTaskLineBody[];
+};
+export type UpdateWorkTaskRequest = {
+  /** Version lue avec la tâche ; une version périmée donne 409 `CONFLIT_VERSION`. */
+  version: string;
+  /** Zone. */
+  zoneId: string;
+  /** Personne. */
+  tierId: string;
+  /** Métier. */
+  tradeId: string;
+  /** Quantité. */
+  quantity: number;
+  unit: null | MeasureUnit;
+  /** Date prévue. */
+  plannedDate: null | string;
+  /** Date de fin (tâche terminée seulement) ; absente : inchangée. */
+  completedOn?: null | string;
+  /** Remarque. */
+  note?: null | string;
+};
+export type CancelTaskBody = {
+  /** Motif obligatoire. */
+  reason: string;
+};
+export type CompleteTaskBody = {
+  /** Date de fin réelle, jamais dans le futur. */
+  completedOn: null | string;
+};
+export type TaskProgressBody = {
+  /** Pourcentage réalisé, de 0 à 100. */
+  progress: number;
+};
+export type TierTradeResponse = {
+  tradeId: string;
+  nameFr: string;
+  nameAr: null | string;
+};
+export type SiteTierResponse = {
+  tierId: string;
+  fullName: string;
+  phone?: null | string;
+  trades: TierTradeResponse[];
+  isActive: boolean;
+  assignedAt: string;
+};
+export type ItemsResponseOfSiteTierResponse = {
+  items: SiteTierResponse[];
+};
+export type WorkReportLine = {
+  tradeId: string;
+  tradeNameFr: string;
+  tradeNameAr: null | string;
+  /** Terminé, réception comprise. */
+  quantity: Quantity;
+  /** Dont réceptionné. */
+  acceptedQuantity: Quantity;
+  taskCount: number;
+  zoneCount: number;
+};
+export type WorkReportWorker = {
+  tierId: string;
+  fullName: string;
+  taskCount: number;
+  zoneCount: number;
+  lines: WorkReportLine[];
+  totals: Quantity[];
+};
+export type WorkReportResponse = {
+  siteId: string;
+  /** Mois demandé (`AAAA-MM`) ; `null` = tout le chantier. */
+  month: null | string;
+  workers: WorkReportWorker[];
+  totals: Quantity[];
+};
+export type ZoneWorkerResponse = {
+  zoneId: string;
+  taskId: string;
+  taskNumber: string;
+  tierId: string;
+  workerName: string;
+  tradeId: string;
+  tradeNameFr: string;
+  tradeNameAr: null | string;
+  quantity: Quantity;
+  status: WorkTaskStatus;
+  progress: number;
+};
+export type ItemsResponseOfZoneWorkerResponse = {
+  items: ZoneWorkerResponse[];
+};
 export type ZoneResponse = {
   id: string;
   siteId: string;
@@ -1910,11 +3852,14 @@ export type ZoneResponse = {
   block: string;
   /** Cote en mètres, 2 décimales (affichage signé côté client : −1,90 ; ±0,00 ; +3,40). */
   elevation: null | number;
-  roomType: null | RoomType;
+  /** Type de local. */
+  roomType: null | string;
   /** Numéro du local (classe 02). */
   roomNumber: null | number;
   /** Libellé libre, seulement si le type est `Other`. */
   roomLabel: null | string;
+  /** Superficie en m². */
+  area: null | number;
   /** Date d'archivage ; une zone archivée n'est plus proposée à la saisie. */
   archivedAt: null | string;
   /** Nom de la personne qui a archivé. */
@@ -1943,11 +3888,14 @@ export type CreateZoneRequest = {
   block: string;
   /** Cote en mètres, 2 décimales, de -20,00 à +60,00 (paramétrable). */
   elevation?: null | number;
-  roomType?: null | RoomType;
+  /** Type de local (classe, couloir, cantine...). */
+  roomType?: null | string;
   /** Numéro du local (1 à 999) ; exige un type de local. */
   roomNumber?: null | number;
   /** Libellé libre, seulement si `roomType = Other`. */
   roomLabel?: null | string;
+  /** Superficie en m² (facultative), 2 décimales au maximum. */
+  area?: null | number;
 };
 export type UpdateZoneRequest = {
   /** Version lue avec la zone ; une version périmée donne 409 `CONFLIT_VERSION`. */
@@ -1956,11 +3904,14 @@ export type UpdateZoneRequest = {
   block: string;
   /** Cote en mètres, 2 décimales, de -20,00 à +60,00 (paramétrable). */
   elevation?: null | number;
-  roomType?: null | RoomType;
+  /** Type de local (classe, couloir, cantine...). */
+  roomType?: null | string;
   /** Numéro du local (1 à 999) ; exige un type de local. */
   roomNumber?: null | number;
   /** Libellé libre, seulement si `roomType = Other`. */
   roomLabel?: null | string;
+  /** Superficie en m² (facultative), 2 décimales au maximum. */
+  area?: null | number;
 };
 export type SupplierResponse = {
   id: string;
@@ -2032,6 +3983,11 @@ export type SyncPullResponse = {
   cursor: string;
   /** Vrai s'il reste des changements : rappeler tout de suite avec ce curseur. */
   hasMore: boolean;
+  /** Absent (faux) sauf signal additif (R3-05) : des demandes ou livraisons ont change depuis ce curseur mais sont sorties de la fenetre de synchronisation
+    (`Sync:ClosedRetentionDays`, 60 jours) : le telephone en garde peut-etre une version perimee (une demande close qu'il croit ouverte) et ne la recevra jamais (aucune pierre tombale).
+    Le client vide alors ses donnees de synchronisation (hors file d'envoi) et recommence a `since` vide, en ignorant ce signal jusqu'a la fin de ce pull complet
+    (un pull depuis zero le voit forcement). Les autres champs de la page restent valides : un client qui ignore le signal continue de se synchroniser. */
+  resetRequired?: boolean;
 };
 export type SyncPushResult = {
   /** Identifiant de l'opération côté téléphone. */
@@ -2078,6 +4034,142 @@ export type SyncPushRequest = {
   /** Opérations dans l'ordre de saisie ; les résultats reviennent dans le même ordre. */
   operations: SyncPushOperation[];
 };
+export type TierResponse = {
+  id: string;
+  fullName: string;
+  /** Téléphone au format algérien ; donnée personnelle. */
+  phone?: null | string;
+  address: null | string;
+  wilaya: null | string;
+  commune: null | string;
+  note: null | string;
+  /** Métiers de la personne (au moins un). */
+  trades: TierTradeResponse[];
+  isActive: boolean;
+  deactivatedAt: null | string;
+  version: string;
+  createdAt: string;
+  createdByName: null | string;
+  updatedAt: null | string;
+  updatedByName: null | string;
+};
+export type PagedResultOfTierResponse = {
+  items: TierResponse[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+};
+export type CreateTierRequest = {
+  /** Identifiant généré par le client : le même envoi répété ne crée qu'une personne. */
+  clientId?: null | string;
+  /** Nom complet. */
+  fullName: string;
+  /** Téléphone au format algérien (facultatif). */
+  phone?: null | string;
+  /** Wilaya (facultative ; obligatoire si une commune est donnée). */
+  wilaya?: null | string;
+  /** Commune (facultative). */
+  commune?: null | string;
+  /** Rue, cité ou lieu-dit (facultatif). */
+  address?: null | string;
+  /** Remarque (facultative). */
+  note?: null | string;
+  /** Métiers de la personne : au moins un. */
+  tradeIds: string[];
+};
+export type UpdateTierRequest = {
+  /** Version lue avec la personne ; une version périmée donne 409 `CONFLIT_VERSION`. */
+  version: string;
+  /** Nom complet. */
+  fullName: string;
+  /** Téléphone au format algérien (facultatif). */
+  phone?: null | string;
+  /** Wilaya (facultative ; obligatoire si une commune est donnée). */
+  wilaya?: null | string;
+  /** Commune (facultative). */
+  commune?: null | string;
+  /** Rue, cité ou lieu-dit (facultatif). */
+  address?: null | string;
+  /** Remarque (facultative). */
+  note?: null | string;
+  /** Métiers de la personne : au moins un. */
+  tradeIds: string[];
+};
+export type TradeResponse = {
+  id: string;
+  nameFr: string;
+  nameAr: null | string;
+  isActive: boolean;
+  version: string;
+};
+export type ItemsResponseOfTradeResponse = {
+  items: TradeResponse[];
+};
+export type CreateTradeRequest = {
+  /** Nom en français (obligatoire, unique sans tenir compte de la casse, des accents ni des espaces superflus). */
+  nameFr: string;
+  /** Nom en arabe (facultatif). */
+  nameAr?: null | string;
+};
+export type UpdateTradeRequest = {
+  /** Version lue avec le métier ; une version périmée donne 409 `CONFLIT_VERSION`. */
+  version: string;
+  /** Nom en français (obligatoire, unique sans tenir compte de la casse, des accents ni des espaces superflus). */
+  nameFr: string;
+  /** Nom en arabe (facultatif). */
+  nameAr?: null | string;
+};
+export type UserResponse = {
+  id: string;
+  userName: string;
+  fullName: string;
+  role: string;
+  language: string;
+  /** Téléphone du compte ; donnée personnelle. */
+  phone?: null | string;
+  isActive: boolean;
+  deactivatedAt: null | string;
+  mustChangePassword: boolean;
+  version: string;
+  createdAt: null | string;
+  createdByName: null | string;
+  updatedAt: null | string;
+  updatedByName: null | string;
+};
+export type PagedResultOfUserResponse = {
+  items: UserResponse[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+};
+export type UserCredentialsResponse = {
+  user: UserResponse;
+  temporaryPassword: string;
+};
+export type CreateUserRequest = {
+  /** Identifiant de connexion (unique, 3 à 64 caractères sans accent). */
+  userName: string;
+  /** Nom complet affiché. */
+  fullName: string;
+  /** Nom du rôle ; aucune valeur par défaut. */
+  roleName: string;
+  /** `fr` ou `ar`. */
+  language: string;
+  /** Téléphone au format algérien (facultatif). */
+  phone?: null | string;
+};
+export type UpdateUserRequest = {
+  /** Version lue avec le compte ; une version périmée donne 409 `CONFLIT_VERSION`. */
+  version: string;
+  /** Nom complet affiché. */
+  fullName: string;
+  /** Nom du rôle. */
+  roleName: string;
+  /** `fr` ou `ar`. */
+  language: string;
+  /** Téléphone ; ignoré sans la permission `UserPhone.View`. */
+  phone?: null | string;
+};
 export const {
   useAuthChangePasswordMutation,
   useAuthLoginMutation,
@@ -2086,6 +4178,34 @@ export const {
   useLazyAuthMeQuery,
   useAuthUpdateLanguageMutation,
   useAuthRefreshMutation,
+  useOrderSuggestionsPricesQuery,
+  useLazyOrderSuggestionsPricesQuery,
+  useOrderSuggestionsLastSuppliersQuery,
+  useLazyOrderSuggestionsLastSuppliersQuery,
+  usePayrollMonthQuery,
+  useLazyPayrollMonthQuery,
+  usePayrollBonusMutation,
+  usePayrollExportQuery,
+  useLazyPayrollExportQuery,
+  usePayrollGenerateMutation,
+  usePayrollCreateMutation,
+  usePayrollDeleteMutation,
+  usePayrollGetQuery,
+  useLazyPayrollGetQuery,
+  usePayrollUpdateMutation,
+  usePayrollPayMutation,
+  useUnitRatesListQuery,
+  useLazyUnitRatesListQuery,
+  useUnitRatesCreateMutation,
+  useUnitRatesDeleteMutation,
+  useUnitRatesUpdateMutation,
+  usePayrollGetSettingsQuery,
+  useLazyPayrollGetSettingsQuery,
+  usePayrollSetSettingsMutation,
+  usePayrollHistoryQuery,
+  useLazyPayrollHistoryQuery,
+  usePayrollTasksQuery,
+  useLazyPayrollTasksQuery,
   useProductsListQuery,
   useLazyProductsListQuery,
   useProductsCreateMutation,
@@ -2098,10 +4218,42 @@ export const {
   useLazyReferenceWilayasQuery,
   useReferenceCommunesQuery,
   useLazyReferenceCommunesQuery,
+  useRequestStatusesGetQuery,
+  useLazyRequestStatusesGetQuery,
+  useRequestStatusesCreateMutation,
+  useRequestStatusesDeleteMutation,
+  useRequestStatusesUpdateMutation,
+  useRequestStatusesActivateMutation,
+  useRequestStatusesDeactivateMutation,
+  useRequestStatusesSaveSettingMutation,
+  useRequestTemplatesListQuery,
+  useLazyRequestTemplatesListQuery,
+  useRequestTemplatesCreateMutation,
+  useRequestTemplatesDeleteMutation,
   useCrossSiteRequestsListQuery,
   useLazyCrossSiteRequestsListQuery,
+  useRolesListQuery,
+  useLazyRolesListQuery,
+  useRolesCreateMutation,
+  useRolesPermissionsQuery,
+  useLazyRolesPermissionsQuery,
+  useRolesUpdateMutation,
+  useRoomTypesListQuery,
+  useLazyRoomTypesListQuery,
+  useRoomTypesCreateMutation,
+  useRoomTypesDeleteMutation,
+  useRoomTypesUpdateMutation,
+  useRoomTypesActivateMutation,
+  useRoomTypesDeactivateMutation,
   useMaterialSettingsGetQuery,
   useLazyMaterialSettingsGetQuery,
+  useSiteTypesListQuery,
+  useLazySiteTypesListQuery,
+  useSiteTypesCreateMutation,
+  useSiteTypesDeleteMutation,
+  useSiteTypesUpdateMutation,
+  useSiteTypesActivateMutation,
+  useSiteTypesDeactivateMutation,
   useSitesListQuery,
   useLazySitesListQuery,
   useSitesCreateMutation,
@@ -2129,6 +4281,10 @@ export const {
   usePhotosDownloadQuery,
   useLazyPhotosDownloadQuery,
   usePhotosUploadMutation,
+  usePurchaseOrdersCreateMutation,
+  usePurchaseOrdersGetQuery,
+  useLazyPurchaseOrdersGetQuery,
+  useRequestGroupsCreateMutation,
   useRequestsListQuery,
   useLazyRequestsListQuery,
   useRequestsCreateMutation,
@@ -2148,7 +4304,25 @@ export const {
   useRequestsRejectMutation,
   useRequestsRestoreMutation,
   useRequestsSettleMutation,
+  useRequestsSetSubStatusMutation,
   useSitesRestoreMutation,
+  useWorkTasksListQuery,
+  useLazyWorkTasksListQuery,
+  useWorkTasksCreateMutation,
+  useWorkTasksUpdateMutation,
+  useWorkTasksAcceptMutation,
+  useWorkTasksCancelMutation,
+  useWorkTasksCompleteMutation,
+  useWorkTasksProgressMutation,
+  useWorkTasksStartMutation,
+  useSiteTiersListQuery,
+  useLazySiteTiersListQuery,
+  useSiteTiersRemoveMutation,
+  useSiteTiersAssignMutation,
+  useWorkTasksReportQuery,
+  useLazyWorkTasksReportQuery,
+  useWorkTasksZoneWorkersQuery,
+  useLazyWorkTasksZoneWorkersQuery,
   useZonesListQuery,
   useLazyZonesListQuery,
   useZonesCreateMutation,
@@ -2168,4 +4342,27 @@ export const {
   useSyncChangesQuery,
   useLazySyncChangesQuery,
   useSyncPushMutation,
+  useTiersListQuery,
+  useLazyTiersListQuery,
+  useTiersCreateMutation,
+  useTiersGetQuery,
+  useLazyTiersGetQuery,
+  useTiersUpdateMutation,
+  useTiersActivateMutation,
+  useTiersDeactivateMutation,
+  useTradesListQuery,
+  useLazyTradesListQuery,
+  useTradesCreateMutation,
+  useTradesUpdateMutation,
+  useTradesActivateMutation,
+  useTradesDeactivateMutation,
+  useUsersListQuery,
+  useLazyUsersListQuery,
+  useUsersCreateMutation,
+  useUsersGetQuery,
+  useLazyUsersGetQuery,
+  useUsersUpdateMutation,
+  useUsersActivateMutation,
+  useUsersDeactivateMutation,
+  useUsersResetPasswordMutation,
 } = injectedRtkApi;

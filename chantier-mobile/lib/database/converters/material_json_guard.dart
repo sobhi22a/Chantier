@@ -1,7 +1,8 @@
 import 'dart:convert';
 
-/// Garde-fou **a l'ecriture** : ni prix, ni montant, ni numero de bon de commande, ni telephone
-/// ne doivent entrer dans la base du telephone, pour aucun role (ADR 0012, CT-MAT-22).
+/// Garde-fou **a l'ecriture** : ni prix, ni montant, ni reference externe de commande, ni telephone
+/// ne doivent entrer dans la base du telephone, pour aucun role (ADR 0012, CT-MAT-22). Le numero
+/// interne du bon (`BC-nnn`) n'est pas commercial (ADR 0018) : il est garde.
 ///
 /// Le serveur n'envoie deja aucune de ces donnees dans la synchronisation ; ce garde est la
 /// seconde barriere (un oubli du serveur ou un decodeur trop permissif ne fait pas fuiter un prix
@@ -19,6 +20,8 @@ abstract final class MaterialJsonGuard {
     'plannedAfterNeedDays',
     'note',
     'version',
+    'number',
+    'purchaseOrderId',
   };
 
   /// Cles conservees d'un evenement d'historique.
@@ -45,6 +48,11 @@ abstract final class MaterialJsonGuard {
     'clientId',
     'clientCreatedAt',
     'number',
+    'groupId',
+    'groupClientId',
+    'lineNumber',
+    'groupNote',
+    'subStatus',
     'product',
     'quantity',
     'zoneId',

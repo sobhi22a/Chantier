@@ -18,7 +18,7 @@ public abstract class ZoneRequestBase
     public decimal? Elevation { get; set; }
 
     /// <summary>Type de local (classe, couloir, cantine...).</summary>
-    public RoomType? RoomType { get; set; }
+    public string? RoomType { get; set; }
 
     /// <summary>Numéro du local (1 à 999) ; exige un type de local.</summary>
     /// <example>2</example>
@@ -29,7 +29,11 @@ public abstract class ZoneRequestBase
     [StringLength(100, ErrorMessage = "Trop long (100 caractères au maximum).")]
     public string? RoomLabel { get; set; }
 
-    protected ZoneInput ToInput() => new(Block!, Elevation, RoomType, RoomNumber, RoomLabel);
+    /// <summary>Superficie en m² (facultative), 2 décimales au maximum.</summary>
+    /// <example>48.5</example>
+    public decimal? Area { get; set; }
+
+    protected ZoneInput ToInput() => new(Block!, Elevation, RoomType, RoomNumber, RoomLabel, Area);
 }
 
 /// <summary>Création, y compris hors ligne : <c>clientId</c> rend l'envoi idempotent.</summary>

@@ -38,7 +38,7 @@ describe("Demandes : liste (CA-MAT-002)", () => {
   it("affiche numéro, chantier, produit, quantité avec unité, zone, pour le, urgence et statut (français)", async () => {
     mockSession("ConducteurTravaux");
     const { listRequests } = mockMaterialsReads({ requests: [makeRequest()] });
-    renderApp("/materials/requests");
+    renderApp("/materials/requests?view=toFollow");
 
     const table = await screen.findByRole("table");
     const row = within(table).getAllByRole("row")[1] as HTMLElement;
@@ -47,7 +47,7 @@ describe("Demandes : liste (CA-MAT-002)", () => {
     expect(cells).toEqual(
       expect.arrayContaining(["DEM-009", "CH-ECO-UV18", "Ciment CPJ 42,5", `300${NBSP}sacs`, "Bloc 01 · +10,20 m", "28/11/2026", "Bloquante", "Demandée"]),
     );
-    // La liste par défaut est « À suivre », paginée côté serveur.
+    // La liste « À suivre » est paginée côté serveur.
     expect(listRequests[0]?.searchParams.get("view")).toBe("toFollow");
     expect(listRequests[0]?.searchParams.get("pageSize")).toBe("20");
     expect(listRequests[0]?.searchParams.get("page")).toBe("1");
@@ -112,7 +112,7 @@ describe("Demandes : liste (CA-MAT-002)", () => {
     mockSession("ConducteurTravaux");
     mockMaterialsReads();
     server.use(http.get(apiUrl("/requests"), () => HttpResponse.json(paged([]))));
-    const first = renderApp("/materials/requests");
+    const first = renderApp("/materials/requests?view=toFollow");
     expect(await screen.findByText("Aucune demande dans cette vue.")).toBeTruthy();
     first.unmount();
 
@@ -137,6 +137,136 @@ describe("Demandes : liste (CA-MAT-002)", () => {
     renderApp("/materials/requests");
     await screen.findByRole("table");
     expect(screen.queryByRole("button", { name: "Nouvelle demande" }) !== null).toBe(expected);
+  });
+});
+
+describe("Demandes : page unique, onglets et bouton de l'étape suivante", () => {
+  const checked = (name: RegExp) => (screen.getByRole("radio", { name }) as HTMLInputElement).checked;
+
+  it.each<[TestRole, string, RegExp]>([
+    ["Admin", "toApprove", /^À valider/],
+    ["ConducteurTravaux", "toApprove", /^À valider/],
+    ["Achats", "toOrder", /^À commander/],
+    ["ChefChantier", "toReceive", /^À réceptionner/],
+    ["ChefEquipe", "toFollow", /^À suivre/],
+    ["Direction", "toFollow", /^À suivre/],
+  ])("%s : l'onglet ouvert par défaut est la vue %s", async (role, view, tab) => {
+    mockSession(role);
+    const { listRequests } = mockMaterialsReads({ requests: [makeRequest()] });
+    renderApp("/materials/requests");
+
+    await screen.findByRole("table");
+    expect(listRequests[0]?.searchParams.get("view")).toBe(view);
+    expect(checked(tab)).toBe(true);
+  });
+
+  it("une recherche sans onglet (lien partagé) porte sur « À suivre »", async () => {
+    mockSession("ConducteurTravaux");
+    const { listRequests } = mockMaterialsReads({ requests: [makeRequest()] });
+    renderApp("/materials/requests?q=DEM-009");
+
+    await screen.findByRole("table");
+    expect(listRequests[0]?.searchParams.get("view")).toBe("toFollow");
+  });
+
+  it("chercher dans l'onglet par défaut n'en change pas", async () => {
+    mockSession("ConducteurTravaux");
+    const { listRequests } = mockMaterialsReads({ requests: [makeRequest()] });
+    const user = userEvent.setup();
+    const { router } = renderApp("/materials/requests");
+    await screen.findByRole("table");
+
+    await user.type(screen.getByRole("textbox", { name: "Rechercher" }), "DEM-009");
+    await waitFor(() => expect(router.state.location.search).toContain("q=DEM-009"), { timeout: 3000 });
+    expect(router.state.location.search).toContain("view=toApprove");
+    await waitFor(() => expect(listRequests.at(-1)?.searchParams.get("view")).toBe("toApprove"));
+  });
+
+  it("affiche sur chaque onglet le total du serveur, avec les mêmes filtres que la liste", async () => {
+    mockSession("ConducteurTravaux");
+    const { countRequests } = mockMaterialsReads({ requests: [makeRequest()], totalCount: 7 });
+    renderApp(`/materials/requests?view=toFollow&siteId=${SITE_UV18_ID}`);
+
+    expect(await screen.findByRole("radio", { name: /^À commander\s+7$/ })).toBeTruthy();
+    expect(countRequests.map((url) => url.searchParams.get("view")).sort()).toEqual(["expected", "late", "toApprove", "toOrder", "toReceive"]);
+    expect(countRequests.every((url) => url.searchParams.get("siteId") === SITE_UV18_ID)).toBe(true);
+    // Les onglets sans travail à faire n'ont pas de compteur.
+    expect(screen.getByRole("radio", { name: "Terminées" })).toBeTruthy();
+  });
+
+  it("change d'onglet en gardant les filtres, sans la page ni le tri", async () => {
+    mockSession("ConducteurTravaux");
+    const { listRequests } = mockMaterialsReads({ requests: [makeRequest()] });
+    const user = userEvent.setup();
+    const { router } = renderApp(`/materials/requests?view=toFollow&siteId=${SITE_UV18_ID}&sort=number&page=2`);
+    await screen.findByRole("table");
+
+    await user.click(screen.getByRole("radio", { name: /^En livraison/ }));
+    await waitFor(() => expect(router.state.location.search).toBe(`?siteId=${SITE_UV18_ID}&view=expected`));
+    await waitFor(() => expect(listRequests.at(-1)?.searchParams.get("view")).toBe("expected"));
+  });
+
+  it("ouvre les bons de livraison en ne gardant que le chantier", async () => {
+    mockSession("ConducteurTravaux");
+    mockMaterialsReads({ requests: [makeRequest()] });
+    const user = userEvent.setup();
+    const { router } = renderApp(`/materials/requests?view=toFollow&siteId=${SITE_UV18_ID}&q=DEM`);
+    await screen.findByRole("table");
+
+    await user.click(screen.getByRole("radio", { name: "Bons de livraison" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/materials/deliveries"));
+    expect(router.state.location.search).toBe(`?siteId=${SITE_UV18_ID}`);
+  });
+
+  it("« Terminées » regroupe réceptionnées, refusées ou annulées et archivées", async () => {
+    mockSession("ConducteurTravaux");
+    const { listRequests } = mockMaterialsReads({ requests: [makeRequest({ status: "Received" })] });
+    const user = userEvent.setup();
+    renderApp("/materials/requests?view=received");
+    await screen.findByRole("table");
+
+    expect(checked(/^Terminées/)).toBe(true);
+    await user.click(screen.getByRole("radio", { name: "Refusées et annulées" }));
+    await waitFor(() => expect(listRequests.at(-1)?.searchParams.get("view")).toBe("closed"));
+    expect(checked(/^Terminées/)).toBe(true);
+  });
+
+  it.each<[TestRole, string, string]>([
+    ["Achats", "Validated", "Commander DEM-009"],
+    ["ChefChantier", "Ordered", "Enregistrer une livraison DEM-009"],
+    ["ChefChantier", "Delivered", "Réceptionner DEM-009"],
+    ["ConducteurTravaux", "Received", "Archiver DEM-009"],
+  ])("%s, demande « %s » : le seul bouton de la ligne est « %s »", async (role, status, name) => {
+    mockSession(role);
+    mockMaterialsReads({ requests: [makeRequest({ status: status as never })] });
+    renderApp("/materials/requests?view=toFollow");
+
+    const table = await screen.findByRole("table");
+    const row = within(table).getAllByRole("row")[1] as HTMLElement;
+    const cells = within(row).getAllByRole("cell");
+    const buttons = within(cells.at(-1) as HTMLElement).getAllByRole("button");
+    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([name]);
+  });
+
+  it("« Enregistrer une livraison » ouvre la saisie pour la demande de la ligne", async () => {
+    mockSession("ChefChantier");
+    mockMaterialsReads({ requests: [makeRequest({ status: "Ordered" })] });
+    const user = userEvent.setup();
+    const { router } = renderApp("/materials/requests?view=expected");
+
+    await user.click(await screen.findByRole("button", { name: "Enregistrer une livraison DEM-009" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/materials/deliveries"));
+    expect(router.state.location.search).toContain("create=1");
+    expect(router.state.location.search).toContain(`requestId=${REQUEST_DEM009_ID}`);
+  });
+
+  it("n'affiche pas de colonne d'actions à un rôle en lecture seule", async () => {
+    mockSession("Direction");
+    mockMaterialsReads({ requests: [makeRequest()] });
+    renderApp("/materials/requests");
+
+    const table = await screen.findByRole("table");
+    expect(within(table).queryByRole("columnheader", { name: "Actions" })).toBeNull();
   });
 });
 

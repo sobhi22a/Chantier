@@ -4,6 +4,10 @@ import { useTranslation } from "react-i18next";
 import type { FieldChange, RequestHistoryItem } from "@chantier-frontend/api-core";
 import { formatAmount, formatDateOnly, formatDateTime, Ltr, useQuantityFormatter } from "@chantier-frontend/i18n";
 
+import { useRequestStatusDisplay } from "../containers/useRequestStatusDisplay";
+
+import "./materials.style.scss";
+
 /** « 300 sac » (forme de l'historique du serveur) → « 300 sacs » dans la langue courante. */
 const useChangeValue = () => {
   const { t } = useTranslation("materials");
@@ -46,11 +50,12 @@ const useChangeValue = () => {
 export const RequestHistory = ({ history }: { history: readonly RequestHistoryItem[] }) => {
   const { t, i18n } = useTranslation("materials");
   const changeValue = useChangeValue();
+  const display = useRequestStatusDisplay();
 
   if (history.length === 0) return <Text c="dimmed">{t("detail.noHistory")}</Text>;
 
   return (
-    <List spacing="sm" listStyleType="none" m={0} p={0} aria-label={t("detail.history")}>
+    <List className="request-timeline" spacing={0} listStyleType="none" m={0} p={0} aria-label={t("detail.history")}>
       {history.map((event) => {
         const date = formatDateTime(event.occurredAt);
         const deviceDate = formatDateTime(event.deviceAt);
@@ -65,8 +70,7 @@ export const RequestHistory = ({ history }: { history: readonly RequestHistoryIt
               </Text>
               {event.fromStatus && event.toStatus ? (
                 <Text size="sm">
-                  {t(`status.${event.fromStatus}`, { defaultValue: event.fromStatus })} {i18n.dir() === "rtl" ? "←" : "→"}{" "}
-                  {t(`status.${event.toStatus}`, { defaultValue: event.toStatus })}
+                  {display.label(event.fromStatus)} {i18n.dir() === "rtl" ? "←" : "→"} {display.label(event.toStatus)}
                 </Text>
               ) : null}
               {event.type === "StatusRecomputed" && event.reasonCode ? (

@@ -57,6 +57,7 @@ class RequestDraft extends Equatable {
     this.zoneIsPending = false,
     this.priority = RequestPriority.normal,
     this.note,
+    this.groupClientId,
   }) : assert(
          (productId == null) != (freeProductName == null),
          'exactement un de productId et freeProductName',
@@ -76,8 +77,26 @@ class RequestDraft extends Equatable {
   final RequestPriority priority;
   final String? note;
 
+  /// Demande que la ligne rejoint (ADR 0019) : les produits saisis a la suite partagent cet identifiant et auront un seul
+  /// numero `DEM`.
+  final String? groupClientId;
+
+  /// La meme saisie, rattachee a la demande [groupClientId].
+  RequestDraft inGroup(String? groupClientId) => RequestDraft(
+    productId: productId,
+    freeProductName: freeProductName,
+    quantity: quantity,
+    zoneId: zoneId,
+    zoneIsPending: zoneIsPending,
+    neededBy: neededBy,
+    priority: priority,
+    note: note,
+    groupClientId: groupClientId,
+  );
+
   @override
   List<Object?> get props => [
+    groupClientId,
     productId,
     freeProductName,
     quantity,
@@ -134,6 +153,7 @@ abstract final class RequestPayloads {
     'neededBy': DateOnlyTextConverter.format(draft.neededBy),
     'priority': draft.priority.code,
     if ((draft.note ?? '').isNotEmpty) 'note': draft.note,
+    if (draft.groupClientId != null) 'groupClientId': draft.groupClientId,
   };
 
   /// `update` : nouvelles valeurs (`changes`) et valeurs vues par le telephone (`base`), pour la
@@ -339,5 +359,6 @@ RequestDraft? draftFromCreatePayload(Map<String, Object?> payload) {
         ) ??
         RequestPriority.normal,
     note: payload[RequestFieldKeys.note] as String?,
+    groupClientId: payload['groupClientId'] as String?,
   );
 }

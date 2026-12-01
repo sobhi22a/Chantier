@@ -9,7 +9,6 @@ import '../models/create_site_request.dart';
 import '../models/paged_result_of_site_response.dart';
 import '../models/site_code_suggestion.dart';
 import '../models/site_response.dart';
-import '../models/site_type.dart';
 import '../models/update_site_request.dart';
 
 part 'sites_client.g.dart';
@@ -41,7 +40,7 @@ abstract class SitesClient {
     @Query('page') int? page = 1,
     @Query('pageSize') int? pageSize = 50,
     @Query('q') String? q,
-    @Query('type') SiteType? type,
+    @Query('type') String? type,
     @Query('wilaya') String? wilaya,
     @Query('sort') String? sort,
   });
@@ -57,7 +56,7 @@ abstract class SitesClient {
   /// [name] - Nom du chantier, dont on tire le code.
   @GET('/api/v1/sites/code-suggestion')
   Future<SiteCodeSuggestion> sitesSuggestCode({
-    @Query('type') SiteType? type,
+    @Query('type') required String type,
     @Query('name') String? name,
   });
 

@@ -9,7 +9,13 @@ part 'commercial.g.dart';
 
 @Freezed()
 abstract class Commercial with _$Commercial {
-  const factory Commercial({required double amount}) = _Commercial;
+  const factory Commercial({
+    /// Quantité livrée × prix propre, sinon quantité convertie × prix de la commande.
+    required double amount,
+
+    /// Prix propre d'une unité de la livraison ; absent : celui de la commande s'applique.
+    double? unitPrice,
+  }) = _Commercial;
 
   factory Commercial.fromJson(Map<String, Object?> json) =>
       _$CommercialFromJson(json);

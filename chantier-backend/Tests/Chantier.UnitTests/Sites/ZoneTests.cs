@@ -15,7 +15,7 @@ public class ZoneTests
     private static Zone Create(ZoneInput input, Guid? clientId = null, ZoneOptions? rules = null)
         => Zone.Create(SiteId, new CreateZoneDto(clientId, null, input), rules ?? Rules);
 
-    private static ZoneInput Position(string block = "Bloc 01", decimal? elevation = null, RoomType? roomType = null, int? roomNumber = null, string? roomLabel = null)
+    private static ZoneInput Position(string block = "Bloc 01", decimal? elevation = null, string? roomType = null, int? roomNumber = null, string? roomLabel = null)
         => new(block, elevation, roomType, roomNumber, roomLabel);
 
     private static Chantier.Core.Exceptions.ValidationException Refused(ZoneInput input, ZoneOptions? rules = null)
@@ -121,13 +121,13 @@ public class ZoneTests
         => Assert.That(Refused(Position(roomNumber: 3)).Errors, Contains.Key("roomNumber"));
 
     [Test]
-    public void Unknown_room_type_is_refused()
-        => Assert.That(Refused(Position(roomType: (RoomType)99)).Errors, Contains.Key("roomType"));
+    public void A_too_long_room_type_is_refused()
+        => Assert.That(Refused(Position(roomType: new string('x', RoomType.CodeMaxLength + 1))).Errors, Contains.Key("roomType"));
 
     [Test]
-    public void All_room_types_of_the_contract_exist()
+    public void The_default_room_types_are_the_ones_of_the_contract()
         => Assert.That(
-            Enum.GetNames<RoomType>(),
+            RoomType.Defaults.Select(type => type.Code),
             Is.EquivalentTo(new[] { "Classroom", "Corridor", "Canteen", "Refectory", "Kitchen", "Office", "Sanitary", "TechnicalRoom", "Facade", "Other" }));
 
     // --- Creation hors ligne ---

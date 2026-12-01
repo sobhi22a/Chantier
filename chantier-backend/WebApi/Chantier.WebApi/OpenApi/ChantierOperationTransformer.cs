@@ -1,3 +1,4 @@
+using Chantier.Core.Exports;
 using System.Globalization;
 using Chantier.WebApi.Errors;
 using Microsoft.AspNetCore.Authorization;
@@ -36,6 +37,7 @@ public sealed class ChantierOperationTransformer : IOpenApiOperationTransformer
         AddCommonErrors(operation, context, anonymous);
         KeepOnlyJsonContentTypes(operation);
         DescribeJpegBodies(operation);
+        DescribeFileBodies(operation);
         return Task.CompletedTask;
     }
 
@@ -181,6 +183,18 @@ public sealed class ChantierOperationTransformer : IOpenApiOperationTransformer
         {
             response.Description = "Le fichier JPEG (métadonnées EXIF retirées).";
             response.Content = new Dictionary<string, OpenApiMediaType> { [jpeg] = new() { Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "binary" } } };
+        }
+    }
+
+    private static void DescribeFileBodies(OpenApiOperation operation)
+    {
+        if (operation.OperationId == "Payroll_Export" && operation.Responses?.TryGetValue("200", out var ok) == true && ok is OpenApiResponse response)
+        {
+            response.Description = "Le classeur Excel (.xlsx).";
+            response.Content = new Dictionary<string, OpenApiMediaType>
+            {
+                [XlsxWorkbook.ContentType] = new() { Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "binary" } },
+            };
         }
     }
 

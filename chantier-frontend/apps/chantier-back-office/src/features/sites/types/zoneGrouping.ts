@@ -6,7 +6,12 @@ export interface ZoneBlockGroup {
   zones: ZoneResponse[];
 }
 
-const roomTypeRank = (zone: ZoneResponse): number => (zone.roomType ? ROOM_TYPES.indexOf(zone.roomType) : -1);
+/** Sans local, puis les types de départ dans leur ordre, les types ajoutés, et « Autre » en dernier. */
+const roomTypeRank = (zone: ZoneResponse): number => {
+  if (!zone.roomType) return -1;
+  const rank = (ROOM_TYPES as readonly string[]).indexOf(zone.roomType);
+  return rank === -1 ? ROOM_TYPES.indexOf("Other") - 0.5 : rank;
+};
 
 /** Tri d'affichage : du plus bas au plus haut (une zone sans cote en premier), puis type de local, numéro, libellé (CA-009.2). */
 export const compareZones = (a: ZoneResponse, b: ZoneResponse): number => {
@@ -15,6 +20,7 @@ export const compareZones = (a: ZoneResponse, b: ZoneResponse): number => {
   if (elevationA !== elevationB) return elevationA < elevationB ? -1 : 1;
   return (
     roomTypeRank(a) - roomTypeRank(b) ||
+    (a.roomType ?? "").localeCompare(b.roomType ?? "") ||
     (a.roomNumber ?? 0) - (b.roomNumber ?? 0) ||
     (a.roomLabel ?? "").localeCompare(b.roomLabel ?? "")
   );

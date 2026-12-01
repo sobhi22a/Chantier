@@ -124,13 +124,13 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     final base = Theme.of(context).textTheme.labelLarge!;
     final style = base.copyWith(
-      color: selected ? AppColors.onPrimary : AppColors.onSurface,
+      color: selected ? AppColors.onAccent : AppColors.onSurface,
     );
     return ChoiceChip(
       selected: selected,
       showCheckmark: true,
-      checkmarkColor: AppColors.onPrimary,
-      selectedColor: AppColors.primary,
+      checkmarkColor: AppColors.onAccent,
+      selectedColor: AppColors.accent,
       backgroundColor: AppColors.surface,
       side: const BorderSide(color: AppColors.outline, width: 1.5),
       materialTapTargetSize: MaterialTapTargetSize.padded,

@@ -33,6 +33,7 @@ const gravel = makeProduct({
   allowedUnits: ["m3", "t"],
   defaultUnit: "m3",
   bagMassKg: null,
+  unitPrices: [],
   isActive: false,
 });
 
@@ -53,18 +54,15 @@ describe("Catalogue : produits (CA-MAT-015)", () => {
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(3);
     const cement = within(rows[1] as HTMLElement).getAllByRole("cell");
-    expect(cement.map((cell) => cell.textContent).slice(0, 6)).toEqual([
-      "Ciment CPJ 42,5",
-      "Liants",
-      "sacs · T · kg",
-      "sacs",
-      `50${NBSP}kg`,
-      "Actif",
-    ]);
+    const texts = cement.map((cell) => cell.textContent);
+    expect(texts.slice(0, 4)).toEqual(["Ciment CPJ 42,5", "Liants", "sacs · T · kg", "sacs"]);
+    expect(texts[4]).toMatch(/^780,00.DZD par sac$/);
+    expect(texts.slice(5, 7)).toEqual([`50${NBSP}kg`, "Actif"]);
     // Un produit désactivé reste affiché avec son état (jamais supprimé), sans masse de sac.
     const gravelCells = within(rows[2] as HTMLElement).getAllByRole("cell");
     expect(gravelCells.at(-2)?.textContent).toBe("Désactivé");
-    expect(gravelCells[4]?.textContent).toBe("—");
+    expect(gravelCells[4]?.textContent).toBe("Prix manquant");
+    expect(gravelCells[5]?.textContent).toBe("—");
     expect(urls[0]?.searchParams.get("pageSize")).toBe("20");
   });
 
@@ -136,6 +134,11 @@ describe("Catalogue : produits (CA-MAT-015)", () => {
 
     await user.type(within(dialog).getByRole("textbox", { name: /^Masse d'un sac/ }), "25");
     await user.click(within(dialog).getByRole("button", { name: "Créer" }));
+    // Le prix de l'unité par défaut est obligatoire.
+    expect(await within(dialog).findByText("Saisissez le prix.")).toBeTruthy();
+    expect(bodies).toHaveLength(0);
+    await user.type(within(dialog).getByRole("textbox", { name: /^Prix par Sac/ }), "650,50");
+    await user.click(within(dialog).getByRole("button", { name: "Créer" }));
 
     await waitFor(() => expect(bodies).toHaveLength(1));
     expect(bodies[0]).toEqual({
@@ -145,6 +148,7 @@ describe("Catalogue : produits (CA-MAT-015)", () => {
       allowedUnits: ["sac"],
       defaultUnit: "sac",
       bagMassKg: 25,
+      unitPrices: [{ unit: "sac", price: 650.5 }],
     });
     expect(await screen.findByText("Produit créé.")).toBeTruthy();
   });
@@ -161,6 +165,7 @@ describe("Catalogue : produits (CA-MAT-015)", () => {
 
     await user.type(within(dialog).getByRole("textbox", { name: /^Nom en français/ }), "ciment cpj 42,5");
     await user.click(within(dialog).getByRole("checkbox", { name: "Tonne (T)" }));
+    await user.type(await within(dialog).findByRole("textbox", { name: /^Prix par Tonne/ }), "15000");
     await user.click(within(dialog).getByRole("button", { name: "Créer" }));
 
     expect(await within(dialog).findByText("Ce produit existe déjà.")).toBeTruthy();
@@ -194,6 +199,29 @@ describe("Catalogue : produits (CA-MAT-015)", () => {
 
     await waitFor(() => expect(bodies).toHaveLength(1));
     expect(bodies[0]).toMatchObject({ version: "47000", bagMassKg: 40, allowedUnits: ["sac", "t", "kg"] });
+  });
+
+  it("demande un prix par unité sans conversion (m³ et T) et filtre les produits sans prix", async () => {
+    mockSession("Achats");
+    mockMaterialsReads({ products: [gravel] });
+    const urls: URL[] = [];
+    server.use(
+      http.get(apiUrl("/products"), ({ request }) => {
+        urls.push(new URL(request.url));
+        return HttpResponse.json(paged([gravel]));
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/catalog/products");
+    await screen.findByRole("table");
+
+    await user.click(screen.getByRole("textbox", { name: "Prix" }));
+    await user.click(await screen.findByRole("option", { name: "Prix manquant" }));
+    await waitFor(() => expect(urls.at(-1)?.searchParams.get("missingPrice")).toBe("true"));
+
+    await user.click(await screen.findByRole("button", { name: "Modifier Gravier 8/15" }));
+    const dialog = await screen.findByRole("dialog", { name: "Modifier le produit" });
+    expect(within(dialog).getAllByRole("textbox", { name: /^Prix par/ })).toHaveLength(2);
   });
 
   it("désactive après confirmation au lieu de supprimer, puis réactive (CA-MAT-015.6)", async () => {

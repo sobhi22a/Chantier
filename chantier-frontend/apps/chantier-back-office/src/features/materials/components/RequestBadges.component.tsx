@@ -13,7 +13,10 @@ import {
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Priority, RequestStatus } from "@chantier-frontend/api-core";
+import type { Priority, RequestStatus, RequestSubStatusRef } from "@chantier-frontend/api-core";
+import { pickLocalizedName, useLanguage } from "@chantier-frontend/i18n";
+
+import { useRequestStatusDisplay } from "../containers/useRequestStatusDisplay";
 
 // Rouge = urgent ou bloqué, orange = en retard ou urgent, vert = terminé. Toujours doublé d'une icône ET d'un libellé.
 const STATUS_STYLE: Record<RequestStatus, { color: string; icon: ReactNode }> = {
@@ -28,11 +31,22 @@ const STATUS_STYLE: Record<RequestStatus, { color: string; icon: ReactNode }> = 
 };
 
 export const RequestStatusBadge = ({ status }: { status: RequestStatus }) => {
-  const { t } = useTranslation("materials");
+  const display = useRequestStatusDisplay();
   const style = STATUS_STYLE[status] ?? STATUS_STYLE.Requested;
   return (
-    <Badge color={style.color} variant="light" size="lg" leftSection={style.icon}>
-      {t(`status.${status}`, { defaultValue: status })}
+    <Badge color={display.color(status) ?? style.color} variant="light" size="lg" leftSection={style.icon}>
+      {display.label(status)}
+    </Badge>
+  );
+};
+
+/** Sous-statut libre d'une ligne : contour seulement, pour ne pas le confondre avec le statut. */
+export const SubStatusBadge = ({ subStatus }: { subStatus: RequestSubStatusRef | null | undefined }) => {
+  const { language } = useLanguage();
+  if (!subStatus) return null;
+  return (
+    <Badge color={subStatus.color} variant="outline" size="lg" tt="none">
+      <bdi>{pickLocalizedName({ name: subStatus.nameFr, nameAr: subStatus.nameAr ?? null }, language)}</bdi>
     </Badge>
   );
 };

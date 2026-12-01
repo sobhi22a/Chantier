@@ -30,6 +30,9 @@ const mockZones = (zones: ZoneResponse[]) => {
   mockSession("ConducteurTravaux");
   server.use(
     http.get(apiUrl("/sites/:siteId"), () => HttpResponse.json(makeSite())),
+    http.get(apiUrl("/sites/:siteId/tiers"), () => HttpResponse.json({ items: [] })), http.get(apiUrl("/sites/:siteId/zone-workers"), () => HttpResponse.json({ items: [] })),
+    http.get(apiUrl("/tiers"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
+    http.get(apiUrl("/users"), () => HttpResponse.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
     http.get(apiUrl("/sites/:siteId/members"), () => HttpResponse.json({ items: [] })),
     http.get(apiUrl("/sites/:siteId/zones"), ({ request }) => {
       const url = new URL(request.url);

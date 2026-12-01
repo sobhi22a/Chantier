@@ -39,7 +39,7 @@ public sealed class RequestRecalculator(ApplicationDbContext db, IOptions<Materi
         foreach (var delivery in deliveries)
         {
             var converted = UnitConverter.Convert(delivery.Delivered, ordered.Unit, bagMassKg).Value;
-            var amount = order?.UnitPrice is { } price ? Money.Amount(converted, price) : (decimal?)null;
+            var amount = delivery.ComputeAmount(new Quantity(converted, ordered.Unit), order);
 
             // D-1 : 1 milliard de tonnes converties en kg x le prix maximal depassent les colonnes (18,3) et (18,2) : refus clair, jamais un 500 a l'ecriture.
             Money.EnsureStorable(converted, amount);
@@ -49,7 +49,7 @@ public sealed class RequestRecalculator(ApplicationDbContext db, IOptions<Materi
 
         var computation = RequestStatusCalculator.Compute(
             ordered, bagMassKg, deliveries.Select(delivery => delivery.Delivered), options.Value.DeliveryTolerancePercent, request.IsSettled);
-        Money.EnsureStorable(computation.Received, order?.UnitPrice is { } unitPrice ? Money.ReceivedValue(unitPrice, deliveries.Select(delivery => delivery.QuantityInRequestUnit ?? 0m)) : null);
+        Money.EnsureStorable(computation.Received, deliveries.Sum(delivery => delivery.Amount ?? 0m));
 
         var from = request.Status;
         if (request.ApplyComputation(computation))

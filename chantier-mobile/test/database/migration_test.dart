@@ -57,7 +57,7 @@ void main() {
   );
 
   test(
-    'v1 -> v2 : la file d envoi et les chantiers sont conserves, les tables du lot sont creees',
+    'v1 -> v4 : la file d envoi et les chantiers sont conserves, les tables sont creees',
     () async {
       final schema = await verifier.schemaAt(1);
       // Donnees d'un telephone en service sous le schema 1 : une saisie en attente.
@@ -72,7 +72,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 2);
+      await verifier.migrateAndValidate(db, 4);
 
       final kept = (await db.outboxDao.getByClientId('c-1'))!;
       expect(kept.ownerUserId, 'user-a');
@@ -112,6 +112,56 @@ void main() {
           'idx_products_active',
         ]),
       );
+    },
+  );
+  test(
+    'v2 -> v4 : les demandes du telephone sont conservees, sans en-tete ni sous-statut avant la synchronisation',
+    () async {
+      final schema = await verifier.schemaAt(2);
+      schema.rawDatabase.execute("""
+        INSERT INTO material_requests
+          (id, site_id, number, quantity_value, quantity_unit, needed_by, status, version, created_at)
+        VALUES
+          ('srv-1', 'site-uv18', 'DEM-014', '300', 'sac', '2026-11-28', 'Requested', 12, 1795600000)
+      """);
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 4);
+
+      final kept = await db
+          .customSelect('SELECT * FROM material_requests')
+          .getSingle();
+      expect(kept.read<String>('number'), 'DEM-014');
+      expect(kept.readNullable<String>('group_id'), isNull);
+      expect(kept.readNullable<String>('group_client_id'), isNull);
+      expect(kept.readNullable<int>('line_number'), isNull);
+      expect(kept.readNullable<String>('group_note'), isNull);
+      expect(kept.readNullable<String>('sub_status_name'), isNull);
+    },
+  );
+
+  test(
+    'v3 -> v4 : colonnes du sous-statut, puis tout se relit au serveur',
+    () async {
+      final schema = await verifier.schemaAt(3);
+      schema.rawDatabase.execute(
+        "INSERT INTO sync_state (key, value) VALUES ('cursor', 'abc'), ('initial_sync_done', 'true')",
+      );
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      await verifier.migrateAndValidate(db, 4);
+
+      final state = await db.customSelect('SELECT * FROM sync_state').get();
+      final values = {
+        for (final row in state)
+          row.read<String>('key'): row.read<String>('value'),
+      };
+      expect(values.containsKey('cursor'), isFalse);
+      expect(values['full_reload'], 'true');
+      // Le chantier deja la reste consultable sans reseau.
+      expect(values['initial_sync_done'], 'true');
     },
   );
 }

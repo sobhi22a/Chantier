@@ -11,10 +11,12 @@ public sealed class ZoneConfiguration : BasicEntityConfiguration<Zone>
         base.Configure(builder);
 
         builder.ToTable("Zones");
+        builder.Property(zone => zone.Area).HasPrecision(9, 2);
 
         builder.Property(zone => zone.SiteId).IsRequired();
         builder.Property(zone => zone.Block).HasMaxLength(50).IsRequired();
         builder.Property(zone => zone.Elevation).HasPrecision(7, 2);
+        builder.Property(zone => zone.RoomType).HasMaxLength(RoomType.CodeMaxLength);
         builder.Property(zone => zone.RoomLabel).HasMaxLength(100);
 
         builder.HasOne<Site>()

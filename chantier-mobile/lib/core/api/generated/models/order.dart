@@ -28,6 +28,12 @@ abstract class Order with _$Order {
     /// Jeton de concurrence de la commande (entier decimal en chaine).
     required String version,
 
+    /// Numero `BC-nnn` du bon qui porte cette commande ; absent d'une commande anterieure aux bons. Non commercial : visible de qui voit la demande.
+    String? number,
+
+    /// Identifiant de ce bon, pour le lire en entier ; absent d'une commande anterieure aux bons.
+    String? purchaseOrderId,
+
     /// Donnees commerciales d'une commande : prix unitaire HT (par unite de commande), montant (quantite x prix, arrondi au centime), valeur recue (somme des montants.
     /// arrondis des livraisons) et n° de bon de commande, en DZD. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0012).
     Commercial2? commercial,

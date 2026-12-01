@@ -1,24 +1,32 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Button, Group, SegmentedControl, Select, Stack, Text, Textarea, TextInput } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
-import { IconAlertTriangle, IconLock } from "@tabler/icons-react";
-import { useState } from "react";
+import { IconAlertTriangle, IconLock, IconPlus } from "@tabler/icons-react";
+import { useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { isApiError, type ProductResponse, type SiteResponse } from "@chantier-frontend/api-core";
+import { isApiError, type ProductResponse, type RequestTemplateResponse, type SiteResponse } from "@chantier-frontend/api-core";
 import { MEASURE_UNITS, pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter } from "@chantier-frontend/i18n";
-import { applyServerErrors, useFieldError, type CodeToField } from "@chantier-frontend/user-interface";
+import { applyServerErrors, useFieldError, useNotifications, type CodeToField } from "@chantier-frontend/user-interface";
 
 import { FormSubmitAlerts } from "../../../shared/components/FormSubmitAlerts";
 import { equivalenceFor, milliToText, normalizeQuantityText, parseMilli } from "../types/quantityMirror";
 import {
+  isBlankLine,
+  lineErrors,
+  MAX_LINES,
+  nextLineValues,
   requestFormSchema,
   requestToFormValues,
   type RequestFormValues,
 } from "../types/requestForm.zod";
+import { templateDrafts } from "../types/requestTemplates";
 import { REQUEST_PRIORITIES, type RequestDetail } from "../types/requestTypes";
 import { ProductSelect, useCatalogProduct } from "./ProductSelect.component";
+import { RecentProducts } from "./RecentProducts.component";
+import { useProductDisplay } from "./RequestDetailView.component";
+import { RequestDraftLines, type DraftLine } from "./RequestDraftLines.component";
 import { ZoneSelect } from "./ZoneSelect.component";
 
 export interface RequestFormProps {
@@ -30,8 +38,21 @@ export interface RequestFormProps {
   request?: RequestDetail;
   noteMaxLength: number;
   onSubmit: (values: RequestFormValues) => Promise<unknown>;
+  /** Création de plusieurs produits sous un seul numéro ; absente en modification. */
+  onSubmitGroup?: (lines: RequestFormValues[], groupNote: string) => Promise<unknown>;
   onCancel: () => void;
   onConflictReload?: (current: RequestDetail) => void;
+  /** Lignes préparées à l'ouverture (copie d'une demande de plusieurs produits). */
+  initialDrafts?: readonly DraftLine[];
+  /** Modèles de demande, à la création : la saisie en cours et de quoi y ajouter les lignes d'un modèle. */
+  templates?: (draft: TemplateSlot) => ReactNode;
+}
+
+export interface TemplateSlot {
+  siteChosen: boolean;
+  /** Produits complets de la saisie (lignes ajoutées, puis la ligne en cours si elle est remplie). */
+  lines: RequestFormValues[];
+  onApply: (template: RequestTemplateResponse) => void;
 }
 
 const CODE_TO_FIELD: CodeToField<RequestFormValues> = {
@@ -46,16 +67,35 @@ const CODE_TO_FIELD: CodeToField<RequestFormValues> = {
 
 /**
  * Formulaire de demande (création et modification) : produit du catalogue ou « Autre produit », quantité avec son unité
- * (liste, jamais un texte libre), zone, date de besoin au calendrier, urgence, remarque. Le client affiche l'équivalence
+ * (liste, jamais un texte libre), zone, date de besoin au calendrier, urgence, remarque. À la création, « Ajouter un autre
+ * produit » met la ligne de côté : toutes partent ensemble sous un seul numéro. Le client affiche l'équivalence
  * (« 300 sacs = 15 T ») à titre indicatif ; le serveur décide de tout.
  */
-export const RequestForm = ({ mode, initialValues, sites, request, noteMaxLength, onSubmit, onCancel, onConflictReload }: RequestFormProps) => {
+export const RequestForm = ({
+  mode,
+  initialValues,
+  sites,
+  request,
+  noteMaxLength,
+  onSubmit,
+  onSubmitGroup,
+  onCancel,
+  onConflictReload,
+  initialDrafts,
+  templates,
+}: RequestFormProps) => {
   const { t } = useTranslation(["materials", "common"]);
   const { language } = useLanguage();
   const { quantityText, unitName } = useQuantityFormatter();
+  const productDisplay = useProductDisplay();
+  const { showNotification } = useNotifications();
   const fieldError = useFieldError();
   const [submitError, setSubmitError] = useState<unknown>(null);
   const locked = request !== undefined && request.status !== "Requested";
+  const [drafts, setDrafts] = useState<DraftLine[]>(() => [...(initialDrafts ?? [])]);
+  const [groupNote, setGroupNote] = useState("");
+  const [isSendingDrafts, setIsSendingDrafts] = useState(false);
+  const canAddLines = mode === "create" && onSubmitGroup !== undefined;
 
   const {
     register,
@@ -64,6 +104,7 @@ export const RequestForm = ({ mode, initialValues, sites, request, noteMaxLength
     setError,
     setValue,
     reset,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<RequestFormValues>({ resolver: zodResolver(requestFormSchema), defaultValues: initialValues });
 
@@ -73,7 +114,17 @@ export const RequestForm = ({ mode, initialValues, sites, request, noteMaxLength
   const siteId = values.siteId ?? "";
   const catalogProduct = useCatalogProduct(productMode === "catalog" ? productId : null);
 
+  const submitLines = async (lines: RequestFormValues[]) => {
+    if (!onSubmitGroup) return;
+    setSubmitError(null);
+    setIsSendingDrafts(true);
+    const error = await onSubmitGroup(lines, groupNote);
+    setIsSendingDrafts(false);
+    if (error) setSubmitError(error);
+  };
+
   const submit = async (formValues: RequestFormValues) => {
+    if (drafts.length > 0) return submitLines([...drafts.map((draft) => draft.values), formValues]);
     setSubmitError(null);
     const error = await onSubmit(formValues);
     if (!error) return;
@@ -103,11 +154,61 @@ export const RequestForm = ({ mode, initialValues, sites, request, noteMaxLength
 
   const siteOptions = sites.map((site) => ({ value: site.id, label: `${site.code} · ${pickLocalizedName(site, language)}` }));
 
+  const addLine = (formValues: RequestFormValues) => {
+    const productName =
+      formValues.productMode === "free"
+        ? formValues.freeProductName.trim()
+        : catalogProduct
+          ? pickLocalizedName({ name: catalogProduct.nameFr, nameAr: catalogProduct.nameAr }, language)
+          : "";
+    setDrafts((previous) => [...previous, { key: crypto.randomUUID(), productName, values: formValues }]);
+    setSubmitError(null);
+    reset(nextLineValues(formValues));
+  };
+
+  // La ligne en cours restée vide n'empêche pas d'envoyer les lignes déjà ajoutées.
+  const sendForm = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (drafts.length > 0 && isBlankLine(getValues())) void submitLines(drafts.map((draft) => draft.values));
+    else void handleSubmit(submit)(event);
+  };
+
+  const applyTemplate = (template: RequestTemplateResponse) => {
+    const current = getValues();
+    const room = MAX_LINES - drafts.length - (isBlankLine(current) ? 0 : 1);
+    const added = templateDrafts(template, current, room, (product) => productDisplay(product).name);
+    setDrafts((previous) => [...previous, ...added.drafts]);
+    setSubmitError(null);
+    if (added.inactive > 0) showNotification({ type: "warning", message: t("materials:templates.skipped", { count: added.inactive }) });
+    if (added.full) showNotification({ type: "warning", message: t("materials:templates.full") });
+  };
+
+  const current = requestFormSchema.safeParse(values);
+  const completeLines = [...drafts.map((draft) => draft.values), ...(current.success ? [current.data] : [])];
+
+  const refused = drafts.length > 0 && isApiError(submitError) ? lineErrors(submitError) : [];
+  const lineName = (index: number) => drafts[index]?.productName ?? catalogProduct?.nameFr ?? values.freeProductName ?? "";
+  const total = drafts.length + (isBlankLine({ ...initialValues, ...values } as RequestFormValues) ? 0 : 1);
+
   return (
-    <form onSubmit={(event) => void handleSubmit(submit)(event)} noValidate>
+    <form onSubmit={sendForm} noValidate>
       <Stack gap="md">
+        {refused.length > 0 ? (
+          <Alert color="red" variant="light" icon={<IconAlertTriangle aria-hidden />} role="alert" title={t("materials:form.linesRefused")}>
+            {refused.map(({ index, reasons }) => (
+              <Text size="sm" key={index}>
+                {t("materials:form.lineRefused", {
+                  line: index + 1,
+                  product: lineName(index),
+                  reason: reasons.map((reason) => (/^[A-Z_]+$/.test(reason) ? t(`errors:${reason}`, { defaultValue: reason }) : reason)).join(" "),
+                })}
+              </Text>
+            ))}
+          </Alert>
+        ) : null}
+
         <FormSubmitAlerts<RequestDetail>
-          error={submitError}
+          error={refused.length > 0 ? null : submitError}
           generalTitle={t("materials:form.generalError")}
           conflict={{
             title: t("materials:form.conflictTitle"),
@@ -137,6 +238,10 @@ export const RequestForm = ({ mode, initialValues, sites, request, noteMaxLength
                 placeholder={t("materials:form.sitePlaceholder")}
                 required
                 searchable
+                allowDeselect={false}
+                // Toutes les lignes sont du même chantier : les retirer pour en changer.
+                disabled={drafts.length > 0}
+                description={drafts.length > 0 ? t("materials:form.siteLocked") : undefined}
                 data={siteOptions}
                 error={fieldError(errors.siteId)}
                 value={field.value === "" ? null : field.value}
@@ -147,6 +252,22 @@ export const RequestForm = ({ mode, initialValues, sites, request, noteMaxLength
                 }}
               />
             )}
+          />
+        ) : null}
+
+        {canAddLines && templates ? templates({ siteChosen: siteId !== "", lines: completeLines, onApply: applyTemplate }) : null}
+
+        {drafts.length > 0 ? (
+          <RequestDraftLines lines={drafts} onRemove={(key) => setDrafts((previous) => previous.filter((draft) => draft.key !== key))} />
+        ) : null}
+
+        {canAddLines && siteId !== "" && productMode === "catalog" ? (
+          <RecentProducts
+            siteId={siteId}
+            onPick={(recent) => {
+              setValue("productId", recent.productId, { shouldValidate: true });
+              setValue("unit", recent.unit, { shouldValidate: true });
+            }}
           />
         ) : null}
 
@@ -288,13 +409,40 @@ export const RequestForm = ({ mode, initialValues, sites, request, noteMaxLength
           {...register("note")}
         />
 
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onCancel} disabled={isSubmitting}>
-            {t("common:actions.cancel")}
-          </Button>
-          <Button type="submit" loading={isSubmitting}>
-            {mode === "create" ? t("common:actions.create") : t("common:actions.save")}
-          </Button>
+        {drafts.length > 0 ? (
+          <Textarea
+            label={t("materials:form.groupNote")}
+            description={t("materials:form.noteCounter", { count: noteMaxLength })}
+            maxLength={noteMaxLength}
+            autosize
+            minRows={2}
+            value={groupNote}
+            onChange={(event) => setGroupNote(event.currentTarget.value)}
+          />
+        ) : null}
+
+        <Group justify="space-between">
+          {canAddLines ? (
+            <Button
+              type="button"
+              variant="light"
+              leftSection={<IconPlus size={16} aria-hidden />}
+              disabled={isSubmitting || isSendingDrafts || drafts.length >= MAX_LINES - 1}
+              onClick={() => void handleSubmit(addLine)()}
+            >
+              {t("materials:form.addLine")}
+            </Button>
+          ) : (
+            <span />
+          )}
+          <Group>
+            <Button variant="default" onClick={onCancel} disabled={isSubmitting || isSendingDrafts}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button type="submit" loading={isSubmitting || isSendingDrafts}>
+              {mode !== "create" ? t("common:actions.save") : drafts.length === 0 ? t("common:actions.create") : t("materials:form.createLines", { count: total })}
+            </Button>
+          </Group>
         </Group>
       </Stack>
     </form>

@@ -64,8 +64,8 @@ test('conducteur.dev valide la demande depuis « À valider »', async ({ browse
 
 test('achats.dev commande avec le prix par sac : montant 234 000,00 DZD calculé par le serveur (CA-MAT-005.3)', async ({ browser }) => {
   const page = await newPage(browser, 'achats.dev');
-  await page.goto('/materials/to-order');
-  await expect(page.getByRole('heading', { level: 1, name: 'Demandes à commander' })).toBeVisible();
+  await page.goto('/materials/requests?view=toOrder');
+  await expect(page.getByRole('radio', { name: /^À commander/ })).toBeChecked();
   await page.getByRole('textbox', { name: 'Rechercher' }).fill(requestNumber);
   await capture(page, 'web-a-commander-fr.png');
   await page.getByRole('button', { name: `Commander ${requestNumber}` }).click();
@@ -156,12 +156,13 @@ test('le suivi du chantier montre les compteurs, le total à commander et les mo
   await capture(page, 'web-suivi-fr.png');
 });
 
-test('equipe.dev ne voit ni « À commander » ni « Suivi » et aucun montant (CA-MAT-009.1)', async ({ browser }) => {
+test('equipe.dev consulte « À commander » sans pouvoir commander, ni « Suivi » ni montant (CA-MAT-009.1)', async ({ browser }) => {
   const page = await newPage(browser, 'equipe.dev');
-  await expect(page.getByRole('link', { name: 'À commander' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Suivi' })).toHaveCount(0);
   await page.goto('/materials/to-order');
-  await expect(page.getByText('Accès non autorisé')).toBeVisible();
+  await expect(page.getByRole('radio', { name: /^À commander/ })).toBeChecked();
+  await expect(page.getByRole('button', { name: /^Commander/ })).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText('DZD');
 });
 
 test('arabe : le suivi est en RTL, compteurs traduits, chiffres de gauche à droite (CA-MAT-020)', async ({ browser }) => {
@@ -176,7 +177,7 @@ test('arabe : le suivi est en RTL, compteurs traduits, chiffres de gauche à dro
   await expect(page.getByRole('group', { name: 'العرض' }).getByRole('button', { name: /^بانتظار المصادقة: \d+$/ })).toBeVisible();
   await capture(page, 'web-suivi-ar.png');
   await page.goto('/materials/deliveries');
-  await expect(page.getByRole('heading', { level: 1, name: 'التسليمات' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'وصولات التسليم' })).toBeChecked();
   await capture(page, 'web-livraisons-ar.png');
 
   // Remet le compte de démonstration en français.

@@ -4,6 +4,7 @@ import type { CreateDeliveryRequest, MaterialRequestResponse, UpdateDeliveryRequ
 import { MEASURE_UNITS, todayDateOnly } from "@chantier-frontend/i18n";
 
 import { DELIVERY_NOTE_MAX, FREE_NAME_MAX, FREE_NAME_MIN, type DeliveryDetail } from "./deliveryTypes";
+import { parsePrice } from "./orderForm.zod";
 import { checkQuantity, normalizeQuantityText } from "./quantityMirror";
 
 export const RESERVE_NOTE_MAX = 200;
@@ -24,6 +25,8 @@ export const deliveryFormSchema = z
     supplierId: z.string(),
     freeSupplierName: z.string().trim().max(FREE_NAME_MAX, "materials:deliveries.form.freeNameInvalid"),
     quantity: z.string(),
+    /** Prix d'une unité (DZD), facultatif. */
+    unitPrice: z.string(),
     unit: z.union([z.enum(MEASURE_UNITS), z.literal("")]),
     deliveryDate: z.string().regex(DATE_PATTERN, "materials:deliveries.form.dateRequired").nullable(),
     deliveryNoteNumber: z.string().max(DELIVERY_NOTE_MAX, "materials:deliveries.form.noteTooLong"),
@@ -48,6 +51,8 @@ export const deliveryFormSchema = z
         issue("freeSupplierName", "materials:deliveries.form.freeNameInvalid");
       }
     }
+
+    if (values.unitPrice.trim() !== "" && parsePrice(values.unitPrice) === null) issue("unitPrice", "materials:order.priceInvalid");
 
     if (values.unit === "") issue("unit", "materials:deliveries.form.unitRequired");
     const text = normalizeQuantityText(values.quantity);
@@ -83,6 +88,7 @@ export const emptyDeliveryFormValues = (defaults: Partial<DeliveryFormValues> = 
   supplierId: "",
   freeSupplierName: "",
   quantity: "",
+  unitPrice: "",
   unit: "",
   deliveryDate: todayDateOnly(),
   deliveryNoteNumber: "",
@@ -122,6 +128,8 @@ export const deliveryToFormValues = (delivery: DeliveryDetail): DeliveryFormValu
   supplierId: delivery.supplierId ?? "",
   freeSupplierName: delivery.freeSupplierName ?? "",
   quantity: quantityToText(delivery.quantity.value),
+  // Absent sans `Prices.View` : le champ n'est alors pas affiché.
+  unitPrice: delivery.commercial?.unitPrice ? quantityToText(delivery.commercial.unitPrice) : "",
   unit: delivery.quantity.unit,
   deliveryDate: delivery.deliveryDate,
   deliveryNoteNumber: delivery.deliveryNoteNumber ?? "",
@@ -152,6 +160,8 @@ export const toCreateDeliveryRequest = (values: DeliveryFormValues, clientId: st
   conformity: values.conformity,
   reserveReasonCode: values.conformity === "WithReserve" ? values.reserveReasonCode : null,
   reserveNote: values.conformity === "WithReserve" ? nullIfEmpty(values.reserveNote) : null,
+  // Envoyé seulement s'il est saisi (le champ n'existe pas sans `Prices.View`).
+  ...(values.unitPrice.trim() === "" ? {} : { unitPrice: parsePrice(values.unitPrice) }),
 });
 
 /**
@@ -164,6 +174,7 @@ export const toUpdateDeliveryRequest = (values: DeliveryFormValues, delivery: De
   const quantity = quantityBody(values);
   if (quantity.value !== delivery.quantity.value || quantity.unit !== delivery.quantity.unit) body.quantity = quantity;
   if (values.deliveryDate !== initial.deliveryDate) body.deliveryDate = values.deliveryDate;
+  if (values.unitPrice.trim() !== "" && values.unitPrice.trim() !== initial.unitPrice) body.unitPrice = parsePrice(values.unitPrice);
   const note = values.deliveryNoteNumber.trim();
   if (note !== "" && note !== initial.deliveryNoteNumber) body.deliveryNoteNumber = note;
   if (values.conformity !== initial.conformity) body.conformity = values.conformity;

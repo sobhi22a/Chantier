@@ -52,12 +52,43 @@ Aucun message d'erreur ne contient de nom, d'identifiant de connexion ni de tél
 | `FOURNISSEUR_EXISTANT` | 422 | Nom de fournisseur déjà présent | demandes |
 | `PRODUIT_INACTIF` | 422 | Nouvelle demande ou livraison sur un produit désactivé | demandes |
 | `FOURNISSEUR_INACTIF` | 422 | Nouvelle commande ou livraison avec un fournisseur désactivé | demandes |
+| `BON_DE_COMMANDE_PARTAGE` | 422 | Changer le fournisseur d'une commande dont le bon (BC) regroupe d'autres demandes | demandes |
+| `PRIX_PRODUIT_MANQUANT` | 422 | Commander un produit dont la fiche n'a pas de prix pour l'unité de la demande | demandes |
+| `PRODUIT_HORS_CATALOGUE` | 422 | Commander une demande au nom libre : la rattacher d'abord au catalogue | demandes |
+| `PRIX_MODIFIE` | 422 | Le montant a changé depuis l'aperçu (`expectedAmount`) | demandes |
 | `ZONE_HORS_CHANTIER` | 422 | La zone n'appartient pas à ce chantier (ou n'existe pas) : « Cette zone n'appartient pas à ce chantier » | demandes |
 | `LIVRAISON_DEJA_RATTACHEE` | 422 | Rattacher une livraison déjà rattachée à une autre demande (une livraison sert une seule demande) | demandes |
 | `PHOTOS_TROP_NOMBREUSES` | 422 | Plus de 5 photos pour une livraison (`Materials:MaxPhotosPerDelivery`) | demandes |
 | `PHOTO_DEJA_ENVOYEE` | 409 | Contenu différent envoyé pour une photo dont le binaire est déjà reçu (même contenu : 200 sans effet) | demandes |
 | `FICHIER_TROP_GROS` | 413 | Image de plus de `Storage:MaxPhotoBytes` (5 Mo par défaut) | demandes |
 | `TYPE_FICHIER_REFUSE` | 415 | Fichier qui n'est pas un JPEG valide (octets magiques ou structure) | demandes |
+| `IDENTIFIANT_EXISTANT` | 422 | Identifiant de connexion déjà utilisé (casse ignorée) | administration |
+| `DERNIER_ADMINISTRATEUR` | 422 | Désactiver ou rétrograder le dernier administrateur actif | administration |
+| `ROLE_EXISTANT` | 422 | Nom de rôle déjà utilisé | administration |
+| `ROLE_VERROUILLE` | 422 | Modifier les droits du rôle Admin | administration |
+| `SOUS_STATUT_EXISTANT` | 422 | Nom de sous-statut déjà utilisé pour ce statut système | statuts |
+| `SOUS_STATUT_UTILISE` | 422 | Supprimer un sous-statut porté par une demande : le désactiver | statuts |
+| `SOUS_STATUT_INCOMPATIBLE` | 422 | Sous-statut d'un autre statut que celui de la demande | statuts |
+| `SOUS_STATUT_INACTIF` | 422 | Poser un sous-statut désactivé | statuts |
+| `MODELE_EXISTANT` | 422 | Nom de modèle de demande déjà utilisé (casse, accents et espaces ignorés) | modèles |
+| `TYPE_LOCAL_EXISTANT` | 422 | Nom de type de local déjà utilisé (casse, accents et espaces ignorés) | administration |
+| `TYPE_LOCAL_UTILISE` | 422 | Supprimer un type de départ ou utilisé par une zone ; désactiver « Autre » | administration |
+| `TYPE_OUVRAGE_EXISTANT` | 422 | Nom de type d'ouvrage déjà utilisé (casse, accents et espaces ignorés) | administration |
+| `TYPE_OUVRAGE_UTILISE` | 422 | Supprimer un type de départ ou utilisé par un chantier ; désactiver « Autre » | administration |
+| `PRIX_UNITE_EXISTANT` | 422 | L'unité a déjà un prix par défaut | paie |
+| `METIER_EXISTANT` | 422 | Nom de métier déjà utilisé (casse, accents et espaces ignorés) | administration |
+| `METIER_INACTIF` | 422 | Attribuer un métier désactivé | administration |
+| `TIERS_INACTIF` | 422 | Affecter une personne désactivée à un chantier | administration |
+| `OUVRIER_NON_AFFECTE` | 422 | Tâche confiée à une personne non affectée au chantier, par un utilisateur sans le droit d'affecter (sinon elle est affectée d'office) | tâches |
+| `METIER_NON_ATTRIBUE` | 422 | Tâche dans un métier que la personne n'a pas | tâches |
+| `ZONE_ARCHIVEE` | 422 | Nouvelle tâche sur une zone archivée | tâches |
+| `TACHE_VERROUILLEE` | 422 | Modifier une tâche réceptionnée ou annulée | tâches |
+| `TACHE_DEJA_PAYEE` | 422 | Modification ou annulation d'une tâche qui est sur une fiche de paie | tâches |
+| `PAIE_NON_CONFIGUREE` | 422 | Fiche demandée pour une personne dont la paie n'est pas réglée | paie |
+| `POURCENTAGE_INVALIDE` | 422 | Parts payées d'une tâche au-dessus de son avancement, ou avancement saisi sous la part déjà sur une fiche | paie, tâches |
+| `TARIF_MANQUANT` | 422 | Tâche à payer sans prix unitaire pour son métier et son unité | paie |
+| `FICHE_PAYEE` | 422 | Modification ou suppression d'une fiche de paie payée | paie |
+| `MONTANT_INVALIDE` | 422 | Retenues supérieures au montant dû (net négatif) | paie |
 
 **Remarques sur le lot demandes de matériaux** (`docs/api/demandes-materiaux-livraisons.md`) :
 - Un motif manquant (refus, annulation, solde, réserve) ou « Autre » sans remarque est une erreur de validation : 400 `VALIDATION` avec `errors.reasonCode` / `errors.reasonNote`. Aucun code dédié.

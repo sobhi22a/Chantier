@@ -28,6 +28,29 @@ body {
   min-block-size: 100dvh;
 }
 
+/* Affichage un peu réduit sur tablette et ordinateur : les tailles sont en rem, tout suit. Le téléphone garde la taille normale. */
+@media screen and (min-width: 48em) {
+  html {
+    font-size: 90%;
+  }
+}
+
+/* Focus et champ actif en noir : le jaune ne se voit pas assez sur fond blanc. */
+.mantine-focus-auto:focus-visible {
+  outline-color: #111;
+}
+
+.mantine-Input-wrapper:not([data-error]) .mantine-Input-input:focus,
+.mantine-Input-wrapper:not([data-error]) .mantine-Input-input:focus-within {
+  border-color: #111;
+}
+
+/* En-têtes de tableau : gris acier clair, souligné de noir. */
+.mantine-Table-thead {
+  background-color: #eaecee;
+  border-block-end: 2px solid #111;
+}
+
 /* Les flèches directionnelles (retour, suivant) se retournent en arabe. */
 [dir="rtl"] .rtl-flip {
   transform: scaleX(-1);
@@ -39,8 +62,42 @@ body {
   margin: 15mm;
 }
 
+/* Feuille imprimée seule (fiche de paie en PDF) : invisible à l'écran. */
+/* Total et boutons d'une commande : toujours visibles au bas de la fenêtre, même avec beaucoup de lignes. */
+.order-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-block: var(--mantine-spacing-sm);
+  background: var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.print-sheet {
+  display: none;
+}
+
 @media print {
   body {
     background: none;
+  }
+
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block;
+    font-size: 10pt;
+
+    /* Les tableaux tiennent dans la largeur de la page, sans défilement. */
+    * {
+      min-inline-size: 0 !important;
+      overflow: visible !important;
+    }
+
+    table {
+      font-size: 9pt;
+    }
   }
 }

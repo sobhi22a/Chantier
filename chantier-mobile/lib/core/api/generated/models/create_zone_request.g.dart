@@ -14,11 +14,10 @@ _CreateZoneRequest _$CreateZoneRequestFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['clientCreatedAt'] as String),
       elevation: (json['elevation'] as num?)?.toDouble(),
-      roomType: json['roomType'] == null
-          ? null
-          : RoomType.fromJson(json['roomType'] as String),
+      roomType: json['roomType'] as String?,
       roomNumber: (json['roomNumber'] as num?)?.toInt(),
       roomLabel: json['roomLabel'] as String?,
+      area: (json['area'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$CreateZoneRequestToJson(_CreateZoneRequest instance) =>
@@ -30,4 +29,5 @@ Map<String, dynamic> _$CreateZoneRequestToJson(_CreateZoneRequest instance) =>
       'roomType': instance.roomType,
       'roomNumber': instance.roomNumber,
       'roomLabel': instance.roomLabel,
+      'area': instance.area,
     };

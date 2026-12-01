@@ -13,6 +13,7 @@ export interface SupplierSelectProps {
   onChange: (supplier: SupplierResponse | null) => void;
   label: string;
   placeholder: string;
+  description?: string;
   error?: string;
   disabled?: boolean;
   required?: boolean;
@@ -23,7 +24,7 @@ export interface SupplierSelectProps {
  * Fournisseur du catalogue : seuls les fournisseurs actifs se proposent pour une nouvelle saisie ; un fournisseur désactivé
  * déjà choisi (commande existante) reste affiché. Le téléphone n'est jamais lu ici.
  */
-export const SupplierSelect = ({ value, onChange, label, placeholder, error, disabled, required = true, clearable = false }: SupplierSelectProps) => {
+export const SupplierSelect = ({ value, onChange, label, placeholder, description, error, disabled, required = true, clearable = false }: SupplierSelectProps) => {
   const { t } = useTranslation("materials");
   const [search, setSearch] = useState("");
   const [debounced] = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
@@ -37,10 +38,13 @@ export const SupplierSelect = ({ value, onChange, label, placeholder, error, dis
   return (
     <Select
       label={label}
+      description={description}
       placeholder={placeholder}
       nothingFoundMessage={t("order.supplierNothing")}
       searchable
       clearable={clearable}
+      // Re-choisir le fournisseur déjà proposé le garde : sans cela, le clic le retirerait.
+      allowDeselect={clearable}
       required={required}
       disabled={disabled}
       data={suppliers.map((supplier) => ({ value: supplier.id, label: supplier.name }))}

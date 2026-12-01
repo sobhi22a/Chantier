@@ -1,0 +1,193 @@
+// Fiche chantier. Propriétés logiques uniquement : la mise en page s'inverse seule en arabe.
+// Palette : noir #111111, gris acier #8a939b, jaune #ffc300 en accent seulement.
+
+.site-hero.site-hero {
+  background-color: #111111;
+  border-inline-start: 8px solid #ffc300;
+  color: #ffffff;
+
+  .mantine-focus-auto:focus-visible {
+    outline-color: #ffc300;
+  }
+}
+
+// Badge d'état : fond clair, lisible sur le noir.
+.site-hero .mantine-Badge-root.mantine-Badge-root {
+  background-color: #eaecee;
+  color: #111111;
+}
+
+.site-hero__code {
+  color: #ffc300;
+  letter-spacing: 0.04em;
+}
+
+.site-hero__meta {
+  color: #b3b9bf;
+}
+
+.site-card {
+  overflow: hidden;
+}
+
+.site-card__header {
+  border-block-end: 1px solid #dde0e3;
+}
+
+.site-card__body {
+  padding: var(--mantine-spacing-lg);
+}
+
+.site-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--mantine-radius-md);
+  background-color: #eaecee;
+  color: #111111;
+}
+
+.site-icon--dark {
+  background-color: #111111;
+  color: #ffc300;
+}
+
+// Une information : pictogramme au début, libellé puis valeur.
+.site-field {
+  position: relative;
+  min-block-size: 4.25rem;
+  padding-block: 0.75rem;
+  padding-inline: 4rem 0.75rem;
+  border-radius: var(--mantine-radius-md);
+  background-color: #f5f6f7;
+  overflow-wrap: anywhere;
+
+  &[data-highlight] {
+    background-color: #fff8e0;
+    box-shadow: inset 0 0 0 1px #ffc300;
+  }
+}
+
+.site-field__icon {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-start: 0.75rem;
+  background-color: #ffffff;
+}
+
+.zone-block {
+  overflow: hidden;
+  border: 1px solid #ced2d6;
+  border-radius: var(--mantine-radius-lg);
+}
+
+.zone-block__toggle {
+  background-color: #111111;
+  color: #ffffff;
+
+  // Anneau intérieur : le bloc masque ce qui dépasse.
+  &:focus-visible {
+    outline: 3px solid #ffc300;
+    outline-offset: -5px;
+  }
+}
+
+.zone-block__count {
+  padding-block: 0.125rem;
+  padding-inline: 0.75rem;
+  border: 1px solid #8a939b;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.zone-block__body {
+  padding: var(--mantine-spacing-md);
+  background-color: #f5f6f7;
+}
+
+.zone-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zone-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  border: 1px solid #dde0e3;
+  border-block-start: 4px solid #111111;
+  border-radius: var(--mantine-radius-md);
+  background-color: #ffffff;
+
+  &[data-archived] {
+    border-block-start-color: #8a939b;
+
+    .zone-card__room {
+      color: #454d54;
+      text-decoration: line-through;
+    }
+  }
+}
+
+.zone-card__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.zone-card__elevation {
+  padding-block: 0.125rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--mantine-radius-sm);
+  background-color: #fff0b8;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.zone-card__room {
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.zone-card__worker {
+  padding: 0.5rem 0.625rem;
+  border-inline-start: 3px solid #8a939b;
+  background-color: #f5f6f7;
+}
+
+// Les actions restent au pied de la carte, même quand les cartes voisines sont plus hautes.
+.zone-card__actions {
+  margin-block-start: auto;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.people-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people-list__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.625rem;
+
+  & + & {
+    border-block-start: 1px solid #eaecee;
+  }
+}
+
+.people-list__main {
+  flex: 1;
+  min-inline-size: 0;
+}

@@ -27,7 +27,9 @@ mixin _$CreateDeliveryRequest {
  DateTime? get deliveryDate;/// N° du bon de livraison (30 caractères au plus), mis en majuscules.
  String? get deliveryNoteNumber;/// `Conform` (défaut) ou `WithReserve` (exige `reserveReasonCode`).
  Conformity? get conformity;/// Motif de réserve, de la liste de `GET /settings/materials` ; `Other` impose une remarque.
- String? get reserveReasonCode; String? get reserveNote;
+ String? get reserveReasonCode; String? get reserveNote;/// Prix d'une unité <b>de la livraison</b> en DZD, facultatif (2 décimales au plus) : il remplace celui de la commande. Demande.
+/// `Prices.View` (403 sinon).
+ double? get unitPrice;
 /// Create a copy of CreateDeliveryRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -40,16 +42,16 @@ $CreateDeliveryRequestCopyWith<CreateDeliveryRequest> get copyWith => _$CreateDe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateDeliveryRequest&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.freeSupplierName, freeSupplierName) || other.freeSupplierName == freeSupplierName)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.freeProductName, freeProductName) || other.freeProductName == freeProductName)&&(identical(other.deliveryDate, deliveryDate) || other.deliveryDate == deliveryDate)&&(identical(other.deliveryNoteNumber, deliveryNoteNumber) || other.deliveryNoteNumber == deliveryNoteNumber)&&(identical(other.conformity, conformity) || other.conformity == conformity)&&(identical(other.reserveReasonCode, reserveReasonCode) || other.reserveReasonCode == reserveReasonCode)&&(identical(other.reserveNote, reserveNote) || other.reserveNote == reserveNote));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateDeliveryRequest&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.freeSupplierName, freeSupplierName) || other.freeSupplierName == freeSupplierName)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.freeProductName, freeProductName) || other.freeProductName == freeProductName)&&(identical(other.deliveryDate, deliveryDate) || other.deliveryDate == deliveryDate)&&(identical(other.deliveryNoteNumber, deliveryNoteNumber) || other.deliveryNoteNumber == deliveryNoteNumber)&&(identical(other.conformity, conformity) || other.conformity == conformity)&&(identical(other.reserveReasonCode, reserveReasonCode) || other.reserveReasonCode == reserveReasonCode)&&(identical(other.reserveNote, reserveNote) || other.reserveNote == reserveNote)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,quantity,clientId,clientCreatedAt,requestId,supplierId,freeSupplierName,productId,freeProductName,deliveryDate,deliveryNoteNumber,conformity,reserveReasonCode,reserveNote);
+int get hashCode => Object.hash(runtimeType,quantity,clientId,clientCreatedAt,requestId,supplierId,freeSupplierName,productId,freeProductName,deliveryDate,deliveryNoteNumber,conformity,reserveReasonCode,reserveNote,unitPrice);
 
 @override
 String toString() {
-  return 'CreateDeliveryRequest(quantity: $quantity, clientId: $clientId, clientCreatedAt: $clientCreatedAt, requestId: $requestId, supplierId: $supplierId, freeSupplierName: $freeSupplierName, productId: $productId, freeProductName: $freeProductName, deliveryDate: $deliveryDate, deliveryNoteNumber: $deliveryNoteNumber, conformity: $conformity, reserveReasonCode: $reserveReasonCode, reserveNote: $reserveNote)';
+  return 'CreateDeliveryRequest(quantity: $quantity, clientId: $clientId, clientCreatedAt: $clientCreatedAt, requestId: $requestId, supplierId: $supplierId, freeSupplierName: $freeSupplierName, productId: $productId, freeProductName: $freeProductName, deliveryDate: $deliveryDate, deliveryNoteNumber: $deliveryNoteNumber, conformity: $conformity, reserveReasonCode: $reserveReasonCode, reserveNote: $reserveNote, unitPrice: $unitPrice)';
 }
 
 
@@ -60,7 +62,7 @@ abstract mixin class $CreateDeliveryRequestCopyWith<$Res>  {
   factory $CreateDeliveryRequestCopyWith(CreateDeliveryRequest value, $Res Function(CreateDeliveryRequest) _then) = _$CreateDeliveryRequestCopyWithImpl;
 @useResult
 $Res call({
- QuantityBody? quantity, String? clientId, DateTime? clientCreatedAt, String? requestId, String? supplierId, String? freeSupplierName, String? productId, String? freeProductName, DateTime? deliveryDate, String? deliveryNoteNumber, Conformity? conformity, String? reserveReasonCode, String? reserveNote
+ QuantityBody? quantity, String? clientId, DateTime? clientCreatedAt, String? requestId, String? supplierId, String? freeSupplierName, String? productId, String? freeProductName, DateTime? deliveryDate, String? deliveryNoteNumber, Conformity? conformity, String? reserveReasonCode, String? reserveNote, double? unitPrice
 });
 
 
@@ -76,7 +78,7 @@ class _$CreateDeliveryRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateDeliveryRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? quantity = freezed,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? requestId = freezed,Object? supplierId = freezed,Object? freeSupplierName = freezed,Object? productId = freezed,Object? freeProductName = freezed,Object? deliveryDate = freezed,Object? deliveryNoteNumber = freezed,Object? conformity = freezed,Object? reserveReasonCode = freezed,Object? reserveNote = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? quantity = freezed,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? requestId = freezed,Object? supplierId = freezed,Object? freeSupplierName = freezed,Object? productId = freezed,Object? freeProductName = freezed,Object? deliveryDate = freezed,Object? deliveryNoteNumber = freezed,Object? conformity = freezed,Object? reserveReasonCode = freezed,Object? reserveNote = freezed,Object? unitPrice = freezed,}) {
   return _then(_self.copyWith(
 quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as QuantityBody?,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
@@ -91,7 +93,8 @@ as DateTime?,deliveryNoteNumber: freezed == deliveryNoteNumber ? _self.deliveryN
 as String?,conformity: freezed == conformity ? _self.conformity : conformity // ignore: cast_nullable_to_non_nullable
 as Conformity?,reserveReasonCode: freezed == reserveReasonCode ? _self.reserveReasonCode : reserveReasonCode // ignore: cast_nullable_to_non_nullable
 as String?,reserveNote: freezed == reserveNote ? _self.reserveNote : reserveNote // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,unitPrice: freezed == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 
@@ -102,7 +105,7 @@ as String?,
 @JsonSerializable()
 
 class _CreateDeliveryRequest implements CreateDeliveryRequest {
-  const _CreateDeliveryRequest({required this.quantity, this.clientId, this.clientCreatedAt, this.requestId, this.supplierId, this.freeSupplierName, this.productId, this.freeProductName, this.deliveryDate, this.deliveryNoteNumber, this.conformity, this.reserveReasonCode, this.reserveNote});
+  const _CreateDeliveryRequest({required this.quantity, this.clientId, this.clientCreatedAt, this.requestId, this.supplierId, this.freeSupplierName, this.productId, this.freeProductName, this.deliveryDate, this.deliveryNoteNumber, this.conformity, this.reserveReasonCode, this.reserveNote, this.unitPrice});
   factory _CreateDeliveryRequest.fromJson(Map<String, dynamic> json) => _$CreateDeliveryRequestFromJson(json);
 
 /// Quantité reçue, dans l'unité de la demande ou une unité convertible (sac, kg, T) ; sinon 422 `UNITES_INCOMPATIBLES`.
@@ -129,6 +132,9 @@ class _CreateDeliveryRequest implements CreateDeliveryRequest {
 /// Motif de réserve, de la liste de `GET /settings/materials` ; `Other` impose une remarque.
 @override final  String? reserveReasonCode;
 @override final  String? reserveNote;
+/// Prix d'une unité <b>de la livraison</b> en DZD, facultatif (2 décimales au plus) : il remplace celui de la commande. Demande.
+/// `Prices.View` (403 sinon).
+@override final  double? unitPrice;
 
 /// Create a copy of CreateDeliveryRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -143,16 +149,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateDeliveryRequest&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.freeSupplierName, freeSupplierName) || other.freeSupplierName == freeSupplierName)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.freeProductName, freeProductName) || other.freeProductName == freeProductName)&&(identical(other.deliveryDate, deliveryDate) || other.deliveryDate == deliveryDate)&&(identical(other.deliveryNoteNumber, deliveryNoteNumber) || other.deliveryNoteNumber == deliveryNoteNumber)&&(identical(other.conformity, conformity) || other.conformity == conformity)&&(identical(other.reserveReasonCode, reserveReasonCode) || other.reserveReasonCode == reserveReasonCode)&&(identical(other.reserveNote, reserveNote) || other.reserveNote == reserveNote));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateDeliveryRequest&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.freeSupplierName, freeSupplierName) || other.freeSupplierName == freeSupplierName)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.freeProductName, freeProductName) || other.freeProductName == freeProductName)&&(identical(other.deliveryDate, deliveryDate) || other.deliveryDate == deliveryDate)&&(identical(other.deliveryNoteNumber, deliveryNoteNumber) || other.deliveryNoteNumber == deliveryNoteNumber)&&(identical(other.conformity, conformity) || other.conformity == conformity)&&(identical(other.reserveReasonCode, reserveReasonCode) || other.reserveReasonCode == reserveReasonCode)&&(identical(other.reserveNote, reserveNote) || other.reserveNote == reserveNote)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,quantity,clientId,clientCreatedAt,requestId,supplierId,freeSupplierName,productId,freeProductName,deliveryDate,deliveryNoteNumber,conformity,reserveReasonCode,reserveNote);
+int get hashCode => Object.hash(runtimeType,quantity,clientId,clientCreatedAt,requestId,supplierId,freeSupplierName,productId,freeProductName,deliveryDate,deliveryNoteNumber,conformity,reserveReasonCode,reserveNote,unitPrice);
 
 @override
 String toString() {
-  return 'CreateDeliveryRequest(quantity: $quantity, clientId: $clientId, clientCreatedAt: $clientCreatedAt, requestId: $requestId, supplierId: $supplierId, freeSupplierName: $freeSupplierName, productId: $productId, freeProductName: $freeProductName, deliveryDate: $deliveryDate, deliveryNoteNumber: $deliveryNoteNumber, conformity: $conformity, reserveReasonCode: $reserveReasonCode, reserveNote: $reserveNote)';
+  return 'CreateDeliveryRequest(quantity: $quantity, clientId: $clientId, clientCreatedAt: $clientCreatedAt, requestId: $requestId, supplierId: $supplierId, freeSupplierName: $freeSupplierName, productId: $productId, freeProductName: $freeProductName, deliveryDate: $deliveryDate, deliveryNoteNumber: $deliveryNoteNumber, conformity: $conformity, reserveReasonCode: $reserveReasonCode, reserveNote: $reserveNote, unitPrice: $unitPrice)';
 }
 
 
@@ -163,7 +169,7 @@ abstract mixin class _$CreateDeliveryRequestCopyWith<$Res> implements $CreateDel
   factory _$CreateDeliveryRequestCopyWith(_CreateDeliveryRequest value, $Res Function(_CreateDeliveryRequest) _then) = __$CreateDeliveryRequestCopyWithImpl;
 @override @useResult
 $Res call({
- QuantityBody? quantity, String? clientId, DateTime? clientCreatedAt, String? requestId, String? supplierId, String? freeSupplierName, String? productId, String? freeProductName, DateTime? deliveryDate, String? deliveryNoteNumber, Conformity? conformity, String? reserveReasonCode, String? reserveNote
+ QuantityBody? quantity, String? clientId, DateTime? clientCreatedAt, String? requestId, String? supplierId, String? freeSupplierName, String? productId, String? freeProductName, DateTime? deliveryDate, String? deliveryNoteNumber, Conformity? conformity, String? reserveReasonCode, String? reserveNote, double? unitPrice
 });
 
 
@@ -179,7 +185,7 @@ class __$CreateDeliveryRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateDeliveryRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? quantity = freezed,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? requestId = freezed,Object? supplierId = freezed,Object? freeSupplierName = freezed,Object? productId = freezed,Object? freeProductName = freezed,Object? deliveryDate = freezed,Object? deliveryNoteNumber = freezed,Object? conformity = freezed,Object? reserveReasonCode = freezed,Object? reserveNote = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? quantity = freezed,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? requestId = freezed,Object? supplierId = freezed,Object? freeSupplierName = freezed,Object? productId = freezed,Object? freeProductName = freezed,Object? deliveryDate = freezed,Object? deliveryNoteNumber = freezed,Object? conformity = freezed,Object? reserveReasonCode = freezed,Object? reserveNote = freezed,Object? unitPrice = freezed,}) {
   return _then(_CreateDeliveryRequest(
 quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as QuantityBody?,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
@@ -194,7 +200,8 @@ as DateTime?,deliveryNoteNumber: freezed == deliveryNoteNumber ? _self.deliveryN
 as String?,conformity: freezed == conformity ? _self.conformity : conformity // ignore: cast_nullable_to_non_nullable
 as Conformity?,reserveReasonCode: freezed == reserveReasonCode ? _self.reserveReasonCode : reserveReasonCode // ignore: cast_nullable_to_non_nullable
 as String?,reserveNote: freezed == reserveNote ? _self.reserveNote : reserveNote // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,unitPrice: freezed == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 

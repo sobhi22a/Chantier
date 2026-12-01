@@ -4,8 +4,6 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'room_type.dart';
-
 part 'create_zone_request.freezed.dart';
 part 'create_zone_request.g.dart';
 
@@ -26,13 +24,16 @@ abstract class CreateZoneRequest with _$CreateZoneRequest {
     double? elevation,
 
     /// Type de local (classe, couloir, cantine...).
-    RoomType? roomType,
+    String? roomType,
 
     /// Numéro du local (1 à 999) ; exige un type de local.
     int? roomNumber,
 
     /// Libellé libre, seulement si `roomType = Other`.
     String? roomLabel,
+
+    /// Superficie en m² (facultative), 2 décimales au maximum.
+    double? area,
   }) = _CreateZoneRequest;
 
   factory CreateZoneRequest.fromJson(Map<String, Object?> json) =>

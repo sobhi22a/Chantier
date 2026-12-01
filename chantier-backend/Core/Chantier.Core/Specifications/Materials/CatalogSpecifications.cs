@@ -12,8 +12,14 @@ public sealed class ProductsSearchSpecification : Specification<Product>
 {
     public static readonly string[] SortValues = ["name", "-name", "category", "-category", "createdAt", "-createdAt"];
 
-    public ProductsSearchSpecification(string? search, ProductCategory? category, bool? isActive, string sort = "name", int page = 1, int pageSize = 50)
+    public ProductsSearchSpecification(
+        string? search, ProductCategory? category, bool? isActive, string sort = "name", int page = 1, int pageSize = 50, bool? missingPrice = null)
     {
+        if (missingPrice is { } missing)
+        {
+            Query.Where(product => product.HasPrice != missing);
+        }
+
         if (!string.IsNullOrWhiteSpace(search))
         {
             var normalized = NameNormalizer.Normalize(search);

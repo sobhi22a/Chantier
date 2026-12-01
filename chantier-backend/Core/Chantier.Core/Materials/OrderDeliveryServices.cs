@@ -4,7 +4,7 @@ using Chantier.Core.Paging;
 namespace Chantier.Core.Materials;
 
 /// <summary>
-/// Commandes (une par demande, sans numero propre). <b>Toutes les regles vivent ici</b> : droits, statut de la demande, fournisseur actif, prix, montant,
+/// Commandes (une par demande, lignes d'un bon numerote BC-nnn). <b>Toutes les regles vivent ici</b> : droits, statut de la demande, fournisseur actif, prix, montant,
 /// historique. Le chantier est fourni par l'appelant apres son controle d'affectation. Les reponses sont la demande et sa commande (<c>order</c>).
 /// </summary>
 public interface IOrderService
@@ -14,6 +14,21 @@ public interface IOrderService
     /// (deux evenements si besoin). Idempotent par <c>clientId</c> ; une autre commande active : 422 <c>COMMANDE_EXISTANTE</c>.
     /// </summary>
     Task<RequestCreationResult> CreateAsync(Guid siteId, Guid requestId, CreateOrderDto dto, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Commande plusieurs demandes validees d'un chantier chez un fournisseur, sous un seul bon (BC-nnn). <b>Tout ou rien</b> : une demande non commandable
+    /// refuse le bon entier (422, <c>errors</c> = demande -&gt; code) et aucun numero n'est consomme. Idempotent par <c>clientId</c>.
+    /// </summary>
+    Task<PurchaseOrderCreationResult> CreatePurchaseOrderAsync(Guid siteId, CreatePurchaseOrderDto dto, CancellationToken cancellationToken = default);
+
+    /// <summary>Bon de commande complet d'un chantier (impression, « Tout livre ») ; introuvable dans ce chantier : 404.</summary>
+    Task<PurchaseOrderDetailResponse> GetPurchaseOrderAsync(Guid siteId, Guid purchaseOrderId, CancellationToken cancellationToken = default);
+
+    /// <summary>Dernier fournisseur actif de chaque produit demande, sur les chantiers visibles ; un produit jamais commande n'apparait pas.</summary>
+    /// <summary>Prix et montants que prendraient ces demandes (50 au plus) si elles etaient commandees maintenant ; rien n'est ecrit.</summary>
+    Task<OrderPreviewResponse> PreviewAsync(IReadOnlyList<OrderPreviewLineDto> lines, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<LastSupplierResponse>> LastSuppliersAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default);
 
     /// <summary>Modifie fournisseur, livraison prevue, prix, n° de bon de commande, remarque. Un changement de prix recalcule le montant de la commande et de chaque livraison.</summary>
     Task<MaterialRequestDetailResponse> UpdateAsync(Guid siteId, Guid requestId, UpdateOrderDto dto, CancellationToken cancellationToken = default);

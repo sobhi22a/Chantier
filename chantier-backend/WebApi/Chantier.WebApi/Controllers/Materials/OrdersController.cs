@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Chantier.WebApi.Controllers.Materials;
 
 /// <summary>
-/// Commande d'une demande (une seule commande active par demande, sans numéro propre). Réservée aux Achats et à l'Admin ; le prix, le montant et le n° de bon de commande
+/// Commande d'une demande (une seule commande active par demande, sous un bon numéroté BC-nnn). Réservée aux Achats et à l'Admin ; le prix, le montant et le n° de bon de commande
 /// n'apparaissent que pour les rôles qui voient les prix (objet <c>order.commercial</c>). Un chantier non affecté est introuvable (404).
 /// </summary>
 [ApiController]

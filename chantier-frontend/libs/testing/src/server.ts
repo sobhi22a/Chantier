@@ -18,6 +18,9 @@ export const problem = (status: number, code: string, extra: Record<string, unkn
 export const server = setupServer(
   http.get(apiUrl("/room-types"), () => HttpResponse.json({ items: [] })),
   http.get(apiUrl("/site-types"), () => HttpResponse.json({ items: [] })),
+  // Lue par les badges de statut ; vide : libellés et couleurs de l'application.
+  http.get(apiUrl("/request-statuses"), () => HttpResponse.json({ statuses: [], subStatuses: [] })),
+  http.get(apiUrl("/request-templates"), () => HttpResponse.json([])),
 );
 
 /**

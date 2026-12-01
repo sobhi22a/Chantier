@@ -4,24 +4,32 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-/// Type d'ouvrage. Stocke et expose sous forme de chaine (jamais d'entier, contrat d'API).
+/// Statut d'une demande de materiaux : calcule et change par le serveur seulement (le client ne fixe jamais un statut).
 @JsonEnum()
-enum SiteType {
-  @JsonValue('School')
-  school('School'),
-  @JsonValue('Housing')
-  housing('Housing'),
-  @JsonValue('PublicFacility')
-  publicFacility('PublicFacility'),
-  @JsonValue('Other')
-  other('Other'),
+enum Status2 {
+  @JsonValue('Requested')
+  requested('Requested'),
+  @JsonValue('Validated')
+  validated('Validated'),
+  @JsonValue('Rejected')
+  rejected('Rejected'),
+  @JsonValue('Ordered')
+  ordered('Ordered'),
+  @JsonValue('PartiallyDelivered')
+  partiallyDelivered('PartiallyDelivered'),
+  @JsonValue('Delivered')
+  delivered('Delivered'),
+  @JsonValue('Received')
+  received('Received'),
+  @JsonValue('Cancelled')
+  cancelled('Cancelled'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);
 
-  const SiteType(this.json);
+  const Status2(this.json);
 
-  factory SiteType.fromJson(String json) =>
+  factory Status2.fromJson(String json) =>
       values.firstWhere((e) => e.json == json, orElse: () => $unknown);
 
   final String? json;
@@ -40,6 +48,6 @@ enum SiteType {
   String toString() => json?.toString() ?? super.toString();
 
   /// Returns all defined enum values excluding the $unknown value.
-  static List<SiteType> get $valuesDefined =>
+  static List<Status2> get $valuesDefined =>
       values.where((value) => value != $unknown).toList();
 }

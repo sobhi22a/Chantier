@@ -43,6 +43,14 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
 
+    public DbSet<RequestGroup> RequestGroups => Set<RequestGroup>();
+
+    public DbSet<RequestSubStatus> RequestSubStatuses => Set<RequestSubStatus>();
+
+    public DbSet<RequestTemplate> RequestTemplates => Set<RequestTemplate>();
+
+    public DbSet<RequestStatusSetting> RequestStatusSettings => Set<RequestStatusSetting>();
+
     public DbSet<Delivery> Deliveries => Set<Delivery>();
 
     public DbSet<Photo> Photos => Set<Photo>();

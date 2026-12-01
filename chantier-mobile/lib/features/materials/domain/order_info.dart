@@ -11,6 +11,8 @@ class OrderInfo extends Equatable {
     this.supplierName,
     this.expectedDeliveryDate,
     this.orderDate,
+    this.number,
+    this.purchaseOrderId,
   });
 
   final String? supplierId;
@@ -20,12 +22,18 @@ class OrderInfo extends Equatable {
   final DateTime? expectedDeliveryDate;
   final DateTime? orderDate;
 
+  /// Numero `BC-nnn` du bon (ADR 0018) et son identifiant ; absents d'une commande anterieure.
+  final String? number;
+  final String? purchaseOrderId;
+
   @override
   List<Object?> get props => [
     supplierId,
     supplierName,
     expectedDeliveryDate,
     orderDate,
+    number,
+    purchaseOrderId,
   ];
 
   /// Lit `order_json` ; `null` sans commande ou si le texte est illisible.
@@ -43,6 +51,8 @@ class OrderInfo extends Equatable {
       supplierName: decoded['supplierName'] as String?,
       expectedDeliveryDate: _date(decoded['expectedDeliveryDate']),
       orderDate: _date(decoded['orderDate']),
+      number: decoded['number'] as String?,
+      purchaseOrderId: decoded['purchaseOrderId'] as String?,
     );
   }
 

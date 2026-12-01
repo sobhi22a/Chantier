@@ -29,7 +29,7 @@ import 'package:chantier_mobile/features/materials/domain/request_listing.dart';
 import 'package:chantier_mobile/features/materials/domain/request_operations.dart';
 import 'package:chantier_mobile/features/materials/domain/request_overlay.dart';
 import 'package:chantier_mobile/features/materials/presentation/widgets/photo_widgets.dart';
-import 'package:chantier_mobile/features/materials/presentation/widgets/request_labels.dart';
+import 'package:chantier_mobile/features/materials/presentation/widgets/reception_prompt.dart';
 import 'package:chantier_mobile/features/zones/presentation/widgets/option_chips.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:decimal/decimal.dart';
@@ -518,17 +518,22 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
       case DeliverySaved():
         _saved = true;
         unawaited(HapticFeedback.mediumImpact());
+        final request = _request;
         messenger.showSnackBar(SnackBar(content: Text(l10n.deliverySaved)));
         final complete =
             _announcement?.outcome == DeliveryOutcome.complete ||
             _announcement?.outcome == DeliveryOutcome.surplus;
-        final request = _request;
-        // « DEM-014 est livree. Receptionner maintenant ? » (CA-MAT-006.13).
+        // « DEM-014 est livree. Receptionner maintenant ? » (CA-MAT-006.13) : toujours demande.
         if (!_isEdit &&
             complete &&
             request != null &&
             widget.user.canReceiveRequests) {
-          await _offerReception(request);
+          await offerReception(
+            context: context,
+            materials: widget.materials,
+            userId: widget.user.id,
+            requestId: request.id,
+          );
           if (!mounted) return;
         }
         Navigator.of(context).pop(true);
@@ -555,37 +560,6 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
         );
         setState(() => _saving = false);
     }
-  }
-
-  /// Livraison complete : propose de receptionner tout de suite (1 geste). La demande est relue
-  /// avec la livraison qui vient d'etre saisie : si elle est « Livree » (a confirmer), l'offre
-  /// est faite ; « Plus tard » ne change rien.
-  Future<void> _offerReception(RequestView request) async {
-    final l10n = AppLocalizations.of(context);
-    final fresh = await widget.materials
-        .watchRequest(request.id, widget.user.id)
-        .first;
-    if (!mounted ||
-        fresh == null ||
-        fresh.row.statusValue != RequestStatus.delivered) {
-      return;
-    }
-    final number = fresh.row.number;
-    final yes = await _confirm(
-      message: l10n.receiveNowPrompt(
-        Formatters.isolateLtr(number ?? l10n.materialNumberPending),
-      ),
-      confirm: l10n.receiveNowYes,
-      cancel: l10n.receiveNowLater,
-    );
-    if (!yes || !mounted) return;
-    await widget.materials.receive(
-      view: fresh,
-      userId: widget.user.id,
-      clientId: generateClientId(),
-      label: requestOperationLabel(l10n, fresh.row),
-    );
-    unawaited(HapticFeedback.mediumImpact());
   }
 
   // --- Dates ------------------------------------------------------------------------------------------------

@@ -21,7 +21,7 @@ public sealed class SyncTouch(ApplicationDbContext db, SyncWindow window) : ISyn
 
     /// <summary>Entites touchees, en plus du chantier lui-meme.</summary>
     public static readonly IReadOnlyList<Type> TouchedEntityTypes =
-        [typeof(Zone), typeof(SiteMember), typeof(MaterialRequest), typeof(MaterialOrder), typeof(PurchaseOrder), typeof(Delivery), typeof(Photo), typeof(SiteTier), typeof(WorkTask)];
+        [typeof(Zone), typeof(SiteMember), typeof(RequestGroup), typeof(MaterialRequest), typeof(MaterialOrder), typeof(PurchaseOrder), typeof(Delivery), typeof(Photo), typeof(SiteTier), typeof(WorkTask)];
 
     /// <summary>
     /// Verrou <b>applicatif</b> (<c>sp_getapplock</c>, lie a la transaction) pour mettre les affectations d'un meme chantier en file, puis ligne du chantier

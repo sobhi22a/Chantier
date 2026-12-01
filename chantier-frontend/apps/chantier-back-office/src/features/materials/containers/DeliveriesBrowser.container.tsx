@@ -4,25 +4,19 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import {
-  useApiErrorMessage,
-  useDeliveriesListQuery,
-  useLazyRequestsGetQuery,
-  useRequestsReceiveMutation,
-  useSitesListQuery,
-} from "@chantier-frontend/api-core";
+import { useApiErrorMessage, useDeliveriesListQuery, useSitesListQuery } from "@chantier-frontend/api-core";
 import { usePermissions } from "@chantier-frontend/authentication";
-import { GenericEmptyComponent, GenericErrorComponent, GenericLoaderComponent, useNotifications } from "@chantier-frontend/user-interface";
+import { GenericEmptyComponent, GenericErrorComponent, GenericLoaderComponent } from "@chantier-frontend/user-interface";
 
 import { BACK_OFFICE_ROUTES, requestDetailPath } from "../../../app/providers/router/navigationRoutes";
 import { DeliveriesTable, type DeliverySortColumn } from "../components/DeliveriesTable.component";
 import { DeliveryFilters } from "../components/DeliveryFilters.component";
-import { ReceiveDialog } from "../components/ReceiveDialog.component";
 import { DELIVERY_TABS, type DeliveryDetail } from "../types/deliveryTypes";
 import { DeliveryDetailDrawerContainer } from "./DeliveryDetailDrawer.container";
 import { DeliveryFormModalContainer } from "./DeliveryFormModal.container";
 import { GroupDeliveryModalContainer } from "./GroupDeliveryModal.container";
 import { useDeliveryFilters } from "./useDeliveryFilters";
+import { useReceptionPrompt } from "./useReceptionPrompt";
 
 const SITES_PAGE_SIZE = 200;
 
@@ -40,12 +34,9 @@ export const DeliveriesBrowserContainer = ({ open }: DeliveriesBrowserContainerP
   const navigate = useNavigate();
   const location = useLocation();
   const { can } = usePermissions();
-  const { describe, getMessage } = useApiErrorMessage();
-  const { showNotification } = useNotifications();
-  const [receivePrompt, setReceivePrompt] = useState<{ siteId: string; requestId: string; number: string } | null>(null);
+  const { describe } = useApiErrorMessage();
+  const reception = useReceptionPrompt();
   const [grouping, setGrouping] = useState(false);
-  const [loadRequest] = useLazyRequestsGetQuery();
-  const [receiveRequest, receiveState] = useRequestsReceiveMutation();
 
   const sites = useSitesListQuery({ pageSize: SITES_PAGE_SIZE });
   const activeSites = (sites.data?.items ?? []).filter((site) => site.archivedAt === null);
@@ -62,24 +53,7 @@ export const DeliveriesBrowserContainer = ({ open }: DeliveriesBrowserContainerP
   // Après une livraison : on ouvre sa fiche (photos du bon) et, si elle complète la commande, on propose de réceptionner (CA-MAT-006.13).
   const afterSave = async (saved: DeliveryDetail) => {
     void navigate({ pathname: requestDetailPath(BACK_OFFICE_ROUTES.MATERIAL_DELIVERIES, saved.siteId, saved.id) });
-    if (!saved.requestId || !can("Requests.Receive")) return;
-    try {
-      const request = await loadRequest({ siteId: saved.siteId, requestId: saved.requestId }, false).unwrap();
-      if (request.status === "Delivered") setReceivePrompt({ siteId: saved.siteId, requestId: saved.requestId, number: request.number ?? saved.requestNumber ?? "" });
-    } catch {
-      // La proposition de réception est un confort : la livraison est déjà enregistrée.
-    }
-  };
-
-  const receive = async (note: string | null) => {
-    if (!receivePrompt) return;
-    try {
-      await receiveRequest({ siteId: receivePrompt.siteId, requestId: receivePrompt.requestId, receiveBody: { note } }).unwrap();
-      showNotification({ type: "success", message: t("materials:receive.done", { number: receivePrompt.number }) });
-    } catch (caught) {
-      showNotification({ type: "error", message: getMessage(caught) });
-    }
-    setReceivePrompt(null);
+    await reception.offer([saved]);
   };
 
   const onSort = (column: DeliverySortColumn) => update({ sort: state.sort === column ? `-${column}` : state.sort === `-${column}` ? null : column });
@@ -157,17 +131,11 @@ export const DeliveriesBrowserContainer = ({ open }: DeliveriesBrowserContainerP
           onSaved={(saved) => void afterSave(saved)}
         />
       ) : null}
-      {grouping ? <GroupDeliveryModalContainer siteId={state.siteId || undefined} onClose={() => setGrouping(false)} /> : null}
-      {open ? <DeliveryDetailDrawerContainer siteId={open.siteId} deliveryId={open.deliveryId} onClose={closeDrawer} /> : null}
-      {receivePrompt ? (
-        <ReceiveDialog
-          title={t("materials:receive.ask", { number: receivePrompt.number })}
-          noteMaxLength={200}
-          loading={receiveState.isLoading}
-          onConfirm={(note) => void receive(note)}
-          onCancel={() => setReceivePrompt(null)}
-        />
+      {grouping ? (
+        <GroupDeliveryModalContainer siteId={state.siteId || undefined} onSaved={(saved) => void reception.offer(saved)} onClose={() => setGrouping(false)} />
       ) : null}
+      {open ? <DeliveryDetailDrawerContainer siteId={open.siteId} deliveryId={open.deliveryId} onClose={closeDrawer} /> : null}
+      {reception.dialog}
     </Stack>
   );
 };

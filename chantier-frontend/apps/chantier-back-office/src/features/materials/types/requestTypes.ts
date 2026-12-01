@@ -1,4 +1,4 @@
-import type { MaterialRequestDetailResponse, MaterialRequestResponse, RequestDeliveryItem, RequestHistoryItem } from "@chantier-frontend/api-core";
+import type { MaterialRequestDetailResponse, MaterialRequestResponse, RequestDeliveryItem, RequestHistoryItem, RequestLineSummary } from "@chantier-frontend/api-core";
 import type { CanCheck } from "@chantier-frontend/authentication";
 
 export const REQUEST_STATUSES = ["Requested", "Validated", "Rejected", "Ordered", "PartiallyDelivered", "Delivered", "Received", "Cancelled"] as const;
@@ -43,7 +43,11 @@ export const isRequestView =(value: string | null): value is RequestViewCode => 
  * Détail d'une demande : le générateur d'OpenAPI rend tous les champs du détail facultatifs (héritage de schéma).
  * Le serveur les renvoie toujours : on les relit comme une demande complète plus son historique.
  */
-export type RequestDetail = MaterialRequestResponse & { history?: RequestHistoryItem[]; deliveries?: RequestDeliveryItem[] | null };
+export type RequestDetail = MaterialRequestResponse & {
+  history?: RequestHistoryItem[];
+  deliveries?: RequestDeliveryItem[] | null;
+  lines?: RequestLineSummary[] | null;
+};
 
 export const asRequestDetail = (response: MaterialRequestDetailResponse): RequestDetail => response as RequestDetail;
 

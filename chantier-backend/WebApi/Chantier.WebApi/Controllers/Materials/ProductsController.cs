@@ -26,6 +26,7 @@ public sealed class ProductsController(IProductService products) : ControllerBas
     /// <param name="sort"><c>name</c> (défaut), <c>-name</c>, <c>category</c>, <c>-category</c>, <c>createdAt</c>, <c>-createdAt</c>.</param>
     /// <param name="page">Numéro de page, à partir de 1.</param>
     /// <param name="pageSize">Taille de page (1 à 200).</param>
+    /// <param name="missingPrice">Limiter aux produits sans prix (<c>true</c>) ou avec prix (<c>false</c>) ; demande <c>Prices.View</c>.</param>
     [HttpGet]
     [HasPermission(PermissionResources.Products, PermissionActions.View)]
     [ProducesResponseType<PagedResult<ProductResponse>>(StatusCodes.Status200OK)]
@@ -37,8 +38,9 @@ public sealed class ProductsController(IProductService products) : ControllerBas
         [FromQuery] string? sort = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = PagingRules.DefaultPageSize,
+        [FromQuery] bool? missingPrice = null,
         CancellationToken cancellationToken = default)
-        => Ok(await products.ListAsync(new ProductListQuery(q, category, isActive, sort, page, pageSize), cancellationToken));
+        => Ok(await products.ListAsync(new ProductListQuery(q, category, isActive, sort, page, pageSize, missingPrice), cancellationToken));
 
     /// <summary>Un produit du catalogue.</summary>
     [HttpGet("{productId:guid}")]
@@ -48,11 +50,12 @@ public sealed class ProductsController(IProductService products) : ControllerBas
     public async Task<ActionResult<ProductResponse>> Get(Guid productId, CancellationToken cancellationToken)
         => Ok(await products.GetAsync(productId, cancellationToken));
 
-    /// <summary>Créer un produit (Achats, Admin). 422 <c>PRODUIT_EXISTANT</c>, <c>MASSE_SAC_OBLIGATOIRE</c>, <c>UNITE_NON_AUTORISEE</c>.</summary>
+    /// <summary>Créer un produit avec son prix (Achats, Admin). 422 <c>PRODUIT_EXISTANT</c>, <c>MASSE_SAC_OBLIGATOIRE</c>, <c>UNITE_NON_AUTORISEE</c>.</summary>
     [HttpPost]
     [HasPermission(PermissionResources.Products, PermissionActions.Create)]
     [ProducesResponseType<ProductResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
     public async Task<ActionResult<ProductResponse>> Create([FromBody] CreateProductRequest request, CancellationToken cancellationToken)
     {
@@ -65,6 +68,7 @@ public sealed class ProductsController(IProductService products) : ControllerBas
     [HasPermission(PermissionResources.Products, PermissionActions.Update)]
     [ProducesResponseType<ProductResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]

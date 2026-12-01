@@ -42,7 +42,9 @@ public class MaterialsQaVolumeTests : DeliveryFixtureBase
         for (var index = 1; index <= Requests; index++)
         {
             var fields = new ValidatedRequestFields(CementId, null, new Quantity(100m + index % 50, MeasureUnit.Bag), null, Factory.Today().AddDays(index % 20 - 10), Priority.Normal, index % 7 == 0 ? "remise urgente إسمنت" : null);
-            requests.Add(MaterialRequest.Create(_big.Id, $"DEM-{index:0000}", Guid.NewGuid(), null, fields, null));
+            var group = RequestGroup.Create(_big.Id, $"DEM-{index:0000}", null, null);
+            db.RequestGroups.Add(group);
+            requests.Add(MaterialRequest.Create(group, 1, Guid.NewGuid(), null, fields, null));
         }
 
         db.MaterialRequests.AddRange(requests);

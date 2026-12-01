@@ -12,7 +12,7 @@ _SiteResponse _$SiteResponseFromJson(Map<String, dynamic> json) =>
       code: json['code'] as String,
       name: json['name'] as String,
       nameAr: json['nameAr'] as String?,
-      type: SiteType.fromJson(json['type'] as String),
+      type: json['type'] as String,
       wilaya: json['wilaya'] as String,
       commune: json['commune'] as String,
       latitude: (json['latitude'] as num?)?.toDouble(),

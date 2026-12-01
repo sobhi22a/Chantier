@@ -13,6 +13,7 @@ import {
   makeDelivery,
   makeFollowUp,
   makeOrder,
+  makeProduct,
   makeRequest,
   makeRequestDetail,
   makeSite,
@@ -22,7 +23,7 @@ import {
   type TestRole,
 } from "@chantier-frontend/testing";
 
-import { mockMaterialsReads } from "../../testing/materialsMocks";
+import { makeOrderPreview, mockMaterialsReads } from "../../testing/materialsMocks";
 import { mockSession, renderApp } from "../../testing/renderApp";
 
 setupMockServer();
@@ -102,89 +103,204 @@ describe("À commander : file des Achats (CA-MAT-005.1)", () => {
   });
 });
 
+/** Bouton de la fenêtre dès qu'il est actif : l'aperçu des prix doit d'abord être lu. */
+const enabled = async (dialog: HTMLElement, name: string) => {
+  const button = await within(dialog).findByRole("button", { name });
+  await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false), { timeout: 3000 });
+  return button;
+};
+
+const created = (number: string) => ({
+  id: "00000000-0000-7000-8000-000000000e01",
+  number,
+  supplierId: SUPPLIER_SIGMA_ID,
+  supplierName: "Cimenterie Sigma (fictive)",
+  orderDate: "2026-11-27",
+  lines: [],
+});
+
+type OrderBody = Record<string, unknown> & { clientId: string; lines: { requestId: string; expectedAmount: number | null; unitPrice?: number }[] };
+
+const capturePurchaseOrders = (...responses: (() => Response)[]) => {
+  const bodies: OrderBody[] = [];
+  server.use(
+    http.post(apiUrl("/sites/:siteId/purchase-orders"), async ({ request }) => {
+      bodies.push((await request.json()) as OrderBody);
+      const respond = responses[Math.min(bodies.length, responses.length) - 1];
+      return respond ? respond() : HttpResponse.json(created("BC-003"), { status: 201 });
+    }),
+  );
+  return bodies;
+};
+
+const openSingle = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(await screen.findByRole("button", { name: "Commander DEM-009" }));
+  const dialog = await screen.findByRole("dialog", { name: "Commander DEM-009" });
+  await waitFor(() => expect((within(dialog).getAllByRole("textbox", { name: /^Fournisseur/ })[0] as HTMLInputElement).value).not.toBe(""));
+  return dialog;
+};
+
+const priceInput = (dialog: HTMLElement) => within(dialog).findByRole("textbox", { name: /^Prix unitaire HT — DEM-009/ });
+
 describe("Commander une demande (CA-MAT-005.2 à 005.5)", () => {
-  it("enregistre la commande avec le fournisseur proposé, le prix par unité, et affiche le montant calculé par le serveur", async () => {
+  it("montre la ligne en tableau avec le prix de la fiche et le total, puis propose d'imprimer le bon créé", async () => {
     mockSession("Achats");
     mockMaterialsReads({ requests: [validated()] });
-    const bodies: Record<string, unknown>[] = [];
-    server.use(
-      http.post(apiUrl("/sites/:siteId/requests/:requestId/order"), async ({ request }) => {
-        bodies.push((await request.json()) as Record<string, unknown>);
-        return HttpResponse.json(orderedDetail(), { status: 201 });
-      }),
-    );
+    const bodies = capturePurchaseOrders();
+    const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
     const user = userEvent.setup();
     renderApp("/materials/to-order");
 
-    await user.click(await screen.findByRole("button", { name: "Commander DEM-009" }));
-    const dialog = await screen.findByRole("dialog", { name: "Commander DEM-009" });
-    // Quantité et unité sont celles de la demande, jamais modifiables : annoncées, sans champ.
-    expect(within(dialog).getByText(/Quantité commandée : 300\s+sacs/)).toBeTruthy();
+    const dialog = await openSingle(user);
+    // Quantité et unité sont celles de la demande, sans champ ; le prix de la fiche est prérempli.
     expect(within(dialog).queryByRole("textbox", { name: /^Quantité/ })).toBeNull();
-    // Le fournisseur du catalogue qui fournit ce produit est proposé d'office ; l'unité du prix est à côté du champ.
-    await waitFor(() => expect((within(dialog).getAllByRole("textbox", { name: /^Fournisseur/ })[0] as HTMLInputElement).value).toBe("Cimenterie Sigma (fictive)"));
-    expect(within(dialog).getByText(/En dinars \(DZD\) par sac/)).toBeTruthy();
+    expect(((await priceInput(dialog)) as HTMLInputElement).value).toBe("780");
+    const cells = within(within(dialog).getAllByRole("row")[1] as HTMLElement).getAllByRole("cell");
+    expect(cells[2]?.textContent).toBe("300");
+    expect(cells[3]?.textContent).toBe("sacs");
+    expect(cells[4]?.textContent).toMatch(/Par sac/);
+    expect(cells[5]?.textContent).toMatch(/234.000,00.DZD/);
+    expect(await within(dialog).findByText(/Total HT : 234.000,00.DZD/)).toBeTruthy();
+    expect((within(dialog).getAllByRole("textbox", { name: /^Fournisseur/ })[0] as HTMLInputElement).value).toBe("Cimenterie Sigma (fictive)");
 
-    await user.type(within(dialog).getByRole("textbox", { name: /^Prix unitaire HT/ }), "780");
-    await user.click(within(dialog).getByRole("button", { name: "Commander" }));
+    await user.click(await enabled(dialog, "Commander"));
 
     await waitFor(() => expect(bodies).toHaveLength(1));
-    expect(bodies[0]).toMatchObject({ supplierId: SUPPLIER_SIGMA_ID, orderDate: todayDateOnly(), unitPrice: 780 });
-    // Le client n'envoie jamais de montant ni de quantité : le serveur calcule.
-    expect(bodies[0]).not.toHaveProperty("amount");
-    expect(bodies[0]).not.toHaveProperty("quantity");
-    expect(typeof bodies[0]?.["clientId"]).toBe("string");
-    expect(await screen.findByText(/Commande de DEM-009 enregistrée : montant 234.000,00.DZD\./)).toBeTruthy();
+    expect(bodies[0]).toMatchObject({ supplierId: SUPPLIER_SIGMA_ID, orderDate: todayDateOnly() });
+    // Au prix de la fiche, aucun prix ne part : le montant vu est rappelé pour détecter un changement.
+    expect(bodies[0]?.lines).toEqual([{ requestId: REQUEST_DEM009_ID, expectedAmount: 234000 }]);
+    const done = await screen.findByRole("dialog", { name: "1 bon de commande créé." });
+    await user.click(await enabled(done, "Imprimer le bon BC-003"));
+    await waitFor(() => expect(print).toHaveBeenCalled());
+    expect(document.querySelector(".print-sheet")?.textContent).toMatch(/Total HT : 234.000,00.DZD/);
+    window.dispatchEvent(new Event("afterprint"));
+    print.mockRestore();
+  });
+
+  it("permet de changer le prix : le serveur recalcule montant et total, et le prix saisi part avec la commande", async () => {
+    mockSession("Achats");
+    mockMaterialsReads({ requests: [validated()] });
+    const bodies = capturePurchaseOrders();
+    const user = userEvent.setup();
+    renderApp("/materials/to-order");
+
+    const dialog = await openSingle(user);
+    const price = await priceInput(dialog);
+    await user.clear(price);
+    await user.type(price, "800");
+
+    expect(await within(dialog).findByText(/Total HT : 240.000,00.DZD/, {}, { timeout: 3000 })).toBeTruthy();
+    expect(within(dialog).getByText(/Fiche produit : 780,00.DZD/)).toBeTruthy();
+    await user.click(await enabled(dialog, "Commander"));
+
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]?.lines).toEqual([{ requestId: REQUEST_DEM009_ID, expectedAmount: 240000, unitPrice: 800 }]);
+  });
+
+  it("refuse un prix nul, et « Annuler le changement » revient au prix de la fiche", async () => {
+    mockSession("Achats");
+    mockMaterialsReads({ requests: [validated()] });
+    const user = userEvent.setup();
+    renderApp("/materials/to-order");
+
+    const dialog = await openSingle(user);
+    const price = await priceInput(dialog);
+    await user.clear(price);
+    await user.type(price, "0");
+
+    expect(await within(dialog).findByText("Le prix doit être supérieur à 0, avec deux décimales au plus.")).toBeTruthy();
+    expect((within(dialog).getByRole("button", { name: "Commander" }) as HTMLButtonElement).disabled).toBe(true);
+    await user.click(within(dialog).getByRole("button", { name: "Annuler le changement" }));
+    expect((price as HTMLInputElement).value).toBe("780");
+    await enabled(dialog, "Commander");
   });
 
   it("garde le même clientId quand on réessaie après un échec : une seule commande côté serveur (CA-MAT-005.5)", async () => {
     mockSession("Achats");
     mockMaterialsReads({ requests: [validated()] });
-    const clientIds: unknown[] = [];
-    server.use(
-      http.post(apiUrl("/sites/:siteId/requests/:requestId/order"), async ({ request }) => {
-        clientIds.push(((await request.json()) as { clientId: string }).clientId);
-        return clientIds.length === 1 ? problem(500, "ERREUR_INTERNE") : HttpResponse.json(orderedDetail(), { status: 201 });
-      }),
+    const bodies = capturePurchaseOrders(
+      () => problem(500, "ERREUR_INTERNE"),
+      () => HttpResponse.json(created("BC-003"), { status: 201 }),
     );
     const user = userEvent.setup();
     renderApp("/materials/to-order");
 
-    await user.click(await screen.findByRole("button", { name: "Commander DEM-009" }));
-    const dialog = await screen.findByRole("dialog", { name: "Commander DEM-009" });
-    await waitFor(() => expect((within(dialog).getAllByRole("textbox", { name: /^Fournisseur/ })[0] as HTMLInputElement).value).not.toBe(""));
-    await user.click(within(dialog).getByRole("button", { name: "Commander" }));
+    const dialog = await openSingle(user);
+    await user.click(await enabled(dialog, "Commander"));
     expect(await within(dialog).findByText("Erreur du serveur. Réessayez ; si le problème continue, donnez la référence au support.")).toBeTruthy();
-    await user.click(within(dialog).getByRole("button", { name: "Commander" }));
+    await user.click(await enabled(dialog, "Commander"));
 
-    await waitFor(() => expect(clientIds).toHaveLength(2));
-    expect(clientIds[0]).toBe(clientIds[1]);
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[0]?.clientId).toBe(bodies[1]?.clientId);
   });
 
-  it("répond « Déjà commandée » quand une autre personne a commandé entre-temps (COMMANDE_EXISTANTE)", async () => {
+  it("dit « déjà commandée » sur la ligne quand une autre personne a commandé entre-temps (COMMANDE_EXISTANTE)", async () => {
     mockSession("Achats");
     mockMaterialsReads({ requests: [validated()] });
-    server.use(http.post(apiUrl("/sites/:siteId/requests/:requestId/order"), () => problem(422, "COMMANDE_EXISTANTE")));
+    capturePurchaseOrders(() => problem(422, "COMMANDE_EXISTANTE", { errors: { [REQUEST_DEM009_ID]: ["COMMANDE_EXISTANTE"] } }));
     const user = userEvent.setup();
     renderApp("/materials/to-order");
 
-    await user.click(await screen.findByRole("button", { name: "Commander DEM-009" }));
-    const dialog = await screen.findByRole("dialog", { name: "Commander DEM-009" });
-    await waitFor(() => expect((within(dialog).getAllByRole("textbox", { name: /^Fournisseur/ })[0] as HTMLInputElement).value).not.toBe(""));
-    await user.click(within(dialog).getByRole("button", { name: "Commander" }));
+    const dialog = await openSingle(user);
+    await user.click(await enabled(dialog, "Commander"));
 
-    expect(await screen.findByText("Déjà commandée.")).toBeTruthy();
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Commander DEM-009" })).toBeNull());
+    expect(await within(dialog).findByText("Cette demande est déjà commandée.")).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Retirer les demandes refusées" })).toBeTruthy();
   });
 
-  it("refuse un prix nul sans appeler le serveur, et une livraison prévue avant la commande", async () => {
+  it("produit sans prix : commande bloquée, le prix se saisit sur la fiche et débloque la ligne", async () => {
     mockSession("Achats");
-    mockMaterialsReads({ requests: [validated()] });
-    const bodies: unknown[] = [];
+    const request = validated();
+    const productId = request.product.productId as string;
+    mockMaterialsReads({ requests: [request], products: [makeProduct({ unitPrices: [] })] });
+    let saved: Record<string, unknown> | null = null;
     server.use(
-      http.post(apiUrl("/sites/:siteId/requests/:requestId/order"), async ({ request }) => {
-        bodies.push(await request.json());
-        return HttpResponse.json(orderedDetail(), { status: 201 });
+      http.post(apiUrl("/order-suggestions/prices"), () =>
+        HttpResponse.json(
+          saved
+            ? makeOrderPreview([{ requestId: request.id }], [request])
+            : { lines: [{ requestId: request.id, productId, blocker: "PRIX_PRODUIT_MANQUANT" }], commercial: { total: 0, unpricedLineCount: 1 } },
+        ),
+      ),
+      http.put(apiUrl("/products/:productId"), async ({ request: sent }) => {
+        saved = (await sent.json()) as Record<string, unknown>;
+        return HttpResponse.json(makeProduct());
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/materials/to-order");
+
+    const dialog = await openSingle(user);
+    expect(await within(dialog).findByText("Le produit n'a pas de prix : saisissez-le sur sa fiche.")).toBeTruthy();
+    expect((within(dialog).getByRole("button", { name: "Commander" }) as HTMLButtonElement).disabled).toBe(true);
+
+    await user.click(within(dialog).getByRole("button", { name: "Ouvrir la fiche produit pour DEM-009" }));
+    const sheet = await screen.findByRole("dialog", { name: "Modifier le produit" });
+    await user.type(within(sheet).getByRole("textbox", { name: /^Prix par Sac/ }), "780");
+    await user.click(within(sheet).getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(saved).toMatchObject({ unitPrices: [{ unit: "sac", price: 780 }] }));
+    await enabled(dialog, "Commander");
+    expect(within(dialog).getByText(/Total HT : 234.000,00.DZD/)).toBeTruthy();
+  });
+
+  it("produit hors catalogue : « Ajouter au catalogue » crée la fiche préremplie puis la rattache à la demande", async () => {
+    mockSession("Achats");
+    const free = makeRequest({ status: "Validated", product: { productId: null, name: null, nameAr: null, freeName: "Cales fictives" } });
+    mockMaterialsReads({ requests: [free] });
+    let linked: unknown = null;
+    let body: Record<string, unknown> | null = null;
+    server.use(
+      http.post(apiUrl("/order-suggestions/prices"), () =>
+        HttpResponse.json(makeOrderPreview([{ requestId: free.id }], [linked ? validated() : free])),
+      ),
+      http.post(apiUrl("/products"), async ({ request: sent }) => {
+        body = (await sent.json()) as Record<string, unknown>;
+        return HttpResponse.json(makeProduct({ nameFr: "Cales fictives" }), { status: 201 });
+      }),
+      http.post(apiUrl("/sites/:siteId/requests/:requestId/link-product"), async ({ request: sent }) => {
+        linked = await sent.json();
+        return HttpResponse.json(makeRequestDetail({ status: "Validated" }));
       }),
     );
     const user = userEvent.setup();
@@ -192,39 +308,53 @@ describe("Commander une demande (CA-MAT-005.2 à 005.5)", () => {
 
     await user.click(await screen.findByRole("button", { name: "Commander DEM-009" }));
     const dialog = await screen.findByRole("dialog", { name: "Commander DEM-009" });
-    await waitFor(() => expect((within(dialog).getAllByRole("textbox", { name: /^Fournisseur/ })[0] as HTMLInputElement).value).not.toBe(""));
-    await user.type(within(dialog).getByRole("textbox", { name: /^Prix unitaire HT/ }), "0");
-    await user.click(within(dialog).getByRole("button", { name: "Commander" }));
+    await user.click(await within(dialog).findByRole("button", { name: "Ajouter au catalogue le produit de DEM-009" }));
+    const sheet = await screen.findByRole("dialog", { name: "Nouveau produit" });
+    expect((within(sheet).getByRole("textbox", { name: /^Nom en français/ }) as HTMLInputElement).value).toBe("Cales fictives");
+    await user.type(within(sheet).getByRole("textbox", { name: /^Prix par Sac/ }), "780");
+    await user.type(within(sheet).getByRole("textbox", { name: /^Masse d'un sac/ }), "50");
+    await user.click(within(sheet).getByRole("button", { name: "Créer" }));
 
-    expect(await within(dialog).findByText("Le prix doit être supérieur à 0, avec deux décimales au plus.")).toBeTruthy();
-    expect(bodies).toHaveLength(0);
+    await waitFor(() => expect(linked).toEqual({ productId: makeProduct().id }));
+    expect(body).toMatchObject({ nameFr: "Cales fictives", defaultUnit: "sac", unitPrices: [{ unit: "sac", price: 780 }] });
+    await waitFor(() => expect(within(dialog).queryByText(/Produit hors catalogue/)).toBeNull());
   });
 
-  it("sans Prices.View, le formulaire n'a ni prix ni n° de bon de commande et rien n'en part (CA-MAT-009.3)", async () => {
+  it("prix changé depuis l'aperçu (PRIX_MODIFIE) : la ligne reste, les montants sont à vérifier", async () => {
+    mockSession("Achats");
+    mockMaterialsReads({ requests: [validated()] });
+    capturePurchaseOrders(() => problem(422, "PRIX_MODIFIE", { errors: { [REQUEST_DEM009_ID]: ["PRIX_MODIFIE"] } }));
+    const user = userEvent.setup();
+    renderApp("/materials/to-order");
+
+    const dialog = await openSingle(user);
+    await user.click(await enabled(dialog, "Commander"));
+
+    expect(await within(dialog).findByText("Un prix a changé : vérifiez les montants puis commandez à nouveau.")).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: "Retirer les demandes refusées" })).toBeNull();
+    await enabled(dialog, "Commander");
+  });
+
+  it("sans Prices.View, la fenêtre n'a ni prix ni référence externe et rien n'en part (CA-MAT-009.3)", async () => {
     mockSession("Achats", { permissions: PERMISSIONS_BY_ROLE.Achats.filter((permission) => permission !== "Prices.View") });
     mockMaterialsReads({ requests: [validated()] });
-    const bodies: Record<string, unknown>[] = [];
     server.use(
-      http.post(apiUrl("/sites/:siteId/requests/:requestId/order"), async ({ request }) => {
-        bodies.push((await request.json()) as Record<string, unknown>);
-        return HttpResponse.json(orderedDetail({ order: makeOrder({ commercial: undefined }) }), { status: 201 });
-      }),
+      http.post(apiUrl("/order-suggestions/prices"), () => HttpResponse.json(makeOrderPreview([{ requestId: REQUEST_DEM009_ID }], [validated()], false))),
     );
+    const bodies = capturePurchaseOrders();
     const user = userEvent.setup();
     renderApp("/materials/to-order");
 
-    await user.click(await screen.findByRole("button", { name: "Commander DEM-009" }));
-    const dialog = await screen.findByRole("dialog", { name: "Commander DEM-009" });
-    expect(within(dialog).queryByRole("textbox", { name: /^Prix unitaire HT/ })).toBeNull();
-    expect(within(dialog).queryByRole("textbox", { name: /^Référence externe/ })).toBeNull();
-    await waitFor(() => expect((within(dialog).getAllByRole("textbox", { name: /^Fournisseur/ })[0] as HTMLInputElement).value).not.toBe(""));
-    await user.click(within(dialog).getByRole("button", { name: "Commander" }));
+    const dialog = await openSingle(user);
+    expect(within(dialog).queryByRole("columnheader", { name: /Prix unitaire|Montant/ })).toBeNull();
+    expect(within(dialog).queryByRole("textbox", { name: /^(Référence externe|Prix unitaire)/ })).toBeNull();
+    const submit = await enabled(dialog, "Commander");
+    expect(dialog.textContent).not.toMatch(/Total HT|DZD/);
+    await user.click(submit);
 
     await waitFor(() => expect(bodies).toHaveLength(1));
-    expect(bodies[0]).not.toHaveProperty("unitPrice");
     expect(bodies[0]).not.toHaveProperty("purchaseOrderNumber");
-    // Sans montant du serveur, la notification ne mentionne aucun montant.
-    expect(await screen.findByText("Commande de DEM-009 enregistrée.")).toBeTruthy();
+    expect(bodies[0]?.lines).toEqual([{ requestId: REQUEST_DEM009_ID, expectedAmount: null }]);
   });
 });
 
@@ -271,14 +401,14 @@ describe("Commande dans la fiche d'une demande (CA-MAT-005.6, 005.7, 008.5)", ()
     expect(within(drawer).queryByRole("button", { name: "Modifier la commande" })).toBeNull();
   });
 
-  it("modifie la commande : seuls les champs changés partent, avec la version de la commande (CA-MAT-005.6)", async () => {
+  it("modifie la commande, prix compris : seuls les champs changés partent, avec la version de la commande (CA-MAT-005.6)", async () => {
     mockSession("Achats");
     mockMaterialsReads({ detail: orderedDetail() });
     const bodies: Record<string, unknown>[] = [];
     server.use(
       http.put(apiUrl("/sites/:siteId/requests/:requestId/order"), async ({ request }) => {
         bodies.push((await request.json()) as Record<string, unknown>);
-        return HttpResponse.json(orderedDetail({ order: makeOrder({ version: "51003", commercial: { unitPrice: 800, amount: 240000, receivedValue: 0, purchaseOrderNumber: "BC-2026-044" } }) }));
+        return HttpResponse.json(orderedDetail({ order: makeOrder({ version: "51003" }) }));
       }),
     );
     const user = userEvent.setup();
@@ -286,14 +416,18 @@ describe("Commande dans la fiche d'une demande (CA-MAT-005.6, 005.7, 008.5)", ()
 
     await user.click(await screen.findByRole("button", { name: "Modifier la commande" }));
     const dialog = await screen.findByRole("dialog", { name: "Modifier la commande de DEM-009" });
-    const price = within(dialog).getByRole("textbox", { name: /^Prix unitaire HT/ });
+    expect(within(dialog).getByText(/Total HT : 234.000,00.DZD/)).toBeTruthy();
+    const price = within(dialog).getByRole("textbox", { name: /^Prix unitaire HT — DEM-009/ });
     expect((price as HTMLInputElement).value).toBe("780");
     await user.clear(price);
     await user.type(price, "800");
+    // L'ancien montant ne vaut plus : le serveur le recalculera.
+    expect(within(dialog).queryByText(/Total HT/)).toBeNull();
+    expect(within(dialog).getByText("Le montant sera recalculé à l'enregistrement.")).toBeTruthy();
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => expect(bodies).toEqual([{ version: "51002", unitPrice: 800 }]));
-    expect(await screen.findByText(/Commande de DEM-009 enregistrée|Commande de DEM-009 modifiée|montant 240.000,00.DZD/)).toBeTruthy();
+    expect(await screen.findByText("Commande de DEM-009 modifiée.")).toBeTruthy();
   });
 
   it("annule la commande avec un motif de la liste du serveur ; la demande redevient « Validée » (CA-MAT-005.7)", async () => {
@@ -412,7 +546,7 @@ describe("Commander plusieurs demandes chez un même fournisseur : un seul bon d
     ...overrides,
   });
 
-  type Sent = { siteId: string; body: { clientId: string; supplierId: string; lines: { requestId: string; unitPrice?: number | null }[] } };
+  type Sent = { siteId: string; body: { clientId: string; supplierId: string; lines: { requestId: string; expectedAmount?: number | null }[] } };
 
   const openGroup = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.click(await screen.findByRole("checkbox", { name: /DEM-009/ }));
@@ -426,7 +560,7 @@ describe("Commander plusieurs demandes chez un même fournisseur : un seul bon d
     await user.click(await screen.findByRole("option", { name: /Sigma/ }));
   };
 
-  it("envoie un seul bon avec les deux demandes et leur prix, puis annonce son numéro", async () => {
+  it("envoie un seul bon avec les deux demandes et le prix changé d'une ligne, puis annonce son numéro", async () => {
     mockSession("Achats");
     mockMaterialsReads({ requests: [validated(), second()] });
     const sent: Sent[] = [];
@@ -442,17 +576,22 @@ describe("Commander plusieurs demandes chez un même fournisseur : un seul bon d
     const dialog = await openGroup(user);
     expect(within(dialog).getByText(/Un seul bon de commande/)).toBeTruthy();
     await chooseSigma(user, dialog);
-    await user.type(within(dialog).getByRole("textbox", { name: /Prix unitaire HT — DEM-009/ }), "780");
-    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+    const price = await within(dialog).findByRole("textbox", { name: /Prix unitaire HT — DEM-009/ });
+    await user.clear(price);
+    await user.type(price, "800");
+    expect(await within(dialog).findByText(/Total HT : 474.000,00.DZD/, {}, { timeout: 3000 })).toBeTruthy();
+    await user.click(await enabled(dialog, "Commander (2)"));
 
     expect(await screen.findByText("Bon de commande BC-003 enregistré : DEM-009, DEM-010.")).toBeTruthy();
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Commande groupée" })).toBeNull());
+    const done = await screen.findByRole("dialog", { name: "1 bon de commande créé." });
+    await user.click(within(done).getAllByRole("button", { name: "Fermer" }).at(-1) as HTMLElement);
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "1 bon de commande créé." })).toBeNull());
     expect(sent).toHaveLength(1);
     expect(sent[0]?.siteId).toBe(SITE_UV18_ID);
     expect(sent[0]?.body.supplierId).toBe(SUPPLIER_SIGMA_ID);
     expect(sent[0]?.body.lines).toEqual([
-      { requestId: REQUEST_DEM009_ID, unitPrice: 780 },
-      { requestId: second().id, unitPrice: null },
+      { requestId: REQUEST_DEM009_ID, expectedAmount: 240000, unitPrice: 800 },
+      { requestId: second().id, expectedAmount: 234000 },
     ]);
     // Les demandes commandées quittent la sélection.
     await waitFor(() => expect(screen.queryByRole("button", { name: "Commander chez un fournisseur" })).toBeNull());
@@ -476,12 +615,12 @@ describe("Commander plusieurs demandes chez un même fournisseur : un seul bon d
 
     const dialog = await openGroup(user);
     await chooseSigma(user, dialog);
-    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+    await user.click(await enabled(dialog, "Commander (2)"));
 
     expect(await within(dialog).findByText("Cette demande est déjà commandée.")).toBeTruthy();
     expect(within(dialog).getByText(/Un bon refusé n'est pas créé du tout/)).toBeTruthy();
     await user.click(within(dialog).getByRole("button", { name: "Retirer les demandes refusées" }));
-    await user.click(within(dialog).getByRole("button", { name: "Commander (1)" }));
+    await user.click(await enabled(dialog, "Commander (1)"));
 
     expect(await screen.findByText("Bon de commande BC-004 enregistré : DEM-009.")).toBeTruthy();
     expect(sent[1]?.lines.map((line) => line.requestId)).toEqual([REQUEST_DEM009_ID]);
@@ -504,9 +643,9 @@ describe("Commander plusieurs demandes chez un même fournisseur : un seul bon d
 
     const dialog = await openGroup(user);
     await chooseSigma(user, dialog);
-    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+    await user.click(await enabled(dialog, "Commander (2)"));
     expect(await within(dialog).findByRole("alert")).toBeTruthy();
-    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+    await user.click(await enabled(dialog, "Commander (2)"));
 
     expect(await screen.findByText(/Bon de commande BC-005 enregistré/)).toBeTruthy();
     expect(clientIds[1]).toBe(clientIds[0]);
@@ -528,7 +667,7 @@ describe("Commander plusieurs demandes chez un même fournisseur : un seul bon d
     const dialog = await openGroup(user);
     expect(within(dialog).getByText("Un bon de commande par chantier : 2 bons seront créés.")).toBeTruthy();
     await chooseSigma(user, dialog);
-    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+    await user.click(await enabled(dialog, "Commander (2)"));
 
     await waitFor(() => expect(sites).toEqual([SITE_UV18_ID, SITE_OL40_ID]));
   });
@@ -549,7 +688,9 @@ describe("Commander plusieurs demandes chez un même fournisseur : un seul bon d
 
     const dialog = await openGroup(user);
     expect(await within(dialog).findByText("Dernier fournisseur utilisé pour ces produits.")).toBeTruthy();
-    await user.click(within(dialog).getByRole("button", { name: "Commander (2)" }));
+    // Re-choisir le fournisseur déjà proposé le garde (il ne se désélectionne pas).
+    await chooseSigma(user, dialog);
+    await user.click(await enabled(dialog, "Commander (2)"));
 
     await waitFor(() => expect(sent[0]?.supplierId).toBe(SUPPLIER_SIGMA_ID));
   });
@@ -573,19 +714,15 @@ describe("Numéro de bon de commande (BC)", () => {
   it("est annoncé à la commande d'une seule demande", async () => {
     mockSession("Achats");
     mockMaterialsReads({ requests: [validated()] });
-    server.use(
-      http.post(apiUrl("/sites/:siteId/requests/:requestId/order"), () =>
-        HttpResponse.json(orderedDetail({ order: makeOrder({ number: "BC-007" }) }), { status: 201 }),
-      ),
-    );
+    capturePurchaseOrders(() => HttpResponse.json(created("BC-007"), { status: 201 }));
     const user = userEvent.setup();
     renderApp("/materials/to-order");
 
     await user.click(await screen.findByRole("button", { name: "Commander DEM-009" }));
     const dialog = await screen.findByRole("dialog", { name: "Commander DEM-009" });
     await waitFor(() => expect((within(dialog).getAllByRole("textbox", { name: /^Fournisseur/ })[0] as HTMLInputElement).value).not.toBe(""));
-    await user.click(within(dialog).getByRole("button", { name: "Commander" }));
+    await user.click(await enabled(dialog, "Commander"));
 
-    expect(await screen.findByText("Bon de commande BC-007 créé.")).toBeTruthy();
+    expect(await screen.findByText("Bon de commande BC-007 enregistré : DEM-009.")).toBeTruthy();
   });
 });

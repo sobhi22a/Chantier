@@ -46,6 +46,12 @@ export const MATERIAL_MATRIX: Record<string, readonly TestRole[]> = {
   "Requests.Settle": ["Admin", "ConducteurTravaux", "Achats"],
   "Requests.Archive": ["Admin", "ConducteurTravaux"],
   "Requests.LinkProduct": ["Admin", "Achats"],
+  "Requests.SetSubStatus": ["Admin", "ConducteurTravaux", "Achats", "ChefChantier"],
+  "RequestStatuses.Create": ["Admin"],
+  "RequestStatuses.Update": ["Admin"],
+  "RequestStatuses.Delete": ["Admin"],
+  "RequestTemplates.Create": ["Admin", "ConducteurTravaux", "ChefChantier"],
+  "RequestTemplates.Delete": ["Admin", "ConducteurTravaux", "ChefChantier"],
   "Orders.Create": ["Admin", "Achats"],
   "Orders.Update": ["Admin", "Achats"],
   "Orders.Cancel": ["Admin", "Achats"],
@@ -222,6 +228,7 @@ export const makeProduct = (overrides: Partial<ProductResponse> = {}): ProductRe
   allowedUnits: ["sac", "t", "kg"],
   defaultUnit: "sac",
   bagMassKg: 50,
+  unitPrices: [{ unit: "sac", price: 780 }],
   isActive: true,
   deactivatedAt: null,
   version: "47000",
@@ -249,6 +256,10 @@ export const makeSupplier = (overrides: Partial<SupplierResponse> = {}): Supplie
 
 /** DEM-009 : 300 sacs de ciment pour le Bloc 01, urgence bloquante (plan, contrat « Réponses »). */
 export const makeRequest = (overrides: Partial<MaterialRequestResponse> = {}): MaterialRequestResponse => ({
+  // Par défaut, une demande d'une seule ligne dont l'en-tête porte l'identifiant (comme après la migration).
+  groupId: overrides.id ?? "00000000-0000-7000-8000-0000000000f1",
+  lineNumber: 1,
+  lineCount: 1,
   id: REQUEST_DEM009_ID,
   siteId: SITE_UV18_ID,
   siteCode: "CH-ECO-UV18",
@@ -306,6 +317,7 @@ export const makeMaterialSettings = (overrides: Partial<MaterialSettingsResponse
   maxPhotosPerDelivery: 5,
   maxPhotoBytes: 5242880,
   noteMaxLength: 200,
+  statusLabels: [],
   reasons: {
     rejection: ["AlreadyOrdered", "StockSufficient", "QuantityToReview", "OverBudget", "Other"],
     requestCancellation: ["EntryError", "NoLongerNeeded", "Duplicate", "Other"],

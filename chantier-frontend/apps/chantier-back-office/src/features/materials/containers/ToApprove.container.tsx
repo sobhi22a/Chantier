@@ -20,6 +20,7 @@ import { RequestFilters } from "../components/RequestFilters.component";
 import { RequestsTable, type RequestSortColumn } from "../components/RequestsTable.component";
 import { groupBySite } from "../types/requestTypes";
 import { useRequestFilters } from "./useRequestFilters";
+import { useRequestGroupActions } from "./useRequestGroupActions";
 import { useRequestRowActions } from "./useRequestRowActions";
 
 /** Un lot valide 50 demandes au plus (contrat) ; la page de la liste a la même taille. */
@@ -93,6 +94,7 @@ const ApprovalList = ({ requests, totalCount, totalPages, page, sort, showSite, 
   const { getMessage } = useApiErrorMessage();
   const { showNotification } = useNotifications();
   const { actionsFor, dialog } = useRequestRowActions();
+  const groupActions = useRequestGroupActions();
   const [approveBatch, { isLoading: isBatching }] = useRequestsApproveBatchMutation();
   const [selected, setSelected] = useState<Map<string, MaterialRequestResponse>>(new Map());
   const [results, setResults] = useState<{ results: BatchItemResult[]; numbers: Map<string, string> } | null>(null);
@@ -106,10 +108,10 @@ const ApprovalList = ({ requests, totalCount, totalPages, page, sort, showSite, 
       return next;
     });
 
-  const togglePage = (checked: boolean) =>
+  const selectMany = (lines: readonly MaterialRequestResponse[], checked: boolean) =>
     setSelected((previous) => {
       const next = new Map(previous);
-      for (const request of requests) {
+      for (const request of lines) {
         if (!checked) next.delete(request.id);
         else if (next.size < APPROVE_BATCH_LIMIT) next.set(request.id, request);
       }
@@ -156,10 +158,11 @@ const ApprovalList = ({ requests, totalCount, totalPages, page, sort, showSite, 
         onSort={onSort}
         detailHref={(request) => requestDetailPath(BACK_OFFICE_ROUTES.MATERIAL_REQUESTS, request.siteId, request.id, search)}
         selection={
-          canApprove ? { selectedIds: new Set(selected.keys()), limit: APPROVE_BATCH_LIMIT, onToggle: toggle, onTogglePage: togglePage } : undefined
+          canApprove ? { selectedIds: new Set(selected.keys()), limit: APPROVE_BATCH_LIMIT, onToggle: toggle, onSelect: selectMany } : undefined
         }
         actionsLabel={t("materials:detail.actions")}
         renderActions={actionsFor(requests)}
+        renderGroupActions={groupActions.renderGroupActions}
       />
 
       <Group justify="space-between">
@@ -180,6 +183,7 @@ const ApprovalList = ({ requests, totalCount, totalPages, page, sort, showSite, 
       </Group>
 
       {dialog}
+      {groupActions.dialog}
       {results ? (
         <BatchResultsModal
           title={t("materials:toApprove.resultsTitle")}

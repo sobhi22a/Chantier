@@ -5,12 +5,14 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { isApiError, type ProductResponse } from "@chantier-frontend/api-core";
-import { MEASURE_UNITS, useQuantityFormatter } from "@chantier-frontend/i18n";
+import { CURRENCY, MEASURE_UNITS, useQuantityFormatter } from "@chantier-frontend/i18n";
 import { applyServerErrors, useFieldError, type CodeToField } from "@chantier-frontend/user-interface";
 
 import { FormSubmitAlerts } from "../../../shared/components/FormSubmitAlerts";
 import {
+  isMassUnit,
   PRODUCT_CATEGORIES,
+  priceUnitsOf,
   productFormSchema,
   productToFormValues,
   type ProductFormValues,
@@ -50,6 +52,11 @@ export const ProductForm = ({ mode, initialValues, onSubmit, onCancel, onConflic
   } = useForm<ProductFormValues>({ resolver: zodResolver(productFormSchema), defaultValues: initialValues });
 
   const allowedUnits = useWatch({ control, name: "allowedUnits" }) ?? [];
+  const defaultUnit = useWatch({ control, name: "defaultUnit" }) ?? "";
+  const unitPrices = useWatch({ control, name: "unitPrices" }) ?? {};
+  const priced = priceUnitsOf({ allowedUnits, defaultUnit, unitPrices });
+  /** Unités converties depuis le prix d'une autre : dites à côté de ce prix. */
+  const converted = (unit: string) => (isMassUnit(unit) ? allowedUnits.filter((other) => other !== unit && isMassUnit(other)) : []);
 
   const submit = async (values: ProductFormValues) => {
     setSubmitError(null);
@@ -160,6 +167,31 @@ export const ProductForm = ({ mode, initialValues, onSubmit, onCancel, onConflic
             error={fieldError(errors.bagMassKg)}
             {...register("bagMassKg")}
           />
+        ) : null}
+
+        {priced.length > 0 ? (
+          <Input.Wrapper label={t("catalog:productForm.prices")} description={t("catalog:productForm.pricesHelp")} withAsterisk>
+            <Stack gap="sm" mt="xs">
+              {priced.map((unit) => (
+                <TextInput
+                  key={unit}
+                  label={t("catalog:productForm.priceFor", { unit: unitName(unit) })}
+                  description={
+                    converted(unit).length > 0
+                      ? t("catalog:productForm.priceConverted", { units: converted(unit).map((other) => unitLabel(other, 2)).join(", ") })
+                      : undefined
+                  }
+                  required
+                  inputMode="decimal"
+                  dir="ltr"
+                  rightSection={<Text size="sm">{CURRENCY}</Text>}
+                  rightSectionWidth={52}
+                  error={fieldError(errors.unitPrices?.[unit])}
+                  {...register(`unitPrices.${unit}`)}
+                />
+              ))}
+            </Stack>
+          </Input.Wrapper>
         ) : null}
 
         <Group justify="flex-end">

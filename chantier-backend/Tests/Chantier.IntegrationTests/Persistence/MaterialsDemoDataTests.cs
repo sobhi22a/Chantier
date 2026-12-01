@@ -95,7 +95,7 @@ public class MaterialsDemoDataTests
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var product = await db.Products.SingleAsync(candidate => candidate.NameFr == "Sable de maçonnerie");
-            product.Update(new Chantier.Core.DTOs.Materials.ProductInput("Sable de maçonnerie", "رمل مغسول", ProductCategory.Aggregates, [MeasureUnit.CubicMeter], MeasureUnit.CubicMeter, null));
+            product.Update(new Chantier.Core.DTOs.Materials.ProductInput("Sable de maçonnerie", "رمل مغسول", ProductCategory.Aggregates, [MeasureUnit.CubicMeter], MeasureUnit.CubicMeter, null, [new Chantier.Core.DTOs.Materials.ProductUnitPriceInput(MeasureUnit.CubicMeter, 3600m)]));
             await db.SaveChangesAsync();
         }
 

@@ -1,4 +1,5 @@
 using Chantier.Core.Entities.Common;
+using Chantier.Core.Exceptions;
 using Chantier.Core.Materials;
 
 namespace Chantier.Core.Entities.Materials;
@@ -31,10 +32,22 @@ public class MaterialOrder : BasicEntity, ISiteScoped
 
     public DateOnly? ExpectedDeliveryDate { get; private set; }
 
-    /// <summary>Prix unitaire hors taxes par unite de commande, en DZD (commercial).</summary>
+    /// <summary>
+    /// Prix unitaire hors taxes en DZD (commercial) : copie de la fiche produit a la commande, ou saisi pour cette commande. La fiche produit ne le change
+    /// jamais ensuite ; seule la modification de la commande le fait (<see cref="ChangePrice"/>).
+    /// </summary>
     public decimal? UnitPrice { get; private set; }
 
-    /// <summary>Montant = quantite de la demande x prix unitaire, arrondi au centime (commercial, calcule par le serveur).</summary>
+    /// <summary>Unite chiffree par <see cref="UnitPrice"/> ; <c>null</c> pour une commande anterieure aux prix produit (prix par unite de la demande).</summary>
+    public MeasureUnit? PriceUnit { get; private set; }
+
+    /// <summary>Masse du sac au moment de la commande : les conversions d'un montant ne changent plus.</summary>
+    public decimal? PriceBagMassKg { get; private set; }
+
+    /// <summary>Prix fige ; <c>null</c> sans prix ou pour une commande anterieure aux prix produit.</summary>
+    public OrderPrice? FrozenPrice => UnitPrice is { } price && PriceUnit is { } unit ? new OrderPrice(price, unit, PriceBagMassKg) : null;
+
+    /// <summary>Montant de la quantite de la demande au prix fige, arrondi au centime (commercial, calcule par le serveur).</summary>
     public decimal? Amount { get; private set; }
 
     /// <summary>Reference externe saisie par les Achats (comptabilite, bon papier) : facultative, libre. Le numero du bon est <see cref="PurchaseOrder.Number"/>.</summary>
@@ -56,7 +69,8 @@ public class MaterialOrder : BasicEntity, ISiteScoped
     public bool IsActive => CancelledAt is null;
 
     /// <summary>Ligne du bon <paramref name="purchaseOrder"/> : le chantier est celui du bon.</summary>
-    public static MaterialOrder Create(PurchaseOrder purchaseOrder, Guid requestId, Guid? clientId, ValidatedOrderFields fields, Quantity ordered)
+    public static MaterialOrder Create(
+        PurchaseOrder purchaseOrder, Guid requestId, Guid? clientId, ValidatedOrderFields fields, Quantity ordered, OrderPrice price)
     {
         var order = new MaterialOrder
         {
@@ -66,18 +80,24 @@ public class MaterialOrder : BasicEntity, ISiteScoped
             ClientId = clientId,
             OrderDate = fields.OrderDate,
         };
-        order.Assign(fields, ordered);
+        order.UnitPrice = price.UnitPrice;
+        order.PriceUnit = price.Unit;
+        order.PriceBagMassKg = price.BagMassKg;
+        order.Amount = price.AmountFor(ordered)
+            ?? throw new DomainRuleException(ErrorCodes.PrixProduitManquant, "Le produit n'a pas de prix pour l'unité de cette demande.");
+        EnsureStorable(order.Amount);
+        order.Assign(fields);
         return order;
     }
 
     /// <summary>Champs actuels, dans la forme de saisie (la date de commande ne se modifie pas).</summary>
-    public OrderFields CurrentFields() => new(SupplierId, OrderDate, ExpectedDeliveryDate, UnitPrice, PurchaseOrderNumber, Note);
+    public OrderFields CurrentFields() => new(SupplierId, OrderDate, ExpectedDeliveryDate, PurchaseOrderNumber, Note);
 
     /// <summary>
     /// Applique des champs valides et renvoie les deux historiques : modifications <b>non commerciales</b> (fournisseur, date prevue, remarque) et modifications
-    /// <b>commerciales</b> (prix, n° de bon de commande ; evenement sensible, jamais montre sans <c>Prices.View</c>).
+    /// <b>commerciales</b> (reference externe ; evenement sensible, jamais montre sans <c>Prices.View</c>). Le prix a sa methode : <see cref="ChangePrice"/>.
     /// </summary>
-    public (IReadOnlyList<FieldChange> General, IReadOnlyList<FieldChange> Commercial) ApplyEdit(ValidatedOrderFields next, Quantity ordered)
+    public (IReadOnlyList<FieldChange> General, IReadOnlyList<FieldChange> Commercial) ApplyEdit(ValidatedOrderFields next)
     {
         var general = new List<FieldChange>();
         var commercial = new List<FieldChange>();
@@ -97,18 +117,47 @@ public class MaterialOrder : BasicEntity, ISiteScoped
             general.Add(new FieldChange(OrderFieldNames.Note, Note, next.Note));
         }
 
-        if (next.UnitPrice != UnitPrice)
-        {
-            commercial.Add(new FieldChange(OrderFieldNames.UnitPrice, UnitPrice?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), next.UnitPrice?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)));
-        }
-
         if (next.PurchaseOrderNumber != PurchaseOrderNumber)
         {
             commercial.Add(new FieldChange(OrderFieldNames.PurchaseOrderNumber, PurchaseOrderNumber, next.PurchaseOrderNumber));
         }
 
-        Assign(next, ordered);
+        Assign(next);
         return (general, commercial);
+    }
+
+    /// <summary>
+    /// Change le prix de cette commande seulement (la fiche produit ne bouge pas), dans la meme unite, et recalcule son montant.
+    /// Renvoie la modification a historiser, ou <c>null</c> si le prix est le meme.
+    /// </summary>
+    public FieldChange? ChangePrice(decimal unitPrice, Quantity ordered)
+    {
+        if (unitPrice == UnitPrice)
+        {
+            return null;
+        }
+
+        // Commande anterieure aux prix produit : prix par unite de la demande.
+        var amount = FrozenPrice is { } frozen
+            ? (frozen with { UnitPrice = unitPrice }).AmountFor(ordered)
+            : Money.Amount(ordered.Value, unitPrice);
+        EnsureStorable(amount);
+
+        var change = new FieldChange(OrderFieldNames.UnitPrice, PriceText(UnitPrice), PriceText(unitPrice));
+        UnitPrice = unitPrice;
+        Amount = amount;
+        return change;
+    }
+
+    /// <summary>Prix tel qu'il est ecrit dans l'historique.</summary>
+    public static string? PriceText(decimal? price) => price?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static void EnsureStorable(decimal? amount)
+    {
+        if (amount > Money.MaxAmount)
+        {
+            throw new DomainRuleException(ErrorCodes.QuantiteInvalide, "Le montant dépasse la limite : vérifiez la quantité et le prix.");
+        }
     }
 
     public void Cancel(string reasonCode, string? reasonNote, Guid by, DateTimeOffset at)
@@ -121,12 +170,10 @@ public class MaterialOrder : BasicEntity, ISiteScoped
 
     private static string? Format(DateOnly? date) => date?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
-    private void Assign(ValidatedOrderFields fields, Quantity ordered)
+    private void Assign(ValidatedOrderFields fields)
     {
         SupplierId = fields.SupplierId;
         ExpectedDeliveryDate = fields.ExpectedDeliveryDate;
-        UnitPrice = fields.UnitPrice;
-        Amount = fields.UnitPrice is { } price ? Money.Amount(ordered.Value, price) : null;
         PurchaseOrderNumber = fields.PurchaseOrderNumber;
         Note = fields.Note;
     }

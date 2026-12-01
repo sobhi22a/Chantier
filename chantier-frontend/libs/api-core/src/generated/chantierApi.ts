@@ -45,6 +45,16 @@ const injectedRtkApi = api.injectEndpoints({
         body: queryArg.refreshRequest,
       }),
     }),
+    orderSuggestionsPrices: build.query<
+      OrderSuggestionsPricesApiResponse,
+      OrderSuggestionsPricesApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/order-suggestions/prices`,
+        method: "POST",
+        body: queryArg.orderPreviewRequest,
+      }),
+    }),
     orderSuggestionsLastSuppliers: build.query<
       OrderSuggestionsLastSuppliersApiResponse,
       OrderSuggestionsLastSuppliersApiArg
@@ -208,6 +218,7 @@ const injectedRtkApi = api.injectEndpoints({
           sort: queryArg.sort,
           page: queryArg.page,
           pageSize: queryArg.pageSize,
+          missingPrice: queryArg.missingPrice,
         },
       }),
     }),
@@ -264,6 +275,99 @@ const injectedRtkApi = api.injectEndpoints({
     >({
       query: (queryArg) => ({
         url: `/api/v1/reference/wilayas/${queryArg.code}/communes`,
+      }),
+    }),
+    requestStatusesGet: build.query<
+      RequestStatusesGetApiResponse,
+      RequestStatusesGetApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses`,
+        params: {
+          includeInactive: queryArg.includeInactive,
+        },
+      }),
+    }),
+    requestStatusesCreate: build.mutation<
+      RequestStatusesCreateApiResponse,
+      RequestStatusesCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/sub-statuses`,
+        method: "POST",
+        body: queryArg.createSubStatusRequest,
+      }),
+    }),
+    requestStatusesDelete: build.mutation<
+      RequestStatusesDeleteApiResponse,
+      RequestStatusesDeleteApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/sub-statuses/${queryArg.subStatusId}`,
+        method: "DELETE",
+      }),
+    }),
+    requestStatusesUpdate: build.mutation<
+      RequestStatusesUpdateApiResponse,
+      RequestStatusesUpdateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/sub-statuses/${queryArg.subStatusId}`,
+        method: "PUT",
+        body: queryArg.updateSubStatusRequest,
+      }),
+    }),
+    requestStatusesActivate: build.mutation<
+      RequestStatusesActivateApiResponse,
+      RequestStatusesActivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/sub-statuses/${queryArg.subStatusId}/activate`,
+        method: "POST",
+      }),
+    }),
+    requestStatusesDeactivate: build.mutation<
+      RequestStatusesDeactivateApiResponse,
+      RequestStatusesDeactivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/sub-statuses/${queryArg.subStatusId}/deactivate`,
+        method: "POST",
+      }),
+    }),
+    requestStatusesSaveSetting: build.mutation<
+      RequestStatusesSaveSettingApiResponse,
+      RequestStatusesSaveSettingApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-statuses/${queryArg.status}`,
+        method: "PUT",
+        body: queryArg.requestStatusSettingRequest,
+      }),
+    }),
+    requestTemplatesList: build.query<
+      RequestTemplatesListApiResponse,
+      RequestTemplatesListApiArg
+    >({
+      query: () => ({ url: `/api/v1/request-templates` }),
+    }),
+    requestTemplatesCreate: build.mutation<
+      RequestTemplatesCreateApiResponse,
+      RequestTemplatesCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-templates`,
+        method: "POST",
+        body: queryArg.createRequestTemplateRequest,
+      }),
+    }),
+    requestTemplatesDelete: build.mutation<
+      RequestTemplatesDeleteApiResponse,
+      RequestTemplatesDeleteApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/request-templates/${queryArg.templateId}`,
+        method: "DELETE",
       }),
     }),
     crossSiteRequestsList: build.query<
@@ -609,6 +713,24 @@ const injectedRtkApi = api.injectEndpoints({
         body: queryArg.createPurchaseOrderRequest,
       }),
     }),
+    purchaseOrdersGet: build.query<
+      PurchaseOrdersGetApiResponse,
+      PurchaseOrdersGetApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/purchase-orders/${queryArg.purchaseOrderId}`,
+      }),
+    }),
+    requestGroupsCreate: build.mutation<
+      RequestGroupsCreateApiResponse,
+      RequestGroupsCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/request-groups`,
+        method: "POST",
+        body: queryArg.createRequestGroupRequest,
+      }),
+    }),
     requestsList: build.query<RequestsListApiResponse, RequestsListApiArg>({
       query: (queryArg) => ({
         url: `/api/v1/sites/${queryArg.siteId}/requests`,
@@ -771,6 +893,16 @@ const injectedRtkApi = api.injectEndpoints({
         url: `/api/v1/sites/${queryArg.siteId}/requests/${queryArg.requestId}/settle`,
         method: "POST",
         body: queryArg.reasonBody,
+      }),
+    }),
+    requestsSetSubStatus: build.mutation<
+      RequestsSetSubStatusApiResponse,
+      RequestsSetSubStatusApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/requests/${queryArg.requestId}/sub-status`,
+        method: "POST",
+        body: queryArg.setSubStatusBody,
       }),
     }),
     sitesRestore: build.mutation<SitesRestoreApiResponse, SitesRestoreApiArg>({
@@ -1186,6 +1318,11 @@ export type AuthRefreshApiResponse = /** status 200 OK */ AuthResult;
 export type AuthRefreshApiArg = {
   refreshRequest: RefreshRequest;
 };
+export type OrderSuggestionsPricesApiResponse =
+  /** status 200 OK */ OrderPreviewResponse;
+export type OrderSuggestionsPricesApiArg = {
+  orderPreviewRequest: OrderPreviewRequest;
+};
 export type OrderSuggestionsLastSuppliersApiResponse =
   /** status 200 OK */ LastSupplierResponse[];
 export type OrderSuggestionsLastSuppliersApiArg = {
@@ -1293,6 +1430,8 @@ export type ProductsListApiArg = {
   page?: number;
   /** Taille de page (1 à 200). */
   pageSize?: number;
+  /** Limiter aux produits sans prix (`true`) ou avec prix (`false`) ; demande `Prices.View`. */
+  missingPrice?: boolean;
 };
 export type ProductsCreateApiResponse =
   /** status 201 Created */ ProductResponse;
@@ -1323,6 +1462,55 @@ export type ReferenceCommunesApiResponse =
   /** status 200 OK */ CommuneResponse[];
 export type ReferenceCommunesApiArg = {
   code: string;
+};
+export type RequestStatusesGetApiResponse =
+  /** status 200 OK */ RequestStatusCatalogResponse;
+export type RequestStatusesGetApiArg = {
+  /** Inclure les sous-statuts désactivés. */
+  includeInactive?: boolean;
+};
+export type RequestStatusesCreateApiResponse =
+  /** status 201 Created */ RequestSubStatusResponse;
+export type RequestStatusesCreateApiArg = {
+  createSubStatusRequest: CreateSubStatusRequest;
+};
+export type RequestStatusesDeleteApiResponse = unknown;
+export type RequestStatusesDeleteApiArg = {
+  subStatusId: string;
+};
+export type RequestStatusesUpdateApiResponse =
+  /** status 200 OK */ RequestSubStatusResponse;
+export type RequestStatusesUpdateApiArg = {
+  subStatusId: string;
+  updateSubStatusRequest: UpdateSubStatusRequest;
+};
+export type RequestStatusesActivateApiResponse =
+  /** status 200 OK */ RequestSubStatusResponse;
+export type RequestStatusesActivateApiArg = {
+  subStatusId: string;
+};
+export type RequestStatusesDeactivateApiResponse =
+  /** status 200 OK */ RequestSubStatusResponse;
+export type RequestStatusesDeactivateApiArg = {
+  subStatusId: string;
+};
+export type RequestStatusesSaveSettingApiResponse =
+  /** status 200 OK */ RequestStatusSettingResponse;
+export type RequestStatusesSaveSettingApiArg = {
+  status: RequestStatus;
+  requestStatusSettingRequest: RequestStatusSettingRequest;
+};
+export type RequestTemplatesListApiResponse =
+  /** status 200 OK */ RequestTemplateResponse[];
+export type RequestTemplatesListApiArg = void;
+export type RequestTemplatesCreateApiResponse =
+  /** status 201 Created */ RequestTemplateResponse;
+export type RequestTemplatesCreateApiArg = {
+  createRequestTemplateRequest: CreateRequestTemplateRequest;
+};
+export type RequestTemplatesDeleteApiResponse = unknown;
+export type RequestTemplatesDeleteApiArg = {
+  templateId: string;
 };
 export type CrossSiteRequestsListApiResponse =
   /** status 200 OK */ PagedResultOfMaterialRequestResponse;
@@ -1590,6 +1778,19 @@ export type PurchaseOrdersCreateApiArg = {
   siteId: string;
   createPurchaseOrderRequest: CreatePurchaseOrderRequest;
 };
+export type PurchaseOrdersGetApiResponse =
+  /** status 200 OK */ PurchaseOrderDetailResponse;
+export type PurchaseOrdersGetApiArg = {
+  siteId: string;
+  purchaseOrderId: string;
+};
+export type RequestGroupsCreateApiResponse =
+  | /** status 200 OK */ RequestGroupResponse
+  | /** status 201 Created */ RequestGroupResponse;
+export type RequestGroupsCreateApiArg = {
+  siteId: string;
+  createRequestGroupRequest: CreateRequestGroupRequest;
+};
 export type RequestsListApiResponse =
   /** status 200 OK */ PagedResultOfMaterialRequestResponse;
 export type RequestsListApiArg = {
@@ -1728,6 +1929,13 @@ export type RequestsSettleApiArg = {
   siteId: string;
   requestId: string;
   reasonBody: ReasonBody;
+};
+export type RequestsSetSubStatusApiResponse =
+  /** status 200 OK */ MaterialRequestDetailResponse;
+export type RequestsSetSubStatusApiArg = {
+  siteId: string;
+  requestId: string;
+  setSubStatusBody: SetSubStatusBody;
 };
 export type SitesRestoreApiResponse = /** status 200 OK */ SiteResponse;
 export type SitesRestoreApiArg = {
@@ -2089,14 +2297,47 @@ export type RefreshRequest = {
   /** Jeton de rafraîchissement reçu à la connexion ou au dernier renouvellement (il n'est valable qu'une fois). */
   refreshToken: string;
 };
+export type MeasureUnit =
+  "u" | "ml" | "m2" | "m3" | "kg" | "t" | "sac" | "l" | "h" | "j" | "pj" | "ft";
+export type OrderPreviewLineCommercialResponse = {
+  /** Prix appliqué : celui saisi, sinon celui de la fiche. */
+  unitPrice: number;
+  priceUnit: MeasureUnit;
+  amount: number;
+  /** Prix de la fiche produit, dans la même unité. */
+  productUnitPrice: number;
+};
+export type OrderPreviewLineResponse = {
+  requestId: string;
+  /** Produit du catalogue ; absent d'une demande au nom libre. */
+  productId?: null | string;
+  /** Code qui empêche de commander (`PRIX_PRODUIT_MANQUANT`, `PRODUIT_HORS_CATALOGUE`...) ; absent si la ligne est commandable. */
+  blocker?: null | string;
+  commercial?: null | OrderPreviewLineCommercialResponse;
+};
+export type PurchaseOrderCommercialResponse = {
+  total: number;
+  unpricedLineCount: number;
+};
+export type OrderPreviewResponse = {
+  lines: OrderPreviewLineResponse[];
+  commercial?: null | PurchaseOrderCommercialResponse;
+};
+export type OrderPreviewLineRequest = {
+  requestId: string;
+  /** Prix saisi, s'il diffère de la fiche produit. */
+  unitPrice?: null | number;
+};
+export type OrderPreviewRequest = {
+  /** 1 à 50 demandes distinctes. */
+  lines: OrderPreviewLineRequest[];
+};
 export type LastSupplierResponse = {
   productId: string;
   supplierId: string;
 };
 export type PayrollPersonKind = "Worker" | "User";
 export type PayMode = "Monthly" | "PerTask";
-export type MeasureUnit =
-  "u" | "ml" | "m2" | "m3" | "kg" | "t" | "sac" | "l" | "h" | "j" | "pj" | "ft";
 export type Quantity = {
   /** Valeur, 3 decimales au plus. */
   value: number;
@@ -2428,6 +2669,27 @@ export type ProductResponse = {
   createdByName: null | string;
   updatedAt: null | string;
   updatedByName: null | string;
+  /** Prix par unité en DZD hors taxes, unité par défaut en tête. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0022). */
+  unitPrices?:
+    | null
+    | {
+        /** Unites du referentiel (skill `metier-chantier`), identifiees par leur <b>code stable</b> dans le JSON, la base et les vecteurs de calcul :
+        `u ml m2 m3 kg t sac l h j pj ft`. Une quantite n'existe jamais sans unite (regle 1). */
+        unit:
+          | "u"
+          | "ml"
+          | "m2"
+          | "m3"
+          | "kg"
+          | "t"
+          | "sac"
+          | "l"
+          | "h"
+          | "j"
+          | "pj"
+          | "ft";
+        price: number;
+      }[];
 };
 export type PagedResultOfProductResponse = {
   items: ProductResponse[];
@@ -2443,6 +2705,11 @@ export type ProductCategory =
   | "Admixtures"
   | "FinishingWorks"
   | "Other";
+export type ProductUnitPriceRequest = {
+  unit: null | MeasureUnit;
+  /** Supérieur à 0, 2 décimales au plus. */
+  price: number;
+};
 export type CreateProductRequest = {
   /** Nom en français (obligatoire, unique sans tenir compte de la casse, des accents ni des espaces superflus). */
   nameFr: string;
@@ -2454,6 +2721,9 @@ export type CreateProductRequest = {
   defaultUnit: null | MeasureUnit;
   /** Masse d'un sac en kg ; obligatoire si l'unité `sac` est autorisée (422 `MASSE_SAC_OBLIGATOIRE`). */
   bagMassKg?: null | number;
+  /** Prix par unité en DZD hors taxes : obligatoire pour l'unité par défaut et pour chaque unité qui ne se convertit pas avec elle
+    (sac, kg et T se convertissent). Demande aussi le droit `Prices.View`. */
+  unitPrices: ProductUnitPriceRequest[];
 };
 export type UpdateProductRequest = {
   /** Version lue avec le produit ; une version périmée donne 409 `CONFLIT_VERSION`. */
@@ -2468,6 +2738,9 @@ export type UpdateProductRequest = {
   defaultUnit: null | MeasureUnit;
   /** Masse d'un sac en kg ; obligatoire si l'unité `sac` est autorisée (422 `MASSE_SAC_OBLIGATOIRE`). */
   bagMassKg?: null | number;
+  /** Prix par unité en DZD hors taxes : obligatoire pour l'unité par défaut et pour chaque unité qui ne se convertit pas avec elle
+    (sac, kg et T se convertissent). Demande aussi le droit `Prices.View`. */
+  unitPrices: ProductUnitPriceRequest[];
 };
 export type WilayaResponse = {
   code: string;
@@ -2478,13 +2751,6 @@ export type CommuneResponse = {
   nameFr: string;
   nameAr: string;
 };
-export type ProductRefResponse = {
-  productId: null | string;
-  name: null | string;
-  nameAr: null | string;
-  freeName: null | string;
-};
-export type Priority = "Normal" | "Urgent" | "Blocking";
 export type RequestStatus =
   | "Requested"
   | "Validated"
@@ -2494,6 +2760,94 @@ export type RequestStatus =
   | "Delivered"
   | "Received"
   | "Cancelled";
+export type RequestStatusSettingResponse = {
+  status: RequestStatus;
+  labelFr?: null | string;
+  labelAr?: null | string;
+  color?: null | string;
+};
+export type RequestSubStatusResponse = {
+  id: string;
+  parentStatus: RequestStatus;
+  nameFr: string;
+  nameAr?: null | string;
+  color: string;
+  sortOrder: number;
+  isActive: boolean;
+  version: string;
+};
+export type RequestStatusCatalogResponse = {
+  statuses: RequestStatusSettingResponse[];
+  subStatuses: RequestSubStatusResponse[];
+};
+export type CreateSubStatusRequest = {
+  parentStatus: null | RequestStatus;
+  nameFr: string;
+  nameAr?: null | string;
+  /** `gray blue cyan teal green yellow orange red grape violet`. */
+  color: string;
+  /** Ordre d'affichage (0 à 999). */
+  sortOrder?: null | number;
+};
+export type UpdateSubStatusRequest = {
+  /** Version lue avec le sous-statut. */
+  version: string;
+  nameFr: string;
+  nameAr?: null | string;
+  /** `gray blue cyan teal green yellow orange red grape violet`. */
+  color: string;
+  /** Ordre d'affichage (0 à 999). */
+  sortOrder?: null | number;
+};
+export type RequestStatusSettingRequest = {
+  labelFr?: null | string;
+  labelAr?: null | string;
+  /** `gray blue cyan teal green yellow orange red grape violet`. */
+  color?: null | string;
+};
+export type ProductRefResponse = {
+  productId: null | string;
+  name: null | string;
+  nameAr: null | string;
+  freeName: null | string;
+};
+export type RequestTemplateLineResponse = {
+  product: ProductRefResponse;
+  quantity: Quantity;
+  productActive: boolean;
+};
+export type RequestTemplateResponse = {
+  id: string;
+  name: string;
+  lines: RequestTemplateLineResponse[];
+};
+export type QuantityBody = {
+  /** Valeur strictement positive, 3 décimales au plus ; entier pour `sac` et `u` (422 `QUANTITE_INVALIDE`, `QUANTITE_ENTIERE_REQUISE`). */
+  value?: null | number;
+  unit?: null | MeasureUnit;
+};
+export type RequestTemplateLineBody = {
+  /** Produit du catalogue (actif). Exactement un de `productId` et `freeProductName`. */
+  productId?: null | string;
+  /** « Autre produit » : nom libre de 3 à 100 caractères. */
+  freeProductName?: null | string;
+  quantity: null | QuantityBody;
+};
+export type CreateRequestTemplateRequest = {
+  name: string;
+  lines: RequestTemplateLineBody[];
+};
+export type RequestStatusCount = {
+  status: RequestStatus;
+  count: number;
+};
+export type Priority = "Normal" | "Urgent" | "Blocking";
+export type RequestSubStatusRef = {
+  id: string;
+  nameFr: string;
+  nameAr: null | string;
+  color: string;
+};
 export type StatusReasonResponse = {
   code: string;
   note: null | string;
@@ -2512,6 +2866,7 @@ export type OrderCommercialResponse = {
   amount: null | number;
   receivedValue: null | number;
   purchaseOrderNumber: null | string;
+  priceUnit?: null | MeasureUnit;
 };
 export type OrderResponse = {
   id: string;
@@ -2528,6 +2883,8 @@ export type OrderResponse = {
   version: string;
   /** Numero `BC-nnn` du bon qui porte cette commande ; absent d'une commande anterieure aux bons. Non commercial : visible de qui voit la demande. */
   number?: null | string;
+  /** Identifiant de ce bon, pour le lire en entier ; absent d'une commande anterieure aux bons. */
+  purchaseOrderId?: null | string;
   commercial?: null | OrderCommercialResponse;
 };
 export type MaterialRequestResponse = {
@@ -2538,8 +2895,20 @@ export type MaterialRequestResponse = {
   /** Identifiant genere par le telephone qui a cree la demande (creation hors ligne), sinon `null`. */
   clientId?: null | string;
   clientCreatedAt?: null | string;
-  /** Numero `DEM-nnn`, donne par le serveur. */
+  /** Numero de la ligne, donne par le serveur : `DEM-014` pour la premiere, `DEM-014/02` ensuite. */
   number: string;
+  /** En-tete de la demande, partage par ses lignes. */
+  groupId: string;
+  /** Rang de la ligne dans la demande, a partir de 1. */
+  lineNumber: number;
+  /** Nombre de lignes de la demande ; absent de la synchronisation (il serait perime). */
+  lineCount?: null | number;
+  /** Remarque generale de la demande. */
+  groupNote?: null | string;
+  /** Identifiant de creation de la demande (hors ligne ou groupee) : le telephone y rattache ses lignes encore en attente. */
+  groupClientId?: null | string;
+  /** Nombre de lignes de la demande par statut, a partir de deux lignes ; absent de la synchronisation. */
+  groupStatuses?: null | RequestStatusCount[];
   product: ProductRefResponse;
   /** Quantite demandee et son unite. */
   quantity: Quantity;
@@ -2549,6 +2918,7 @@ export type MaterialRequestResponse = {
   priority: Priority;
   note?: null | string;
   status: RequestStatus;
+  subStatus?: null | RequestSubStatusRef;
   statusReason?: null | StatusReasonResponse;
   receivedQuantity?: null | Quantity;
   remainingQuantity?: null | Quantity;
@@ -2668,6 +3038,8 @@ export type MaterialSettingsResponse = {
   /** Longueur maximale d'une remarque. */
   noteMaxLength: number;
   reasons: MaterialReasonsResponse;
+  /** Libellés et couleurs choisis pour des statuts système ; vide : ceux de l'application. */
+  statusLabels: RequestStatusSettingResponse[];
 };
 export type SiteTypeResponse = {
   id: string;
@@ -2887,7 +3259,8 @@ export type MaterialEventType =
   | "Restored"
   | "ProductLinked"
   | "PhotoAdded"
-  | "DeliveryPriceEdited";
+  | "DeliveryPriceEdited"
+  | "SubStatusChanged";
 export type FieldChange = {
   field: string;
   old: null | string;
@@ -2947,11 +3320,6 @@ export type DeliveryDetailResponse = {
   createdByName?: null | string;
   updatedAt?: null | string;
   updatedByName?: null | string;
-};
-export type QuantityBody = {
-  /** Valeur strictement positive, 3 décimales au plus ; entier pour `sac` et `u` (422 `QUANTITE_INVALIDE`, `QUANTITE_ENTIERE_REQUISE`). */
-  value?: null | number;
-  unit?: null | MeasureUnit;
 };
 export type CreateDeliveryRequest = {
   /** Identifiant généré par le téléphone : un renvoi donne 200 et la même livraison, sans nouveau numéro. */
@@ -3083,7 +3451,9 @@ export type PurchaseOrderResponse = {
 };
 export type PurchaseOrderLineRequest = {
   requestId: string;
-  /** Prix unitaire hors taxes en DZD, supérieur à 0, 2 décimales au plus. Facultatif. */
+  /** Montant affiché à l'aperçu. S'il ne correspond plus au montant calculé, la ligne est refusée (`PRIX_MODIFIE`). */
+  expectedAmount?: null | number;
+  /** Prix propre à cette commande, par unité du prix de la fiche ; absent : celui de la fiche. Demande `Prices.View`. */
   unitPrice?: null | number;
 };
 export type CreatePurchaseOrderRequest = {
@@ -3102,6 +3472,50 @@ export type CreatePurchaseOrderRequest = {
   /** 1 à 50 demandes distinctes du chantier. */
   lines: PurchaseOrderLineRequest[];
 };
+export type PurchaseOrderDetailResponse = {
+  id: string;
+  number: string;
+  orderDate: string;
+  supplierId: string;
+  supplierName: null | string;
+  supplierPhone?: null | string;
+  siteId: string;
+  siteCode: string;
+  siteName: string;
+  siteNameAr?: null | string;
+  lines: MaterialRequestResponse[];
+  commercial?: null | PurchaseOrderCommercialResponse;
+};
+export type RequestGroupResponse = {
+  id: string;
+  number: string;
+  note?: null | string;
+  lines: MaterialRequestResponse[];
+};
+export type RequestLineBody = {
+  /** Produit du catalogue (actif). Exactement un de `productId` et `freeProductName`. */
+  productId?: null | string;
+  /** « Autre produit » : nom libre de 3 à 100 caractères. */
+  freeProductName?: null | string;
+  quantity: null | QuantityBody;
+  /** Zone du chantier (facultative). */
+  zoneId?: null | string;
+  /** Date de besoin complète (« pour le »). */
+  neededBy?: null | string;
+  priority?: null | Priority;
+  /** Usage ou remarque de la ligne (200 caractères au plus). */
+  note?: null | string;
+};
+export type CreateRequestGroupRequest = {
+  /** Identifiant généré par le client : un renvoi avec le même `clientId` donne 200 et la même demande. */
+  clientId?: null | string;
+  /** Heure de l'appareil à la saisie : information seulement. */
+  clientCreatedAt?: null | string;
+  /** Remarque générale de la demande (200 caractères au plus). */
+  note?: null | string;
+  /** 1 à 30 lignes. */
+  lines: RequestLineBody[];
+};
 export type RequestDeliveryItem = {
   id: string;
   number: string;
@@ -3113,10 +3527,20 @@ export type RequestDeliveryItem = {
   conformity: Conformity;
   photoCount: number;
 };
+export type RequestLineSummary = {
+  id: string;
+  lineNumber: number;
+  number: string;
+  product: ProductRefResponse;
+  quantity: Quantity;
+  status: RequestStatus;
+};
 export type MaterialRequestDetailResponse = {
   history?: RequestHistoryItem[];
   /** Livraisons de la demande, annulees comprises ; absentes de la synchronisation (l'entite `delivery` les porte). */
   deliveries?: null | RequestDeliveryItem[];
+  /** Toutes les lignes de la demande, celle-ci comprise, dans leur ordre ; absentes de la synchronisation. */
+  lines?: null | RequestLineSummary[];
   id?: string;
   siteId?: string;
   /** Code du chantier (liste transversale et REST) ; absent de la synchronisation. */
@@ -3124,8 +3548,20 @@ export type MaterialRequestDetailResponse = {
   /** Identifiant genere par le telephone qui a cree la demande (creation hors ligne), sinon `null`. */
   clientId?: null | string;
   clientCreatedAt?: null | string;
-  /** Numero `DEM-nnn`, donne par le serveur. */
+  /** Numero de la ligne, donne par le serveur : `DEM-014` pour la premiere, `DEM-014/02` ensuite. */
   number?: string;
+  /** En-tete de la demande, partage par ses lignes. */
+  groupId?: string;
+  /** Rang de la ligne dans la demande, a partir de 1. */
+  lineNumber?: number;
+  /** Nombre de lignes de la demande ; absent de la synchronisation (il serait perime). */
+  lineCount?: null | number;
+  /** Remarque generale de la demande. */
+  groupNote?: null | string;
+  /** Identifiant de creation de la demande (hors ligne ou groupee) : le telephone y rattache ses lignes encore en attente. */
+  groupClientId?: null | string;
+  /** Nombre de lignes de la demande par statut, a partir de deux lignes ; absent de la synchronisation. */
+  groupStatuses?: null | RequestStatusCount[];
   product?: ProductRefResponse;
   /** Quantite demandee et son unite. */
   quantity?: Quantity;
@@ -3135,6 +3571,7 @@ export type MaterialRequestDetailResponse = {
   priority?: Priority;
   note?: null | string;
   status?: RequestStatus;
+  subStatus?: null | RequestSubStatusRef;
   statusReason?: null | StatusReasonResponse;
   receivedQuantity?: null | Quantity;
   remainingQuantity?: null | Quantity;
@@ -3218,7 +3655,7 @@ export type CreateOrderRequest = {
   orderDate?: null | string;
   /** Livraison prévue, complète et pas avant la date de commande. Au-delà de la date de besoin : avertissement (`plannedAfterNeedDays`), jamais un blocage. */
   expectedDeliveryDate?: null | string;
-  /** Prix unitaire hors taxes par unité de commande, en DZD, supérieur à 0, 2 décimales au plus. Facultatif (« à renseigner »). */
+  /** Prix propre à cette commande, par unité du prix de la fiche, supérieur à 0 ; absent : celui de la fiche. Demande `Prices.View`. */
   unitPrice?: null | number;
   /** N° du bon de commande (50 caractères au plus). */
   purchaseOrderNumber?: null | string;
@@ -3230,7 +3667,7 @@ export type UpdateOrderRequest = {
   version: string;
   supplierId?: null | string;
   expectedDeliveryDate?: null | string;
-  /** Nouveau prix : recalcule le montant de la commande et de chaque livraison (événement sensible `OrderCommercialEdited`). */
+  /** Nouveau prix de cette commande : recalcule son montant et celui de ses livraisons (historique sensible). Demande `Prices.View`. */
   unitPrice?: null | number;
   purchaseOrderNumber?: null | string;
   note?: null | string;
@@ -3238,6 +3675,9 @@ export type UpdateOrderRequest = {
 export type ReceiveBody = {
   /** Remarque facultative (200 caractères au plus). */
   note?: null | string;
+};
+export type SetSubStatusBody = {
+  subStatusId?: null | string;
 };
 export type WorkTaskHistory = {
   fromStatus: null | WorkTaskStatus;
@@ -3738,6 +4178,8 @@ export const {
   useLazyAuthMeQuery,
   useAuthUpdateLanguageMutation,
   useAuthRefreshMutation,
+  useOrderSuggestionsPricesQuery,
+  useLazyOrderSuggestionsPricesQuery,
   useOrderSuggestionsLastSuppliersQuery,
   useLazyOrderSuggestionsLastSuppliersQuery,
   usePayrollMonthQuery,
@@ -3776,6 +4218,18 @@ export const {
   useLazyReferenceWilayasQuery,
   useReferenceCommunesQuery,
   useLazyReferenceCommunesQuery,
+  useRequestStatusesGetQuery,
+  useLazyRequestStatusesGetQuery,
+  useRequestStatusesCreateMutation,
+  useRequestStatusesDeleteMutation,
+  useRequestStatusesUpdateMutation,
+  useRequestStatusesActivateMutation,
+  useRequestStatusesDeactivateMutation,
+  useRequestStatusesSaveSettingMutation,
+  useRequestTemplatesListQuery,
+  useLazyRequestTemplatesListQuery,
+  useRequestTemplatesCreateMutation,
+  useRequestTemplatesDeleteMutation,
   useCrossSiteRequestsListQuery,
   useLazyCrossSiteRequestsListQuery,
   useRolesListQuery,
@@ -3828,6 +4282,9 @@ export const {
   useLazyPhotosDownloadQuery,
   usePhotosUploadMutation,
   usePurchaseOrdersCreateMutation,
+  usePurchaseOrdersGetQuery,
+  useLazyPurchaseOrdersGetQuery,
+  useRequestGroupsCreateMutation,
   useRequestsListQuery,
   useLazyRequestsListQuery,
   useRequestsCreateMutation,
@@ -3847,6 +4304,7 @@ export const {
   useRequestsRejectMutation,
   useRequestsRestoreMutation,
   useRequestsSettleMutation,
+  useRequestsSetSubStatusMutation,
   useSitesRestoreMutation,
   useWorkTasksListQuery,
   useLazyWorkTasksListQuery,

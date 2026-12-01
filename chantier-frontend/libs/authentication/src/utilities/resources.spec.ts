@@ -15,6 +15,8 @@ describe("constantes d'authentification", () => {
       "ContractAmount",
       "Payroll",
       "Products",
+      "RequestStatuses",
+      "RequestTemplates",
       "Requests",
       "Roles",
       "RoomTypes",

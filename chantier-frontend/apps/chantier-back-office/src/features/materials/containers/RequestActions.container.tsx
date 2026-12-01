@@ -30,6 +30,7 @@ import { ReceiveDialog } from "../components/ReceiveDialog.component";
 import { commonSupplierId } from "../types/orderForm.zod";
 import { toReasonBody } from "../types/reasonForm.zod";
 import { NOTE_MAX } from "../types/requestForm.zod";
+import { GroupOrderModalContainer } from "./GroupOrderModal.container";
 import { OrderFormModalContainer } from "./OrderFormModal.container";
 
 export type RequestActionKind =
@@ -127,10 +128,12 @@ export const RequestActionsContainer = ({ request, action, onClose }: RequestAct
     }
   };
 
-  if (action === "order" || action === "editOrder") {
+  if (action === "editOrder") return <OrderFormModalContainer request={request} onClose={onClose} />;
+
+  if (action === "order") {
     // Les valeurs par défaut viennent du serveur : on attend la liste des fournisseurs pour ne pas figer un fournisseur périmé.
-    if (action === "order" && (suppliers.isLoading || lastSuppliers.isLoading)) return null;
-    return <OrderFormModalContainer request={request} suggestedSupplierId={suggestedSupplierId} onClose={onClose} />;
+    if (suppliers.isLoading || lastSuppliers.isLoading) return null;
+    return <GroupOrderModalContainer requests={[request]} suggestedSupplierId={suggestedSupplierId} onClose={onClose} />;
   }
 
   if (action === "cancelOrder" || action === "settle") {

@@ -292,3 +292,16 @@
     }
   }
 }
+
+/* Demande de plusieurs lignes : un en-tête discret, ses lignes en retrait. */
+.requests-table__group {
+  background: var(--mantine-color-default-hover);
+}
+
+.requests-table__line > td:first-child {
+  border-inline-start: 4px solid var(--mantine-color-primary-3);
+}
+
+.draft-line {
+  list-style: none;
+}

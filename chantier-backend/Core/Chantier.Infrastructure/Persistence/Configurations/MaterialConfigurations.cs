@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Chantier.Core.Entities.Materials;
 using Chantier.Core.Entities.Sites;
 using Chantier.Core.Entities.Sync;
@@ -44,6 +46,18 @@ public sealed class ProductConfiguration : BasicEntityConfiguration<Product>
             .HasMaxLength(100)
             .IsRequired();
 
+        // Prix par unite : « sac:780.00,m3:3500.00 » ; ils ne se lisent qu'avec leur produit et changent sa version.
+        builder.Property(product => product.UnitPrices)
+            .HasConversion(
+                prices => string.Join(',', prices.Select(price => $"{MeasureUnits.Code(price.Unit)}:{price.Price.ToString("0.00", CultureInfo.InvariantCulture)}")),
+                text => ParsePrices(text),
+                new ValueComparer<IReadOnlyList<ProductUnitPrice>>(
+                    (left, right) => left!.SequenceEqual(right!),
+                    prices => prices.Aggregate(0, (hash, price) => HashCode.Combine(hash, price)),
+                    prices => prices.ToList()))
+            .HasMaxLength(300)
+            .IsRequired();
+
         // Unicite du nom sans tenir compte de la casse, des accents ni des espaces superflus.
         builder.HasIndex(product => product.NormalizedNameFr).IsUnique().HasFilter("[DeletedAt] IS NULL");
         builder.HasIndex(product => new { product.Category, product.IsActive });
@@ -51,9 +65,16 @@ public sealed class ProductConfiguration : BasicEntityConfiguration<Product>
     }
 
     private static IReadOnlyList<MeasureUnit> ParseUnits(string text)
+        => text.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(ParseUnit).ToList();
+
+    private static IReadOnlyList<ProductUnitPrice> ParsePrices(string text)
         => text.Split(',', StringSplitOptions.RemoveEmptyEntries)
-            .Select(code => MeasureUnits.TryParse(code, out var unit) ? unit : throw new InvalidOperationException("Code d'unité inconnu en base."))
+            .Select(item => item.Split(':'))
+            .Select(parts => new ProductUnitPrice(ParseUnit(parts[0]), decimal.Parse(parts[1], CultureInfo.InvariantCulture)))
             .ToList();
+
+    private static MeasureUnit ParseUnit(string code)
+        => MeasureUnits.TryParse(code, out var unit) ? unit : throw new InvalidOperationException("Code d'unité inconnu en base.");
 }
 
 public sealed class SupplierConfiguration : BasicEntityConfiguration<Supplier>
@@ -99,6 +120,12 @@ public sealed class MaterialRequestConfiguration : BasicEntityConfiguration<Mate
         builder.HasOne<Site>().WithMany().HasForeignKey(request => request.SiteId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Product>().WithMany().HasForeignKey(request => request.ProductId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Zone>().WithMany().HasForeignKey(request => request.ZoneId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<RequestGroup>().WithMany().HasForeignKey(request => request.GroupId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<RequestSubStatus>().WithMany().HasForeignKey(request => request.SubStatusId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(request => request.SubStatusId);
+
+        // Un rang par demande, jamais reutilise.
+        builder.HasIndex(request => new { request.GroupId, request.LineNumber }).IsUnique();
 
         // Numero unique par chantier ; idempotence de la creation hors ligne (un renvoi du meme clientId ne cree rien).
         builder.HasIndex(request => new { request.SiteId, request.Number }).IsUnique().HasFilter("[DeletedAt] IS NULL");
@@ -114,6 +141,90 @@ public sealed class MaterialRequestConfiguration : BasicEntityConfiguration<Mate
     }
 }
 
+public sealed class RequestGroupConfiguration : BasicEntityConfiguration<RequestGroup>
+{
+    public override void Configure(EntityTypeBuilder<RequestGroup> builder)
+    {
+        base.Configure(builder);
+
+        builder.ToTable("RequestGroups");
+
+        builder.Property(group => group.SiteId).IsRequired();
+        builder.Property(group => group.Number).HasMaxLength(RequestGroup.NumberMaxLength).IsRequired();
+        builder.Property(group => group.Note).HasMaxLength(RequestGroup.NoteMaxLength);
+
+        builder.HasOne<Site>().WithMany().HasForeignKey(group => group.SiteId).OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(group => new { group.SiteId, group.Number }).IsUnique().HasFilter("[DeletedAt] IS NULL");
+
+        // Idempotence de la creation groupee et rattachement des lignes saisies hors ligne.
+        builder.HasIndex(group => new { group.SiteId, group.ClientId }).IsUnique().HasFilter("[ClientId] IS NOT NULL");
+        builder.HasIndex(group => new { group.SiteId, group.RowVersion });
+        builder.HasIndex(group => group.RowVersion);
+    }
+}
+
+public sealed class RequestSubStatusConfiguration : BasicEntityConfiguration<RequestSubStatus>
+{
+    public override void Configure(EntityTypeBuilder<RequestSubStatus> builder)
+    {
+        base.Configure(builder);
+
+        builder.ToTable("RequestSubStatuses");
+
+        builder.Property(subStatus => subStatus.NameFr).HasMaxLength(RequestSubStatus.NameMaxLength).IsRequired();
+        builder.Property(subStatus => subStatus.NameAr).HasMaxLength(RequestSubStatus.NameMaxLength);
+        builder.Property(subStatus => subStatus.NormalizedNameFr).HasMaxLength(RequestSubStatus.NameMaxLength).IsRequired();
+        builder.Property(subStatus => subStatus.Color).HasMaxLength(StatusColors.MaxLength).IsRequired();
+
+        builder.HasIndex(subStatus => new { subStatus.ParentStatus, subStatus.NormalizedNameFr }).IsUnique().HasFilter("[DeletedAt] IS NULL");
+    }
+}
+
+public sealed class RequestTemplateConfiguration : BasicEntityConfiguration<RequestTemplate>
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
+
+    public override void Configure(EntityTypeBuilder<RequestTemplate> builder)
+    {
+        base.Configure(builder);
+
+        builder.ToTable("RequestTemplates");
+
+        builder.Property(template => template.Name).HasMaxLength(RequestTemplate.NameMaxLength).IsRequired();
+        builder.Property(template => template.NormalizedName).HasMaxLength(RequestTemplate.NameMaxLength * 2).IsRequired();
+
+        // « [{productId, freeProductName, quantity, unit}] » : les lignes ne se lisent qu'avec leur modele.
+        builder.Property(template => template.Lines)
+            .HasConversion(
+                lines => JsonSerializer.Serialize(lines, Json),
+                text => JsonSerializer.Deserialize<List<RequestTemplateLine>>(text, Json) ?? new List<RequestTemplateLine>(),
+                new ValueComparer<IReadOnlyList<RequestTemplateLine>>(
+                    (left, right) => ReferenceEquals(left, right) || (left != null && right != null && left.SequenceEqual(right)),
+                    lines => lines.Aggregate(0, (hash, line) => HashCode.Combine(hash, line)),
+                    lines => lines.ToList()))
+            .IsRequired();
+
+        builder.HasIndex(template => template.NormalizedName).IsUnique().HasFilter("[DeletedAt] IS NULL");
+    }
+}
+
+public sealed class RequestStatusSettingConfiguration : BasicEntityConfiguration<RequestStatusSetting>
+{
+    public override void Configure(EntityTypeBuilder<RequestStatusSetting> builder)
+    {
+        base.Configure(builder);
+
+        builder.ToTable("RequestStatusSettings");
+
+        builder.Property(setting => setting.LabelFr).HasMaxLength(RequestStatusSetting.LabelMaxLength);
+        builder.Property(setting => setting.LabelAr).HasMaxLength(RequestStatusSetting.LabelMaxLength);
+        builder.Property(setting => setting.Color).HasMaxLength(StatusColors.MaxLength);
+
+        builder.HasIndex(setting => setting.Status).IsUnique().HasFilter("[DeletedAt] IS NULL");
+    }
+}
+
 public sealed class MaterialOrderConfiguration : BasicEntityConfiguration<MaterialOrder>
 {
     public override void Configure(EntityTypeBuilder<MaterialOrder> builder)
@@ -125,6 +236,9 @@ public sealed class MaterialOrderConfiguration : BasicEntityConfiguration<Materi
         builder.Property(order => order.SiteId).IsRequired();
         builder.Property(order => order.UnitPrice).HasPrecision(18, 2);
         builder.Property(order => order.Amount).HasPrecision(18, 2);
+        builder.Property(order => order.PriceUnit).HasConversion(new MeasureUnitConverter()).HasMaxLength(10);
+        builder.Property(order => order.PriceBagMassKg).HasPrecision(9, 3);
+        builder.Ignore(order => order.FrozenPrice);
         builder.Property(order => order.PurchaseOrderNumber).HasMaxLength(MaterialOrder.PurchaseOrderNumberMaxLength);
         builder.Property(order => order.Note).HasMaxLength(200);
         builder.Property(order => order.CancelReasonCode).HasMaxLength(50);

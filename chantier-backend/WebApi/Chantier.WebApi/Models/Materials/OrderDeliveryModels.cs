@@ -6,8 +6,8 @@ using Chantier.Core.Materials;
 namespace Chantier.WebApi.Models.Materials;
 
 /// <summary>
-/// Commande d'une demande validée. Quantité et unité sont celles de la demande (non modifiables) ; le montant est calculé par le serveur ; le client ne fixe ni le statut
-/// ni l'auteur. Réservé aux rôles qui voient les prix (Achats, Admin).
+/// Commande d'une demande validée. Quantité et unité sont celles de la demande (non modifiables) ; le prix est copié de la fiche produit (ou saisi pour cette
+/// commande) et le montant calculé par le serveur ; le client ne fixe ni le statut ni l'auteur. Réservé aux rôles qui voient les prix (Achats, Admin).
 /// </summary>
 public sealed class CreateOrderRequest
 {
@@ -27,8 +27,8 @@ public sealed class CreateOrderRequest
     /// <example>2026-11-26</example>
     public DateOnly? ExpectedDeliveryDate { get; set; }
 
-    /// <summary>Prix unitaire hors taxes par unité de commande, en DZD, supérieur à 0, 2 décimales au plus. Facultatif (« à renseigner »).</summary>
-    /// <example>780.00</example>
+    /// <summary>Prix propre à cette commande, par unité du prix de la fiche, supérieur à 0 ; absent : celui de la fiche. Demande <c>Prices.View</c>.</summary>
+    /// <example>800.00</example>
     public decimal? UnitPrice { get; set; }
 
     /// <summary>N° du bon de commande (50 caractères au plus).</summary>
@@ -40,7 +40,7 @@ public sealed class CreateOrderRequest
     [StringLength(200, ErrorMessage = "Trop long (200 caractères au maximum).")]
     public string? Note { get; set; }
 
-    public CreateOrderDto ToDto() => new(ClientId, new OrderFields(SupplierId, OrderDate, ExpectedDeliveryDate, UnitPrice, PurchaseOrderNumber, Note));
+    public CreateOrderDto ToDto() => new(ClientId, new OrderFields(SupplierId, OrderDate, ExpectedDeliveryDate, PurchaseOrderNumber, Note), UnitPrice);
 }
 
 /// <summary>
@@ -81,18 +81,45 @@ public sealed class CreatePurchaseOrderRequest
 
     public CreatePurchaseOrderDto ToDto() => new(
         ClientId,
-        new OrderFields(SupplierId, OrderDate, ExpectedDeliveryDate, null, PurchaseOrderNumber, Note),
-        (Lines ?? []).Select(line => new PurchaseOrderLineDto(line?.RequestId, line?.UnitPrice)).ToList());
+        new OrderFields(SupplierId, OrderDate, ExpectedDeliveryDate, PurchaseOrderNumber, Note),
+        (Lines ?? []).Select(line => new PurchaseOrderLineDto(line?.RequestId, line?.ExpectedAmount, line?.UnitPrice)).ToList());
 }
 
-/// <summary>Demande à commander et son prix.</summary>
+/// <summary>Demande à commander, au prix de la fiche produit ou à un prix saisi pour cette commande.</summary>
 public sealed class PurchaseOrderLineRequest
 {
     [Required(ErrorMessage = "Le champ est obligatoire.")]
     public Guid? RequestId { get; set; }
 
-    /// <summary>Prix unitaire hors taxes en DZD, supérieur à 0, 2 décimales au plus. Facultatif.</summary>
-    /// <example>780.00</example>
+    /// <summary>Montant affiché à l'aperçu. S'il ne correspond plus au montant calculé, la ligne est refusée (<c>PRIX_MODIFIE</c>).</summary>
+    /// <example>234000.00</example>
+    public decimal? ExpectedAmount { get; set; }
+
+    /// <summary>Prix propre à cette commande, par unité du prix de la fiche ; absent : celui de la fiche. Demande <c>Prices.View</c>.</summary>
+    /// <example>800.00</example>
+    public decimal? UnitPrice { get; set; }
+}
+
+/// <summary>Demandes à chiffrer avant de les commander.</summary>
+public sealed class OrderPreviewRequest
+{
+    /// <summary>1 à 50 demandes distinctes.</summary>
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    [MinLength(1, ErrorMessage = "Au moins une demande.")]
+    [MaxLength(50, ErrorMessage = "50 demandes au plus.")]
+    public List<OrderPreviewLineRequest>? Lines { get; set; }
+
+    public List<OrderPreviewLineDto> ToDto() => (Lines ?? []).Select(line => new OrderPreviewLineDto(line?.RequestId, line?.UnitPrice)).ToList();
+}
+
+/// <summary>Demande à chiffrer.</summary>
+public sealed class OrderPreviewLineRequest
+{
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    public Guid? RequestId { get; set; }
+
+    /// <summary>Prix saisi, s'il diffère de la fiche produit.</summary>
+    /// <example>800.00</example>
     public decimal? UnitPrice { get; set; }
 }
 
@@ -112,7 +139,7 @@ public sealed class UpdateOrderRequest
 
     public DateOnly? ExpectedDeliveryDate { get; set; }
 
-    /// <summary>Nouveau prix : recalcule le montant de la commande et de chaque livraison (événement sensible <c>OrderCommercialEdited</c>).</summary>
+    /// <summary>Nouveau prix de cette commande : recalcule son montant et celui de ses livraisons (historique sensible). Demande <c>Prices.View</c>.</summary>
     public decimal? UnitPrice { get; set; }
 
     [StringLength(50, ErrorMessage = "Trop long (50 caractères au maximum).")]
@@ -121,7 +148,7 @@ public sealed class UpdateOrderRequest
     [StringLength(200, ErrorMessage = "Trop long (200 caractères au maximum).")]
     public string? Note { get; set; }
 
-    public UpdateOrderDto ToDto() => new(Version!, new OrderChanges(SupplierId, ExpectedDeliveryDate, UnitPrice, PurchaseOrderNumber, Note));
+    public UpdateOrderDto ToDto() => new(Version!, new OrderChanges(SupplierId, ExpectedDeliveryDate, PurchaseOrderNumber, Note), UnitPrice);
 }
 
 /// <summary>

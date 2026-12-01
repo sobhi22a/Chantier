@@ -437,7 +437,8 @@
   "requestFormPriority": "Urgence",
   "requestFormNote": "Remarque (facultatif)",
   "requestFormSend": "Envoyer",
-  "requestFormSendAnother": "Envoyer et ajouter un autre matériau",
+  "requestFormSendAnother": "Envoyer et ajouter un produit à la demande",
+  "requestDetailOtherLines": "Autres produits de la demande",
   "requestFormPastDate": "Cette date est déjà passée.",
   "requestFormSendAnyway": "Envoyer quand même",
   "requestFormDuplicate": "{number} est déjà ouverte pour ce matériau et cette zone.",
@@ -811,6 +812,12 @@
   "fieldReserveReason": "Motif de la réserve",
   "fieldReserveNote": "Remarque de réserve",
   "fieldOrderNumber": "Bon de commande",
+  "historySubStatusChanged": "Sous-statut modifié",
+  "fieldSubStatus": "Sous-statut",
+  "errorSousStatutExistant": "Un sous-statut de même nom existe déjà pour ce statut.",
+  "errorSousStatutUtilise": "Des demandes portent ce sous-statut : désactivez-le.",
+  "errorSousStatutIncompatible": "Ce sous-statut ne correspond pas au statut de la demande.",
+  "errorSousStatutInactif": "Ce sous-statut est désactivé.",
   "pendingEntityDelivery": "Livraison",
   "pendingEntityPhoto": "Photo du bon",
   "conflictRequestNotComplete": "La demande n'est plus complète : votre réception n'a pas été enregistrée.",
@@ -835,5 +842,41 @@
   "pendingPhotosTitle": "Photos à envoyer",
   "pendingPhotosRefused": "Photo refusée par le serveur",
   "errorErreurTemporaire": "Le serveur est occupé un instant. Rien n'a été enregistré : réessayez.",
-  "historyUnavailableOffline": "Historique indisponible hors ligne."
+  "historyUnavailableOffline": "Historique indisponible hors ligne.",
+  "errorModeleExistant": "Un modèle de même nom existe déjà.",
+  "allDeliveredAction": "Tout livré ({number})",
+  "@allDeliveredAction": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "allDeliveredTitle": "Tout livré · {number}",
+  "@allDeliveredTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "allDeliveredIntro": "Quantités restantes préremplies : corrigez les écarts et décochez ce qui n'est pas arrivé. Une réserve se saisit commande par commande.",
+  "allDeliveredSave": "{count, plural, =1{Enregistrer la livraison} other{Enregistrer {count} livraisons}}",
+  "@allDeliveredSave": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allDeliveredSaved": "{count, plural, =1{Livraison enregistrée. En attente d'envoi.} other{{count} livraisons enregistrées. En attente d'envoi.}}",
+  "@allDeliveredSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestDetailOrderNumber": "Bon de commande",
+  "requestActionDuplicate": "Dupliquer"
 }

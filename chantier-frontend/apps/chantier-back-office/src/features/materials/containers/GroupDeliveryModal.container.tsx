@@ -15,7 +15,7 @@ import { DeliveryRequestSelect } from "../components/DeliveryRequestSelect.compo
 import { ProductSelect, useCatalogProduct } from "../components/ProductSelect.component";
 import { SupplierSelect } from "../components/SupplierSelect.component";
 import { deliveryFormSchema, emptyDeliveryFormValues, requestDefaults, toCreateDeliveryRequest } from "../types/deliveryForm.zod";
-import { asDeliveryDetail, DELIVERY_NOTE_MAX } from "../types/deliveryTypes";
+import { asDeliveryDetail, DELIVERY_NOTE_MAX, type DeliveryDetail } from "../types/deliveryTypes";
 
 const SITES_PAGE_SIZE = 200;
 
@@ -155,15 +155,25 @@ const DeliveryLine = ({ number, siteId, line, errors, refusal, withPrice, remova
 export interface GroupDeliveryModalContainerProps {
   /** Chantier proposé (filtre de la liste). */
   siteId?: string;
+  /** « Tout livré » depuis un bon de commande : son fournisseur et une ligne par demande, avec le reste à livrer. */
+  prefill?: { title: string; supplierId: string; requests: readonly MaterialRequestResponse[] };
+  /** Livraisons enregistrées, rendues une seule fois à la fermeture (proposer la réception). */
+  onSaved?: (saved: DeliveryDetail[]) => void;
   onClose: () => void;
 }
+
+/** Ligne préremplie d'une demande : son unité et son reste à livrer (valeurs du serveur, à corriger au besoin). */
+const requestLine = (request: MaterialRequestResponse): Line => {
+  const defaults = requestDefaults(request);
+  return { ...emptyLine(), request, quantity: defaults.quantity ?? "", unit: defaults.unit ?? "" };
+};
 
 /**
  * Plusieurs livraisons d'un même camion : un chantier, un fournisseur, une date et un bon, puis une ligne par matériau (avec sa
  * demande ou son produit, sa quantité et, au besoin, son prix). Chaque ligne devient sa propre livraison numérotée ; les envois
  * se suivent. Une ligne refusée reste à l'écran avec son motif, les autres sont enregistrées.
  */
-export const GroupDeliveryModalContainer = ({ siteId, onClose }: GroupDeliveryModalContainerProps) => {
+export const GroupDeliveryModalContainer = ({ siteId, prefill, onSaved, onClose }: GroupDeliveryModalContainerProps) => {
   const { t } = useTranslation(["materials", "common"]);
   const { language } = useLanguage();
   const { can } = usePermissions();
@@ -171,8 +181,13 @@ export const GroupDeliveryModalContainer = ({ siteId, onClose }: GroupDeliveryMo
   const [createDelivery] = useDeliveriesCreateMutation();
   const sites = useSitesListQuery({ pageSize: SITES_PAGE_SIZE });
   const activeSites = (sites.data?.items ?? []).filter((site) => site.archivedAt === null);
-  const [header, setHeader] = useState<Header>(() => ({ siteId: siteId ?? "", supplierId: "", deliveryDate: todayDateOnly(), deliveryNoteNumber: "" }));
-  const [lines, setLines] = useState<Line[]>(() => [emptyLine(), emptyLine()]);
+  const [header, setHeader] = useState<Header>(() => ({
+    siteId: siteId ?? "",
+    supplierId: prefill?.supplierId ?? "",
+    deliveryDate: todayDateOnly(),
+    deliveryNoteNumber: "",
+  }));
+  const [lines, setLines] = useState<Line[]>(() => (prefill ? prefill.requests.map(requestLine) : [emptyLine(), emptyLine()]));
   const [headerErrors, setHeaderErrors] = useState<LineErrors>({});
   const [lineErrors, setLineErrors] = useState<Record<string, LineErrors>>({});
   const [refusals, setRefusals] = useState<Record<string, string>>({});
@@ -182,6 +197,11 @@ export const GroupDeliveryModalContainer = ({ siteId, onClose }: GroupDeliveryMo
   const numberOf = (key: string) => {
     if (!numbers.current.has(key)) numbers.current.set(key, numbers.current.size + 1);
     return numbers.current.get(key) as number;
+  };
+  const recorded = useRef<DeliveryDetail[]>([]);
+  const close = () => {
+    onClose();
+    if (recorded.current.length > 0) onSaved?.(recorded.current);
   };
   // Un seul chantier affecté : il est choisi d'office.
   const chosenSite = header.siteId || (activeSites.length === 1 ? (activeSites[0]?.id ?? "") : "");
@@ -242,6 +262,7 @@ export const GroupDeliveryModalContainer = ({ siteId, onClose }: GroupDeliveryMo
             createDeliveryRequest: toCreateDeliveryRequest(lineValues({ ...header, siteId: chosenSite }, line), line.clientId),
           }).unwrap(),
         );
+        recorded.current.push(saved);
         showNotification({ type: "success", message: t("materials:deliveries.form.created", { number: saved.number }) });
         if (saved.unattachedReason && line.request) {
           showNotification({
@@ -262,25 +283,28 @@ export const GroupDeliveryModalContainer = ({ siteId, onClose }: GroupDeliveryMo
     }
     setSending(false);
     setRefusals(refused);
-    if (Object.keys(refused).length === 0) onClose();
+    if (Object.keys(refused).length === 0) close();
   };
 
   return (
     <Modal
       opened
-      onClose={isSending ? () => undefined : onClose}
+      onClose={isSending ? () => undefined : close}
       size="xl"
-      title={t("materials:deliveries.group.title")}
+      title={prefill?.title ?? t("materials:deliveries.group.title")}
       closeButtonProps={{ "aria-label": t("common:actions.close") }}
     >
       <form onSubmit={(event) => void submit(event)} noValidate>
         <Stack gap="md">
-          <Text>{t("materials:deliveries.group.intro")}</Text>
+          <Text>{prefill ? t("materials:deliveries.group.allIntro") : t("materials:deliveries.group.intro")}</Text>
           <Select
             label={t("materials:deliveries.form.site")}
             placeholder={t("materials:deliveries.form.sitePlaceholder")}
             required
             searchable
+            allowDeselect={false}
+            // Un bon de commande a son chantier.
+            disabled={prefill !== undefined}
             data={activeSites.map((site) => ({ value: site.id, label: `${site.code} · ${pickLocalizedName(site, language)}` }))}
             value={chosenSite || null}
             onChange={(value) => {
@@ -338,7 +362,7 @@ export const GroupDeliveryModalContainer = ({ siteId, onClose }: GroupDeliveryMo
               {t("materials:deliveries.group.addLine")}
             </Button>
             <Group>
-              <Button variant="default" onClick={onClose} disabled={isSending}>
+              <Button variant="default" onClick={close} disabled={isSending}>
                 {t("common:actions.cancel")}
               </Button>
               <Button type="submit" loading={isSending} disabled={lines.length === 0}>

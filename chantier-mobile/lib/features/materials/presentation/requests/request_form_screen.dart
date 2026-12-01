@@ -32,11 +32,19 @@ import 'package:flutter/services.dart';
 /// Parametres de navigation du formulaire (`extra` de la route) : correction d'une demande,
 /// valeurs preremplies, saisie remplacee.
 class RequestFormArgs {
-  const RequestFormArgs({this.existing, this.initial, this.replacing});
+  const RequestFormArgs({
+    this.existing,
+    this.initial,
+    this.replacing,
+    this.copyOf,
+  });
 
   final RequestView? existing;
   final RequestDraft? initial;
   final OutboxRow? replacing;
+
+  /// Demande a dupliquer : une nouvelle demande preremplie.
+  final RequestView? copyOf;
 }
 
 /// « Nouvelle demande » (US-MAT-001) et « Corriger la demande » (US-MAT-004), **hors ligne**.
@@ -48,7 +56,9 @@ class RequestFormArgs {
 ///
 /// * [existing] : correction d'une demande (le materiau ne se corrige pas) ;
 /// * [initial] : valeurs preremplies (« Creer une nouvelle demande avec mes valeurs ») ;
-/// * [replacing] : la saisie refusee ou en conflit que cette saisie remplace.
+/// * [replacing] : la saisie refusee ou en conflit que cette saisie remplace ;
+/// * [copyOf] : demande dupliquee (materiau, quantite, zone, urgence, remarque ; la date de besoin
+///   repart a la valeur proposee).
 class RequestFormScreen extends StatefulWidget {
   const RequestFormScreen({
     required this.siteId,
@@ -58,6 +68,7 @@ class RequestFormScreen extends StatefulWidget {
     this.existing,
     this.initial,
     this.replacing,
+    this.copyOf,
     this.onSeeDuplicate,
     DateTime Function()? now,
     super.key,
@@ -70,6 +81,7 @@ class RequestFormScreen extends StatefulWidget {
   final RequestView? existing;
   final RequestDraft? initial;
   final OutboxRow? replacing;
+  final RequestView? copyOf;
 
   /// « Voir la demande » d'un doublon possible : ouvre son detail.
   final void Function(String requestId)? onSeeDuplicate;
@@ -82,6 +94,9 @@ class RequestFormScreen extends StatefulWidget {
 class _RequestFormScreenState extends State<RequestFormScreen> {
   /// Cree a l'ouverture du formulaire, jamais a l'envoi ; renouvele apres « ajouter un autre ».
   String _clientId = generateClientId();
+
+  /// Demande en cours : les produits envoyes a la suite depuis ce formulaire la partagent (un seul numero `DEM`).
+  final String _groupClientId = generateClientId();
 
   bool _loaded = false;
   bool _saving = false;
@@ -204,6 +219,21 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
       _priority = existing.priorityValue ?? RequestPriority.normal;
       _note.text = existing.note ?? '';
     }
+    final copied = widget.copyOf?.row;
+    if (copied != null) {
+      _product = _productById(products, copied.productId);
+      _free = copied.productId == null;
+      // Un produit desactive ne se redemande pas : le materiau reste a choisir.
+      if (_free || _product != null) {
+        _freeName.text = _free ? (copied.freeProductName ?? '') : '';
+        _quantity.text = _plain(copied.quantityValue.toString());
+        _unit = MeasureUnit.tryParse(copied.quantityUnit);
+      }
+      _zoneId = copied.zoneId;
+      _zoneIsPending = _zones.any((z) => z.id == _zoneId && z.isPending);
+      _priority = copied.priorityValue ?? RequestPriority.normal;
+      _note.text = copied.note ?? '';
+    }
     if (initial != null) {
       _product = _productById(products, initial.productId);
       _free = initial.freeProductName != null;
@@ -278,6 +308,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
       neededBy: _neededBy,
       priority: _priority,
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+      groupClientId: _isEdit ? null : _groupClientId,
     );
   }
 
@@ -308,6 +339,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
         zoneId: draft.zoneId,
         // La saisie que celle-ci remplace n'est pas un doublon d'elle-meme.
         ignoringId: widget.replacing?.clientId,
+        ignoringGroupClientId: _groupClientId,
       );
       if (duplicate != null) {
         final number = duplicate.number;

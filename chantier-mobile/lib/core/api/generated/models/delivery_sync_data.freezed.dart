@@ -27,7 +27,7 @@ mixin _$DeliverySyncData {
  CancelReason? get cancelReason;/// Demande semblable deja ouverte (avertissement, jamais un blocage).
  PossibleDuplicateOf? get possibleDuplicateOf;/// Nombre de photos du bon.
  int? get photoCount;/// Photos du bon ; absentes sans `DeliveryPhotos.View` et de la synchronisation.
- List<Photos>? get photos;/// Montant d'une livraison : prix de la commande x quantite convertie, arrondi au centime (DZD). Absent sans `Prices.View`.
+ List<Photos>? get photos;/// Montant d'une livraison, arrondi au centime (DZD). Absent sans `Prices.View`.
  Commercial? get commercial;/// Jeton de concurrence (entier decimal en chaine), a renvoyer a la correction.
  String? get version; DateTime? get createdAt; String? get createdByName; DateTime? get updatedAt; String? get updatedByName;
 /// Create a copy of DeliverySyncData
@@ -178,7 +178,7 @@ class _DeliverySyncData implements DeliverySyncData {
   return EqualUnmodifiableListView(value);
 }
 
-/// Montant d'une livraison : prix de la commande x quantite convertie, arrondi au centime (DZD). Absent sans `Prices.View`.
+/// Montant d'une livraison, arrondi au centime (DZD). Absent sans `Prices.View`.
 @override final  Commercial? commercial;
 /// Jeton de concurrence (entier decimal en chaine), a renvoyer a la correction.
 @override final  String? version;

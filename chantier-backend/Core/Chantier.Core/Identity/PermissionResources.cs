@@ -14,6 +14,8 @@ public static class PermissionResources
     public const string SupplierPhone = "SupplierPhone";
     public const string Prices = "Prices";
     public const string Requests = "Requests";
+    public const string RequestStatuses = "RequestStatuses";
+    public const string RequestTemplates = "RequestTemplates";
     public const string Orders = "Orders";
     public const string Deliveries = "Deliveries";
     public const string DeliveryPhotos = "DeliveryPhotos";
@@ -47,6 +49,7 @@ public static class PermissionActions
     public const string Settle = "Settle";
     public const string Archive = "Archive";
     public const string LinkProduct = "LinkProduct";
+    public const string SetSubStatus = "SetSubStatus";
     public const string Attach = "Attach";
 }
 
@@ -92,6 +95,12 @@ public static class Permissions
     public const string RequestsSettle = "Requests.Settle";
     public const string RequestsArchive = "Requests.Archive";
     public const string RequestsLinkProduct = "Requests.LinkProduct";
+    public const string RequestsSetSubStatus = "Requests.SetSubStatus";
+    public const string RequestStatusesCreate = "RequestStatuses.Create";
+    public const string RequestStatusesUpdate = "RequestStatuses.Update";
+    public const string RequestStatusesDelete = "RequestStatuses.Delete";
+    public const string RequestTemplatesCreate = "RequestTemplates.Create";
+    public const string RequestTemplatesDelete = "RequestTemplates.Delete";
     public const string OrdersCreate = "Orders.Create";
     public const string OrdersUpdate = "Orders.Update";
     public const string OrdersCancel = "Orders.Cancel";
@@ -161,7 +170,8 @@ public static class Permissions
     [
         ProductsView, ProductsCreate, ProductsUpdate, SuppliersView, SuppliersCreate, SuppliersUpdate, SupplierPhoneView, PricesView,
         RequestsView, RequestsCreate, RequestsUpdate, RequestsUpdateAny, RequestsApprove, RequestsCancel, RequestsCancelAny,
-        RequestsReceive, RequestsSettle, RequestsArchive, RequestsLinkProduct, OrdersCreate, OrdersUpdate, OrdersCancel,
+        RequestsReceive, RequestsSettle, RequestsArchive, RequestsLinkProduct, RequestsSetSubStatus, RequestStatusesCreate, RequestStatusesUpdate,
+        RequestStatusesDelete, RequestTemplatesCreate, RequestTemplatesDelete, OrdersCreate, OrdersUpdate, OrdersCancel,
         DeliveriesView, DeliveriesCreate, DeliveriesUpdate, DeliveriesAttach, DeliveryPhotosCreate, DeliveryPhotosView,
     ];
 

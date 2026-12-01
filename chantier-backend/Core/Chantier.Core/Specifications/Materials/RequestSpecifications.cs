@@ -28,9 +28,11 @@ public sealed class RequestByClientIdSpecification : Specification<MaterialReque
 /// </summary>
 public sealed class OpenRequestsForDuplicateSpecification : Specification<MaterialRequest>
 {
-    public OpenRequestsForDuplicateSpecification(Guid siteId, Guid productId, Guid? zoneId)
+    /// <param name="exceptGroupId">Demande en cours de saisie : deux de ses lignes ne sont pas des doublons l'une de l'autre.</param>
+    public OpenRequestsForDuplicateSpecification(Guid siteId, Guid productId, Guid? zoneId, Guid? exceptGroupId = null)
     {
         Query.Where(request => request.SiteId == siteId
+            && (exceptGroupId == null || request.GroupId != exceptGroupId)
             && request.ProductId == productId
             && request.ZoneId == zoneId
             && request.ArchivedAt == null

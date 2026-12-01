@@ -277,7 +277,8 @@ public class CatalogTests
             for (var index = 0; index < 300; index++)
             {
                 db.Products.Add(Chantier.Core.Entities.Materials.Product.Create(new Chantier.Core.DTOs.Materials.ProductInput(
-                    $"Produit {tag} {index:000}", null, Chantier.Core.Entities.Materials.ProductCategory.Other, [Chantier.Core.Materials.MeasureUnit.Piece], Chantier.Core.Materials.MeasureUnit.Piece, null)));
+                    $"Produit {tag} {index:000}", null, Chantier.Core.Entities.Materials.ProductCategory.Other, [Chantier.Core.Materials.MeasureUnit.Piece], Chantier.Core.Materials.MeasureUnit.Piece, null,
+                    [new Chantier.Core.DTOs.Materials.ProductUnitPriceInput(Chantier.Core.Materials.MeasureUnit.Piece, 10m)])));
             }
 
             for (var index = 0; index < 100; index++)

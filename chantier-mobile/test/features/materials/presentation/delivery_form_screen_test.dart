@@ -171,7 +171,7 @@ void main() {
       OutboxRowSummary(row.entity, row.operation, row.payload),
   ];
 
-  /// Appuie sur Enregistrer. Une livraison complete propose « Receptionner maintenant ? » :
+  /// Appuie sur Enregistrer. Une livraison en surplus propose « Receptionner maintenant ? » :
   /// sauf [prompt], l'offre est declinee (« Plus tard ») pour que l'ecran se ferme.
   Future<void> save(
     WidgetTester tester, [
@@ -671,7 +671,7 @@ void main() {
 
   group('« Reception » et correction', () {
     formTest(
-      'livraison complete : « DEM-009 est livree. Receptionner maintenant ? »',
+      'livraison complete et conforme : la reception est demandee, jamais automatique',
       (tester) async {
         await openForm(tester);
         await save(tester, null, true);
@@ -679,23 +679,49 @@ void main() {
           findTextContaining('DEM-009 est livrée. Réceptionner maintenant ?'),
           findsOneWidget,
         );
-        await tester.tap(find.text('Réceptionner'));
+        final before = await tester.runAsync(queue);
+        expect(
+          [for (final op in before!) '${op.entity}/${op.operation}'],
+          ['delivery/create'],
+        );
+        await tester.tap(find.text('Plus tard'));
         await tester.pump();
         await settle(tester);
-        final ops = await tester.runAsync(queue);
-        expect(
-          [for (final op in ops!) '${op.entity}/${op.operation}'],
-          ['delivery/create', 'request/transition'],
-        );
-        expect(ops.last.payload['action'], 'receive');
+        final after = await tester.runAsync(queue);
+        expect(after!.length, 1);
         expect(result, isTrue);
       },
     );
+
+    formTest('surplus : « DEM-009 est livree. Receptionner maintenant ? »', (
+      tester,
+    ) async {
+      await openForm(tester);
+      await tester.enterText(quantityField(), '700');
+      await tester.pump();
+      await save(tester, null, true);
+      expect(
+        findTextContaining('DEM-009 est livrée. Réceptionner maintenant ?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Réceptionner'));
+      await tester.pump();
+      await settle(tester);
+      final ops = await tester.runAsync(queue);
+      expect(
+        [for (final op in ops!) '${op.entity}/${op.operation}'],
+        ['delivery/create', 'request/transition'],
+      );
+      expect(ops.last.payload['action'], 'receive');
+      expect(result, isTrue);
+    });
 
     formTest('« Plus tard » : la livraison reste, aucune reception', (
       tester,
     ) async {
       await openForm(tester);
+      await tester.enterText(quantityField(), '700');
+      await tester.pump();
       await save(tester, null, true);
       await tester.tap(find.text('Plus tard'));
       await tester.pump();

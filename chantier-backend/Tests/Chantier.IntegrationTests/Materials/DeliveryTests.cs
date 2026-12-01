@@ -44,7 +44,7 @@ public class DeliveryTests : DeliveryFixtureBase
         var id = await OrderedRequestAsync(600m);
         await DeliverAsync(id, 10m, "t");
         await DeliverAsync(id, 10m, "t");
-        var third = await DeliverAsync(id, 10m, "t");
+        var third = await DeliverAsync(id, 10m, "t", by: Achats);
 
         Assert.That((await ReadRequestAsync(id)).StatusOf(), Is.EqualTo("Delivered"), "600 sacs recus");
 
@@ -68,7 +68,7 @@ public class DeliveryTests : DeliveryFixtureBase
     public async Task Cancelling_every_delivery_goes_back_to_ordered()
     {
         var id = await OrderedRequestAsync(100m);
-        var only = await DeliverAsync(id, 100m, "sac");
+        var only = await DeliverAsync(id, 100m, "sac", by: Achats);
         Assert.That((await ReadRequestAsync(id)).StatusOf(), Is.EqualTo("Delivered"));
 
         await Chef.PostAsync($"{DeliveryUrl(Site.Id, only.Id())}/cancel", new { reasonCode = "DoubleEntry" });
@@ -221,7 +221,7 @@ public class DeliveryTests : DeliveryFixtureBase
             Assert.That(retained.Received(), Is.EqualTo(200m));
         });
 
-        var order = await Achats.PostAsync(OrderUrl(Site.Id, id), OrderBody(SupplierId, 780m));
+        var order = await Achats.PostAsync(OrderUrl(Site.Id, id), OrderBody(SupplierId));
         var json = await order.JsonAsync();
         var types = json.GetProperty("history").EnumerateArray().Select(item => item.GetProperty("type").GetString()).ToList();
         var recomputed = json.GetProperty("history").EnumerateArray().Single(item => item.GetProperty("type").GetString() == "StatusRecomputed");
@@ -707,21 +707,27 @@ public class DeliveryTests : DeliveryFixtureBase
     [Test]
     public async Task The_delivery_amount_follows_the_price_of_the_order_and_is_hidden_from_the_field()
     {
-        var id = await OrderedRequestAsync(600m, price: 780m);
+        var product = (await Admin.CreateProductAsync()).Id();
+        var id = await OrderedRequestAsync(600m, productId: product);
         var delivery = await DeliverAsync(id, 10m, "t");
 
         var asPurchasing = await (await Achats.GetAsync(DeliveryUrl(Site.Id, delivery.Id()))).JsonAsync();
         var asChef = await (await Chef.GetAsync(DeliveryUrl(Site.Id, delivery.Id()))).JsonAsync();
 
+        await Factory.SetProductPriceAsync(product, 800m);
+        await DeliverAsync(id, 1m, "t", productId: product);
+        var repriced = await (await Achats.GetAsync(DeliveryUrl(Site.Id, delivery.Id()))).JsonAsync();
+
         var order = (await ReadRequestAsync(id)).GetProperty("order");
         await Achats.PutAsync(OrderUrl(Site.Id, id), new { version = order.Version(), unitPrice = 800m });
-        var repriced = await (await Achats.GetAsync(DeliveryUrl(Site.Id, delivery.Id()))).JsonAsync();
+        var corrected = await (await Achats.GetAsync(DeliveryUrl(Site.Id, delivery.Id()))).JsonAsync();
 
         Assert.Multiple(() =>
         {
+            Assert.That(corrected.GetProperty("commercial").GetProperty("amount").GetDecimal(), Is.EqualTo(160000.00m), "le prix corrige sur la commande recalcule la livraison");
             Assert.That(asPurchasing.GetProperty("commercial").GetProperty("amount").GetDecimal(), Is.EqualTo(156000.00m), "200 sacs x 780");
             Assert.That(asChef.TryGetProperty("commercial", out _), Is.False);
-            Assert.That(repriced.GetProperty("commercial").GetProperty("amount").GetDecimal(), Is.EqualTo(160000.00m), "le changement de prix recalcule la livraison");
+            Assert.That(repriced.GetProperty("commercial").GetProperty("amount").GetDecimal(), Is.EqualTo(156000.00m), "la fiche a change, le montant commande et livre non");
         });
     }
 }

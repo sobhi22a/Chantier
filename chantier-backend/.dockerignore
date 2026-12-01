@@ -1,0 +1,10 @@
+**/bin
+**/obj
+**/TestResults
+**/*.user
+Tests
+# Donnees locales (photos, cles). Ne pas exclure le dossier source Core/Chantier.Infrastructure/Storage.
+WebApi/Chantier.WebApi/Storage
+# Reglages de developpement : jamais dans une image.
+**/appsettings.Development.json
+**/.env*

@@ -293,7 +293,8 @@
   "requestFormPriority": "درجة الاستعجال",
   "requestFormNote": "ملاحظة (اختياري)",
   "requestFormSend": "إرسال",
-  "requestFormSendAnother": "إرسال وإضافة مادة أخرى",
+  "requestFormSendAnother": "إرسال وإضافة مادة إلى الطلب",
+  "requestDetailOtherLines": "المواد الأخرى في الطلب",
   "requestFormPastDate": "هذا التاريخ مضى بالفعل.",
   "requestFormSendAnyway": "إرسال على أي حال",
   "requestFormDuplicate": "الطلب {number} مفتوح بالفعل لهذه المادة ولهذه المنطقة.",
@@ -494,6 +495,12 @@
   "fieldReserveReason": "سبب التحفظ",
   "fieldReserveNote": "ملاحظة التحفظ",
   "fieldOrderNumber": "سند الطلبية",
+  "historySubStatusChanged": "تغيّرت الحالة الفرعية",
+  "fieldSubStatus": "الحالة الفرعية",
+  "errorSousStatutExistant": "توجد حالة فرعية بنفس الاسم لهذه الحالة.",
+  "errorSousStatutUtilise": "هذه الحالة الفرعية مستعملة في طلبات: عطّلها.",
+  "errorSousStatutIncompatible": "هذه الحالة الفرعية لا تطابق حالة الطلب.",
+  "errorSousStatutInactif": "هذه الحالة الفرعية معطّلة.",
   "pendingEntityDelivery": "تسليم",
   "pendingEntityPhoto": "صورة الوصل",
   "conflictRequestNotComplete": "لم يعد الطلب مكتملًا: لم تُسجَّل معاينتك وقبولك.",
@@ -504,5 +511,41 @@
   "pendingPhotosTitle": "صور بانتظار الإرسال",
   "pendingPhotosRefused": "رفض الخادم هذه الصورة",
   "errorErreurTemporaire": "الخادم مشغول لحظة. لم يُسجَّل شيء: أعد المحاولة.",
-  "historyUnavailableOffline": "السجل غير متاح دون اتصال."
+  "historyUnavailableOffline": "السجل غير متاح دون اتصال.",
+  "errorModeleExistant": "يوجد نموذج بنفس الاسم.",
+  "allDeliveredAction": "تم تسليم الكل ({number})",
+  "@allDeliveredAction": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "allDeliveredTitle": "تم تسليم الكل · {number}",
+  "@allDeliveredTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "allDeliveredIntro": "الكميات الباقية مملوءة مسبقا: صحّح الفوارق وأزل علامة ما لم يصل. لتسجيل تحفظ، سجّل تسليم كل طلب على حدة.",
+  "allDeliveredSave": "{count, plural, =1{حفظ التسليم} =2{حفظ تسليمين} few{حفظ {count} تسليمات} many{حفظ {count} تسليما} other{حفظ {count} تسليم}}",
+  "@allDeliveredSave": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allDeliveredSaved": "{count, plural, =1{تم حفظ التسليم. في انتظار الإرسال.} =2{تم حفظ تسليمين. في انتظار الإرسال.} few{تم حفظ {count} تسليمات. في انتظار الإرسال.} many{تم حفظ {count} تسليما. في انتظار الإرسال.} other{تم حفظ {count} تسليم. في انتظار الإرسال.}}",
+  "@allDeliveredSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestDetailOrderNumber": "سند الطلبية",
+  "requestActionDuplicate": "نسخ الطلب"
 }

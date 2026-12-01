@@ -966,7 +966,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get requestFormSend => 'إرسال';
 
   @override
-  String get requestFormSendAnother => 'إرسال وإضافة مادة أخرى';
+  String get requestFormSendAnother => 'إرسال وإضافة مادة إلى الطلب';
+
+  @override
+  String get requestDetailOtherLines => 'المواد الأخرى في الطلب';
 
   @override
   String get requestFormPastDate => 'هذا التاريخ مضى بالفعل.';
@@ -1621,6 +1624,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fieldOrderNumber => 'سند الطلبية';
 
   @override
+  String get historySubStatusChanged => 'تغيّرت الحالة الفرعية';
+
+  @override
+  String get fieldSubStatus => 'الحالة الفرعية';
+
+  @override
+  String get errorSousStatutExistant =>
+      'توجد حالة فرعية بنفس الاسم لهذه الحالة.';
+
+  @override
+  String get errorSousStatutUtilise =>
+      'هذه الحالة الفرعية مستعملة في طلبات: عطّلها.';
+
+  @override
+  String get errorSousStatutIncompatible =>
+      'هذه الحالة الفرعية لا تطابق حالة الطلب.';
+
+  @override
+  String get errorSousStatutInactif => 'هذه الحالة الفرعية معطّلة.';
+
+  @override
   String get pendingEntityDelivery => 'تسليم';
 
   @override
@@ -1659,4 +1683,55 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get historyUnavailableOffline => 'السجل غير متاح دون اتصال.';
+
+  @override
+  String get errorModeleExistant => 'يوجد نموذج بنفس الاسم.';
+
+  @override
+  String allDeliveredAction(String number) {
+    return 'تم تسليم الكل ($number)';
+  }
+
+  @override
+  String allDeliveredTitle(String number) {
+    return 'تم تسليم الكل · $number';
+  }
+
+  @override
+  String get allDeliveredIntro =>
+      'الكميات الباقية مملوءة مسبقا: صحّح الفوارق وأزل علامة ما لم يصل. لتسجيل تحفظ، سجّل تسليم كل طلب على حدة.';
+
+  @override
+  String allDeliveredSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حفظ $count تسليم',
+      many: 'حفظ $count تسليما',
+      few: 'حفظ $count تسليمات',
+      two: 'حفظ تسليمين',
+      one: 'حفظ التسليم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String allDeliveredSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم حفظ $count تسليم. في انتظار الإرسال.',
+      many: 'تم حفظ $count تسليما. في انتظار الإرسال.',
+      few: 'تم حفظ $count تسليمات. في انتظار الإرسال.',
+      two: 'تم حفظ تسليمين. في انتظار الإرسال.',
+      one: 'تم حفظ التسليم. في انتظار الإرسال.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get requestDetailOrderNumber => 'سند الطلبية';
+
+  @override
+  String get requestActionDuplicate => 'نسخ الطلب';
 }

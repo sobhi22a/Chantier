@@ -10,6 +10,7 @@ import 'package:chantier_mobile/features/materials/domain/material_enums.dart';
 import 'package:chantier_mobile/features/materials/domain/material_row_extensions.dart';
 import 'package:chantier_mobile/features/materials/domain/request_listing.dart';
 import 'package:chantier_mobile/features/materials/domain/request_overlay.dart';
+import 'package:chantier_mobile/features/materials/presentation/widgets/status_labels.dart';
 import 'package:chantier_mobile/features/zones/domain/zone_format.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -70,9 +71,17 @@ class RequestStatusLine extends StatelessWidget {
       children: [
         StateBadge(
           icon: icon,
-          text: requestStatusLabel(l10n, row.status),
+          text: statusText(context, row.status),
           color: color,
         ),
+        // Sous-statut libre : le statut reste affiche a cote, il fait foi.
+        if (row.subStatusName != null)
+          StateBadge(
+            icon: Icons.label_outline,
+            text: l10n.localeName.startsWith('ar')
+                ? row.subStatusNameAr ?? row.subStatusName!
+                : row.subStatusName!,
+          ),
         if (view.isStatusProvisional)
           StateBadge(
             icon: Icons.schedule,

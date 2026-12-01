@@ -54,6 +54,9 @@ describe("Demandes : création (CA-MAT-001)", () => {
     const { router } = renderApp("/materials/requests");
     const dialog = await openCreateForm(user);
 
+    // Re-choisir le chantier déjà prérempli le garde (il ne se désélectionne pas).
+    await user.click(within(dialog).getByRole("textbox", { name: /^Chantier/ }));
+    await user.click(await screen.findByRole("option", { name: /CH-ECO-UV18/ }));
     await chooseCement(user, dialog);
     // Le catalogue préremplit l'unité (jamais un texte libre).
     await waitFor(() => expect((within(dialog).getByRole("textbox", { name: /^Unité/ }) as HTMLInputElement).value).toBe("Sac"));

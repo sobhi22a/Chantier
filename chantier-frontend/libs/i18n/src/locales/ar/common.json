@@ -67,7 +67,8 @@
     "roomTypes": "أنواع المحلات",
     "siteTypes": "أنواع المنشآت",
     "work": "المهام والأشغال",
-    "unitRates": "الوحدات والأسعار"
+    "unitRates": "الوحدات والأسعار",
+    "requestStatuses": "حالات الطلبات"
   },
   "roles": {
     "Admin": "المسؤول",

@@ -71,7 +71,7 @@ public sealed class RequestSyncPushHandler(
             payload.ProductId, payload.FreeProductName, payload.Quantity?.Value, payload.Quantity?.Unit, zoneId, neededBy, payload.Priority, payload.Note);
         var created = await requests.CreateAsync(
             siteId,
-            new CreateRequestDto(operation.ClientId, payload.ClientCreatedAt, fields),
+            new CreateRequestDto(operation.ClientId, payload.ClientCreatedAt, fields, payload.GroupClientId, payload.GroupNote),
             new RequestActionContext(MaterialEventSource.Sync, payload.ClientCreatedAt),
             cancellationToken);
 
@@ -451,7 +451,9 @@ public sealed class RequestSyncPushHandler(
         Guid? ZoneClientId,
         string? NeededBy,
         Priority? Priority,
-        string? Note);
+        string? Note,
+        Guid? GroupClientId,
+        string? GroupNote);
 
     private sealed record QuantityPayload(decimal? Value, MeasureUnit? Unit);
 

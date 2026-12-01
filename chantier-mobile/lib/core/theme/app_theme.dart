@@ -197,9 +197,8 @@ abstract final class AppTheme {
       // Interrupteur actif : piste noire, pastille jaune.
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? AppColors.accent
-              : null,
+          (states) =>
+              states.contains(WidgetState.selected) ? AppColors.accent : null,
         ),
       ),
       dividerTheme: const DividerThemeData(

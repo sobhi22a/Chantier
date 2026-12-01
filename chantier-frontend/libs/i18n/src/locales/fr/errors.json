@@ -60,6 +60,11 @@
   "FIELD_INVALID": "Valeur invalide.",
   "reference": "Référence pour le support : {{traceId}}",
   "POURCENTAGE_INVALIDE": "La part payée ne peut pas dépasser l’avancement du travail.",
+  "SOUS_STATUT_EXISTANT": "Un sous-statut de même nom existe déjà pour ce statut.",
+  "SOUS_STATUT_UTILISE": "Des demandes portent ce sous-statut : désactivez-le.",
+  "SOUS_STATUT_INCOMPATIBLE": "Ce sous-statut ne correspond pas au statut de la demande.",
+  "SOUS_STATUT_INACTIF": "Ce sous-statut est désactivé.",
+  "MODELE_EXISTANT": "Un modèle de même nom existe déjà.",
   "TYPE_LOCAL_EXISTANT": "Un type de local de même nom existe déjà.",
   "TYPE_LOCAL_UTILISE": "Ce type est utilisé par des zones ou fait partie des types de départ : désactivez-le.",
   "TACHE_DEJA_PAYEE": "Cette tâche est sur une fiche de paie : supprimez d’abord la fiche non payée.",
@@ -69,5 +74,8 @@
   "MONTANT_INVALIDE": "Les retenues dépassent ce qui est dû.",
   "TYPE_OUVRAGE_EXISTANT": "Un type d'ouvrage de même nom existe déjà.",
   "TYPE_OUVRAGE_UTILISE": "Ce type est utilisé par des chantiers ou fait partie des types de départ : désactivez-le.",
-  "PRIX_UNITE_EXISTANT": "Cette unité a déjà un prix par défaut."
+  "PRIX_UNITE_EXISTANT": "Cette unité a déjà un prix par défaut.",
+  "PRIX_PRODUIT_MANQUANT": "Le produit n'a pas de prix : saisissez-le sur sa fiche.",
+  "PRODUIT_HORS_CATALOGUE": "Produit hors catalogue : ajoutez-le au catalogue avec son prix.",
+  "PRIX_MODIFIE": "Le prix a changé : vérifiez le nouveau montant puis commandez à nouveau."
 }

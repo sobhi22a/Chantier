@@ -31,22 +31,45 @@ public abstract class DeliveryFixtureBase : MaterialsFixtureBase
         return id;
     }
 
-    /// <summary>Demande validee puis commandee par les Achats (statut <c>Ordered</c>).</summary>
-    protected async Task<Guid> OrderedRequestAsync(decimal value = 600m, string unit = "sac", decimal? price = 780m, Guid? productId = null, Guid? siteId = null, DateOnly? expected = null)
+    /// <summary>Prix des produits de test (unite par defaut).</summary>
+    protected const decimal UsualPrice = 780m;
+
+    /// <summary>Demande validee puis commandee par les Achats (statut <c>Ordered</c>), au prix de la fiche ; <paramref name="price"/> le change le temps de la commande.</summary>
+    protected async Task<Guid> OrderedRequestAsync(decimal value = 600m, string unit = "sac", decimal price = UsualPrice, Guid? productId = null, Guid? siteId = null, DateOnly? expected = null)
     {
         var site = siteId ?? Site.Id;
         var id = await ValidatedAsync(value, unit, site, productId);
-        var response = await Achats.PostAsync(OrderUrl(site, id), OrderBody(SupplierId, price, orderDate: expected is { } planned && planned < Factory.Today() ? planned : null, expected: expected));
+        if (price != UsualPrice)
+        {
+            await Factory.SetProductPriceAsync(productId ?? CementId, price);
+        }
+
+        var response = await Achats.PostAsync(OrderUrl(site, id), OrderBody(SupplierId, orderDate: expected is { } planned && planned < Factory.Today() ? planned : null, expected: expected));
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created), await response.Content.ReadAsStringAsync());
+        if (price != UsualPrice)
+        {
+            await Factory.SetProductPriceAsync(productId ?? CementId, UsualPrice);
+        }
+
+        return id;
+    }
+
+    /// <summary>Produit au kilogramme (convertible en tonne), au prix demande.</summary>
+    protected async Task<Guid> KilogramProductAsync(decimal price)
+    {
+        var id = (await Admin.CreateProductAsync(ProductBody(UniqueName("Fil"), ["kg", "t"], "kg", null, "Steel"))).Id();
+        await Factory.SetProductPriceAsync(id, price);
         return id;
     }
 
     protected async Task<JsonElement> ReadRequestAsync(Guid requestId, ApiSession? session = null, Guid? siteId = null)
         => await (await (session ?? Conducteur).GetAsync(RequestUrl(siteId ?? Site.Id, requestId))).JsonAsync();
 
-    /// <summary>Livraison enregistree par le chef de chantier (le fournisseur de la commande est repris si rien n'est precise).</summary>
-    protected async Task<JsonElement> DeliverAsync(Guid? requestId, decimal value, string unit, Guid? siteId = null, Guid? productId = null, string? note = null, DateOnly? date = null, Action<Dictionary<string, object?>>? overrides = null)
-        => await Chef.CreateDeliveryAsync(
+    /// <summary>
+    /// Livraison enregistree par le chef de chantier (le fournisseur de la commande est repris si rien n'est precise) ; <paramref name="by"/> change l'auteur.
+    /// </summary>
+    protected async Task<JsonElement> DeliverAsync(Guid? requestId, decimal value, string unit, Guid? siteId = null, Guid? productId = null, string? note = null, DateOnly? date = null, Action<Dictionary<string, object?>>? overrides = null, ApiSession? by = null)
+        => await (by ?? Chef).CreateDeliveryAsync(
             siteId ?? Site.Id,
             DeliveryBody(requestId, value, unit, date ?? Factory.Today(), SupplierId, productId, note, overrides: overrides));
 }

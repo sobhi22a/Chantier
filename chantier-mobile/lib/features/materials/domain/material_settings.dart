@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:decimal/decimal.dart';
 import 'package:equatable/equatable.dart';
 
+/// Libelle choisi par l'administrateur pour un statut (ADR 0020) ; absent : celui de l'application.
+typedef StatusLabel = ({String? fr, String? ar});
+
 /// Reglages des demandes de materiaux lus sur `GET /settings/materials` a chaque synchronisation
 /// et gardes en base (`app_settings`) pour le hors ligne : « parametrer plutot que coder en
 /// dur ». Les valeurs par defaut ci-dessous sont celles du serveur (hypotheses H-MAT-05, 10, 13,
@@ -15,6 +18,7 @@ class MaterialSettings extends Equatable {
     this.maxPhotoBytes = 5242880,
     this.noteMaxLength = 200,
     this.reasons = defaultReasons,
+    this.statusLabels = const {},
   });
 
   /// Cle de `app_settings`.
@@ -58,6 +62,9 @@ class MaterialSettings extends Equatable {
   final int noteMaxLength;
   final Map<String, List<String>> reasons;
 
+  /// Par code de statut (`Ordered`...).
+  final Map<String, StatusLabel> statusLabels;
+
   Decimal get toleranceOrZero => deliveryTolerancePercent ?? Decimal.zero;
 
   /// Lit la reponse du serveur ; une cle absente ou illisible garde sa valeur par defaut (un
@@ -85,7 +92,25 @@ class MaterialSettings extends Equatable {
       }
     }
 
+    final labels = <String, StatusLabel>{};
+    final rawLabels = json['statusLabels'];
+    if (rawLabels is List) {
+      for (final entry in rawLabels) {
+        if (entry is! Map<String, Object?>) continue;
+        final status = entry['status'];
+        final fr = entry['labelFr'];
+        final ar = entry['labelAr'];
+        if (status is String && (fr is String || ar is String)) {
+          labels[status] = (
+            fr: fr is String ? fr : null,
+            ar: ar is String ? ar : null,
+          );
+        }
+      }
+    }
+
     return MaterialSettings(
+      statusLabels: Map<String, StatusLabel>.unmodifiable(labels),
       defaultNeededByDays: intOf('defaultNeededByDays', 3),
       deliveryTolerancePercent: tolerance,
       maxPhotosPerDelivery: intOf('maxPhotosPerDelivery', 5),
@@ -103,6 +128,14 @@ class MaterialSettings extends Equatable {
     'maxPhotoBytes': maxPhotoBytes,
     'noteMaxLength': noteMaxLength,
     'reasons': reasons,
+    'statusLabels': [
+      for (final entry in statusLabels.entries)
+        {
+          'status': entry.key,
+          'labelFr': entry.value.fr,
+          'labelAr': entry.value.ar,
+        },
+    ],
   });
 
   /// Relit [toStorage] ; texte absent ou illisible : valeurs par defaut.
@@ -125,5 +158,6 @@ class MaterialSettings extends Equatable {
     maxPhotoBytes,
     noteMaxLength,
     reasons,
+    statusLabels,
   ];
 }

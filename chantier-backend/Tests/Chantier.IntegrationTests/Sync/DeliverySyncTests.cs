@@ -227,7 +227,7 @@ public class DeliverySyncTests : DeliveryFixtureBase
     {
         var id = await OrderedRequestAsync(100m);
         var clientId = Guid.NewGuid();
-        await PushOneAsync(Chef, DeliveryCreate(clientId, Site.Id, id, 100m, "sac", Today, SupplierId));
+        await PushOneAsync(Achats, DeliveryCreate(clientId, Site.Id, id, 100m, "sac", Today, SupplierId));
         Assert.That((await ReadRequestAsync(id)).StatusOf(), Is.EqualTo("Delivered"));
         var cancel = DeliveryCancel(Guid.NewGuid(), Site.Id, deliveryClientId: clientId);
 

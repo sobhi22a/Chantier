@@ -20,7 +20,7 @@ public class PurchaseOrderTests : DeliveryFixtureBase
 {
     private static string PurchaseOrdersUrl(Guid siteId) => $"/api/v1/sites/{siteId}/purchase-orders";
 
-    private Dictionary<string, object?> GroupBody(IEnumerable<Guid> requestIds, Guid? clientId = null, Guid? supplierId = null, decimal? unitPrice = 780m) => new()
+    private Dictionary<string, object?> GroupBody(IEnumerable<Guid> requestIds, Guid? clientId = null, Guid? supplierId = null, decimal? expectedAmount = null) => new()
     {
         ["clientId"] = clientId ?? Guid.NewGuid(),
         ["supplierId"] = supplierId ?? SupplierId,
@@ -28,7 +28,7 @@ public class PurchaseOrderTests : DeliveryFixtureBase
         ["expectedDeliveryDate"] = null,
         ["purchaseOrderNumber"] = null,
         ["note"] = null,
-        ["lines"] = requestIds.Select(id => new { requestId = id, unitPrice }).ToArray(),
+        ["lines"] = requestIds.Select(id => new { requestId = id, expectedAmount }).ToArray(),
     };
 
     private async Task<List<Guid>> ValidatedManyAsync(Guid siteId, int count)
@@ -275,7 +275,7 @@ public class PurchaseOrderTests : DeliveryFixtureBase
         var chefSuggestions = await Chef.GetAsync($"/api/v1/order-suggestions/suppliers?productId={CementId}");
         var empty = await Achats.PostAsync(PurchaseOrdersUrl(site), GroupBody([]));
         var twice = await Achats.PostAsync(PurchaseOrdersUrl(site), GroupBody([id, id]));
-        var badPrice = await Achats.PostAsync(PurchaseOrdersUrl(site), GroupBody([id], unitPrice: 0m));
+        var changedPrice = await Achats.PostAsync(PurchaseOrdersUrl(site), GroupBody([id], expectedAmount: 1m));
 
         Assert.Multiple(async () =>
         {
@@ -283,9 +283,54 @@ public class PurchaseOrderTests : DeliveryFixtureBase
             Assert.That(chefSuggestions.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
             Assert.That(empty.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
             Assert.That(twice.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-            Assert.That(badPrice.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-            Assert.That((await badPrice.JsonAsync()).GetProperty("errors").TryGetProperty("lines[0].unitPrice", out _), Is.True);
+            Assert.That(changedPrice.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+            Assert.That((await changedPrice.JsonAsync()).GetProperty("errors").GetProperty(id.ToString())[0].GetString(), Is.EqualTo("PRIX_MODIFIE"));
         });
+    }
+
+    [Test]
+    public async Task The_preview_gives_the_amounts_and_the_total_of_the_order_without_writing_anything()
+    {
+        var site = (await NewSiteAsync()).Id;
+        var cement = await ValidatedAsync(100m, siteId: site);
+        var sand = await ValidatedAsync(3m, "m3", siteId: site, productId: SandId);
+        var free = (await (await Chef.PostAsync(RequestsUrl(site), RequestBody(null, 5m, "u", freeName: "Cales fictives"))).JsonAsync()).Id();
+        await Conducteur.PostAsync($"{RequestUrl(site, free)}/approve");
+        var unknown = Guid.NewGuid();
+        const string Url = "/api/v1/order-suggestions/prices";
+        object Lines(params Guid[] ids) => new { lines = ids.Select(id => new { requestId = id }).ToArray() };
+
+        var preview = await (await Achats.PostAsync(Url, Lines(cement, sand, free, unknown))).JsonAsync();
+        var forbidden = await Chef.PostAsync(Url, Lines(cement));
+        var empty = await Achats.PostAsync(Url, Lines());
+        var typed = await (await Achats.PostAsync(Url, new { lines = new[] { new { requestId = cement, unitPrice = 800m } } })).JsonAsync();
+        var lines = preview.GetProperty("lines").EnumerateArray().ToDictionary(line => line.GetProperty("requestId").GetGuid());
+        var statusAfter = (await ReadRequestAsync(cement, siteId: site)).StatusOf();
+        var body = GroupBody([cement, sand]);
+        body["lines"] = new[] { cement, sand }
+            .Select(id => new { requestId = id, expectedAmount = lines[id].GetProperty("commercial").GetProperty("amount").GetDecimal() })
+            .ToArray();
+        var created = await (await Achats.PostAsync(PurchaseOrdersUrl(site), body)).JsonAsync();
+        var order = await (await Achats.GetAsync($"{PurchaseOrdersUrl(site)}/{created.Id()}")).JsonAsync();
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(lines[cement].GetProperty("commercial").GetProperty("amount").GetDecimal(), Is.EqualTo(78000m));
+            Assert.That(lines[sand].GetProperty("commercial").GetProperty("priceUnit").GetString(), Is.EqualTo("m3"));
+            Assert.That(lines[free].GetProperty("blocker").GetString(), Is.EqualTo("PRODUIT_HORS_CATALOGUE"));
+            Assert.That(lines[unknown].GetProperty("blocker").GetString(), Is.EqualTo("INTROUVABLE"));
+            Assert.That(preview.GetProperty("commercial").GetProperty("total").GetDecimal(), Is.EqualTo(80340m), "78 000 + 3 x 780");
+            Assert.That(preview.GetProperty("commercial").GetProperty("unpricedLineCount").GetInt32(), Is.EqualTo(2));
+            Assert.That(statusAfter, Is.EqualTo("Validated"), "rien n'est ecrit");
+            Assert.That(typed.GetProperty("lines")[0].GetProperty("commercial").GetProperty("amount").GetDecimal(), Is.EqualTo(80000m), "100 sacs x 800 saisis");
+            Assert.That(typed.GetProperty("lines")[0].GetProperty("commercial").GetProperty("productUnitPrice").GetDecimal(), Is.EqualTo(780m));
+            Assert.That(typed.GetProperty("commercial").GetProperty("total").GetDecimal(), Is.EqualTo(80000m));
+            Assert.That(forbidden.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
+            Assert.That(empty.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(order.GetProperty("number").GetString(), Is.EqualTo("BC-001"), "l'apercu ne prend aucun numero");
+            Assert.That(order.GetProperty("commercial").GetProperty("total").GetDecimal(), Is.EqualTo(80340m), "le total commande est celui de l'apercu");
+        });
+        Assert.That(await CodeOf(empty), Is.EqualTo("VALIDATION"));
     }
 
     [Test]

@@ -4,7 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-/// Type d'evenement de l'historique. `OrderCommercialEdited` est sensible : rendu seulement avec `Prices.View`, jamais synchronise.
+/// Type d'evenement de l'historique. `OrderCommercialEdited` et `DeliveryPriceEdited` sont sensibles : rendus seulement avec `Prices.View`, jamais synchronises.
 @JsonEnum()
 enum Type {
   @JsonValue('Created')
@@ -49,6 +49,10 @@ enum Type {
   productLinked('ProductLinked'),
   @JsonValue('PhotoAdded')
   photoAdded('PhotoAdded'),
+  @JsonValue('DeliveryPriceEdited')
+  deliveryPriceEdited('DeliveryPriceEdited'),
+  @JsonValue('SubStatusChanged')
+  subStatusChanged('SubStatusChanged'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

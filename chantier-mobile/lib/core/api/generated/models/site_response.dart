@@ -4,8 +4,6 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'site_type.dart';
-
 part 'site_response.freezed.dart';
 part 'site_response.g.dart';
 
@@ -22,7 +20,7 @@ abstract class SiteResponse with _$SiteResponse {
 
     /// Nom en arabe, s'il existe.
     required String? nameAr,
-    required SiteType type,
+    required String type,
     required String wilaya,
     required String commune,
     required double? latitude,

@@ -21,10 +21,12 @@ export const DeliveryPriceInput = ({ value, onChange, unit, request, alreadySet 
   const { t } = useTranslation("materials");
   const { unitLabel } = useQuantityFormatter();
   const orderPrice = request?.order?.commercial?.unitPrice;
+  // Commande antérieure aux prix produit : le prix est par unité de la demande.
+  const orderUnit = request?.order?.commercial?.priceUnit ?? request?.quantity.unit;
 
   const description =
     request && orderPrice !== null && orderPrice !== undefined
-      ? t("deliveries.form.orderPriceHelp", { price: formatAmount(orderPrice), unit: unitLabel(request.quantity.unit, 1) })
+      ? t("deliveries.form.orderPriceHelp", { price: formatAmount(orderPrice), unit: unitLabel(orderUnit ?? "", 1) })
       : unit === ""
         ? t("deliveries.form.priceHelpNoUnit")
         : t("deliveries.form.unitPriceHelp", { unit: unitLabel(unit, 1) });

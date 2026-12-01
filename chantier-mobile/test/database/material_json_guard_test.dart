@@ -20,6 +20,9 @@ void main() {
             'plannedAfterNeedDays': 0,
             'note': null,
             'version': '51002',
+            // Numero interne du bon : non commercial (ADR 0018), garde.
+            'number': 'BC-003',
+            'purchaseOrderId': 'bc-3',
             'commercial': {
               'unitPrice': 780.00,
               'amount': 234000.00,

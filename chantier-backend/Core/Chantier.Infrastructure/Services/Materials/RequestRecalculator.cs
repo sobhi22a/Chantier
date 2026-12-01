@@ -39,7 +39,7 @@ public sealed class RequestRecalculator(ApplicationDbContext db, IOptions<Materi
         foreach (var delivery in deliveries)
         {
             var converted = UnitConverter.Convert(delivery.Delivered, ordered.Unit, bagMassKg).Value;
-            var amount = delivery.ComputeAmount(converted, order?.UnitPrice);
+            var amount = delivery.ComputeAmount(new Quantity(converted, ordered.Unit), order);
 
             // D-1 : 1 milliard de tonnes converties en kg x le prix maximal depassent les colonnes (18,3) et (18,2) : refus clair, jamais un 500 a l'ecriture.
             Money.EnsureStorable(converted, amount);

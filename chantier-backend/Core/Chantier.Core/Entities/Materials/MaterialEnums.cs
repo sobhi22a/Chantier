@@ -57,6 +57,7 @@ public enum MaterialEventType
     ProductLinked,
     PhotoAdded,
     DeliveryPriceEdited,
+    SubStatusChanged,
 }
 
 /// <summary>Origine d'un evenement : API directe, push de synchronisation, ou systeme (recalcul).</summary>

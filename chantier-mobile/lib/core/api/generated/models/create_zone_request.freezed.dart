@@ -21,9 +21,10 @@ mixin _$CreateZoneRequest {
  String? get clientId;/// Heure du téléphone à la saisie (« saisi le ») : information seulement, jamais utilisée pour trier ou décider.
  DateTime? get clientCreatedAt;/// Cote en mètres, 2 décimales, de -20,00 à +60,00 (paramétrable).
  double? get elevation;/// Type de local (classe, couloir, cantine...).
- RoomType? get roomType;/// Numéro du local (1 à 999) ; exige un type de local.
+ String? get roomType;/// Numéro du local (1 à 999) ; exige un type de local.
  int? get roomNumber;/// Libellé libre, seulement si `roomType = Other`.
- String? get roomLabel;
+ String? get roomLabel;/// Superficie en m² (facultative), 2 décimales au maximum.
+ double? get area;
 /// Create a copy of CreateZoneRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -36,16 +37,16 @@ $CreateZoneRequestCopyWith<CreateZoneRequest> get copyWith => _$CreateZoneReques
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateZoneRequest&&(identical(other.block, block) || other.block == block)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateZoneRequest&&(identical(other.block, block) || other.block == block)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel)&&(identical(other.area, area) || other.area == area));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,block,clientId,clientCreatedAt,elevation,roomType,roomNumber,roomLabel);
+int get hashCode => Object.hash(runtimeType,block,clientId,clientCreatedAt,elevation,roomType,roomNumber,roomLabel,area);
 
 @override
 String toString() {
-  return 'CreateZoneRequest(block: $block, clientId: $clientId, clientCreatedAt: $clientCreatedAt, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel)';
+  return 'CreateZoneRequest(block: $block, clientId: $clientId, clientCreatedAt: $clientCreatedAt, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel, area: $area)';
 }
 
 
@@ -56,7 +57,7 @@ abstract mixin class $CreateZoneRequestCopyWith<$Res>  {
   factory $CreateZoneRequestCopyWith(CreateZoneRequest value, $Res Function(CreateZoneRequest) _then) = _$CreateZoneRequestCopyWithImpl;
 @useResult
 $Res call({
- String block, String? clientId, DateTime? clientCreatedAt, double? elevation, RoomType? roomType, int? roomNumber, String? roomLabel
+ String block, String? clientId, DateTime? clientCreatedAt, double? elevation, String? roomType, int? roomNumber, String? roomLabel, double? area
 });
 
 
@@ -72,16 +73,17 @@ class _$CreateZoneRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateZoneRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? block = null,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? block = null,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,Object? area = freezed,}) {
   return _then(_self.copyWith(
 block: null == block ? _self.block : block // ignore: cast_nullable_to_non_nullable
 as String,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String?,clientCreatedAt: freezed == clientCreatedAt ? _self.clientCreatedAt : clientCreatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,elevation: freezed == elevation ? _self.elevation : elevation // ignore: cast_nullable_to_non_nullable
 as double?,roomType: freezed == roomType ? _self.roomType : roomType // ignore: cast_nullable_to_non_nullable
-as RoomType?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
+as String?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
 as int?,roomLabel: freezed == roomLabel ? _self.roomLabel : roomLabel // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,area: freezed == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 
@@ -92,7 +94,7 @@ as String?,
 @JsonSerializable()
 
 class _CreateZoneRequest implements CreateZoneRequest {
-  const _CreateZoneRequest({required this.block, this.clientId, this.clientCreatedAt, this.elevation, this.roomType, this.roomNumber, this.roomLabel});
+  const _CreateZoneRequest({required this.block, this.clientId, this.clientCreatedAt, this.elevation, this.roomType, this.roomNumber, this.roomLabel, this.area});
   factory _CreateZoneRequest.fromJson(Map<String, dynamic> json) => _$CreateZoneRequestFromJson(json);
 
 /// Bloc du chantier (obligatoire).
@@ -104,11 +106,13 @@ class _CreateZoneRequest implements CreateZoneRequest {
 /// Cote en mètres, 2 décimales, de -20,00 à +60,00 (paramétrable).
 @override final  double? elevation;
 /// Type de local (classe, couloir, cantine...).
-@override final  RoomType? roomType;
+@override final  String? roomType;
 /// Numéro du local (1 à 999) ; exige un type de local.
 @override final  int? roomNumber;
 /// Libellé libre, seulement si `roomType = Other`.
 @override final  String? roomLabel;
+/// Superficie en m² (facultative), 2 décimales au maximum.
+@override final  double? area;
 
 /// Create a copy of CreateZoneRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -123,16 +127,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateZoneRequest&&(identical(other.block, block) || other.block == block)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateZoneRequest&&(identical(other.block, block) || other.block == block)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientCreatedAt, clientCreatedAt) || other.clientCreatedAt == clientCreatedAt)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel)&&(identical(other.area, area) || other.area == area));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,block,clientId,clientCreatedAt,elevation,roomType,roomNumber,roomLabel);
+int get hashCode => Object.hash(runtimeType,block,clientId,clientCreatedAt,elevation,roomType,roomNumber,roomLabel,area);
 
 @override
 String toString() {
-  return 'CreateZoneRequest(block: $block, clientId: $clientId, clientCreatedAt: $clientCreatedAt, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel)';
+  return 'CreateZoneRequest(block: $block, clientId: $clientId, clientCreatedAt: $clientCreatedAt, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel, area: $area)';
 }
 
 
@@ -143,7 +147,7 @@ abstract mixin class _$CreateZoneRequestCopyWith<$Res> implements $CreateZoneReq
   factory _$CreateZoneRequestCopyWith(_CreateZoneRequest value, $Res Function(_CreateZoneRequest) _then) = __$CreateZoneRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String block, String? clientId, DateTime? clientCreatedAt, double? elevation, RoomType? roomType, int? roomNumber, String? roomLabel
+ String block, String? clientId, DateTime? clientCreatedAt, double? elevation, String? roomType, int? roomNumber, String? roomLabel, double? area
 });
 
 
@@ -159,16 +163,17 @@ class __$CreateZoneRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateZoneRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? block = null,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? block = null,Object? clientId = freezed,Object? clientCreatedAt = freezed,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,Object? area = freezed,}) {
   return _then(_CreateZoneRequest(
 block: null == block ? _self.block : block // ignore: cast_nullable_to_non_nullable
 as String,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String?,clientCreatedAt: freezed == clientCreatedAt ? _self.clientCreatedAt : clientCreatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,elevation: freezed == elevation ? _self.elevation : elevation // ignore: cast_nullable_to_non_nullable
 as double?,roomType: freezed == roomType ? _self.roomType : roomType // ignore: cast_nullable_to_non_nullable
-as RoomType?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
+as String?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
 as int?,roomLabel: freezed == roomLabel ? _self.roomLabel : roomLabel // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,area: freezed == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 

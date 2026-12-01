@@ -207,7 +207,7 @@ public sealed class DeliveryService(
             delivery.SetUnitPrice(own);
         }
 
-        var amount = delivery.ComputeAmount(converted, order?.UnitPrice);
+        var amount = delivery.ComputeAmount(converted is { } inRequestUnit ? new Quantity(inRequestUnit, request!.Unit) : null, order);
         Money.EnsureStorable(converted ?? delivery.QuantityValue, amount);
         delivery.ApplyComputed(converted, amount);
         db.Deliveries.Add(delivery);
@@ -227,6 +227,7 @@ public sealed class DeliveryService(
             await db.SaveChangesAsync(cancellationToken);
         }
 
+        // La reception n'est jamais automatique (ADR 0021, revision du 30/11/2026) : la demande reste « Delivered » jusqu'a la reponse d'une personne.
         return (delivery, true);
     }
 

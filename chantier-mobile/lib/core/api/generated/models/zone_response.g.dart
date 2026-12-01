@@ -16,11 +16,10 @@ _ZoneResponse _$ZoneResponseFromJson(Map<String, dynamic> json) =>
           : DateTime.parse(json['clientCreatedAt'] as String),
       block: json['block'] as String,
       elevation: (json['elevation'] as num?)?.toDouble(),
-      roomType: json['roomType'] == null
-          ? null
-          : RoomType.fromJson(json['roomType'] as String),
+      roomType: json['roomType'] as String?,
       roomNumber: (json['roomNumber'] as num?)?.toInt(),
       roomLabel: json['roomLabel'] as String?,
+      area: (json['area'] as num?)?.toDouble(),
       archivedAt: json['archivedAt'] == null
           ? null
           : DateTime.parse(json['archivedAt'] as String),
@@ -45,6 +44,7 @@ Map<String, dynamic> _$ZoneResponseToJson(_ZoneResponse instance) =>
       'roomType': instance.roomType,
       'roomNumber': instance.roomNumber,
       'roomLabel': instance.roomLabel,
+      'area': instance.area,
       'archivedAt': instance.archivedAt?.toIso8601String(),
       'archivedByName': instance.archivedByName,
       'version': instance.version,

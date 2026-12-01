@@ -13,7 +13,7 @@ public enum TransitionOutcome
 }
 
 /// <summary>
-/// Demande de materiaux d'un chantier : un produit, une quantite avec son unite, une date de besoin (DEM-001...). Creable hors ligne (<see cref="ClientId"/>).
+/// Ligne d'une demande de materiaux (<see cref="RequestGroup"/>, ADR 0019) : un produit, une quantite avec son unite, une date de besoin. Creable hors ligne (<see cref="ClientId"/>).
 /// <b>Le statut ne change que par les methodes de cette classe</b> (jamais par le client) ; les colonnes calculees
 /// (<see cref="ReceivedQuantity"/>, statut apres <see cref="RequestStatus.Ordered"/>) ont un seul ecrivain, le recalcul (B5).
 /// </summary>
@@ -30,7 +30,13 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
 
     public DateTimeOffset? ClientCreatedAt { get; private set; }
 
-    /// <summary>Numero <c>DEM-nnn</c> attribue par le serveur, dans la transaction de la creation.</summary>
+    /// <summary>En-tete de la demande, partage par ses lignes.</summary>
+    public Guid GroupId { get; private set; }
+
+    /// <summary>Rang de la ligne dans la demande, a partir de 1.</summary>
+    public int LineNumber { get; private set; }
+
+    /// <summary>Numero affiche de la ligne : <c>DEM-nnn</c> pour la premiere, <c>DEM-nnn/02</c> ensuite (<see cref="RequestGroup.LineNumberLabel"/>).</summary>
     public string Number { get; private set; } = string.Empty;
 
     public Guid? ProductId { get; private set; }
@@ -51,6 +57,9 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
     public string? Note { get; private set; }
 
     public RequestStatus Status { get; private set; }
+
+    /// <summary>Sous-statut libre pose a la main (ADR 0020), sans effet sur les regles ; efface des que le statut change.</summary>
+    public Guid? SubStatusId { get; private set; }
 
     /// <summary>Motif du refus ou de l'annulation (<see cref="RequestStatus.Rejected"/>, <see cref="RequestStatus.Cancelled"/>).</summary>
     public string? StatusReasonCode { get; private set; }
@@ -78,8 +87,8 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
         or RequestStatus.PartiallyDelivered or RequestStatus.Delivered;
 
     public static MaterialRequest Create(
-        Guid siteId,
-        string number,
+        RequestGroup group,
+        int lineNumber,
         Guid? clientId,
         DateTimeOffset? clientCreatedAt,
         ValidatedRequestFields fields,
@@ -87,10 +96,12 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
     {
         var request = new MaterialRequest
         {
-            SiteId = siteId,
+            SiteId = group.SiteId,
+            GroupId = group.Id,
+            LineNumber = lineNumber,
             ClientId = clientId,
             ClientCreatedAt = clientCreatedAt,
-            Number = number,
+            Number = group.LineNumberLabel(lineNumber),
             Status = RequestStatus.Requested,
             PossibleDuplicateOfId = possibleDuplicateOfId,
         };
@@ -281,7 +292,7 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
             }
         }
 
-        Status = RequestStatus.Validated;
+        MoveTo(RequestStatus.Validated);
         return TransitionOutcome.Applied;
     }
 
@@ -297,7 +308,7 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
             throw Forbidden();
         }
 
-        Status = RequestStatus.Rejected;
+        MoveTo(RequestStatus.Rejected);
         StatusReasonCode = reasonCode;
         StatusReasonNote = reasonNote;
         return TransitionOutcome.Applied;
@@ -316,7 +327,7 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
             throw Forbidden();
         }
 
-        Status = RequestStatus.Cancelled;
+        MoveTo(RequestStatus.Cancelled);
         StatusReasonCode = reasonCode;
         StatusReasonNote = reasonNote;
         return TransitionOutcome.Applied;
@@ -334,7 +345,7 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
             throw Forbidden();
         }
 
-        Status = RequestStatus.Received;
+        MoveTo(RequestStatus.Received);
         return TransitionOutcome.Applied;
     }
 
@@ -354,7 +365,7 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
             throw Forbidden();
         }
 
-        Status = RequestStatus.Delivered;
+        MoveTo(RequestStatus.Delivered);
         IsSettled = true;
         return TransitionOutcome.Applied;
     }
@@ -367,7 +378,7 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
             throw Forbidden();
         }
 
-        Status = RequestStatus.Ordered;
+        MoveTo(RequestStatus.Ordered);
     }
 
     /// <summary>Commande annulee (sans livraison) : <c>Ordered</c> vers <c>Validated</c> ; la demande reapparait dans « A commander ».</summary>
@@ -378,7 +389,7 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
             throw Forbidden();
         }
 
-        Status = RequestStatus.Validated;
+        MoveTo(RequestStatus.Validated);
     }
 
     /// <summary>
@@ -394,7 +405,7 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
         }
 
         var changed = Status != computation.Status;
-        Status = computation.Status;
+        MoveTo(computation.Status);
         IsSettled = computation.IsSettled;
         return changed;
     }
@@ -449,6 +460,49 @@ public class MaterialRequest : BasicEntity, ISiteScoped, IHasClientId
         ArchivedAt = null;
         ArchivedBy = null;
         return TransitionOutcome.Applied;
+    }
+
+    /// <summary>
+    /// Pose ou retire (<c>null</c>) un sous-statut : actif et rattache au statut courant. Une demande archivee ne se modifie plus.
+    /// </summary>
+    public TransitionOutcome SetSubStatus(RequestSubStatus? subStatus)
+    {
+        if (IsArchived)
+        {
+            throw Forbidden();
+        }
+
+        if (subStatus?.Id == SubStatusId)
+        {
+            return TransitionOutcome.AlreadyDone;
+        }
+
+        if (subStatus is not null)
+        {
+            if (subStatus.ParentStatus != Status)
+            {
+                throw new DomainRuleException(ErrorCodes.SousStatutIncompatible, "Ce sous-statut ne correspond pas au statut de la demande.");
+            }
+
+            if (!subStatus.IsActive)
+            {
+                throw new DomainRuleException(ErrorCodes.SousStatutInactif, "Ce sous-statut est désactivé.");
+            }
+        }
+
+        SubStatusId = subStatus?.Id;
+        return TransitionOutcome.Applied;
+    }
+
+    /// <summary>Seul ecrivain du statut apres la creation : le sous-statut appartient a l'ancien statut.</summary>
+    private void MoveTo(RequestStatus next)
+    {
+        if (next != Status)
+        {
+            SubStatusId = null;
+        }
+
+        Status = next;
     }
 
     /// <summary>« 300 sac », « 2,5 t » : valeur sans zeros inutiles puis code d'unite (forme des historiques).</summary>

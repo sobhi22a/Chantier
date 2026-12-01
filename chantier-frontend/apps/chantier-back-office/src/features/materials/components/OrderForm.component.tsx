@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, Button, Group, Stack, Text, Textarea, TextInput } from "@mantine/core";
+import { Alert, Button, Group, SimpleGrid, Stack, Text, Textarea, TextInput } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { useState } from "react";
@@ -7,20 +7,21 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { isApiError } from "@chantier-frontend/api-core";
-import { CURRENCY, todayDateOnly, useQuantityFormatter } from "@chantier-frontend/i18n";
+import { todayDateOnly } from "@chantier-frontend/i18n";
 import { applyServerErrors, useFieldError, type CodeToField } from "@chantier-frontend/user-interface";
 
 import { FormSubmitAlerts } from "../../../shared/components/FormSubmitAlerts";
-import { orderFormSchema, orderToFormValues, ORDER_NOTE_MAX, type OrderFormValues } from "../types/orderForm.zod";
+import { orderFormSchema, orderToFormValues, ORDER_NOTE_MAX, parsePrice, type OrderFormValues } from "../types/orderForm.zod";
 import { daysBetween } from "../types/quantityMirror";
 import type { RequestDetail } from "../types/requestTypes";
+import { OrderLines, OrderPriceField, OrderTotal } from "./OrderLines.component";
+import { useProductDisplay } from "./RequestDetailView.component";
 import { SupplierSelect } from "./SupplierSelect.component";
 
 export interface OrderFormProps {
-  mode: "create" | "edit";
   request: RequestDetail;
   initialValues: OrderFormValues;
-  /** Prix et n° de bon de commande : seulement si le serveur les fournit à cet utilisateur (`Prices.View`). */
+  /** Prix et référence externe : seulement si le serveur les fournit à cet utilisateur (`Prices.View`). */
   withCommercial: boolean;
   onSubmit: (values: OrderFormValues) => Promise<unknown>;
   onCancel: () => void;
@@ -33,12 +34,13 @@ const CODE_TO_FIELD: CodeToField<OrderFormValues> = {
 };
 
 /**
- * Formulaire de commande (une par demande) : fournisseur, dates, prix unitaire HT avec son unité à côté, n° de bon de commande.
- * La quantité et l'unité sont celles de la demande (non modifiables) ; le montant est calculé et renvoyé par le serveur.
+ * Modification d'une commande, dans la même présentation que sa création : fournisseur, dates, référence externe et prix de
+ * cette commande (la fiche produit ne bouge pas). La quantité est celle de la demande ; le montant est recalculé par le
+ * serveur à l'enregistrement.
  */
-export const OrderForm = ({ mode, request, initialValues, withCommercial, onSubmit, onCancel, onConflictReload }: OrderFormProps) => {
+export const OrderForm = ({ request, initialValues, withCommercial, onSubmit, onCancel, onConflictReload }: OrderFormProps) => {
   const { t } = useTranslation(["materials", "common"]);
-  const { quantityText, unitLabel } = useQuantityFormatter();
+  const productDisplay = useProductDisplay();
   const fieldError = useFieldError();
   const [submitError, setSubmitError] = useState<unknown>(null);
 
@@ -48,13 +50,19 @@ export const OrderForm = ({ mode, request, initialValues, withCommercial, onSubm
     handleSubmit,
     setError,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<OrderFormValues>({ resolver: zodResolver(orderFormSchema), defaultValues: initialValues });
 
   const values = useWatch({ control });
-  const isEdit = mode === "edit";
   // Avertissement indicatif (jamais bloquant) : le serveur renvoie `plannedAfterNeedDays` après l'enregistrement.
   const lateDays = values.expectedDeliveryDate ? daysBetween(request.neededBy, values.expectedDeliveryDate) : 0;
+  const commercial = request.order?.commercial ?? null;
+  const price = commercial?.unitPrice;
+  const initialPrice = orderToFormValues(request).unitPrice;
+  const priceChanged = (values.unitPrice ?? "") !== initialPrice && parsePrice(values.unitPrice ?? "") !== price;
+  // Commande antérieure aux prix produit : le prix est par unité de la demande.
+  const priceUnit = commercial?.priceUnit ?? request.quantity.unit;
 
   const submit = async (formValues: OrderFormValues) => {
     setSubmitError(null);
@@ -82,26 +90,30 @@ export const OrderForm = ({ mode, request, initialValues, withCommercial, onSubm
           }}
         />
 
-        <Stack gap={2}>
-          <Text>{t("materials:order.intro")}</Text>
-          <Text fw={600}>{t("materials:order.orderedQuantity", { quantity: quantityText(request.quantity) })}</Text>
-        </Stack>
+        <Text>{t("materials:order.intro")}</Text>
 
-        <Controller
-          control={control}
-          name="supplierId"
-          render={({ field }) => (
-            <SupplierSelect
-              label={t("materials:order.supplier")}
-              placeholder={t("materials:order.supplierPlaceholder")}
-              value={field.value === "" ? null : field.value}
-              onChange={(supplier) => field.onChange(supplier?.id ?? "")}
-              error={fieldError(errors.supplierId)}
+        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+          <Controller
+            control={control}
+            name="supplierId"
+            render={({ field }) => (
+              <SupplierSelect
+                label={t("materials:order.supplier")}
+                placeholder={t("materials:order.supplierPlaceholder")}
+                value={field.value === "" ? null : field.value}
+                onChange={(supplier) => field.onChange(supplier?.id ?? "")}
+                error={fieldError(errors.supplierId)}
+              />
+            )}
+          />
+          {withCommercial ? (
+            <TextInput
+              label={t("materials:order.purchaseOrderNumber")}
+              dir="ltr"
+              error={fieldError(errors.purchaseOrderNumber)}
+              {...register("purchaseOrderNumber")}
             />
-          )}
-        />
-
-        <Group align="flex-start" grow wrap="wrap">
+          ) : null}
           <Controller
             control={control}
             name="orderDate"
@@ -111,7 +123,7 @@ export const OrderForm = ({ mode, request, initialValues, withCommercial, onSubm
                 description={t("materials:order.dateHelp")}
                 required
                 // La date de commande se fixe à la création ; le serveur ne la modifie pas ensuite.
-                disabled={isEdit}
+                disabled
                 maxDate={todayDateOnly()}
                 valueFormat="DD/MM/YYYY"
                 error={fieldError(errors.orderDate)}
@@ -128,7 +140,7 @@ export const OrderForm = ({ mode, request, initialValues, withCommercial, onSubm
                 label={t("materials:order.expectedDate")}
                 description={t("materials:order.dateHelp")}
                 // Une date déjà posée se remplace, elle ne s'efface pas (écart n°11 du contrat).
-                clearable={!isEdit || initialValues.expectedDeliveryDate === null}
+                clearable={initialValues.expectedDeliveryDate === null}
                 minDate={values.orderDate ?? undefined}
                 valueFormat="DD/MM/YYYY"
                 error={fieldError(errors.expectedDeliveryDate)}
@@ -137,33 +149,42 @@ export const OrderForm = ({ mode, request, initialValues, withCommercial, onSubm
               />
             )}
           />
-        </Group>
+        </SimpleGrid>
         {lateDays > 0 ? (
           <Alert color="orange" variant="light" icon={<IconAlertTriangle aria-hidden />} role="status">
             {t("materials:order.plannedAfterNeed", { count: lateDays })}
           </Alert>
         ) : null}
 
-        {withCommercial ? (
-          <Group align="flex-start" grow wrap="wrap">
-            <TextInput
-              label={t("materials:order.unitPrice")}
-              description={t("materials:order.unitPriceHelp", { unit: unitLabel(request.quantity.unit, 1) })}
-              inputMode="decimal"
-              dir="ltr"
-              rightSection={<Text size="sm" c="dimmed">{CURRENCY}</Text>}
-              rightSectionWidth={52}
-              error={fieldError(errors.unitPrice)}
-              {...register("unitPrice")}
-            />
-            <TextInput
-              label={t("materials:order.purchaseOrderNumber")}
-              dir="ltr"
-              error={fieldError(errors.purchaseOrderNumber)}
-              {...register("purchaseOrderNumber")}
-            />
-          </Group>
-        ) : null}
+        <OrderLines
+          showPrices={withCommercial}
+          rows={[
+            {
+              id: request.id,
+              number: request.number,
+              product: productDisplay(request.product).name,
+              quantity: request.quantity,
+              priceField: (
+                <Controller
+                  control={control}
+                  name="unitPrice"
+                  render={({ field }) => (
+                    <OrderPriceField
+                      label={t("materials:order.priceFieldFor", { number: request.number })}
+                      value={field.value}
+                      unit={priceUnit}
+                      onChange={field.onChange}
+                      onReset={priceChanged && initialPrice !== "" ? () => setValue("unitPrice", initialPrice, { shouldValidate: true }) : undefined}
+                      error={fieldError(errors.unitPrice)}
+                    />
+                  )}
+                />
+              ),
+              // L'ancien montant ne vaut plus dès que le prix change.
+              amount: priceChanged ? null : (commercial?.amount ?? null),
+            },
+          ]}
+        />
 
         <Textarea
           label={t("materials:order.note")}
@@ -174,19 +195,20 @@ export const OrderForm = ({ mode, request, initialValues, withCommercial, onSubm
           error={fieldError(errors.note)}
           {...register("note")}
         />
-        {isEdit ? (
-          <Text size="sm" c="dimmed">
-            {t("materials:order.cannotErase")}
-          </Text>
-        ) : null}
+        <Text size="sm" c="dimmed">
+          {priceChanged ? t("materials:order.recomputed") : t("materials:order.cannotErase")}
+        </Text>
 
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onCancel} disabled={isSubmitting}>
-            {t("common:actions.cancel")}
-          </Button>
-          <Button type="submit" loading={isSubmitting}>
-            {isEdit ? t("common:actions.save") : t("materials:actions.order")}
-          </Button>
+        <Group className="order-footer" justify="space-between" wrap="wrap">
+          <OrderTotal total={withCommercial && !priceChanged ? commercial?.amount : undefined} />
+          <Group justify="flex-end">
+            <Button variant="default" onClick={onCancel} disabled={isSubmitting}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button type="submit" loading={isSubmitting}>
+              {t("common:actions.save")}
+            </Button>
+          </Group>
         </Group>
       </Stack>
     </form>

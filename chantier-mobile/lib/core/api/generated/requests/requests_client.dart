@@ -16,6 +16,7 @@ import '../models/reason_body.dart';
 import '../models/receive_body.dart';
 import '../models/request_ids_body.dart';
 import '../models/request_status.dart';
+import '../models/set_sub_status_body.dart';
 import '../models/update_request_request.dart';
 
 part 'requests_client.g.dart';
@@ -167,5 +168,14 @@ abstract class RequestsClient {
     @Path('siteId') required String siteId,
     @Path('requestId') required String requestId,
     @Body() required ReasonBody body,
+  });
+
+  /// Poser ou retirer (`null`) le sous-statut d'une ligne. Il doit être actif et correspondre au statut de la demande.
+  /// (422 `SOUS_STATUT_INCOMPATIBLE`, `SOUS_STATUT_INACTIF`) ; il s'efface dès que le statut change.
+  @POST('/api/v1/sites/{siteId}/requests/{requestId}/sub-status')
+  Future<MaterialRequestDetailResponse> requestsSetSubStatus({
+    @Path('siteId') required String siteId,
+    @Path('requestId') required String requestId,
+    @Body() required SetSubStatusBody body,
   });
 }

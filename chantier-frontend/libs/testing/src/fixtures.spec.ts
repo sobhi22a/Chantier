@@ -17,7 +17,7 @@ describe("jeu de données de test", () => {
   });
 
   it("reprend la matrice des permissions des matériaux (contrat, ADR 0012)", () => {
-    expect(Object.keys(MATERIAL_MATRIX)).toHaveLength(28);
+    expect(Object.keys(MATERIAL_MATRIX)).toHaveLength(34);
     // Prix : jamais pour les rôles du terrain (CA-MAT-009.3).
     expect(PERMISSIONS_BY_ROLE.ChefChantier).not.toContain("Prices.View");
     expect(PERMISSIONS_BY_ROLE.ChefEquipe).not.toContain("Prices.View");

@@ -122,7 +122,19 @@ export const enhancedApi = chantierApi.enhanceEndpoints({
     requestsList: { providesTags: (result) => queryCacheTagsProvider(TAGS.REQUESTS, result?.items) },
     crossSiteRequestsList: { providesTags: (result) => queryCacheTagsProvider(TAGS.REQUESTS, result?.items) },
     requestsGet: { providesTags: (_result, _error, arg) => [{ type: TAGS.REQUESTS, id: arg.requestId }] },
+    requestsSetSubStatus: { invalidatesTags: onSuccess(requestTags) },
+    requestStatusesGet: { providesTags: [{ type: TAGS.REQUEST_STATUSES, id: "ALL" }] },
+    requestStatusesSaveSetting: { invalidatesTags: onSuccess(() => [{ type: TAGS.REQUEST_STATUSES, id: "ALL" }]) },
+    requestStatusesCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.REQUEST_STATUSES, id: "ALL" }]) },
+    // Le nom et la couleur sont recopiés dans les demandes : leurs listes se relisent.
+    requestStatusesUpdate: {
+      invalidatesTags: onSuccess(() => [{ type: TAGS.REQUEST_STATUSES, id: "ALL" }, { type: TAGS.REQUESTS, ...LIST }]),
+    },
+    requestStatusesActivate: { invalidatesTags: onSuccess(() => [{ type: TAGS.REQUEST_STATUSES, id: "ALL" }]) },
+    requestStatusesDeactivate: { invalidatesTags: onSuccess(() => [{ type: TAGS.REQUEST_STATUSES, id: "ALL" }]) },
+    requestStatusesDelete: { invalidatesTags: onSuccess(() => [{ type: TAGS.REQUEST_STATUSES, id: "ALL" }]) },
     requestsCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.REQUESTS, ...LIST }]) },
+    requestGroupsCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.REQUESTS, ...LIST }]) },
     requestsUpdate: { invalidatesTags: onSuccess(requestTags) },
     requestsApprove: { invalidatesTags: onSuccess(requestTags) },
     requestsReject: { invalidatesTags: onSuccess(requestTags) },
@@ -141,7 +153,15 @@ export const enhancedApi = chantierApi.enhanceEndpoints({
     ordersCancel: { invalidatesTags: onSuccess(orderTags) },
     // Bon refusé en entier : les listes se relisent quand même, l'état réel a changé (« déjà commandée »).
     purchaseOrdersCreate: { invalidatesTags: (_result, _error, arg) => purchaseOrderTags(arg) },
+    purchaseOrdersGet: { providesTags: (result) => queryCacheTagsProvider(TAGS.REQUESTS, result?.lines) },
     orderSuggestionsLastSuppliers: { providesTags: [{ type: TAGS.REQUESTS, ...LIST }] },
+    // Aperçu d'une commande : relu quand une demande ou une fiche produit change (prix saisi, produit rattaché).
+    orderSuggestionsPrices: { providesTags: [{ type: TAGS.REQUESTS, ...LIST }, { type: TAGS.PRODUCTS, ...LIST }] },
+
+    // Modèles de demande (ADR 0021).
+    requestTemplatesList: { providesTags: [{ type: TAGS.REQUEST_TEMPLATES, id: "ALL" }] },
+    requestTemplatesCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.REQUEST_TEMPLATES, id: "ALL" }]) },
+    requestTemplatesDelete: { invalidatesTags: onSuccess(() => [{ type: TAGS.REQUEST_TEMPLATES, id: "ALL" }]) },
 
     // Livraisons : une saisie, une correction, une annulation ou un rattachement recalculent la demande liée.
     deliveriesList: { providesTags: (result) => queryCacheTagsProvider(TAGS.DELIVERIES, result?.items) },

@@ -18,6 +18,11 @@ _MaterialSettingsResponse _$MaterialSettingsResponseFromJson(
   reasons: MaterialReasonsResponse.fromJson(
     json['reasons'] as Map<String, dynamic>,
   ),
+  statusLabels: (json['statusLabels'] as List<dynamic>)
+      .map(
+        (e) => RequestStatusSettingResponse.fromJson(e as Map<String, dynamic>),
+      )
+      .toList(),
 );
 
 Map<String, dynamic> _$MaterialSettingsResponseToJson(
@@ -29,4 +34,5 @@ Map<String, dynamic> _$MaterialSettingsResponseToJson(
   'maxPhotoBytes': instance.maxPhotoBytes,
   'noteMaxLength': instance.noteMaxLength,
   'reasons': instance.reasons,
+  'statusLabels': instance.statusLabels,
 };

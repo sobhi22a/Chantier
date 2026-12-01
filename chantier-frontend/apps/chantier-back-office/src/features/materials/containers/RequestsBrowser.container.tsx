@@ -25,6 +25,7 @@ import { RequestsHeaderContainer } from "./RequestsHeader.container";
 import { ToApproveContainer } from "./ToApprove.container";
 import { ToOrderContainer } from "./ToOrder.container";
 import { useRequestFilters } from "./useRequestFilters";
+import { useRequestGroupActions } from "./useRequestGroupActions";
 import { useRequestRowActions } from "./useRequestRowActions";
 
 import "../components/materials.style.scss";
@@ -151,6 +152,7 @@ interface RequestsListProps {
 const RequestsList = ({ requests, totalCount, totalPages, page, sort, view, showSite, search, canArchive, onUpdate, onError }: RequestsListProps) => {
   const { t } = useTranslation(["materials", "common"]);
   const { actionsFor, dialog } = useRequestRowActions();
+  const groupActions = useRequestGroupActions();
   const [selected, setSelected] = useState<Map<string, MaterialRequestResponse>>(new Map());
   const [confirming, setConfirming] = useState(false);
   const [results, setResults] = useState<{ results: BatchItemResult[]; numbers: Map<string, string> } | null>(null);
@@ -167,10 +169,10 @@ const RequestsList = ({ requests, totalCount, totalPages, page, sort, view, show
       return next;
     });
 
-  const togglePage = (checked: boolean) =>
+  const selectMany = (lines: readonly MaterialRequestResponse[], checked: boolean) =>
     setSelected((previous) => {
       const next = new Map(previous);
-      for (const request of requests) {
+      for (const request of lines) {
         if (!checked) next.delete(request.id);
         else if (next.size < ARCHIVE_BATCH_LIMIT) next.set(request.id, request);
       }
@@ -220,10 +222,11 @@ const RequestsList = ({ requests, totalCount, totalPages, page, sort, view, show
         onSort={onSort}
         detailHref={(request) => requestDetailPath(BACK_OFFICE_ROUTES.MATERIAL_REQUESTS, request.siteId, request.id, search)}
         selection={
-          canSelect ? { selectedIds: new Set(selected.keys()), limit: ARCHIVE_BATCH_LIMIT, onToggle: toggle, onTogglePage: togglePage } : undefined
+          canSelect ? { selectedIds: new Set(selected.keys()), limit: ARCHIVE_BATCH_LIMIT, onToggle: toggle, onSelect: selectMany } : undefined
         }
         actionsLabel={t("materials:detail.actions")}
         renderActions={actionsFor(requests)}
+        renderGroupActions={groupActions.renderGroupActions}
       />
 
       <Group justify="space-between">
@@ -263,6 +266,7 @@ const RequestsList = ({ requests, totalCount, totalPages, page, sort, view, show
         />
       ) : null}
       {dialog}
+      {groupActions.dialog}
     </>
   );
 };

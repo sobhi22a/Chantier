@@ -1,6 +1,6 @@
 # Plan : flux des demandes simplifié
 
-**Date :** 2026-11-27 · **Statut :** lots 1 et 2 réalisés, lots 3 à 5 proposés · **Complète :** `demandes-materiaux-livraisons.md`
+**Date :** 2026-11-27 · **Statut :** lots 0 à 5 réalisés · **Complète :** `demandes-materiaux-livraisons.md`
 
 ## 1. Problème
 - 4 pages pour un seul flux (Demandes, À valider, À commander, Livraisons), plus Suivi.
@@ -62,6 +62,13 @@ Chantier [..]  Urgence [..]  Recherche [..]  [En retard 2]
 - Migration : chaque demande existante devient un en-tête d'une ligne, même numéro.
 - Mobile ancien : une demande envoyée sans en-tête en reçoit un automatiquement (compatibilité).
 
+### Réalisé au lot 3 (ADR 0019)
+- L'en-tête porte numéro et remarque générale ; zone, date et urgence se recopient d'une ligne à l'autre à la saisie.
+- Lignes numérotées `DEM-014`, `DEM-014/02`, `DEM-014/03`.
+- Web : « Ajouter un autre produit », produits récents, liste groupée avec résumé, « Valider / Refuser les N lignes », fiche avec les autres lignes.
+- Mobile : « Envoyer et ajouter un produit à la demande » ; la fiche montre les autres produits. Pas de remarque générale sur le mobile.
+- Une ligne ne s'ajoute pas sur le web à une demande déjà créée.
+
 ## 4. Bon de commande
 - Nouvelle entité `PurchaseOrder` : `BC-nnn` par chantier, fournisseur, date complète, livraison prévue, remarque, créateur.
 - `MaterialOrder` actuelle devient la ligne du bon (prix, montant par ligne). Anciennes commandes : sans bon.
@@ -90,6 +97,12 @@ Les 8 statuts pilotent le calcul des livraisons, les droits et la synchronisatio
 - Page « Statuts » dans Catalogue, Admin seulement ; liste globale synchronisée comme les produits.
 - Variante écartée : statuts entièrement libres (réécriture du calcul, des droits et du mobile ; ADR obligatoire).
 
+### Réalisé au lot 4 (ADR 0020)
+- Page « Statuts des demandes » (Catalogue, Admin) : libellé FR/AR et couleur des 8 statuts, sous-statuts libres.
+- Le sous-statut se pose sur la fiche d'une ligne (Conducteur, Achats, Chef de chantier, Admin) et s'efface au changement de statut.
+- L'ordre des 8 statuts système n'est pas modifiable (il suit le flux).
+- Mobile : affiche sous-statut et libellés choisis ; ne les pose pas et n'applique pas les couleurs.
+
 ## 6. Aides pour faciliter le flux
 | N° | Aide | Gain | Taille | Avis |
 |---|---|---|---|---|
@@ -103,6 +116,14 @@ Les 8 statuts pilotent le calcul des livraisons, les droits et la synchronisatio
 | A8 | Dupliquer une demande, modèles (ex. « coulage de dalle ») | plus de ressaisie | M | Lot 5 |
 | A9 | Produits récents du chantier en boutons à la saisie | gants, plein soleil | S | Lot 3 |
 | A10 | Bon de commande imprimable (FR/AR) et partage au fournisseur | plus de recopie | M | Lot 5 |
+
+### Réalisé au lot 5 (ADR 0021)
+- A4 (web) : « Répartir par fournisseur habituel ».
+- A5 et A7 (serveur) : validation et réception d'office.
+- A6 : « Tout livré » depuis la page du bon (web) et depuis « À recevoir » (mobile, hors ligne).
+- A8 : « Dupliquer » (web et mobile) ; modèles de demande (web seul).
+- A10 (web) : page du bon, impression FR/AR, envoi par WhatsApp ou copie, sans prix.
+- Mobile : numéro `BC` affiché ; après la mise à jour, tout se relit à la prochaine synchronisation.
 
 ## 7. Découpage
 | Lot | Contenu | Parties | Base de données | Taille |

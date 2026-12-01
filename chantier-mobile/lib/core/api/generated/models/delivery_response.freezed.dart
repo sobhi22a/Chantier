@@ -26,7 +26,7 @@ mixin _$DeliveryResponse {
  bool? get missingNote; ReserveResponse? get reserve;/// Motif de l'annulation.
  StatusReasonResponse? get cancelReason;/// Livraison du meme fournisseur, du meme produit et du meme n° de BL deja enregistree (avertissement, jamais un blocage).
  DuplicateRefResponse? get possibleDuplicateOf;/// Photos du bon ; absentes sans `DeliveryPhotos.View` et de la synchronisation.
- List<DeliveryPhotoItem>? get photos;/// Montant de la livraison ; absent sans `Prices.View` ou sans prix de commande, et de la synchronisation.
+ List<DeliveryPhotoItem>? get photos;/// Montant de la livraison ; absent sans `Prices.View` ou sans aucun prix, et de la synchronisation.
  DeliveryCommercialResponse? get commercial; String? get createdByName; DateTime? get updatedAt; String? get updatedByName;
 /// Create a copy of DeliveryResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -167,7 +167,7 @@ class _DeliveryResponse implements DeliveryResponse {
   return EqualUnmodifiableListView(value);
 }
 
-/// Montant de la livraison ; absent sans `Prices.View` ou sans prix de commande, et de la synchronisation.
+/// Montant de la livraison ; absent sans `Prices.View` ou sans aucun prix, et de la synchronisation.
 @override final  DeliveryCommercialResponse? commercial;
 @override final  String? createdByName;
 @override final  DateTime? updatedAt;

@@ -485,6 +485,105 @@
         "security": [ ]
       }
     },
+    "/api/v1/order-suggestions/prices": {
+      "post": {
+        "tags": [
+          "OrderSuggestions"
+        ],
+        "summary": "Aperçu d'une commande : prix de la fiche (ou prix saisi), montant de chaque demande et total, calculés par le serveur ; motif des demandes\nqui ne peuvent pas être commandées. Rien n'est écrit : le POST sert seulement à porter les prix saisis. Les montants suivent `Prices.View`.",
+        "operationId": "OrderSuggestions_Prices",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderPreviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/order-suggestions/suppliers": {
       "get": {
         "tags": [
@@ -2506,6 +2605,14 @@
               "format": "int32",
               "default": 50
             }
+          },
+          {
+            "name": "missingPrice",
+            "in": "query",
+            "description": "Limiter aux produits sans prix (`true`) ou avec prix (`false`) ; demande `Prices.View`.",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -2593,7 +2700,7 @@
         "tags": [
           "Products"
         ],
-        "summary": "Créer un produit (Achats, Admin). 422 `PRODUIT_EXISTANT`, `MASSE_SAC_OBLIGATOIRE`, `UNITE_NON_AUTORISEE`.",
+        "summary": "Créer un produit avec son prix (Achats, Admin). 422 `PRODUIT_EXISTANT`, `MASSE_SAC_OBLIGATOIRE`, `UNITE_NON_AUTORISEE`.",
         "operationId": "Products_Create",
         "requestBody": {
           "content": {
@@ -3270,6 +3377,1027 @@
           },
           "404": {
             "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/request-statuses": {
+      "get": {
+        "tags": [
+          "RequestStatuses"
+        ],
+        "summary": "Statuts système personnalisés et sous-statuts, dans l'ordre du flux.",
+        "operationId": "RequestStatuses_Get",
+        "parameters": [
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "description": "Inclure les sous-statuts désactivés.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestStatusCatalogResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/request-statuses/sub-statuses": {
+      "post": {
+        "tags": [
+          "RequestStatuses"
+        ],
+        "summary": "Créer un sous-statut. 422 `SOUS_STATUT_EXISTANT`.",
+        "operationId": "RequestStatuses_Create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestSubStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Règle métier non respectée ; `code` donne la raison (voir le catalogue des codes d'erreur).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/request-statuses/sub-statuses/{subStatusId}": {
+      "delete": {
+        "tags": [
+          "RequestStatuses"
+        ],
+        "summary": "Supprimer un sous-statut qu'aucune demande ne porte. 422 `SOUS_STATUT_UTILISE`. Idempotent.",
+        "operationId": "RequestStatuses_Delete",
+        "parameters": [
+          {
+            "name": "subStatusId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Règle métier non respectée ; `code` donne la raison (voir le catalogue des codes d'erreur).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "RequestStatuses"
+        ],
+        "summary": "Modifier un sous-statut (son statut système ne change pas). 409 si la version est périmée.",
+        "operationId": "RequestStatuses_Update",
+        "parameters": [
+          {
+            "name": "subStatusId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestSubStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version périmée (`CONFLIT_VERSION`) ; `current` contient l'état actuel de la ressource.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Règle métier non respectée ; `code` donne la raison (voir le catalogue des codes d'erreur).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/request-statuses/sub-statuses/{subStatusId}/activate": {
+      "post": {
+        "tags": [
+          "RequestStatuses"
+        ],
+        "summary": "Réactiver un sous-statut. Idempotent.",
+        "operationId": "RequestStatuses_Activate",
+        "parameters": [
+          {
+            "name": "subStatusId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestSubStatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/request-statuses/sub-statuses/{subStatusId}/deactivate": {
+      "post": {
+        "tags": [
+          "RequestStatuses"
+        ],
+        "summary": "Désactiver : n'est plus proposé, les demandes qui le portent le gardent. Idempotent.",
+        "operationId": "RequestStatuses_Deactivate",
+        "parameters": [
+          {
+            "name": "subStatusId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestSubStatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/request-statuses/{status}": {
+      "put": {
+        "tags": [
+          "RequestStatuses"
+        ],
+        "summary": "Choisir le libellé et la couleur d'un statut système ; une valeur vide revient à l'origine.",
+        "operationId": "RequestStatuses_SaveSetting",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RequestStatus"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestStatusSettingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestStatusSettingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/request-templates": {
+      "get": {
+        "tags": [
+          "RequestTemplates"
+        ],
+        "summary": "Tous les modèles, par nom.",
+        "operationId": "RequestTemplates_List",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RequestTemplateResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "RequestTemplates"
+        ],
+        "summary": "Enregistrer un modèle. 422 `MODELE_EXISTANT`, ou la règle de la ligne refusée.",
+        "operationId": "RequestTemplates_Create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRequestTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestTemplateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Règle métier non respectée ; `code` donne la raison (voir le catalogue des codes d'erreur).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/request-templates/{templateId}": {
+      "delete": {
+        "tags": [
+          "RequestTemplates"
+        ],
+        "summary": "Supprimer un modèle ; déjà supprimé : 204.",
+        "operationId": "RequestTemplates_Delete",
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7925,6 +9053,255 @@
         ]
       }
     },
+    "/api/v1/sites/{siteId}/purchase-orders/{purchaseOrderId}": {
+      "get": {
+        "tags": [
+          "PurchaseOrders"
+        ],
+        "summary": "Bon de commande complet : fournisseur, chantier et demandes commandées, pour l'imprimer ou saisir les livraisons. Le téléphone du fournisseur\net les prix suivent les droits `SupplierPhone.View` et `Prices.View`.",
+        "operationId": "PurchaseOrders_Get",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "purchaseOrderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseOrderDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/sites/{siteId}/request-groups": {
+      "post": {
+        "tags": [
+          "RequestGroups"
+        ],
+        "summary": "Signaler plusieurs besoins d'un coup, sous un seul numéro. Tout ou rien : la moindre ligne refusée refuse la demande, sans consommer de numéro\n(`errors` : `lines[i]` avec son code, ou `lines[i].champ`). Un même `clientId` renvoyé donne 200 et la même demande.",
+        "operationId": "RequestGroups_Create",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRequestGroupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestGroupResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestGroupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Règle métier non respectée ; `code` donne la raison (voir le catalogue des codes d'erreur).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/sites/{siteId}/requests": {
       "get": {
         "tags": [
@@ -10176,6 +11553,145 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ReasonBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialRequestDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Règle métier non respectée ; `code` donne la raison (voir le catalogue des codes d'erreur).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/sites/{siteId}/requests/{requestId}/sub-status": {
+      "post": {
+        "tags": [
+          "Requests"
+        ],
+        "summary": "Poser ou retirer (`null`) le sous-statut d'une ligne. Il doit être actif et correspondre au statut de la demande\n(422 `SOUS_STATUT_INCOMPATIBLE`, `SOUS_STATUT_INACTIF`) ; il s'efface dès que le statut change.",
+        "operationId": "Requests_SetSubStatus",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSubStatusBody"
               }
             }
           },
@@ -16218,13 +17734,13 @@
           },
           "unitPrice": {
             "examples": [
-              780.00
+              800.00
             ],
             "type": [
               "null",
               "number"
             ],
-            "description": "Prix unitaire hors taxes par unité de commande, en DZD, supérieur à 0, 2 décimales au plus. Facultatif (« à renseigner »).",
+            "description": "Prix propre à cette commande, par unité du prix de la fiche, supérieur à 0 ; absent : celui de la fiche. Demande `Prices.View`.",
             "format": "double"
           },
           "purchaseOrderNumber": {
@@ -16249,7 +17765,7 @@
             "description": "Remarque (200 caractères au plus)."
           }
         },
-        "description": "Commande d'une demande validée. Quantité et unité sont celles de la demande (non modifiables) ; le montant est calculé par le serveur ; le client ne fixe ni le statut\nni l'auteur. Réservé aux rôles qui voient les prix (Achats, Admin)."
+        "description": "Commande d'une demande validée. Quantité et unité sont celles de la demande (non modifiables) ; le prix est copié de la fiche produit (ou saisi pour cette\ncommande) et le montant calculé par le serveur ; le client ne fixe ni le statut ni l'auteur. Réservé aux rôles qui voient les prix (Achats, Admin)."
       },
       "CreatePayslipRequest": {
         "required": [
@@ -16363,7 +17879,8 @@
           "nameFr",
           "category",
           "allowedUnits",
-          "defaultUnit"
+          "defaultUnit",
+          "unitPrices"
         ],
         "type": "object",
         "properties": {
@@ -16437,6 +17954,14 @@
             ],
             "description": "Masse d'un sac en kg ; obligatoire si l'unité `sac` est autorisée (422 `MASSE_SAC_OBLIGATOIRE`).",
             "format": "double"
+          },
+          "unitPrices": {
+            "maxItems": 11,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductUnitPriceRequest"
+            },
+            "description": "Prix par unité en DZD hors taxes : obligatoire pour l'unité par défaut et pour chaque unité qui ne se convertit pas avec elle\n(sac, kg et T se convertissent). Demande aussi le droit `Prices.View`."
           }
         }
       },
@@ -16512,6 +18037,51 @@
           }
         },
         "description": "Commande groupée : plusieurs demandes validées d'un chantier chez un fournisseur, sous un seul bon (BC-nnn attribué par le serveur). Tout ou rien."
+      },
+      "CreateRequestGroupRequest": {
+        "required": [
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifiant généré par le client : un renvoi avec le même `clientId` donne 200 et la même demande.",
+            "format": "uuid"
+          },
+          "clientCreatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Heure de l'appareil à la saisie : information seulement.",
+            "format": "date-time"
+          },
+          "note": {
+            "examples": [
+              "Coulage de la dalle jeudi"
+            ],
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Remarque générale de la demande (200 caractères au plus)."
+          },
+          "lines": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestLineBody"
+            },
+            "description": "1 à 30 lignes."
+          }
+        },
+        "description": "Une demande de plusieurs produits sous un seul numéro `DEM-nnn`."
       },
       "CreateRequestRequest": {
         "required": [
@@ -16616,6 +18186,31 @@
           }
         },
         "description": "Création d'une demande, y compris hors ligne : `clientId` rend l'envoi idempotent. Le client ne fixe jamais le statut, le numéro, l'auteur,\nles dates d'audit ni le doublon possible : le serveur les calcule."
+      },
+      "CreateRequestTemplateRequest": {
+        "required": [
+          "name",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Coulage de dalle"
+            ],
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "lines": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestTemplateLineBody"
+            }
+          }
+        },
+        "description": "Un modèle de demande : un nom et 1 à 30 produits."
       },
       "CreateRoleRequest": {
         "required": [
@@ -16857,6 +18452,58 @@
           }
         },
         "description": "Nouveau type d'ouvrage."
+      },
+      "CreateSubStatusRequest": {
+        "required": [
+          "parentStatus",
+          "nameFr",
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "parentStatus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Statut système auquel le sous-statut se rattache.",
+                "$ref": "#/components/schemas/RequestStatus"
+              }
+            ]
+          },
+          "nameFr": {
+            "examples": [
+              "Devis demandé"
+            ],
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "nameAr": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "color": {
+            "examples": [
+              "yellow"
+            ],
+            "type": "string",
+            "description": "`gray blue cyan teal green yellow orange red grape violet`."
+          },
+          "sortOrder": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Ordre d'affichage (0 à 999).",
+            "format": "int32"
+          }
+        }
       },
       "CreateSupplierRequest": {
         "required": [
@@ -17819,7 +19466,8 @@
                     "Restored",
                     "ProductLinked",
                     "PhotoAdded",
-                    "DeliveryPriceEdited"
+                    "DeliveryPriceEdited",
+                    "SubStatusChanged"
                   ],
                   "type": "string",
                   "description": "Type d'evenement de l'historique. `OrderCommercialEdited` et `DeliveryPriceEdited` sont sensibles : rendus seulement avec `Prices.View`, jamais synchronises."
@@ -18640,7 +20288,8 @@
           "Restored",
           "ProductLinked",
           "PhotoAdded",
-          "DeliveryPriceEdited"
+          "DeliveryPriceEdited",
+          "SubStatusChanged"
         ],
         "type": "string",
         "description": "Type d'evenement de l'historique. `OrderCommercialEdited` et `DeliveryPriceEdited` sont sensibles : rendus seulement avec `Prices.View`, jamais synchronises."
@@ -18714,6 +20363,16 @@
             },
             "description": "Livraisons de la demande, annulees comprises ; absentes de la synchronisation (l'entite `delivery` les porte)."
           },
+          "lines": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RequestLineSummary"
+            },
+            "description": "Toutes les lignes de la demande, celle-ci comprise, dans leur ordre ; absentes de la synchronisation."
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -18746,7 +20405,50 @@
           },
           "number": {
             "type": "string",
-            "description": "Numero `DEM-nnn`, donne par le serveur."
+            "description": "Numero de la ligne, donne par le serveur : `DEM-014` pour la premiere, `DEM-014/02` ensuite."
+          },
+          "groupId": {
+            "type": "string",
+            "description": "En-tete de la demande, partage par ses lignes.",
+            "format": "uuid"
+          },
+          "lineNumber": {
+            "type": "integer",
+            "description": "Rang de la ligne dans la demande, a partir de 1.",
+            "format": "int32"
+          },
+          "lineCount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Nombre de lignes de la demande ; absent de la synchronisation (il serait perime).",
+            "format": "int32"
+          },
+          "groupNote": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Remarque generale de la demande."
+          },
+          "groupClientId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifiant de creation de la demande (hors ligne ou groupee) : le telephone y rattache ses lignes encore en attente.",
+            "format": "uuid"
+          },
+          "groupStatuses": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RequestStatusCount"
+            },
+            "description": "Nombre de lignes de la demande par statut, a partir de deux lignes ; absent de la synchronisation."
           },
           "product": {
             "$ref": "#/components/schemas/ProductRefResponse"
@@ -18778,6 +20480,17 @@
           },
           "status": {
             "$ref": "#/components/schemas/RequestStatus"
+          },
+          "subStatus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Sous-statut libre de la ligne (ADR 0020), sans effet sur les regles.",
+                "$ref": "#/components/schemas/RequestSubStatusRef"
+              }
+            ]
           },
           "statusReason": {
             "oneOf": [
@@ -18914,6 +20627,8 @@
           "id",
           "siteId",
           "number",
+          "groupId",
+          "lineNumber",
           "product",
           "quantity",
           "neededBy",
@@ -18959,7 +20674,50 @@
           },
           "number": {
             "type": "string",
-            "description": "Numero `DEM-nnn`, donne par le serveur."
+            "description": "Numero de la ligne, donne par le serveur : `DEM-014` pour la premiere, `DEM-014/02` ensuite."
+          },
+          "groupId": {
+            "type": "string",
+            "description": "En-tete de la demande, partage par ses lignes.",
+            "format": "uuid"
+          },
+          "lineNumber": {
+            "type": "integer",
+            "description": "Rang de la ligne dans la demande, a partir de 1.",
+            "format": "int32"
+          },
+          "lineCount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Nombre de lignes de la demande ; absent de la synchronisation (il serait perime).",
+            "format": "int32"
+          },
+          "groupNote": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Remarque generale de la demande."
+          },
+          "groupClientId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifiant de creation de la demande (hors ligne ou groupee) : le telephone y rattache ses lignes encore en attente.",
+            "format": "uuid"
+          },
+          "groupStatuses": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RequestStatusCount"
+            },
+            "description": "Nombre de lignes de la demande par statut, a partir de deux lignes ; absent de la synchronisation."
           },
           "product": {
             "$ref": "#/components/schemas/ProductRefResponse"
@@ -18991,6 +20749,17 @@
           },
           "status": {
             "$ref": "#/components/schemas/RequestStatus"
+          },
+          "subStatus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Sous-statut libre de la ligne (ADR 0020), sans effet sur les regles.",
+                "$ref": "#/components/schemas/RequestSubStatusRef"
+              }
+            ]
           },
           "statusReason": {
             "oneOf": [
@@ -19129,7 +20898,8 @@
           "maxPhotosPerDelivery",
           "maxPhotoBytes",
           "noteMaxLength",
-          "reasons"
+          "reasons",
+          "statusLabels"
         ],
         "type": "object",
         "properties": {
@@ -19160,6 +20930,13 @@
           },
           "reasons": {
             "$ref": "#/components/schemas/MaterialReasonsResponse"
+          },
+          "statusLabels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestStatusSettingResponse"
+            },
+            "description": "Libellés et couleurs choisis pour des statuts système ; vide : ceux de l'application."
           }
         },
         "description": "Réglages lus par le mobile à chaque synchronisation (hors ligne : dernière copie)."
@@ -19296,9 +21073,156 @@
               "null",
               "string"
             ]
+          },
+          "priceUnit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Unité chiffrée par `unitPrice` ; absente d'une commande antérieure aux prix produit (prix par unité de la demande).",
+                "$ref": "#/components/schemas/MeasureUnit"
+              }
+            ]
           }
         },
-        "description": "Donnees commerciales d'une commande : prix unitaire HT (par unite de commande), montant (quantite x prix, arrondi au centime), valeur recue (somme des montants\narrondis des livraisons) et n° de bon de commande, en DZD. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0012)."
+        "description": "Donnees commerciales d'une commande : prix unitaire HT fige (par `priceUnit`), montant (quantite x prix, arrondi au centime), valeur recue (somme des montants\narrondis des livraisons) et n° de bon de commande, en DZD. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0012)."
+      },
+      "OrderPreviewLineCommercialResponse": {
+        "required": [
+          "unitPrice",
+          "priceUnit",
+          "amount",
+          "productUnitPrice"
+        ],
+        "type": "object",
+        "properties": {
+          "unitPrice": {
+            "type": "number",
+            "description": "Prix appliqué : celui saisi, sinon celui de la fiche.",
+            "format": "double"
+          },
+          "priceUnit": {
+            "$ref": "#/components/schemas/MeasureUnit"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "productUnitPrice": {
+            "type": "number",
+            "description": "Prix de la fiche produit, dans la même unité.",
+            "format": "double"
+          }
+        },
+        "description": "Prix qu'une demande prendrait si elle était commandée maintenant."
+      },
+      "OrderPreviewLineRequest": {
+        "required": [
+          "requestId"
+        ],
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitPrice": {
+            "examples": [
+              800.00
+            ],
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Prix saisi, s'il diffère de la fiche produit.",
+            "format": "double"
+          }
+        },
+        "description": "Demande à chiffrer."
+      },
+      "OrderPreviewLineResponse": {
+        "required": [
+          "requestId"
+        ],
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Produit du catalogue ; absent d'une demande au nom libre.",
+            "format": "uuid"
+          },
+          "blocker": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Code qui empêche de commander (`PRIX_PRODUIT_MANQUANT`, `PRODUIT_HORS_CATALOGUE`...) ; absent si la ligne est commandable."
+          },
+          "commercial": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Prix et montant ; absent sans `Prices.View` ou sans prix.",
+                "$ref": "#/components/schemas/OrderPreviewLineCommercialResponse"
+              }
+            ]
+          }
+        },
+        "description": "Une demande de l'aperçu d'une commande."
+      },
+      "OrderPreviewRequest": {
+        "required": [
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "lines": {
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderPreviewLineRequest"
+            },
+            "description": "1 à 50 demandes distinctes."
+          }
+        },
+        "description": "Demandes à chiffrer avant de les commander."
+      },
+      "OrderPreviewResponse": {
+        "required": [
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderPreviewLineResponse"
+            }
+          },
+          "commercial": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Total des lignes chiffrées ; absent sans `Prices.View`.",
+                "$ref": "#/components/schemas/PurchaseOrderCommercialResponse"
+              }
+            ]
+          }
+        },
+        "description": "Aperçu d'une commande avant enregistrement : rien n'est écrit, aucun numéro n'est pris. Les montants sont ceux que la commande prendra."
       },
       "OrderResponse": {
         "required": [
@@ -19360,6 +21284,14 @@
               "string"
             ],
             "description": "Numero `BC-nnn` du bon qui porte cette commande ; absent d'une commande anterieure aux bons. Non commercial : visible de qui voit la demande."
+          },
+          "purchaseOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifiant de ce bon, pour le lire en entier ; absent d'une commande anterieure aux bons.",
+            "format": "uuid"
           },
           "commercial": {
             "oneOf": [
@@ -20626,9 +22558,188 @@
               "null",
               "string"
             ]
+          },
+          "unitPrices": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "required": [
+                "unit",
+                "price"
+              ],
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "enum": [
+                    "u",
+                    "ml",
+                    "m2",
+                    "m3",
+                    "kg",
+                    "t",
+                    "sac",
+                    "l",
+                    "h",
+                    "j",
+                    "pj",
+                    "ft"
+                  ],
+                  "type": "string",
+                  "description": "Unites du referentiel (skill `metier-chantier`), identifiees par leur <b>code stable</b> dans le JSON, la base et les vecteurs de calcul :\n`u ml m2 m3 kg t sac l h j pj ft`. Une quantite n'existe jamais sans unite (regle 1)."
+                },
+                "price": {
+                  "type": "number",
+                  "format": "double"
+                }
+              },
+              "description": "Prix d'une unite d'un produit, en DZD hors taxes (donnee commerciale, ADR 0012)."
+            },
+            "description": "Prix par unité en DZD hors taxes, unité par défaut en tête. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0022)."
           }
         },
         "description": "Produit du catalogue tel que renvoye par l'API et par la synchronisation (meme JSON, globale : sans chantier)."
+      },
+      "ProductUnitPrice": {
+        "required": [
+          "unit",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "unit": {
+            "$ref": "#/components/schemas/MeasureUnit"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "description": "Prix d'une unite d'un produit, en DZD hors taxes (donnee commerciale, ADR 0012)."
+      },
+      "ProductUnitPriceRequest": {
+        "required": [
+          "unit",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "unit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeasureUnit"
+              }
+            ]
+          },
+          "price": {
+            "examples": [
+              780.00
+            ],
+            "type": "number",
+            "description": "Supérieur à 0, 2 décimales au plus.",
+            "format": "double"
+          }
+        },
+        "description": "Prix d'une unité du produit."
+      },
+      "PurchaseOrderCommercialResponse": {
+        "required": [
+          "total",
+          "unpricedLineCount"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "unpricedLineCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Total d'un bon de commande en DZD : somme des montants des lignes. Les lignes sans prix sont comptees a part, jamais devinees."
+      },
+      "PurchaseOrderDetailResponse": {
+        "required": [
+          "id",
+          "number",
+          "orderDate",
+          "supplierId",
+          "supplierName",
+          "siteId",
+          "siteCode",
+          "siteName",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "orderDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "supplierName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supplierPhone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "siteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "siteCode": {
+            "type": "string"
+          },
+          "siteName": {
+            "type": "string"
+          },
+          "siteNameAr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaterialRequestResponse"
+            }
+          },
+          "commercial": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Total du bon ; absent sans `Prices.View` (construit uniquement par CommercialProjection).",
+                "$ref": "#/components/schemas/PurchaseOrderCommercialResponse"
+              }
+            ]
+          }
+        },
+        "description": "Bon de commande complet (ADR 0021), pour l'imprimer et saisir « Tout livre » : fournisseur, chantier et les demandes dont la commande active est sur ce bon\n(une commande annulee n'y figure plus). Telephone du fournisseur : `SupplierPhone.View` ; prix et montants : `Prices.View`."
       },
       "PurchaseOrderLineRequest": {
         "required": [
@@ -20640,19 +22751,30 @@
             "type": "string",
             "format": "uuid"
           },
-          "unitPrice": {
+          "expectedAmount": {
             "examples": [
-              780.00
+              234000.00
             ],
             "type": [
               "null",
               "number"
             ],
-            "description": "Prix unitaire hors taxes en DZD, supérieur à 0, 2 décimales au plus. Facultatif.",
+            "description": "Montant affiché à l'aperçu. S'il ne correspond plus au montant calculé, la ligne est refusée (`PRIX_MODIFIE`).",
+            "format": "double"
+          },
+          "unitPrice": {
+            "examples": [
+              800.00
+            ],
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Prix propre à cette commande, par unité du prix de la fiche ; absent : celui de la fiche. Demande `Prices.View`.",
             "format": "double"
           }
         },
-        "description": "Demande à commander et son prix."
+        "description": "Demande à commander, au prix de la fiche produit ou à un prix saisi pour cette commande."
       },
       "PurchaseOrderLineResponse": {
         "required": [
@@ -20875,6 +22997,36 @@
         },
         "description": "Livraison d'une demande, resumee dans son detail : toutes, annulees comprises (une livraison annulee reste visible, barree)."
       },
+      "RequestGroupResponse": {
+        "required": [
+          "id",
+          "number",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaterialRequestResponse"
+            }
+          }
+        },
+        "description": "Demande creee avec ses lignes."
+      },
       "RequestHistoryItem": {
         "required": [
           "id",
@@ -20979,6 +23131,116 @@
         },
         "description": "Lot de demandes : 50 au plus pour valider, 100 au plus pour archiver."
       },
+      "RequestLineBody": {
+        "required": [
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Produit du catalogue (actif). Exactement un de `productId` et `freeProductName`.",
+            "format": "uuid"
+          },
+          "freeProductName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "« Autre produit » : nom libre de 3 à 100 caractères."
+          },
+          "quantity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Quantité demandée avec son unité.",
+                "$ref": "#/components/schemas/QuantityBody"
+              }
+            ]
+          },
+          "zoneId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Zone du chantier (facultative).",
+            "format": "uuid"
+          },
+          "neededBy": {
+            "examples": [
+              "2026-11-28"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Date de besoin complète (« pour le »).",
+            "format": "date"
+          },
+          "priority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "`Normal` (défaut), `Urgent` ou `Blocking`.",
+                "$ref": "#/components/schemas/Priority"
+              }
+            ]
+          },
+          "note": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Usage ou remarque de la ligne (200 caractères au plus)."
+          }
+        },
+        "description": "Une ligne d'une demande de plusieurs produits."
+      },
+      "RequestLineSummary": {
+        "required": [
+          "id",
+          "lineNumber",
+          "number",
+          "product",
+          "quantity",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lineNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "number": {
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductRefResponse"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          }
+        },
+        "description": "Resume d'une ligne d'une demande : de quoi la reconnaitre et voir ou elle en est."
+      },
       "RequestStatus": {
         "enum": [
           "Requested",
@@ -20992,6 +23254,181 @@
         ],
         "type": "string",
         "description": "Statut d'une demande de materiaux : calcule et change par le serveur seulement (le client ne fixe jamais un statut)."
+      },
+      "RequestStatusCatalogResponse": {
+        "required": [
+          "statuses",
+          "subStatuses"
+        ],
+        "type": "object",
+        "properties": {
+          "statuses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestStatusSettingResponse"
+            }
+          },
+          "subStatuses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestSubStatusResponse"
+            }
+          }
+        },
+        "description": "Les statuts systeme personnalises (seuls ceux qui le sont) et les sous-statuts."
+      },
+      "RequestStatusCount": {
+        "required": [
+          "status",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Nombre de lignes d'une demande dans un statut."
+      },
+      "RequestStatusSettingRequest": {
+        "type": "object",
+        "properties": {
+          "labelFr": {
+            "examples": [
+              "Chez le fournisseur"
+            ],
+            "maxLength": 30,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "labelAr": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "color": {
+            "examples": [
+              "cyan"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "`gray blue cyan teal green yellow orange red grape violet`."
+          }
+        },
+        "description": "Libellé et couleur d'un statut système ; une valeur vide revient à l'origine."
+      },
+      "RequestStatusSettingResponse": {
+        "required": [
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "labelFr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "labelAr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "color": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Libelle et couleur d'un statut systeme ; une valeur absente = valeur d'origine de l'application."
+      },
+      "RequestSubStatusRef": {
+        "required": [
+          "id",
+          "nameFr",
+          "nameAr",
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameFr": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "color": {
+            "type": "string"
+          }
+        },
+        "description": "Sous-statut recopie dans la ligne d'une demande : de quoi l'afficher hors ligne."
+      },
+      "RequestSubStatusResponse": {
+        "required": [
+          "id",
+          "parentStatus",
+          "nameFr",
+          "color",
+          "sortOrder",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentStatus": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "nameFr": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "color": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
       },
       "RequestSyncData": {
         "type": "object",
@@ -21041,7 +23478,8 @@
                     "Restored",
                     "ProductLinked",
                     "PhotoAdded",
-                    "DeliveryPriceEdited"
+                    "DeliveryPriceEdited",
+                    "SubStatusChanged"
                   ],
                   "type": "string",
                   "description": "Type d'evenement de l'historique. `OrderCommercialEdited` et `DeliveryPriceEdited` sont sensibles : rendus seulement avec `Prices.View`, jamais synchronises."
@@ -21220,6 +23658,92 @@
             },
             "description": "Livraisons de la demande, annulees comprises ; absentes de la synchronisation (l'entite `delivery` les porte)."
           },
+          "lines": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "required": [
+                "id",
+                "lineNumber",
+                "number",
+                "product",
+                "quantity",
+                "status"
+              ],
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "lineNumber": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "product": {
+                  "required": [
+                    "productId",
+                    "name",
+                    "nameAr",
+                    "freeName"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "productId": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "nameAr": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "freeName": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  },
+                  "description": "Produit d'une demande : du catalogue (`productId`, `name`) et/ou le nom libre saisi (`freeName`, conserve apres un rattachement)."
+                },
+                "quantity": {
+                  "$ref": "#/components/schemas/Quantity"
+                },
+                "status": {
+                  "enum": [
+                    "Requested",
+                    "Validated",
+                    "Rejected",
+                    "Ordered",
+                    "PartiallyDelivered",
+                    "Delivered",
+                    "Received",
+                    "Cancelled"
+                  ],
+                  "type": "string",
+                  "description": "Statut d'une demande de materiaux : calcule et change par le serveur seulement (le client ne fixe jamais un statut)."
+                }
+              },
+              "description": "Resume d'une ligne d'une demande : de quoi la reconnaitre et voir ou elle en est."
+            },
+            "description": "Toutes les lignes de la demande, celle-ci comprise, dans leur ordre ; absentes de la synchronisation."
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -21252,7 +23776,75 @@
           },
           "number": {
             "type": "string",
-            "description": "Numero `DEM-nnn`, donne par le serveur."
+            "description": "Numero de la ligne, donne par le serveur : `DEM-014` pour la premiere, `DEM-014/02` ensuite."
+          },
+          "groupId": {
+            "type": "string",
+            "description": "En-tete de la demande, partage par ses lignes.",
+            "format": "uuid"
+          },
+          "lineNumber": {
+            "type": "integer",
+            "description": "Rang de la ligne dans la demande, a partir de 1.",
+            "format": "int32"
+          },
+          "lineCount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Nombre de lignes de la demande ; absent de la synchronisation (il serait perime).",
+            "format": "int32"
+          },
+          "groupNote": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Remarque generale de la demande."
+          },
+          "groupClientId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifiant de creation de la demande (hors ligne ou groupee) : le telephone y rattache ses lignes encore en attente.",
+            "format": "uuid"
+          },
+          "groupStatuses": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "required": [
+                "status",
+                "count"
+              ],
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "Requested",
+                    "Validated",
+                    "Rejected",
+                    "Ordered",
+                    "PartiallyDelivered",
+                    "Delivered",
+                    "Received",
+                    "Cancelled"
+                  ],
+                  "type": "string",
+                  "description": "Statut d'une demande de materiaux : calcule et change par le serveur seulement (le client ne fixe jamais un statut)."
+                },
+                "count": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "description": "Nombre de lignes d'une demande dans un statut."
+            },
+            "description": "Nombre de lignes de la demande par statut, a partir de deux lignes ; absent de la synchronisation."
           },
           "product": {
             "required": [
@@ -21334,6 +23926,34 @@
             ],
             "type": "string",
             "description": "Statut d'une demande de materiaux : calcule et change par le serveur seulement (le client ne fixe jamais un statut)."
+          },
+          "subStatus": {
+            "required": [
+              "id",
+              "nameFr",
+              "nameAr",
+              "color"
+            ],
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "nameFr": {
+                "type": "string"
+              },
+              "nameAr": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "color": {
+                "type": "string"
+              }
+            },
+            "description": "Sous-statut recopie dans la ligne d'une demande : de quoi l'afficher hors ligne."
           },
           "statusReason": {
             "required": [
@@ -21498,6 +24118,14 @@
                 ],
                 "description": "Numero `BC-nnn` du bon qui porte cette commande ; absent d'une commande anterieure aux bons. Non commercial : visible de qui voit la demande."
               },
+              "purchaseOrderId": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "Identifiant de ce bon, pour le lire en entier ; absent d'une commande anterieure aux bons.",
+                "format": "uuid"
+              },
               "commercial": {
                 "required": [
                   "unitPrice",
@@ -21533,9 +24161,26 @@
                       "null",
                       "string"
                     ]
+                  },
+                  "priceUnit": {
+                    "enum": [
+                      "u",
+                      "ml",
+                      "m2",
+                      "m3",
+                      "kg",
+                      "t",
+                      "sac",
+                      "l",
+                      "h",
+                      "j",
+                      "pj",
+                      "ft"
+                    ],
+                    "type": "string"
                   }
                 },
-                "description": "Donnees commerciales d'une commande : prix unitaire HT (par unite de commande), montant (quantite x prix, arrondi au centime), valeur recue (somme des montants\narrondis des livraisons) et n° de bon de commande, en DZD. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0012)."
+                "description": "Donnees commerciales d'une commande : prix unitaire HT fige (par `priceUnit`), montant (quantite x prix, arrondi au centime), valeur recue (somme des montants\narrondis des livraisons) et n° de bon de commande, en DZD. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0012)."
               }
             },
             "description": "Commande active d'une demande (une seule), ligne d'un bon de commande : fournisseur, date de commande, livraison prevue. Une commande annulee n'apparait plus ici\n(elle reste dans l'historique de la demande). Quantite et unite sont celles de la demande."
@@ -21596,6 +24241,86 @@
           }
         },
         "description": "Ligne de la synchronisation `request` : le detail sans le code du chantier ni aucun champ commercial (ADR 0012)."
+      },
+      "RequestTemplateLineBody": {
+        "required": [
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Produit du catalogue (actif). Exactement un de `productId` et `freeProductName`.",
+            "format": "uuid"
+          },
+          "freeProductName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "« Autre produit » : nom libre de 3 à 100 caractères."
+          },
+          "quantity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Quantité avec son unité.",
+                "$ref": "#/components/schemas/QuantityBody"
+              }
+            ]
+          }
+        },
+        "description": "Une ligne de modèle : un produit du catalogue ou un nom libre, et sa quantité."
+      },
+      "RequestTemplateLineResponse": {
+        "required": [
+          "product",
+          "quantity",
+          "productActive"
+        ],
+        "type": "object",
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/ProductRefResponse"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "productActive": {
+            "type": "boolean"
+          }
+        },
+        "description": "Ligne d'un modele. `ProductActive` faux : le produit a ete desactive, la ligne ne peut plus etre demandee telle quelle."
+      },
+      "RequestTemplateResponse": {
+        "required": [
+          "id",
+          "name",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestTemplateLineResponse"
+            }
+          }
+        }
       },
       "ReserveResponse": {
         "required": [
@@ -21708,6 +24433,19 @@
           }
         },
         "description": "Type de local."
+      },
+      "SetSubStatusBody": {
+        "type": "object",
+        "properties": {
+          "subStatusId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "description": "Sous-statut à poser sur une ligne ; `null` le retire."
       },
       "SetTierPayRequest": {
         "required": [
@@ -23140,7 +25878,7 @@
               "null",
               "number"
             ],
-            "description": "Nouveau prix : recalcule le montant de la commande et de chaque livraison (événement sensible `OrderCommercialEdited`).",
+            "description": "Nouveau prix de cette commande : recalcule son montant et celui de ses livraisons (historique sensible). Demande `Prices.View`.",
             "format": "double"
           },
           "purchaseOrderNumber": {
@@ -23207,7 +25945,8 @@
           "nameFr",
           "category",
           "allowedUnits",
-          "defaultUnit"
+          "defaultUnit",
+          "unitPrices"
         ],
         "type": "object",
         "properties": {
@@ -23290,6 +26029,14 @@
             ],
             "description": "Masse d'un sac en kg ; obligatoire si l'unité `sac` est autorisée (422 `MASSE_SAC_OBLIGATOIRE`).",
             "format": "double"
+          },
+          "unitPrices": {
+            "maxItems": 11,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductUnitPriceRequest"
+            },
+            "description": "Prix par unité en DZD hors taxes : obligatoire pour l'unité par défaut et pour chaque unité qui ne se convertit pas avec elle\n(sac, kg et T se convertissent). Demande aussi le droit `Prices.View`."
           }
         }
       },
@@ -23620,6 +26367,53 @@
           }
         },
         "description": "Renommer un type d'ouvrage."
+      },
+      "UpdateSubStatusRequest": {
+        "required": [
+          "version",
+          "nameFr",
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string",
+            "description": "Version lue avec le sous-statut."
+          },
+          "nameFr": {
+            "examples": [
+              "Devis demandé"
+            ],
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "nameAr": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "color": {
+            "examples": [
+              "yellow"
+            ],
+            "type": "string",
+            "description": "`gray blue cyan teal green yellow orange red grape violet`."
+          },
+          "sortOrder": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Ordre d'affichage (0 à 999).",
+            "format": "int32"
+          }
+        }
       },
       "UpdateSupplierRequest": {
         "required": [
@@ -24831,6 +27625,15 @@
     },
     {
       "name": "Reference"
+    },
+    {
+      "name": "RequestGroups"
+    },
+    {
+      "name": "RequestStatuses"
+    },
+    {
+      "name": "RequestTemplates"
     },
     {
       "name": "Requests"

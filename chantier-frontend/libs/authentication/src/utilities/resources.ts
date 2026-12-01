@@ -21,6 +21,8 @@ export const PERMISSIONS_RESOURCES = {
   PRODUCTS: "Products",
   SUPPLIERS: "Suppliers",
   REQUESTS: "Requests",
+  REQUEST_STATUSES: "RequestStatuses",
+  REQUEST_TEMPLATES: "RequestTemplates",
   USERS: "Users",
   USER_PHONE: "UserPhone",
   ROLES: "Roles",

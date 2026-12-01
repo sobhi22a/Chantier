@@ -108,7 +108,9 @@
       "Tasks": "Tâches et travail des ouvriers",
       "Payroll": "Paie des ouvriers",
       "RoomTypes": "Types de local",
-      "SiteTypes": "Types d'ouvrage"
+      "SiteTypes": "Types d'ouvrage",
+      "RequestStatuses": "Statuts des demandes",
+      "RequestTemplates": "Modèles de demande"
     },
     "actions": {
       "View": "Voir",
@@ -123,7 +125,8 @@
       "Settle": "Solder",
       "Archive": "Archiver",
       "LinkProduct": "Rattacher au catalogue",
-      "Attach": "Rattacher"
+      "Attach": "Rattacher",
+      "SetSubStatus": "Poser un sous-statut"
     }
   },
   "tiers": {

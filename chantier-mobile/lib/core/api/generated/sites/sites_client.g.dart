@@ -23,7 +23,7 @@ class _SitesClient implements SitesClient {
     int? page = 1,
     int? pageSize = 50,
     String? q,
-    SiteType? type,
+    String? type,
     String? wilaya,
     String? sort,
   }) async {
@@ -33,7 +33,7 @@ class _SitesClient implements SitesClient {
       r'page': page,
       r'pageSize': pageSize,
       r'q': q,
-      r'type': type?.toJson(),
+      r'type': type,
       r'wilaya': wilaya,
       r'sort': sort,
     };
@@ -90,14 +90,11 @@ class _SitesClient implements SitesClient {
 
   @override
   Future<SiteCodeSuggestion> sitesSuggestCode({
-    SiteType? type,
+    required String type,
     String? name,
   }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{
-      r'type': type?.toJson(),
-      r'name': name,
-    };
+    final queryParameters = <String, dynamic>{r'type': type, r'name': name};
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;

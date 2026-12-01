@@ -162,6 +162,20 @@ public sealed class RequestsController(IRequestService requests) : ControllerBas
     public async Task<ActionResult<MaterialRequestDetailResponse>> Settle(Guid siteId, Guid requestId, [FromBody] ReasonBody body, CancellationToken cancellationToken)
         => Ok((await requests.SettleAsync(siteId, requestId, body.ReasonCode, body.ReasonNote, cancellationToken)).Request);
 
+    /// <summary>
+    /// Poser ou retirer (<c>null</c>) le sous-statut d'une ligne. Il doit être actif et correspondre au statut de la demande
+    /// (422 <c>SOUS_STATUT_INCOMPATIBLE</c>, <c>SOUS_STATUT_INACTIF</c>) ; il s'efface dès que le statut change.
+    /// </summary>
+    [HttpPost("{requestId:guid}/sub-status")]
+    [HasPermission(PermissionResources.Requests, PermissionActions.SetSubStatus)]
+    [ProducesResponseType<MaterialRequestDetailResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
+    public async Task<ActionResult<MaterialRequestDetailResponse>> SetSubStatus(Guid siteId, Guid requestId, [FromBody] SetSubStatusBody body, CancellationToken cancellationToken)
+        => Ok((await requests.SetSubStatusAsync(siteId, requestId, body.SubStatusId, cancellationToken)).Request);
+
     /// <summary>Rattacher un produit du catalogue à une demande en nom libre (Achats) ; le nom libre est conservé, quantité et unité sont revérifiées.</summary>
     [HttpPost("{requestId:guid}/link-product")]
     [HasPermission(PermissionResources.Requests, PermissionActions.LinkProduct)]

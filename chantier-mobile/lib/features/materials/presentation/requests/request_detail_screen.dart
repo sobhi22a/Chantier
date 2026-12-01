@@ -28,6 +28,7 @@ import 'package:chantier_mobile/features/materials/presentation/widgets/history_
 import 'package:chantier_mobile/features/materials/presentation/widgets/reason_sheet.dart';
 import 'package:chantier_mobile/features/materials/presentation/widgets/request_labels.dart';
 import 'package:chantier_mobile/features/materials/presentation/widgets/request_widgets.dart';
+import 'package:chantier_mobile/features/materials/presentation/widgets/status_labels.dart';
 import 'package:chantier_mobile/features/materials/presentation/widgets/supplier_call_button.dart';
 import 'package:chantier_mobile/features/zones/domain/zone_format.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
@@ -51,6 +52,7 @@ class RequestDetailScreen extends StatefulWidget {
     this.onReceive,
     this.onOpenDelivery,
     this.onReception,
+    this.onDuplicate,
     this.history,
     super.key,
   });
@@ -76,6 +78,9 @@ class RequestDetailScreen extends StatefulWidget {
 
   /// « Receptionner » (1 geste) : demande livree, avec `Requests.Receive`.
   final void Function(RequestView view)? onReception;
+
+  /// « Dupliquer » : nouvelle demande preremplie (ADR 0021), avec `Requests.Create`.
+  final void Function(RequestView view)? onDuplicate;
 
   /// Lecture de l'historique en ligne (`null` : seulement ce que le telephone sait deja).
   final HistorySource? history;
@@ -265,13 +270,15 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
             ].join(' · '),
           ),
         ),
+      // Phrase entiere (« Demandee par … ») : sans libelle de colonne.
       if (row.requestedByName != null)
-        (_) => line(
-          l10n.requestFormProduct,
-          Text(
+        (_) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Text(
             l10n.requestDetailRequestedBy(
               Formatters.isolateName(row.requestedByName!),
             ),
+            style: theme.textTheme.bodyLarge,
           ),
         ),
       if (row.receivedQuantity != null)
@@ -317,6 +324,8 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
           l10n.requestDetailSupplier,
           Text(Formatters.isolateName(order!.supplierName!)),
         ),
+      if (order?.number != null)
+        (_) => line(l10n.requestDetailOrderNumber, LtrText(order!.number!)),
       if (order?.expectedDeliveryDate != null)
         (_) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -361,6 +370,20 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
             label: Text(l10n.requestActionReception),
           ),
         ),
+      if (widget.onDuplicate != null &&
+          widget.user.can(Permissions.requestsCreate))
+        (_) => Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: OutlinedButton.icon(
+            onPressed: () => widget.onDuplicate!(view),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(AppSizes.primaryButtonHeight),
+            ),
+            icon: const Icon(Icons.copy),
+            label: Text(l10n.requestActionDuplicate),
+          ),
+        ),
+      (_) => _RequestOtherLines(repository: widget.repository, row: row),
       if (widget.deliveries != null && row.siteId.isNotEmpty)
         (_) => _RequestDeliveries(
           repository: widget.deliveries!,
@@ -412,6 +435,72 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
       padding: const EdgeInsets.all(AppSizes.screenPadding),
       itemCount: items.length,
       itemBuilder: (context, index) => items[index](context),
+    );
+  }
+}
+
+/// Les autres produits de la meme demande (ADR 0019) : numero, materiau, quantite **avec unite**, statut. Lus dans la base
+/// locale, saisies en attente comprises ; rien si la demande n'a qu'un produit.
+class _RequestOtherLines extends StatefulWidget {
+  const _RequestOtherLines({required this.repository, required this.row});
+
+  final MaterialsRepository repository;
+  final MaterialRequestRow row;
+
+  @override
+  State<_RequestOtherLines> createState() => _RequestOtherLinesState();
+}
+
+class _RequestOtherLinesState extends State<_RequestOtherLines> {
+  late final Stream<List<MaterialRequestRow>> _stream = widget.repository
+      .watchSiteRequests(widget.row.siteId);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final languageCode = Localizations.localeOf(context).languageCode;
+    return StreamBuilder<List<MaterialRequestRow>>(
+      stream: _stream,
+      builder: (context, snapshot) {
+        final others = otherLinesOf(widget.row, snapshot.data ?? const []);
+        if (others.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.requestDetailOtherLines,
+                style: theme.textTheme.titleLarge,
+              ),
+              if ((widget.row.groupNote ?? '').isNotEmpty)
+                Text(widget.row.groupNote!, style: theme.textTheme.bodyMedium),
+              for (final other in others)
+                ListTile(
+                  key: ValueKey('line-${other.id}'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    Formatters.isolateName(
+                      requestProductName(other, languageCode),
+                    ),
+                  ),
+                  subtitle: Text(
+                    [
+                      other.number == null
+                          ? l10n.materialNumberPending
+                          : Formatters.isolateLtr(other.number!),
+                      other.quantity == null
+                          ? '${other.quantityValue} ${other.quantityUnit}'
+                          : quantityDisplay(l10n, other.quantity!),
+                      statusText(context, other.status),
+                    ].join(' · '),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

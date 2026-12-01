@@ -4,8 +4,6 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'room_type.dart';
-
 part 'update_zone_request.freezed.dart';
 part 'update_zone_request.g.dart';
 
@@ -22,13 +20,16 @@ abstract class UpdateZoneRequest with _$UpdateZoneRequest {
     double? elevation,
 
     /// Type de local (classe, couloir, cantine...).
-    RoomType? roomType,
+    String? roomType,
 
     /// Numéro du local (1 à 999) ; exige un type de local.
     int? roomNumber,
 
     /// Libellé libre, seulement si `roomType = Other`.
     String? roomLabel,
+
+    /// Superficie en m² (facultative), 2 décimales au maximum.
+    double? area,
   }) = _UpdateZoneRequest;
 
   factory UpdateZoneRequest.fromJson(Map<String, Object?> json) =>

@@ -18,7 +18,7 @@
 ## Hypothèses retenues (à valider, voir « Questions ouvertes »)
 | N° | Hypothèse | Paramétrable |
 |---|---|---|
-| H-MAT-01 | Une demande = **un produit**, une quantité, une unité. Pour plusieurs produits : « Ajouter un autre matériau », qui reprend zone, date et urgence. | non |
+| H-MAT-01 | Une demande = **un en-tête** (`DEM-nnn`, remarque générale) et **1 à 30 lignes**, chacune avec son produit, sa quantité, son unité, sa zone, sa date, son urgence et son statut. Lignes `DEM-014`, `DEM-014/02`… (ADR 0019). | non |
 | H-MAT-02 | Pas d'étape de validation du chef de chantier : le conducteur de travaux valide directement (référentiel). | non |
 | H-MAT-03 | Une demande a **une seule commande**, de même quantité et même unité. Pas de scission entre fournisseurs. Plusieurs demandes d'un chantier peuvent partager un **bon de commande** (ADR 0018). | non |
 | H-MAT-04 | La **commande** se saisit avec réseau (web, ou mobile connecté). Demandes, validations, refus, livraisons, réceptions et annulations de demande marchent **hors ligne**. | non |
@@ -42,6 +42,8 @@
 | H-MAT-22 | Les retards se comptent en jours calendaires à l'heure d'Algérie. | non |
 | H-MAT-23 | Une livraison sert **une seule demande** (Q-MAT-07). | non |
 | H-MAT-24 | Les traductions arabes sont à faire relire (H-19 du socle). | non |
+| H-MAT-25 | Les 8 statuts d'une demande sont fixes ; l'Admin en change le libellé et la couleur. Il crée des **sous-statuts** libres, posés à la main sur une ligne (Conducteur, Achats, Chef de chantier, Admin), effacés quand le statut change et sans effet sur les règles (ADR 0020). | non |
+| H-MAT-26 | Raccourcis (ADR 0021) : validation d'office si l'auteur peut valider ; réception **jamais automatique** : après une livraison complète, « Réceptionner maintenant ? » (révision du 30/11/2026) ; « Tout livré » depuis un bon ; modèles de demande communs à tous les chantiers. | oui (validation d'office) |
 
 ## Droits par rôle (synthèse)
 O = autorisé, — = refusé, « aff. » = sur les chantiers affectés seulement.
@@ -91,6 +93,10 @@ En tant que chef d'équipe ou chef de chantier, je veux signaler un besoin en 4 
 - CA-MAT-001.12 (grande liste de produits) : Avec 300 produits, les 6 produits les plus demandés sur ce chantier sont des tuiles ; une recherche tolérante aux abréviations et accents (« cim », « ha 12 », « brik 12 ») répond en moins de 2 s, sans réseau.
 - CA-MAT-001.13 (mauvais rôle) : Le bouton « + Demande » n'existe pas pour Achats ni Direction ; le serveur refuse aussi (`INTERDIT`) et rien n'est enregistré.
 - CA-MAT-001.14 (mauvais chantier) : Un chantier non affecté est « introuvable ». Une zone d'un autre chantier est refusée (« Cette zone n'appartient pas à ce chantier »). Un chantier archivé refuse la saisie (`CHANTIER_ARCHIVE`) ; hors ligne, la demande part dans « À vérifier » avec ce motif.
+- CA-MAT-001.16 (plusieurs produits) : Étant donné trois produits ajoutés à la suite, quand j'envoie, alors **un seul** numéro `DEM-nnn` les porte (lignes `DEM-nnn`, `/02`, `/03`) ; sur le web, la moindre ligne refusée refuse toute la demande sans consommer de numéro ; hors ligne, chaque ligne part seule et rejoint la même demande, sans doublon après renvoi.
+- CA-MAT-001.17 (produits récents) : Les produits récemment demandés sur le chantier se choisissent en un geste, avec la dernière unité utilisée.
+- CA-MAT-001.18 (dupliquer) : « Dupliquer » sur une demande prépare une nouvelle demande avec les mêmes produits, quantités et unités ; la date de besoin est proposée de nouveau. Un produit désactivé est à remplacer.
+- CA-MAT-001.19 (modèles, web) : J'enregistre ma saisie comme modèle (« Coulage de dalle »), puis je l'ajoute à une autre demande. Le modèle ne garde ni chantier, ni date, ni prix ; ses produits désactivés sont écartés avec un message. Nom unique (`MODELE_EXISTANT`).
 - CA-MAT-001.15 (arabe, soleil) : Tous les libellés, noms de produits et unités existent en arabe ; numéros, quantités, cotes et dates restent de gauche à droite. Boutons principaux de 56 dp, texte d'au moins 16 sp, urgence et statut en icône **et** texte.
 
 ### US-MAT-002 : Suivre mes demandes et leur statut  ·  Indispensable
@@ -114,6 +120,8 @@ En tant que conducteur de travaux, je veux valider ou refuser en 2 gestes, même
 
 **Critères d'acceptation**
 - CA-MAT-003.1 (nominal) : « À valider » liste les demandes Demandée de mes chantiers, urgence puis date de besoin. Je touche une demande, puis **« Valider »** : 2 gestes ; elle passe à **Validée** avec mon nom et l'heure du serveur.
+- CA-MAT-003.10 (demande entière) : Sur le web, « Valider les N lignes » ou « Refuser les N lignes » agit d'un geste sur les lignes Demandées affichées d'une demande ; chaque ligne garde sa trace. Valider ou refuser ligne par ligne reste possible.
+- CA-MAT-003.11 (validation d'office) : Une demande saisie par quelqu'un qui a le droit de valider est directement **Validée** ; l'historique garde « créée » puis « validée » à son nom. Sa quantité ne se modifie plus : l'annuler et la refaire.
 - CA-MAT-003.2 (refus) : « Refuser » ouvre une liste de motifs (Déjà commandé · Stock suffisant sur le chantier · Quantité à revoir · Hors budget · Autre) ; « Autre » impose une remarque. Sans motif : refus impossible. Statut **Refusée**, demandeur informé à sa prochaine synchronisation.
 - CA-MAT-003.3 (ajustement) : « Valider avec une autre quantité » permet de baisser ou d'augmenter la quantité (même unité, non modifiable). L'ancienne et la nouvelle quantité sont conservées dans l'historique (« 300 sacs → 200 sacs ») et visibles du demandeur. Quantité ≤ 0 : `QUANTITE_INVALIDE`.
 - CA-MAT-003.4 (hors ligne) : Sans réseau, ma validation ou mon refus est gardé sur le téléphone : la demande affiche « Validation en attente d'envoi » et reste **Demandée** pour tous les autres tant que le serveur ne l'a pas acceptée.
@@ -155,6 +163,8 @@ En tant qu'acheteur, je veux transformer une demande validée en commande afin d
 - CA-MAT-005.12 (visibilité) : ChefChantier et ChefEquipe voient numéro `BC`, fournisseur, date prévue et statut, **jamais** prix, montant ni référence externe (US-MAT-009).
 - CA-MAT-005.13 (bon groupé) : Étant donné trois demandes validées du même chantier, quand je les commande ensemble chez un fournisseur, alors **un seul** `BC-nnn` les porte ; si l'une n'est plus commandable, aucune n'est commandée et aucun numéro n'est consommé.
 - CA-MAT-005.14 (unicité) : Deux commandes enregistrées au même instant sur un chantier reçoivent deux numéros différents et consécutifs.
+- CA-MAT-005.15 (répartir, web) : « Répartir par fournisseur habituel » crée un bon par chantier et par fournisseur ; les produits jamais commandés vont chez le fournisseur que je choisis, sinon rien ne part.
+- CA-MAT-005.16 (bon imprimé, web) : La page du bon s'imprime (ou s'enregistre en PDF) en français ou en arabe, avec ou sans prix selon mes droits ; le texte envoyé au fournisseur (WhatsApp, copie) ne contient jamais de prix.
 
 ### US-MAT-006 : Recevoir un camion et enregistrer la livraison  ·  Indispensable
 En tant que chef de chantier, je veux enregistrer une livraison en quelques gestes, à la porte du chantier, afin de savoir ce qui est arrivé et ce qui reste à livrer.
@@ -172,7 +182,8 @@ En tant que chef de chantier, je veux enregistrer une livraison en quelques gest
 - CA-MAT-006.10 (mauvais rôle) : « + Livraison » n'existe ni pour ChefEquipe, ni pour Direction ; le serveur refuse (`INTERDIT`).
 - CA-MAT-006.11 (mauvais chantier) : On ne choisit que des commandes des chantiers affectés ; relier une livraison à la demande d'un autre chantier : « introuvable ». Chantier archivé : `CHANTIER_ARCHIVE`.
 - CA-MAT-006.12 (grande liste) : Avec 100 commandes à recevoir, recherche par fournisseur, produit ou numéro, et filtre « Aujourd'hui · Cette semaine · En retard ».
-- CA-MAT-006.13 (suite) : Quand la livraison complète la commande, l'écran propose « DEM-014 est livrée. Réceptionner maintenant ? » (US-MAT-008).
+- CA-MAT-006.13 (suite) : Quand la livraison complète la commande (avec ou sans réserve ou surplus), l'écran propose à qui peut réceptionner « DEM-014 est livrée. Réceptionner maintenant ? », avec « Réceptionner » ou « Plus tard » (US-MAT-008). Après « Tout livré », la question est posée pour chaque demande livrée.
+- CA-MAT-006.14 (« Tout livré ») : Depuis un bon (page web, ou « À recevoir » sur le mobile, hors ligne), les restes à livrer sont préremplis ; je corrige les écarts, je retire ce qui n'est pas arrivé et j'enregistre : une livraison `LIV` par ligne.
 
 ### US-MAT-007 : Garder la preuve : n° et photo du bon de livraison  ·  Indispensable
 En tant que chef de chantier, je veux photographier le bon de livraison afin d'avoir une preuve en cas de litige sur la quantité ou le prix.
@@ -203,6 +214,7 @@ En tant que chef de chantier, je veux que le statut de la demande suive les livr
 - CA-MAT-008.8 (hors ligne) : « Réceptionner » marche sans réseau. Si, à l'envoi, une livraison annulée entre-temps a fait repasser la demande à Livrée partiellement, l'action est mise dans « À vérifier » : « La demande n'est plus complète ».
 - CA-MAT-008.9 (mauvais rôle, chantier) : Un ChefEquipe n'a aucun bouton de statut ; un chantier non affecté est « introuvable ».
 - CA-MAT-008.10 (après réception) : Une demande Réceptionnée n'accepte plus de livraison ni de correction (`DEMANDE_NON_OUVERTE`) ; une livraison qui arrive ensuite est enregistrée « non rattachée » (US-MAT-011).
+- CA-MAT-008.11 (réception manuelle) : Une livraison, même complète et conforme, saisie par le ChefChantier ou l'Admin, laisse la demande **Livrée** (« à réceptionner ») tant qu'une personne n'a pas choisi « Réceptionner ». « Plus tard » ne change rien.
 
 ### US-MAT-009 : Chacun ne voit que ce qui le concerne  ·  Indispensable
 En tant que direction, je veux que les prix et les contacts des fournisseurs ne soient vus que par les bons rôles afin de protéger les négociations d'achat.
@@ -320,7 +332,8 @@ En tant que testeur ou formateur, je veux un jeu de demandes et de livraisons r�
 ### Demande
 | Champ | Obligatoire | Type / unité | Valeurs possibles | Valeur par défaut |
 |---|---|---|---|---|
-| Numéro | auto | `DEM-nnn`, par chantier, donné par le serveur | | « numéro en attente » sur le téléphone |
+| Numéro | auto | `DEM-nnn` par chantier, donné par le serveur ; lignes suivantes `DEM-nnn/02` | | « numéro en attente » sur le téléphone |
+| Remarque générale | non | texte, 200 caractères, commune aux lignes | | vide |
 | Chantier | oui | lien | mes chantiers | chantier courant |
 | Produit | oui (ou produit libre) | catalogue | produits actifs | aucun ; tuiles des 6 plus demandés |
 | Nom du produit libre | oui si « Autre produit » | texte 3 à 100 caractères | | vide |

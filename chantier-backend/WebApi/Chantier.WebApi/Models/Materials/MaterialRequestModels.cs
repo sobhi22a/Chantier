@@ -66,6 +66,59 @@ public sealed class CreateRequestRequest
         new RequestFields(ProductId, FreeProductName, Quantity?.Value, Quantity?.Unit, ZoneId, NeededBy, Priority, Note));
 }
 
+/// <summary>Une ligne d'une demande de plusieurs produits.</summary>
+public sealed class RequestLineBody
+{
+    /// <summary>Produit du catalogue (actif). Exactement un de <c>productId</c> et <c>freeProductName</c>.</summary>
+    public Guid? ProductId { get; set; }
+
+    /// <summary>« Autre produit » : nom libre de 3 à 100 caractères.</summary>
+    [StringLength(100, ErrorMessage = "Trop long (100 caractères au maximum).")]
+    public string? FreeProductName { get; set; }
+
+    /// <summary>Quantité demandée avec son unité.</summary>
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    public QuantityBody? Quantity { get; set; }
+
+    /// <summary>Zone du chantier (facultative).</summary>
+    public Guid? ZoneId { get; set; }
+
+    /// <summary>Date de besoin complète (« pour le »).</summary>
+    /// <example>2026-11-28</example>
+    public DateOnly? NeededBy { get; set; }
+
+    /// <summary><c>Normal</c> (défaut), <c>Urgent</c> ou <c>Blocking</c>.</summary>
+    public Priority? Priority { get; set; }
+
+    /// <summary>Usage ou remarque de la ligne (200 caractères au plus).</summary>
+    [StringLength(200, ErrorMessage = "Trop long (200 caractères au maximum).")]
+    public string? Note { get; set; }
+
+    public RequestFields ToFields() => new(ProductId, FreeProductName, Quantity?.Value, Quantity?.Unit, ZoneId, NeededBy, Priority, Note);
+}
+
+/// <summary>Une demande de plusieurs produits sous un seul numéro <c>DEM-nnn</c>.</summary>
+public sealed class CreateRequestGroupRequest
+{
+    /// <summary>Identifiant généré par le client : un renvoi avec le même <c>clientId</c> donne 200 et la même demande.</summary>
+    public Guid? ClientId { get; set; }
+
+    /// <summary>Heure de l'appareil à la saisie : information seulement.</summary>
+    public DateTimeOffset? ClientCreatedAt { get; set; }
+
+    /// <summary>Remarque générale de la demande (200 caractères au plus).</summary>
+    /// <example>Coulage de la dalle jeudi</example>
+    [StringLength(200, ErrorMessage = "Trop long (200 caractères au maximum).")]
+    public string? Note { get; set; }
+
+    /// <summary>1 à 30 lignes.</summary>
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    [MaxLength(RequestGroup.MaxLines, ErrorMessage = "30 lignes au plus par demande.")]
+    public IReadOnlyList<RequestLineBody>? Lines { get; set; }
+
+    public CreateRequestGroupDto ToDto() => new(ClientId, ClientCreatedAt, Note, (Lines ?? []).Select(line => line.ToFields()).ToList());
+}
+
 /// <summary>Modification : seuls les champs présents changent. <c>version</c> détecte une modification concurrente (409 <c>CONFLIT_VERSION</c>).</summary>
 public sealed class UpdateRequestRequest
 {

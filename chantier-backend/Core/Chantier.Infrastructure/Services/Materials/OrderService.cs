@@ -45,6 +45,7 @@ public sealed class OrderService(
     public async Task<RequestCreationResult> CreateAsync(Guid siteId, Guid requestId, CreateOrderDto dto, CancellationToken cancellationToken = default)
     {
         await RequireAsync(Permissions.OrdersCreate, cancellationToken);
+        await CheckPricesAsync([("unitPrice", dto.UnitPrice)], cancellationToken);
 
         if (dto.ClientId == Guid.Empty)
         {
@@ -98,10 +99,15 @@ public sealed class OrderService(
         var validated = OrderRules.Validate(dto.Fields, Rules, AlgeriaDate.Today(time));
         await EnsureSupplierAsync(validated.SupplierId, cancellationToken);
         await EnsureSiteWritableAsync(siteId, cancellationToken);
+        var quote = Quote(request, await ProductsAsync([request], cancellationToken), dto.UnitPrice);
+        if (quote.Blocker is { } blocker)
+        {
+            throw new DomainRuleException(blocker, BlockerMessage(blocker));
+        }
 
         // Une demande commandee seule a son propre bon.
         var purchaseOrder = await NewPurchaseOrderAsync(siteId, clientId: null, validated, cancellationToken);
-        AddLine(purchaseOrder, request, dto.ClientId, validated);
+        AddLine(purchaseOrder, request, dto.ClientId, validated, quote);
         await SaveLinesAsync([request], cancellationToken);
 
         return new RequestCreationResult(await DetailAsync(request, cancellationToken), Created: true);
@@ -113,6 +119,7 @@ public sealed class OrderService(
     {
         await RequireAsync(Permissions.OrdersCreate, cancellationToken);
         var requestIds = ValidateLines(dto);
+        await CheckPricesAsync(dto.Lines.Select((line, index) => ($"lines[{index}].unitPrice", line.UnitPrice)), cancellationToken);
 
         try
         {
@@ -160,18 +167,7 @@ public sealed class OrderService(
             return new PurchaseOrderCreationResult(known, Created: false);
         }
 
-        // Champs communs d'abord, puis les prix : chaque erreur de saisie designe sa ligne.
-        var common = OrderRules.Validate(dto.Fields with { UnitPrice = null }, Rules, AlgeriaDate.Today(time));
-        var prices = new ErrorCollector();
-        for (var index = 0; index < dto.Lines.Count; index++)
-        {
-            if (dto.Lines[index].UnitPrice is { } price && !OrderRules.IsValidUnitPrice(price))
-            {
-                prices.Add($"lines[{index}].unitPrice", OrderRules.UnitPriceMessage);
-            }
-        }
-
-        prices.ThrowIfAny();
+        var common = OrderRules.Validate(dto.Fields, Rules, AlgeriaDate.Today(time));
         await EnsureSupplierAsync(common.SupplierId, cancellationToken);
         await EnsureSiteWritableAsync(siteId, cancellationToken);
 
@@ -183,6 +179,10 @@ public sealed class OrderService(
             .Select(order => order.RequestId)
             .ToListAsync(cancellationToken);
 
+        var products = await ProductsAsync(found.Values, cancellationToken);
+        var typed = dto.Lines.ToDictionary(line => line.RequestId!.Value, line => line.UnitPrice);
+        var quotes = found.Values.ToDictionary(request => request.Id, request => Quote(request, products, typed[request.Id]));
+
         // Tout ou rien : toutes les demandes refusees sont listees, rien n'est ecrit et aucun numero n'est pris.
         var refused = new Dictionary<string, string[]>();
         foreach (var line in dto.Lines)
@@ -191,6 +191,8 @@ public sealed class OrderService(
             var code = !found.TryGetValue(requestId, out var candidate) ? ErrorCodes.Introuvable
                 : alreadyOrdered.Contains(requestId) ? ErrorCodes.CommandeExistante
                 : candidate.Status != RequestStatus.Validated ? ErrorCodes.TransitionInterdite
+                : quotes[requestId].Blocker is { } blocker ? blocker
+                : line.ExpectedAmount is { } expected && expected != quotes[requestId].Amount ? ErrorCodes.PrixModifie
                 : null;
             if (code is not null)
             {
@@ -208,7 +210,7 @@ public sealed class OrderService(
         foreach (var line in dto.Lines)
         {
             var request = found[line.RequestId!.Value];
-            AddLine(purchaseOrder, request, clientId: null, common with { UnitPrice = line.UnitPrice });
+            AddLine(purchaseOrder, request, clientId: null, common, quotes[request.Id]);
             ordered.Add(request);
         }
 
@@ -248,6 +250,32 @@ public sealed class OrderService(
         return new PurchaseOrderResponse(purchaseOrder.Id, purchaseOrder.Number, purchaseOrder.SupplierId, supplier?.Name, purchaseOrder.OrderDate, lines);
     }
 
+    public async Task<PurchaseOrderDetailResponse> GetPurchaseOrderAsync(Guid siteId, Guid purchaseOrderId, CancellationToken cancellationToken = default)
+    {
+        await RequireAsync(Permissions.RequestsView, cancellationToken);
+        var purchaseOrder = await db.PurchaseOrders.AsNoTracking()
+            .FirstOrDefaultAsync(order => order.SiteId == siteId && order.Id == purchaseOrderId, cancellationToken) ?? throw new NotFoundException();
+        var site = await sites.GetByIdAsync(siteId, cancellationToken) ?? throw new NotFoundException();
+        var supplier = await suppliers.GetByIdAsync(purchaseOrder.SupplierId, cancellationToken);
+        var rows = await db.MaterialRequests.AsNoTracking()
+            .Where(request => request.SiteId == siteId && db.MaterialOrders.Any(order =>
+                order.PurchaseOrderId == purchaseOrderId && order.RequestId == request.Id && order.CancelledAt == null))
+            .OrderBy(request => request.Number)
+            .ThenBy(request => request.LineNumber)
+            .ToListAsync(cancellationToken);
+
+        var canViewPrices = await permissions.HasAsync(Permissions.PricesView, cancellationToken);
+        var lines = await projector.ToResponsesAsync(rows, includeSiteCode: true, canViewPrices, cancellationToken);
+        var phone = await permissions.HasAsync(Permissions.SupplierPhoneView, cancellationToken) ? supplier?.Phone : null;
+
+        return new PurchaseOrderDetailResponse(
+            purchaseOrder.Id, purchaseOrder.Number, purchaseOrder.OrderDate, purchaseOrder.SupplierId, supplier?.Name, phone,
+            site.Id, site.Code, site.Name, site.NameAr, lines)
+        {
+            Commercial = CommercialProjection.ForPurchaseOrder(lines.Select(line => line.Order?.Commercial?.Amount).ToList(), canViewPrices),
+        };
+    }
+
     public async Task<IReadOnlyList<LastSupplierResponse>> LastSuppliersAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default)
     {
         await RequireAsync(Permissions.OrdersCreate, cancellationToken);
@@ -283,6 +311,7 @@ public sealed class OrderService(
     public async Task<MaterialRequestDetailResponse> UpdateAsync(Guid siteId, Guid requestId, UpdateOrderDto dto, CancellationToken cancellationToken = default)
     {
         await RequireAsync(Permissions.OrdersUpdate, cancellationToken);
+        await CheckPricesAsync([("unitPrice", dto.UnitPrice)], cancellationToken);
         return await LockedAsync(requestId, () => UpdateLockedAsync(siteId, requestId, dto, cancellationToken), cancellationToken);
     }
 
@@ -318,7 +347,9 @@ public sealed class OrderService(
             await ChangePurchaseOrderSupplierAsync(order, validated.SupplierId, cancellationToken);
         }
 
-        var (general, commercial) = order.ApplyEdit(validated, request.Ordered);
+        var (general, otherCommercial) = order.ApplyEdit(validated);
+        var priceChange = dto.UnitPrice is { } newPrice ? order.ChangePrice(newPrice, request.Ordered) : null;
+        List<FieldChange> commercial = priceChange is null ? [.. otherCommercial] : [priceChange, .. otherCommercial];
         if (general.Count == 0 && commercial.Count == 0)
         {
             return await DetailAsync(request, cancellationToken);
@@ -339,7 +370,7 @@ public sealed class OrderService(
         await db.SaveChangesAsync(cancellationToken);
 
         // Un nouveau prix change le montant de chaque livraison (cache) : un seul ecrivain, le recalcul.
-        if (commercial.Any(change => change.Field == OrderFieldNames.UnitPrice))
+        if (priceChange is not null)
         {
             await recalculator.RecomputeAsync(request, RecalculationTriggers.DeliveryEdited, null, RequestActionContext.Api, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
@@ -388,6 +419,118 @@ public sealed class OrderService(
         return await DetailAsync(request, cancellationToken);
     }
 
+    // --- Prix ---
+
+    /// <summary>Prix qu'une demande prendrait (celui saisi, sinon celui de la fiche produit), ou le motif qui empeche de la commander.</summary>
+    private sealed record PriceQuote(OrderPrice? Price, decimal? ProductUnitPrice, decimal? Amount, string? Blocker);
+
+    private static PriceQuote Quote(MaterialRequest request, IReadOnlyDictionary<Guid, Product> products, decimal? typed = null)
+    {
+        static PriceQuote Blocked(string code) => new(null, null, null, code);
+
+        if (request.ProductId is not { } productId || !products.TryGetValue(productId, out var product))
+        {
+            return Blocked(ErrorCodes.ProduitHorsCatalogue);
+        }
+
+        // Le prix de la fiche reste obligatoire : un prix saisi le remplace pour cette commande, dans la meme unite.
+        if (ProductPricing.For(product, request.Unit) is not { } sheet)
+        {
+            return Blocked(ErrorCodes.PrixProduitManquant);
+        }
+
+        var price = typed is { } value ? sheet with { UnitPrice = value } : sheet;
+        if (price.AmountFor(request.Ordered) is not { } amount)
+        {
+            return Blocked(ErrorCodes.PrixProduitManquant);
+        }
+
+        return amount > Money.MaxAmount ? Blocked(ErrorCodes.QuantiteInvalide) : new PriceQuote(price, sheet.UnitPrice, amount, null);
+    }
+
+    /// <summary>Un prix saisi demande de voir les prix (403 sinon) et les memes bornes qu'un prix de fiche (400 sur son champ).</summary>
+    private async Task CheckPricesAsync(IEnumerable<(string Field, decimal? Price)> prices, CancellationToken cancellationToken)
+    {
+        var typed = prices.Where(item => item.Price is not null).ToList();
+        if (typed.Count == 0)
+        {
+            return;
+        }
+
+        await RequireAsync(Permissions.PricesView, cancellationToken);
+
+        var errors = new ErrorCollector();
+        foreach (var (field, _) in typed.Where(item => !OrderRules.IsValidUnitPrice(item.Price!.Value)))
+        {
+            errors.Add(field, OrderRules.UnitPriceMessage);
+        }
+
+        errors.ThrowIfAny();
+    }
+
+    private static string BlockerMessage(string code) => code == ErrorCodes.ProduitHorsCatalogue
+        ? "Ajoutez ce produit au catalogue avec son prix avant de le commander."
+        : "Le produit n'a pas de prix : saisissez-le sur sa fiche.";
+
+    private async Task<Dictionary<Guid, Product>> ProductsAsync(IEnumerable<MaterialRequest> wanted, CancellationToken cancellationToken)
+    {
+        var ids = wanted.Select(request => request.ProductId).OfType<Guid>().Distinct().ToList();
+        return await db.Products.AsNoTracking().Where(product => ids.Contains(product.Id)).ToDictionaryAsync(product => product.Id, cancellationToken);
+    }
+
+    public async Task<OrderPreviewResponse> PreviewAsync(IReadOnlyList<OrderPreviewLineDto> lines, CancellationToken cancellationToken = default)
+    {
+        await RequireAsync(Permissions.OrdersCreate, cancellationToken);
+        var wanted = lines.Select(line => line.RequestId ?? Guid.Empty).Distinct().ToList();
+        if (lines.Count is 0 or > MaxLinesPerOrder || wanted.Count != lines.Count || wanted.Contains(Guid.Empty))
+        {
+            throw new Core.Exceptions.ValidationException("lines", $"1 à {MaxLinesPerOrder} demandes, chacune une seule fois.");
+        }
+
+        await CheckPricesAsync(lines.Select((line, index) => ($"lines[{index}].unitPrice", line.UnitPrice)), cancellationToken);
+        var typed = lines.ToDictionary(line => line.RequestId!.Value, line => line.UnitPrice);
+
+        // Seulement les chantiers visibles : une demande d'un autre chantier est « introuvable ».
+        var userId = currentUser.Id ?? throw new NotFoundException();
+        var allSites = await permissions.HasAsync(Permissions.AllSitesView, cancellationToken);
+        var mySites = db.SiteMembers.Where(member => member.UserId == userId).Select(member => member.SiteId);
+        var found = await db.MaterialRequests.AsNoTracking()
+            .Where(request => wanted.Contains(request.Id) && (allSites || mySites.Contains(request.SiteId)))
+            .ToDictionaryAsync(request => request.Id, cancellationToken);
+        var ordered = await db.MaterialOrders
+            .Where(order => wanted.Contains(order.RequestId) && order.CancelledAt == null)
+            .Select(order => order.RequestId)
+            .ToListAsync(cancellationToken);
+        var products = await ProductsAsync(found.Values, cancellationToken);
+        var canViewPrices = await permissions.HasAsync(Permissions.PricesView, cancellationToken);
+
+        var amounts = new List<decimal?>(wanted.Count);
+        var quoted = new List<OrderPreviewLineResponse>(wanted.Count);
+        foreach (var requestId in wanted)
+        {
+            if (!found.TryGetValue(requestId, out var request))
+            {
+                amounts.Add(null);
+                quoted.Add(new OrderPreviewLineResponse(requestId, null) { Blocker = ErrorCodes.Introuvable });
+                continue;
+            }
+
+            var quote = Quote(request, products, typed[requestId]);
+            var blocker = ordered.Contains(requestId) ? ErrorCodes.CommandeExistante
+                : request.Status != RequestStatus.Validated ? ErrorCodes.TransitionInterdite
+                : quote.Blocker;
+            var amount = blocker is null ? quote.Amount : null;
+            amounts.Add(amount);
+            quoted.Add(new OrderPreviewLineResponse(requestId, request.ProductId)
+            {
+                Blocker = blocker,
+                Commercial = CommercialProjection.ForPreviewLine(quote.Price, quote.ProductUnitPrice, amount, canViewPrices),
+            });
+        }
+
+        return new OrderPreviewResponse(quoted) { Commercial = CommercialProjection.ForPurchaseOrder(amounts, canViewPrices) };
+    }
+
     // --- Outils ---
 
     /// <summary>
@@ -414,9 +557,10 @@ public sealed class OrderService(
         return purchaseOrder;
     }
 
-    private void AddLine(PurchaseOrder purchaseOrder, MaterialRequest request, Guid? clientId, ValidatedOrderFields fields)
+    private void AddLine(PurchaseOrder purchaseOrder, MaterialRequest request, Guid? clientId, ValidatedOrderFields fields, PriceQuote quote)
     {
-        db.MaterialOrders.Add(MaterialOrder.Create(purchaseOrder, request.Id, clientId, fields, request.Ordered));
+        var price = quote.Price!;
+        db.MaterialOrders.Add(MaterialOrder.Create(purchaseOrder, request.Id, clientId, fields, request.Ordered, price));
 
         var from = request.Status;
         request.PlaceOrder();
@@ -427,6 +571,17 @@ public sealed class OrderService(
                 new FieldChange(OrderFieldNames.OrderNumber, null, purchaseOrder.Number),
                 new FieldChange(OrderFieldNames.SupplierId, null, fields.SupplierId.ToString()),
             ]);
+
+        // Prix different de la fiche : trace (qui, quand, de combien), dans un evenement jamais montre sans Prices.View.
+        if (price.UnitPrice != quote.ProductUnitPrice)
+        {
+            events.Add(
+                request, MaterialEventType.OrderCommercialEdited, RequestActionContext.Api,
+                changes:
+                [
+                    new FieldChange(OrderFieldNames.UnitPrice, MaterialOrder.PriceText(quote.ProductUnitPrice), MaterialOrder.PriceText(price.UnitPrice)),
+                ]);
+        }
     }
 
     private async Task SaveLinesAsync(IReadOnlyList<MaterialRequest> ordered, CancellationToken cancellationToken)

@@ -20,9 +20,9 @@ mixin _$SyncPullResponse {
  List<SyncChange> get changes;/// Pierres tombales.
  List<SyncDeletion> get deleted;/// Curseur à renvoyer au prochain appel (donné par le serveur, jamais l'horloge du téléphone).
  String get cursor;/// Vrai s'il reste des changements : rappeler tout de suite avec ce curseur.
- bool get hasMore;/// Absent (faux) sauf signal additif (R3-05) : des demandes ou livraisons ont change depuis ce curseur mais sont sorties de la <b>fenetre de synchronisation</b>.
+ bool get hasMore;/// Absent (faux) sauf signal additif (R3-05) : des demandes ou livraisons ont change depuis ce curseur mais sont sorties de la fenetre de synchronisation.
 /// (`Sync:ClosedRetentionDays`, 60 jours) : le telephone en garde peut-etre une version perimee (une demande close qu'il croit ouverte) et ne la recevra jamais (aucune pierre tombale).
-/// Le client vide alors ses donnees de synchronisation (hors file d'envoi) et recommence a `since` vide, <b>en ignorant ce signal jusqu'a la fin de ce pull complet</b>.
+/// Le client vide alors ses donnees de synchronisation (hors file d'envoi) et recommence a `since` vide, en ignorant ce signal jusqu'a la fin de ce pull complet.
 /// (un pull depuis zero le voit forcement). Les autres champs de la page restent valides : un client qui ignore le signal continue de se synchroniser.
  bool get resetRequired;
 /// Create a copy of SyncPullResponse
@@ -116,9 +116,9 @@ class _SyncPullResponse implements SyncPullResponse {
 @override final  String cursor;
 /// Vrai s'il reste des changements : rappeler tout de suite avec ce curseur.
 @override final  bool hasMore;
-/// Absent (faux) sauf signal additif (R3-05) : des demandes ou livraisons ont change depuis ce curseur mais sont sorties de la <b>fenetre de synchronisation</b>.
+/// Absent (faux) sauf signal additif (R3-05) : des demandes ou livraisons ont change depuis ce curseur mais sont sorties de la fenetre de synchronisation.
 /// (`Sync:ClosedRetentionDays`, 60 jours) : le telephone en garde peut-etre une version perimee (une demande close qu'il croit ouverte) et ne la recevra jamais (aucune pierre tombale).
-/// Le client vide alors ses donnees de synchronisation (hors file d'envoi) et recommence a `since` vide, <b>en ignorant ce signal jusqu'a la fin de ce pull complet</b>.
+/// Le client vide alors ses donnees de synchronisation (hors file d'envoi) et recommence a `since` vide, en ignorant ce signal jusqu'a la fin de ce pull complet.
 /// (un pull depuis zero le voit forcement). Les autres champs de la page restent valides : un client qui ignore le signal continue de se synchroniser.
 @override@JsonKey() final  bool resetRequired;
 

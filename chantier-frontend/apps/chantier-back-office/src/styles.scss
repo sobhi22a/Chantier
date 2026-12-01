@@ -28,6 +28,13 @@ body {
   min-block-size: 100dvh;
 }
 
+/* Affichage un peu réduit sur tablette et ordinateur : les tailles sont en rem, tout suit. Le téléphone garde la taille normale. */
+@media screen and (min-width: 48em) {
+  html {
+    font-size: 90%;
+  }
+}
+
 /* Focus et champ actif en noir : le jaune ne se voit pas assez sur fond blanc. */
 .mantine-focus-auto:focus-visible {
   outline-color: #111;
@@ -56,6 +63,16 @@ body {
 }
 
 /* Feuille imprimée seule (fiche de paie en PDF) : invisible à l'écran. */
+/* Total et boutons d'une commande : toujours visibles au bas de la fenêtre, même avec beaucoup de lignes. */
+.order-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-block: var(--mantine-spacing-sm);
+  background: var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
 .print-sheet {
   display: none;
 }

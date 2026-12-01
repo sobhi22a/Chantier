@@ -37,6 +37,9 @@ public static class ErrorCodes
     public const string DemandeNonOuverte = "DEMANDE_NON_OUVERTE";
     public const string CommandeExistante = "COMMANDE_EXISTANTE";
     public const string BonDeCommandePartage = "BON_DE_COMMANDE_PARTAGE";
+    public const string PrixProduitManquant = "PRIX_PRODUIT_MANQUANT";
+    public const string ProduitHorsCatalogue = "PRODUIT_HORS_CATALOGUE";
+    public const string PrixModifie = "PRIX_MODIFIE";
     public const string ProduitDifferent = "PRODUIT_DIFFERENT";
     public const string QuantiteEntiereRequise = "QUANTITE_ENTIERE_REQUISE";
     public const string UniteNonAutorisee = "UNITE_NON_AUTORISEE";
@@ -56,6 +59,11 @@ public static class ErrorCodes
     public const string RoleExistant = "ROLE_EXISTANT";
     public const string RoleVerrouille = "ROLE_VERROUILLE";
     public const string MetierExistant = "METIER_EXISTANT";
+    public const string SousStatutExistant = "SOUS_STATUT_EXISTANT";
+    public const string SousStatutUtilise = "SOUS_STATUT_UTILISE";
+    public const string SousStatutIncompatible = "SOUS_STATUT_INCOMPATIBLE";
+    public const string SousStatutInactif = "SOUS_STATUT_INACTIF";
+    public const string ModeleExistant = "MODELE_EXISTANT";
     public const string TypeLocalExistant = "TYPE_LOCAL_EXISTANT";
     public const string TypeLocalUtilise = "TYPE_LOCAL_UTILISE";
     public const string TypeOuvrageExistant = "TYPE_OUVRAGE_EXISTANT";

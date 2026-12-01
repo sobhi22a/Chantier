@@ -5,14 +5,17 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'deliveries.dart';
+import 'group_statuses.dart';
 import 'history2.dart';
+import 'lines.dart';
 import 'order.dart';
 import 'possible_duplicate_of2.dart';
-import 'product2.dart';
+import 'product3.dart';
 import 'quantity.dart';
 import 'request_sync_data_priority.dart';
 import 'request_sync_data_status.dart';
 import 'status_reason.dart';
+import 'sub_status.dart';
 import 'variance.dart';
 
 part 'request_sync_data.freezed.dart';
@@ -22,10 +25,14 @@ part 'request_sync_data.g.dart';
 @Freezed()
 abstract class RequestSyncData with _$RequestSyncData {
   const factory RequestSyncData({
-    List<History2>? history,
+    /// Nombre de lignes de la demande par statut, a partir de deux lignes ; absent de la synchronisation.
+    List<GroupStatuses>? groupStatuses,
 
     /// Livraisons de la demande, annulees comprises ; absentes de la synchronisation (l'entite `delivery` les porte).
     List<Deliveries>? deliveries,
+
+    /// Toutes les lignes de la demande, celle-ci comprise, dans leur ordre ; absentes de la synchronisation.
+    List<Lines>? lines,
     String? id,
     String? siteId,
 
@@ -36,11 +43,27 @@ abstract class RequestSyncData with _$RequestSyncData {
     String? clientId,
     DateTime? clientCreatedAt,
 
-    /// Numero `DEM-nnn`, donne par le serveur.
+    /// Numero de la ligne, donne par le serveur : `DEM-014` pour la premiere, `DEM-014/02` ensuite.
     String? number,
 
+    /// En-tete de la demande, partage par ses lignes.
+    String? groupId,
+
+    /// Rang de la ligne dans la demande, a partir de 1.
+    int? lineNumber,
+
+    /// Nombre de lignes de la demande ; absent de la synchronisation (il serait perime).
+    int? lineCount,
+
+    /// Remarque generale de la demande.
+    String? groupNote,
+
+    /// Identifiant de creation de la demande (hors ligne ou groupee) : le telephone y rattache ses lignes encore en attente.
+    String? groupClientId,
+    List<History2>? history,
+
     /// Produit d'une demande : du catalogue (`productId`, `name`) et/ou le nom libre saisi (`freeName`, conserve apres un rattachement).
-    Product2? product,
+    Product3? product,
     Quantity? quantity,
     String? zoneId,
 
@@ -54,13 +77,14 @@ abstract class RequestSyncData with _$RequestSyncData {
     /// Statut d'une demande de materiaux : calcule et change par le serveur seulement (le client ne fixe jamais un statut).
     RequestSyncDataStatus? status,
 
+    /// Sous-statut recopie dans la ligne d'une demande : de quoi l'afficher hors ligne.
+    SubStatus? subStatus,
+
     /// Motif d'un refus ou d'une annulation.
     StatusReason? statusReason,
     Quantity? receivedQuantity,
     Quantity? remainingQuantity,
-
-    /// Ecart entre le recu et le demande dans l'unite de la demande : negatif = manque, positif = surplus.
-    Variance? variance,
+    String? updatedByName,
 
     /// Manque definitif accepte (« solde »).
     bool? isSettled,
@@ -71,7 +95,7 @@ abstract class RequestSyncData with _$RequestSyncData {
     /// Demande semblable deja ouverte (avertissement, jamais un blocage).
     PossibleDuplicateOf2? possibleDuplicateOf,
 
-    /// Commande active d'une demande (une seule, sans numero propre) : fournisseur, date de commande, livraison prevue. Une commande annulee n'apparait plus ici.
+    /// Commande active d'une demande (une seule), ligne d'un bon de commande : fournisseur, date de commande, livraison prevue. Une commande annulee n'apparait plus ici.
     /// (elle reste dans l'historique de la demande). Quantite et unite sont celles de la demande.
     Order? order,
 
@@ -87,7 +111,9 @@ abstract class RequestSyncData with _$RequestSyncData {
     DateTime? createdAt,
     String? createdByName,
     DateTime? updatedAt,
-    String? updatedByName,
+
+    /// Ecart entre le recu et le demande dans l'unite de la demande : negatif = manque, positif = surplus.
+    Variance? variance,
   }) = _RequestSyncData;
 
   factory RequestSyncData.fromJson(Map<String, Object?> json) =>

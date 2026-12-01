@@ -209,6 +209,7 @@ export const DeliveryForm = ({
                   placeholder={t("materials:deliveries.form.sitePlaceholder")}
                   required
                   searchable
+                  allowDeselect={false}
                   data={siteOptions}
                   error={fieldError(errors.siteId)}
                   value={field.value === "" ? null : field.value}

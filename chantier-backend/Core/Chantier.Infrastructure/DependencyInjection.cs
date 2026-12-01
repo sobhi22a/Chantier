@@ -105,6 +105,8 @@ public static class DependencyInjection
         services.AddTransient<ISupplierService, SupplierService>();
         services.AddTransient<RequestProjector>();
         services.AddTransient<IRequestService, RequestService>();
+        services.AddTransient<IRequestStatusService, RequestStatusService>();
+        services.AddTransient<IRequestTemplateService, RequestTemplateService>();
         services.AddTransient<DeliveryProjector>();
         services.AddTransient<IRequestEventWriter, RequestEventWriter>();
         services.AddTransient<IRequestRecalculator, RequestRecalculator>();

@@ -267,6 +267,14 @@ class SyncEngine {
           'deliveryCancellation': response.reasons.deliveryCancellation,
           'reserve': response.reasons.reserve,
         },
+        'statusLabels': [
+          for (final label in response.statusLabels)
+            {
+              'status': label.status.json,
+              'labelFr': label.labelFr,
+              'labelAr': label.labelAr,
+            },
+        ],
       });
 
   // --- Push ----------------------------------------------------------------------------------

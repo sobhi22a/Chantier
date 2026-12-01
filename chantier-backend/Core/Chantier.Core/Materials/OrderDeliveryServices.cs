@@ -21,7 +21,13 @@ public interface IOrderService
     /// </summary>
     Task<PurchaseOrderCreationResult> CreatePurchaseOrderAsync(Guid siteId, CreatePurchaseOrderDto dto, CancellationToken cancellationToken = default);
 
+    /// <summary>Bon de commande complet d'un chantier (impression, « Tout livre ») ; introuvable dans ce chantier : 404.</summary>
+    Task<PurchaseOrderDetailResponse> GetPurchaseOrderAsync(Guid siteId, Guid purchaseOrderId, CancellationToken cancellationToken = default);
+
     /// <summary>Dernier fournisseur actif de chaque produit demande, sur les chantiers visibles ; un produit jamais commande n'apparait pas.</summary>
+    /// <summary>Prix et montants que prendraient ces demandes (50 au plus) si elles etaient commandees maintenant ; rien n'est ecrit.</summary>
+    Task<OrderPreviewResponse> PreviewAsync(IReadOnlyList<OrderPreviewLineDto> lines, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<LastSupplierResponse>> LastSuppliersAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken = default);
 
     /// <summary>Modifie fournisseur, livraison prevue, prix, n° de bon de commande, remarque. Un changement de prix recalcule le montant de la commande et de chaque livraison.</summary>

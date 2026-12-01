@@ -14,6 +14,7 @@ import {
   IconTruck,
   IconUsers,
   IconWallet,
+  IconTags,
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -56,6 +57,7 @@ export const SidebarNavigation = ({ onNavigate }: { onNavigate?: () => void }) =
   const canSeeFollowUp = FOLLOW_UP_PERMISSIONS.some((permission) => can(permission));
   const canSeeProducts = can(PERMISSIONS_RESOURCES.PRODUCTS, "View");
   const canSeeSuppliers = can(PERMISSIONS_RESOURCES.SUPPLIERS, "View");
+  const canManageStatuses = can("RequestStatuses.Update");
   const canSeeTiers = can(PERMISSIONS_RESOURCES.TIERS, "View");
   // La liste des métiers ne s'ouvre au menu qu'à qui la tient ou voit les ouvriers.
   const canSeeTrades = canSeeTiers && can(PERMISSIONS_RESOURCES.TRADES, "View");
@@ -109,13 +111,16 @@ export const SidebarNavigation = ({ onNavigate }: { onNavigate?: () => void }) =
             {canSeeRoles ? item(BACK_OFFICE_ROUTES.ADMIN_ROLES, t("nav.roles"), <IconShieldLock size={20} aria-hidden />) : null}
           </Section>
         ) : null}
-        {canSeeProducts || canSeeSuppliers ? (
+        {canSeeProducts || canSeeSuppliers || canManageStatuses ? (
           <Section title={t("nav.catalog")}>
             {canSeeProducts
               ? item(BACK_OFFICE_ROUTES.CATALOG_PRODUCTS, t("nav.products"), <IconPackage size={20} aria-hidden />)
               : null}
             {canSeeSuppliers
               ? item(BACK_OFFICE_ROUTES.CATALOG_SUPPLIERS, t("nav.suppliers"), <IconTruck size={20} aria-hidden />)
+              : null}
+            {canManageStatuses
+              ? item(BACK_OFFICE_ROUTES.CATALOG_REQUEST_STATUSES, t("nav.requestStatuses"), <IconTags size={20} aria-hidden />)
               : null}
           </Section>
         ) : null}

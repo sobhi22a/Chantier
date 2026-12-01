@@ -39,7 +39,9 @@ public sealed class MaterialsDemoSeeder(ApplicationDbContext db, ILogger<Materia
             var product = known.FirstOrDefault(candidate => candidate.NormalizedNameFr == productNames[demo.Key]);
             if (product is null)
             {
-                product = Product.Create(new ProductInput(demo.NameFr, demo.NameAr, demo.Category, demo.Units, demo.DefaultUnit, demo.BagMassKg));
+                product = Product.Create(new ProductInput(
+                    demo.NameFr, demo.NameAr, demo.Category, demo.Units, demo.DefaultUnit, demo.BagMassKg,
+                    demo.Prices.Select(price => new ProductUnitPriceInput(price.Unit, price.Price)).ToList()));
                 db.Products.Add(product);
                 productsCreated++;
             }

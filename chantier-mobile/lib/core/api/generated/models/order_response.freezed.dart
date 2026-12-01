@@ -20,7 +20,9 @@ mixin _$OrderResponse {
  int get plannedAfterNeedDays;/// Remarque libre de la commande (200 caracteres), visible de tous les roles qui voient la demande, ChefChantier et ChefEquipe compris, et copiee sur leur telephone :.
 /// ne jamais y saisir de prix, de remise ni de condition commerciale (le prix a son champ reserve a `Prices.View`). Aucun controle automatique ne peut le garantir sur un texte libre.
  String? get note;/// Jeton de concurrence de la commande (entier decimal en chaine).
- String get version;/// Prix, montant, valeur recue et n° de bon de commande ; absent sans `Prices.View` (construit uniquement par CommercialProjection).
+ String get version;/// Numero `BC-nnn` du bon qui porte cette commande ; absent d'une commande anterieure aux bons. Non commercial : visible de qui voit la demande.
+ String? get number;/// Identifiant de ce bon, pour le lire en entier ; absent d'une commande anterieure aux bons.
+ String? get purchaseOrderId;/// Prix, montant, valeur recue et n° de bon de commande ; absent sans `Prices.View` (construit uniquement par CommercialProjection).
  OrderCommercialResponse? get commercial;
 /// Create a copy of OrderResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -34,16 +36,16 @@ $OrderResponseCopyWith<OrderResponse> get copyWith => _$OrderResponseCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.supplierName, supplierName) || other.supplierName == supplierName)&&(identical(other.orderDate, orderDate) || other.orderDate == orderDate)&&(identical(other.expectedDeliveryDate, expectedDeliveryDate) || other.expectedDeliveryDate == expectedDeliveryDate)&&(identical(other.plannedAfterNeedDays, plannedAfterNeedDays) || other.plannedAfterNeedDays == plannedAfterNeedDays)&&(identical(other.note, note) || other.note == note)&&(identical(other.version, version) || other.version == version)&&(identical(other.commercial, commercial) || other.commercial == commercial));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.supplierName, supplierName) || other.supplierName == supplierName)&&(identical(other.orderDate, orderDate) || other.orderDate == orderDate)&&(identical(other.expectedDeliveryDate, expectedDeliveryDate) || other.expectedDeliveryDate == expectedDeliveryDate)&&(identical(other.plannedAfterNeedDays, plannedAfterNeedDays) || other.plannedAfterNeedDays == plannedAfterNeedDays)&&(identical(other.note, note) || other.note == note)&&(identical(other.version, version) || other.version == version)&&(identical(other.number, number) || other.number == number)&&(identical(other.purchaseOrderId, purchaseOrderId) || other.purchaseOrderId == purchaseOrderId)&&(identical(other.commercial, commercial) || other.commercial == commercial));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,supplierId,supplierName,orderDate,expectedDeliveryDate,plannedAfterNeedDays,note,version,commercial);
+int get hashCode => Object.hash(runtimeType,id,supplierId,supplierName,orderDate,expectedDeliveryDate,plannedAfterNeedDays,note,version,number,purchaseOrderId,commercial);
 
 @override
 String toString() {
-  return 'OrderResponse(id: $id, supplierId: $supplierId, supplierName: $supplierName, orderDate: $orderDate, expectedDeliveryDate: $expectedDeliveryDate, plannedAfterNeedDays: $plannedAfterNeedDays, note: $note, version: $version, commercial: $commercial)';
+  return 'OrderResponse(id: $id, supplierId: $supplierId, supplierName: $supplierName, orderDate: $orderDate, expectedDeliveryDate: $expectedDeliveryDate, plannedAfterNeedDays: $plannedAfterNeedDays, note: $note, version: $version, number: $number, purchaseOrderId: $purchaseOrderId, commercial: $commercial)';
 }
 
 
@@ -54,7 +56,7 @@ abstract mixin class $OrderResponseCopyWith<$Res>  {
   factory $OrderResponseCopyWith(OrderResponse value, $Res Function(OrderResponse) _then) = _$OrderResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String supplierId, String? supplierName, DateTime orderDate, DateTime? expectedDeliveryDate, int plannedAfterNeedDays, String? note, String version, OrderCommercialResponse? commercial
+ String id, String supplierId, String? supplierName, DateTime orderDate, DateTime? expectedDeliveryDate, int plannedAfterNeedDays, String? note, String version, String? number, String? purchaseOrderId, OrderCommercialResponse? commercial
 });
 
 
@@ -70,7 +72,7 @@ class _$OrderResponseCopyWithImpl<$Res>
 
 /// Create a copy of OrderResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? supplierId = null,Object? supplierName = freezed,Object? orderDate = null,Object? expectedDeliveryDate = freezed,Object? plannedAfterNeedDays = null,Object? note = freezed,Object? version = null,Object? commercial = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? supplierId = null,Object? supplierName = freezed,Object? orderDate = null,Object? expectedDeliveryDate = freezed,Object? plannedAfterNeedDays = null,Object? note = freezed,Object? version = null,Object? number = freezed,Object? purchaseOrderId = freezed,Object? commercial = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,supplierId: null == supplierId ? _self.supplierId : supplierId // ignore: cast_nullable_to_non_nullable
@@ -80,7 +82,9 @@ as DateTime,expectedDeliveryDate: freezed == expectedDeliveryDate ? _self.expect
 as DateTime?,plannedAfterNeedDays: null == plannedAfterNeedDays ? _self.plannedAfterNeedDays : plannedAfterNeedDays // ignore: cast_nullable_to_non_nullable
 as int,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
-as String,commercial: freezed == commercial ? _self.commercial : commercial // ignore: cast_nullable_to_non_nullable
+as String,number: freezed == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
+as String?,purchaseOrderId: freezed == purchaseOrderId ? _self.purchaseOrderId : purchaseOrderId // ignore: cast_nullable_to_non_nullable
+as String?,commercial: freezed == commercial ? _self.commercial : commercial // ignore: cast_nullable_to_non_nullable
 as OrderCommercialResponse?,
   ));
 }
@@ -92,7 +96,7 @@ as OrderCommercialResponse?,
 @JsonSerializable()
 
 class _OrderResponse implements OrderResponse {
-  const _OrderResponse({required this.id, required this.supplierId, required this.supplierName, required this.orderDate, required this.expectedDeliveryDate, required this.plannedAfterNeedDays, required this.note, required this.version, this.commercial});
+  const _OrderResponse({required this.id, required this.supplierId, required this.supplierName, required this.orderDate, required this.expectedDeliveryDate, required this.plannedAfterNeedDays, required this.note, required this.version, this.number, this.purchaseOrderId, this.commercial});
   factory _OrderResponse.fromJson(Map<String, dynamic> json) => _$OrderResponseFromJson(json);
 
 @override final  String id;
@@ -107,6 +111,10 @@ class _OrderResponse implements OrderResponse {
 @override final  String? note;
 /// Jeton de concurrence de la commande (entier decimal en chaine).
 @override final  String version;
+/// Numero `BC-nnn` du bon qui porte cette commande ; absent d'une commande anterieure aux bons. Non commercial : visible de qui voit la demande.
+@override final  String? number;
+/// Identifiant de ce bon, pour le lire en entier ; absent d'une commande anterieure aux bons.
+@override final  String? purchaseOrderId;
 /// Prix, montant, valeur recue et n° de bon de commande ; absent sans `Prices.View` (construit uniquement par CommercialProjection).
 @override final  OrderCommercialResponse? commercial;
 
@@ -123,16 +131,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.supplierName, supplierName) || other.supplierName == supplierName)&&(identical(other.orderDate, orderDate) || other.orderDate == orderDate)&&(identical(other.expectedDeliveryDate, expectedDeliveryDate) || other.expectedDeliveryDate == expectedDeliveryDate)&&(identical(other.plannedAfterNeedDays, plannedAfterNeedDays) || other.plannedAfterNeedDays == plannedAfterNeedDays)&&(identical(other.note, note) || other.note == note)&&(identical(other.version, version) || other.version == version)&&(identical(other.commercial, commercial) || other.commercial == commercial));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.supplierId, supplierId) || other.supplierId == supplierId)&&(identical(other.supplierName, supplierName) || other.supplierName == supplierName)&&(identical(other.orderDate, orderDate) || other.orderDate == orderDate)&&(identical(other.expectedDeliveryDate, expectedDeliveryDate) || other.expectedDeliveryDate == expectedDeliveryDate)&&(identical(other.plannedAfterNeedDays, plannedAfterNeedDays) || other.plannedAfterNeedDays == plannedAfterNeedDays)&&(identical(other.note, note) || other.note == note)&&(identical(other.version, version) || other.version == version)&&(identical(other.number, number) || other.number == number)&&(identical(other.purchaseOrderId, purchaseOrderId) || other.purchaseOrderId == purchaseOrderId)&&(identical(other.commercial, commercial) || other.commercial == commercial));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,supplierId,supplierName,orderDate,expectedDeliveryDate,plannedAfterNeedDays,note,version,commercial);
+int get hashCode => Object.hash(runtimeType,id,supplierId,supplierName,orderDate,expectedDeliveryDate,plannedAfterNeedDays,note,version,number,purchaseOrderId,commercial);
 
 @override
 String toString() {
-  return 'OrderResponse(id: $id, supplierId: $supplierId, supplierName: $supplierName, orderDate: $orderDate, expectedDeliveryDate: $expectedDeliveryDate, plannedAfterNeedDays: $plannedAfterNeedDays, note: $note, version: $version, commercial: $commercial)';
+  return 'OrderResponse(id: $id, supplierId: $supplierId, supplierName: $supplierName, orderDate: $orderDate, expectedDeliveryDate: $expectedDeliveryDate, plannedAfterNeedDays: $plannedAfterNeedDays, note: $note, version: $version, number: $number, purchaseOrderId: $purchaseOrderId, commercial: $commercial)';
 }
 
 
@@ -143,7 +151,7 @@ abstract mixin class _$OrderResponseCopyWith<$Res> implements $OrderResponseCopy
   factory _$OrderResponseCopyWith(_OrderResponse value, $Res Function(_OrderResponse) _then) = __$OrderResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String supplierId, String? supplierName, DateTime orderDate, DateTime? expectedDeliveryDate, int plannedAfterNeedDays, String? note, String version, OrderCommercialResponse? commercial
+ String id, String supplierId, String? supplierName, DateTime orderDate, DateTime? expectedDeliveryDate, int plannedAfterNeedDays, String? note, String version, String? number, String? purchaseOrderId, OrderCommercialResponse? commercial
 });
 
 
@@ -159,7 +167,7 @@ class __$OrderResponseCopyWithImpl<$Res>
 
 /// Create a copy of OrderResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? supplierId = null,Object? supplierName = freezed,Object? orderDate = null,Object? expectedDeliveryDate = freezed,Object? plannedAfterNeedDays = null,Object? note = freezed,Object? version = null,Object? commercial = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? supplierId = null,Object? supplierName = freezed,Object? orderDate = null,Object? expectedDeliveryDate = freezed,Object? plannedAfterNeedDays = null,Object? note = freezed,Object? version = null,Object? number = freezed,Object? purchaseOrderId = freezed,Object? commercial = freezed,}) {
   return _then(_OrderResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,supplierId: null == supplierId ? _self.supplierId : supplierId // ignore: cast_nullable_to_non_nullable
@@ -169,7 +177,9 @@ as DateTime,expectedDeliveryDate: freezed == expectedDeliveryDate ? _self.expect
 as DateTime?,plannedAfterNeedDays: null == plannedAfterNeedDays ? _self.plannedAfterNeedDays : plannedAfterNeedDays // ignore: cast_nullable_to_non_nullable
 as int,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
-as String,commercial: freezed == commercial ? _self.commercial : commercial // ignore: cast_nullable_to_non_nullable
+as String,number: freezed == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
+as String?,purchaseOrderId: freezed == purchaseOrderId ? _self.purchaseOrderId : purchaseOrderId // ignore: cast_nullable_to_non_nullable
+as String?,commercial: freezed == commercial ? _self.commercial : commercial // ignore: cast_nullable_to_non_nullable
 as OrderCommercialResponse?,
   ));
 }

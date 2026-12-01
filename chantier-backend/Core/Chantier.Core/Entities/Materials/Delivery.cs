@@ -228,15 +228,29 @@ public class Delivery : BasicEntity, ISiteScoped, IHasClientId
     /// <summary>Valeur deja controlee par <c>DeliveryRules.CheckUnitPrice</c>. Un prix se remplace, il ne s'efface pas.</summary>
     public void SetUnitPrice(decimal unitPrice) => UnitPrice = unitPrice;
 
-    /// <summary>Montant : au prix propre sur la quantite livree, sinon au prix de la commande sur la quantite convertie.</summary>
-    public decimal? ComputeAmount(decimal? quantityInRequestUnit, decimal? orderUnitPrice)
+    /// <summary>Montant : au prix propre sur la quantite livree, sinon au prix fige de la commande de la demande.</summary>
+    /// <param name="inRequestUnit">Quantite convertie dans l'unite de la demande ; <c>null</c> : livraison non rattachee.</param>
+    /// <param name="order">Commande active de la demande, s'il y en a une.</param>
+    public decimal? ComputeAmount(Quantity? inRequestUnit, MaterialOrder? order)
     {
         if (UnitPrice is { } own)
         {
             return Money.Amount(QuantityValue, own);
         }
 
-        return quantityInRequestUnit is { } converted && orderUnitPrice is { } price ? Money.Amount(converted, price) : null;
+        if (inRequestUnit is not { } converted || order?.UnitPrice is not { } price)
+        {
+            return null;
+        }
+
+        // Commande anterieure aux prix produit : prix par unite de la demande.
+        if (order.FrozenPrice is not { } frozen)
+        {
+            return Money.Amount(converted.Value, price);
+        }
+
+        // La quantite livree d'abord (aucun arrondi intermediaire) ; a defaut la quantite deja convertie dans l'unite de la demande.
+        return frozen.AmountFor(Delivered) ?? frozen.AmountFor(converted);
     }
 
     /// <summary>Ecrit les caches : <b>seuls le recalcul et l'enregistrement d'une livraison l'appellent</b>.</summary>

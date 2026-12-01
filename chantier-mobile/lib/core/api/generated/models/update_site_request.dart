@@ -4,8 +4,6 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'site_type.dart';
-
 part 'update_site_request.freezed.dart';
 part 'update_site_request.g.dart';
 
@@ -20,7 +18,7 @@ abstract class UpdateSiteRequest with _$UpdateSiteRequest {
     required String name,
 
     /// Type d'ouvrage.
-    required SiteType? type,
+    required String type,
 
     /// Wilaya (liste de référence).
     required String wilaya,

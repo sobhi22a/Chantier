@@ -53,18 +53,24 @@ export const ProductsBrowserContainer = () => {
   const [searchText, setSearchText] = useState(q);
   const updateSearch = useDebouncedCallback((value: string) => update({ q: value.trim() }), SEARCH_DEBOUNCE_MS);
 
+  // Prix : colonne, filtre et saisie demandent `Prices.View` (le prix est obligatoire sur la fiche).
+  const showPrices = can("Prices.View");
+  const priceParam = params.get("price");
+  const missingPrice = showPrices && priceParam === "missing" ? true : showPrices && priceParam === "set" ? false : undefined;
+
   const { data, isLoading, isError, error, refetch } = useProductsListQuery({
     q: q || undefined,
     category,
     isActive,
+    missingPrice,
     page,
     pageSize: PRODUCTS_PAGE_SIZE,
   });
 
-  const hasFilters = q !== "" || category !== undefined || isActive !== undefined;
+  const hasFilters = q !== "" || category !== undefined || isActive !== undefined || missingPrice !== undefined;
   const totalPages = data ? Math.max(1, Math.ceil(data.totalCount / data.pageSize)) : 1;
-  const canCreate = can("Products.Create");
-  const canUpdate = can("Products.Update");
+  const canCreate = can("Products.Create") && showPrices;
+  const canUpdate = can("Products.Update") && showPrices;
 
   const confirmToggle = async () => {
     const product = toggling;
@@ -113,6 +119,19 @@ export const ProductsBrowserContainer = () => {
             value={stateParam === "active" || stateParam === "inactive" ? stateParam : null}
             onChange={(value) => update({ state: value })}
           />
+          {showPrices ? (
+            <Select
+              label={t("catalog:filters.price")}
+              placeholder={t("catalog:filters.allPrices")}
+              clearable
+              data={[
+                { value: "missing", label: t("catalog:products.priceMissing") },
+                { value: "set", label: t("catalog:filters.priceSet") },
+              ]}
+              value={missingPrice === undefined ? null : priceParam}
+              onChange={(value) => update({ price: value })}
+            />
+          ) : null}
         </Group>
         {canCreate ? (
           <Button leftSection={<IconPlus size={18} aria-hidden />} onClick={() => setEditing("new")}>
@@ -133,7 +152,7 @@ export const ProductsBrowserContainer = () => {
                 variant="default"
                 onClick={() => {
                   setSearchText("");
-                  update({ q: null, category: null, state: null });
+                  update({ q: null, category: null, state: null, price: null });
                 }}
               >
                 {t("catalog:filters.reset")}
@@ -145,7 +164,7 @@ export const ProductsBrowserContainer = () => {
 
       {data && data.items.length > 0 ? (
         <>
-          <ProductsTable products={data.items} canUpdate={canUpdate} onEdit={setEditing} onToggle={setToggling} />
+          <ProductsTable products={data.items} canUpdate={canUpdate} showPrices={showPrices} onEdit={setEditing} onToggle={setToggling} />
           <Group justify="space-between">
             <Text size="sm" c="dimmed">
               {t("common:pagination.total", { count: data.totalCount })}

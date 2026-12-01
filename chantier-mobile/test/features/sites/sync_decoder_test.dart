@@ -14,7 +14,7 @@ void main() {
       final site = SiteResponse.fromJson(siteJson(contractAmount: 185000000));
 
       expect(site.code, 'CH-ECO-UV18');
-      expect(site.type, SiteType.school);
+      expect(site.type, 'School');
       expect(site.contractAmount, 185000000);
       expect(site.delayDays, 540);
       expect(site.version, '48213');
@@ -32,16 +32,16 @@ void main() {
 
       expect(zone.block, 'Bloc 01');
       expect(zone.elevation, 3.4);
-      expect(zone.roomType, RoomType.classroom);
+      expect(zone.roomType, 'Classroom');
       expect(zone.roomNumber, 2);
     });
 
     test(
-      'ZoneResponse : type de local inconnu = valeur de repli, pas de plantage',
+      'ZoneResponse : type de local ajoute au catalogue, garde tel quel',
       () {
         final zone = ZoneResponse.fromJson(zoneJson(roomType: 'Gymnasium'));
 
-        expect(zone.roomType, RoomType.$unknown);
+        expect(zone.roomType, 'Gymnasium');
       },
     );
 

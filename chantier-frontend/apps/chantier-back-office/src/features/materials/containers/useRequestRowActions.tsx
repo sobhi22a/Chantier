@@ -1,5 +1,5 @@
 import { ActionIcon, Button, Group, Menu } from "@mantine/core";
-import { IconArchive, IconArrowBackUp, IconCheck, IconDots, IconPackageImport, IconPencil, IconPlus, IconShoppingCart, IconX } from "@tabler/icons-react";
+import { IconArchive, IconArrowBackUp, IconCheck, IconDots, IconPackageImport, IconPencil, IconPlus, IconPrinter, IconShoppingCart, IconX } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -8,7 +8,7 @@ import type { MaterialRequestResponse } from "@chantier-frontend/api-core";
 import { usePermissions } from "@chantier-frontend/authentication";
 import { selectUserAuthState, useAppChantierSelector } from "@chantier-frontend/state-store";
 
-import { newDeliveryPath } from "../../../app/providers/router/navigationRoutes";
+import { newDeliveryPath, purchaseOrderPath } from "../../../app/providers/router/navigationRoutes";
 import { primaryActionFor, requestActionsFor, type PrimaryRequestAction } from "../types/requestActions";
 import { RequestActionsContainer, useApproveRequest, type RequestActionKind } from "./RequestActions.container";
 
@@ -41,9 +41,20 @@ export const useRequestRowActions = () => {
     else setChosen({ request, action });
   };
 
+  const printButton = (request: MaterialRequestResponse) => {
+    const order = request.order;
+    if (!order?.purchaseOrderId || !order.number) return null;
+    const href = `${purchaseOrderPath(request.siteId, order.purchaseOrderId)}?print=1`;
+    return (
+      <ActionIcon variant="default" size="lg" aria-label={t("purchaseOrder.printNumber", { number: order.number })} onClick={() => void navigate(href)}>
+        <IconPrinter size={16} aria-hidden />
+      </ActionIcon>
+    );
+  };
+
   const renderActions = (request: MaterialRequestResponse) => {
     const primary = primaryOf(request);
-    if (!primary) return null;
+    if (!primary) return printButton(request);
     const Icon = ICONS[primary];
     const label = t(`actions.${primary}`);
     return (
@@ -76,13 +87,15 @@ export const useRequestRowActions = () => {
             </Menu.Dropdown>
           </Menu>
         ) : null}
+        {printButton(request)}
       </Group>
     );
   };
 
   return {
     /** La colonne « Actions » n'est affichée que si au moins une ligne a un bouton. */
-    actionsFor: (requests: readonly MaterialRequestResponse[]) => (requests.some((request) => primaryOf(request) !== null) ? renderActions : undefined),
+    actionsFor: (requests: readonly MaterialRequestResponse[]) =>
+      requests.some((request) => primaryOf(request) !== null || Boolean(request.order?.purchaseOrderId)) ? renderActions : undefined,
     dialog: chosen ? <RequestActionsContainer request={chosen.request} action={chosen.action} onClose={() => setChosen(null)} /> : null,
   };
 };

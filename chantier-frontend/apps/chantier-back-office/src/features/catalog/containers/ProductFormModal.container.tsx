@@ -20,6 +20,10 @@ import {
 export interface ProductFormModalContainerProps {
   /** Produit à modifier ; absent pour une création. */
   product?: ProductResponse;
+  /** Valeurs proposées à la création (produit saisi en nom libre dans une demande). */
+  prefill?: Partial<ProductFormValues>;
+  /** Produit créé : sert à le rattacher à la demande d'origine. */
+  onCreated?: (product: ProductResponse) => void;
   onClose: () => void;
 }
 
@@ -27,7 +31,7 @@ export interface ProductFormModalContainerProps {
  * Création et modification d'un produit (avec `version`). Changer la masse du sac demande une confirmation :
  * le serveur recalcule alors les conversions des demandes ouvertes sans toucher aux quantités saisies (CA-MAT-015.3).
  */
-export const ProductFormModalContainer = ({ product, onClose }: ProductFormModalContainerProps) => {
+export const ProductFormModalContainer = ({ product, prefill, onCreated, onClose }: ProductFormModalContainerProps) => {
   const { t } = useTranslation(["catalog", "common"]);
   const { showNotification } = useNotifications();
   const { quantityText } = useQuantityFormatter();
@@ -44,7 +48,8 @@ export const ProductFormModalContainer = ({ product, onClose }: ProductFormModal
           updateProductRequest: toUpdateProductRequest(values, editedProduct.version),
         }).unwrap();
       } else {
-        await createProduct({ createProductRequest: toCreateProductRequest(values) }).unwrap();
+        const created = await createProduct({ createProductRequest: toCreateProductRequest(values) }).unwrap();
+        onCreated?.(created);
       }
       showNotification({ type: "success", message: editedProduct ? t("catalog:productForm.updated") : t("catalog:productForm.created") });
       onClose();
@@ -82,7 +87,7 @@ export const ProductFormModalContainer = ({ product, onClose }: ProductFormModal
         <ProductForm
           key={editedProduct?.version ?? "new"}
           mode={editedProduct ? "edit" : "create"}
-          initialValues={editedProduct ? productToFormValues(editedProduct) : emptyProductFormValues()}
+          initialValues={editedProduct ? productToFormValues(editedProduct) : { ...emptyProductFormValues(), ...prefill }}
           onSubmit={handleSubmit}
           onCancel={onClose}
           onConflictReload={setEditedProduct}

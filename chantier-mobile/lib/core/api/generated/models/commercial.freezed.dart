@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Commercial {
 
- double get amount;
+/// Quantité livrée × prix propre, sinon quantité convertie × prix de la commande.
+ double get amount;/// Prix propre d'une unité de la livraison ; absent : celui de la commande s'applique.
+ double? get unitPrice;
 /// Create a copy of Commercial
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +31,16 @@ $CommercialCopyWith<Commercial> get copyWith => _$CommercialCopyWithImpl<Commerc
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Commercial&&(identical(other.amount, amount) || other.amount == amount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Commercial&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,amount);
+int get hashCode => Object.hash(runtimeType,amount,unitPrice);
 
 @override
 String toString() {
-  return 'Commercial(amount: $amount)';
+  return 'Commercial(amount: $amount, unitPrice: $unitPrice)';
 }
 
 
@@ -49,7 +51,7 @@ abstract mixin class $CommercialCopyWith<$Res>  {
   factory $CommercialCopyWith(Commercial value, $Res Function(Commercial) _then) = _$CommercialCopyWithImpl;
 @useResult
 $Res call({
- double amount
+ double amount, double? unitPrice
 });
 
 
@@ -65,10 +67,11 @@ class _$CommercialCopyWithImpl<$Res>
 
 /// Create a copy of Commercial
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? amount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? amount = null,Object? unitPrice = freezed,}) {
   return _then(_self.copyWith(
 amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
-as double,
+as double,unitPrice: freezed == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 
@@ -79,10 +82,13 @@ as double,
 @JsonSerializable()
 
 class _Commercial implements Commercial {
-  const _Commercial({required this.amount});
+  const _Commercial({required this.amount, this.unitPrice});
   factory _Commercial.fromJson(Map<String, dynamic> json) => _$CommercialFromJson(json);
 
+/// Quantité livrée × prix propre, sinon quantité convertie × prix de la commande.
 @override final  double amount;
+/// Prix propre d'une unité de la livraison ; absent : celui de la commande s'applique.
+@override final  double? unitPrice;
 
 /// Create a copy of Commercial
 /// with the given fields replaced by the non-null parameter values.
@@ -97,16 +103,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Commercial&&(identical(other.amount, amount) || other.amount == amount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Commercial&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,amount);
+int get hashCode => Object.hash(runtimeType,amount,unitPrice);
 
 @override
 String toString() {
-  return 'Commercial(amount: $amount)';
+  return 'Commercial(amount: $amount, unitPrice: $unitPrice)';
 }
 
 
@@ -117,7 +123,7 @@ abstract mixin class _$CommercialCopyWith<$Res> implements $CommercialCopyWith<$
   factory _$CommercialCopyWith(_Commercial value, $Res Function(_Commercial) _then) = __$CommercialCopyWithImpl;
 @override @useResult
 $Res call({
- double amount
+ double amount, double? unitPrice
 });
 
 
@@ -133,10 +139,11 @@ class __$CommercialCopyWithImpl<$Res>
 
 /// Create a copy of Commercial
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? amount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? amount = null,Object? unitPrice = freezed,}) {
   return _then(_Commercial(
 amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
-as double,
+as double,unitPrice: freezed == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 

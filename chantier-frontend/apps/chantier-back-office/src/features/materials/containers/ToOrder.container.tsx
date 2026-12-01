@@ -1,5 +1,5 @@
 import { Button, Group, Pagination, Stack, Text } from "@mantine/core";
-import { IconShoppingCart } from "@tabler/icons-react";
+import { IconArrowsSplit, IconShoppingCart } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -44,7 +44,8 @@ export const ToOrderContainer = () => {
   const scope = [...params.entries()].filter(([key]) => key !== "page" && key !== "view").map(([key, value]) => `${key}=${value}`).join("&");
   const [selection, setSelection] = useState({ scope, chosen: NONE });
   const chosen = selection.scope === scope ? selection.chosen : NONE;
-  const [grouping, setGrouping] = useState<MaterialRequestResponse[] | null>(null);
+  /** Demandes à commander ensemble : chez un seul fournisseur, ou réparties chez les fournisseurs habituels. */
+  const [grouping, setGrouping] = useState<{ requests: MaterialRequestResponse[]; bySupplier: boolean } | null>(null);
   const canOrder = can("Orders.Create");
 
   const select = (requests: readonly MaterialRequestResponse[], checked: boolean) => {
@@ -103,9 +104,18 @@ export const ToOrderContainer = () => {
       {chosen.size > 0 ? (
         <Group className="selection-bar" p="sm">
           <Text role="status">{t("materials:list.selection", { count: chosen.size })}</Text>
-          <Button leftSection={<IconShoppingCart size={16} aria-hidden />} onClick={() => setGrouping([...chosen.values()])}>
+          <Button leftSection={<IconShoppingCart size={16} aria-hidden />} onClick={() => setGrouping({ requests: [...chosen.values()], bySupplier: false })}>
             {t("materials:toOrder.group.open")}
           </Button>
+          {chosen.size > 1 ? (
+            <Button
+              variant="light"
+              leftSection={<IconArrowsSplit size={16} aria-hidden />}
+              onClick={() => setGrouping({ requests: [...chosen.values()], bySupplier: true })}
+            >
+              {t("materials:toOrder.split.open")}
+            </Button>
+          ) : null}
           <Button variant="default" onClick={() => setSelection({ scope, chosen: NONE })}>
             {t("materials:toOrder.group.clear")}
           </Button>
@@ -131,7 +141,7 @@ export const ToOrderContainer = () => {
                     selectedIds: new Set(chosen.keys()),
                     limit: ORDER_GROUP_LIMIT,
                     onToggle: (request) => select([request], !chosen.has(request.id)),
-                    onTogglePage: (checked) => select(data.items, checked),
+                    onSelect: select,
                   }
                 : undefined
             }
@@ -158,7 +168,7 @@ export const ToOrderContainer = () => {
       ) : null}
 
       {dialog}
-      {grouping ? <GroupOrderModalContainer requests={grouping} onOrdered={unselectOrdered} onClose={() => setGrouping(null)} /> : null}
+      {grouping ? <GroupOrderModalContainer {...grouping} onOrdered={unselectOrdered} onClose={() => setGrouping(null)} /> : null}
     </Stack>
   );
 };

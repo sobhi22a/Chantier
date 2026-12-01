@@ -1,20 +1,21 @@
 import { Button, Drawer, Group, Stack } from "@mantine/core";
-import { IconArchive, IconArrowBackUp, IconCheck, IconLink, IconPackageImport, IconPencil, IconShoppingCart, IconTruckDelivery, IconX } from "@tabler/icons-react";
+import { IconArchive, IconArrowBackUp, IconCheck, IconCopy, IconLink, IconPackageImport, IconPencil, IconShoppingCart, IconTruckDelivery, IconX } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { useApiErrorMessage, useRequestsGetQuery } from "@chantier-frontend/api-core";
 import { usePermissions } from "@chantier-frontend/authentication";
 import { selectUserAuthState, useAppChantierSelector } from "@chantier-frontend/state-store";
 import { GenericErrorComponent, GenericLoaderComponent } from "@chantier-frontend/user-interface";
 
-import { BACK_OFFICE_ROUTES, newDeliveryPath, requestDetailPath } from "../../../app/providers/router/navigationRoutes";
+import { BACK_OFFICE_ROUTES, newDeliveryPath, purchaseOrderPath, requestDetailPath } from "../../../app/providers/router/navigationRoutes";
 import { RequestDetailView } from "../components/RequestDetailView.component";
 import { requestActionsFor } from "../types/requestActions";
-import { asRequestDetail } from "../types/requestTypes";
+import { asRequestDetail, type RequestDetail } from "../types/requestTypes";
 import { RequestActionsContainer, useApproveRequest, type RequestActionKind } from "./RequestActions.container";
 import { RequestFormModalContainer } from "./RequestFormModal.container";
+import { SubStatusPickerContainer } from "./SubStatusPicker.container";
 
 import "../components/materials.style.scss";
 
@@ -22,21 +23,26 @@ export interface RequestDetailDrawerContainerProps {
   siteId: string;
   requestId: string;
   onClose: () => void;
+  /** Liste qui ouvre le tiroir : on y reste en passant d'une ligne de la demande à l'autre. */
+  basePath?: string;
 }
 
 /**
  * Tiroir de détail d'une demande (CA-MAT-002.2) : historique, reste et écart avec unité, et les actions que le rôle
  * permet. Une action interdite est absente, pas grisée (CA-MAT-009.1) ; le serveur refuse de toute façon.
  */
-export const RequestDetailDrawerContainer = ({ siteId, requestId, onClose }: RequestDetailDrawerContainerProps) => {
+export const RequestDetailDrawerContainer = ({ siteId, requestId, onClose, basePath = BACK_OFFICE_ROUTES.MATERIAL_REQUESTS }: RequestDetailDrawerContainerProps) => {
   const { t } = useTranslation(["materials", "common"]);
   const navigate = useNavigate();
+  const { search } = useLocation();
   const { can } = usePermissions();
   const { describe } = useApiErrorMessage();
   const { userId } = useAppChantierSelector(selectUserAuthState);
   const { approveRequest, isApproving } = useApproveRequest();
   const [action, setAction] = useState<RequestActionKind | null>(null);
   const [editing, setEditing] = useState(false);
+  /** La demande à dupliquer, figée à l'ouverture. */
+  const [copying, setCopying] = useState<RequestDetail | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useRequestsGetQuery({ siteId, requestId });
   const request = data ? asRequestDetail(data) : undefined;
@@ -65,7 +71,12 @@ export const RequestDetailDrawerContainer = ({ siteId, requestId, onClose }: Req
           <RequestDetailView
             request={request}
             deliveryHref={(deliverySiteId, deliveryId) => requestDetailPath(BACK_OFFICE_ROUTES.MATERIAL_DELIVERIES, deliverySiteId, deliveryId)}
+            // Les filtres de la liste sont conservés en passant d'une ligne à l'autre.
+            lineHref={(lineSiteId, lineId) => requestDetailPath(basePath, lineSiteId, lineId, search)}
+            purchaseOrderHref={request.order?.purchaseOrderId ? purchaseOrderPath(request.siteId, request.order.purchaseOrderId) : undefined}
           />
+
+          <SubStatusPickerContainer request={request} />
 
           <Group gap="xs" className="request-drawer__actions" role="group" aria-label={t("materials:detail.actions")}>
             {available.approve ? (
@@ -120,6 +131,11 @@ export const RequestDetailDrawerContainer = ({ siteId, requestId, onClose }: Req
                 {t("materials:actions.edit")}
               </Button>
             ) : null}
+            {can("Requests.Create") ? (
+              <Button variant="default" leftSection={<IconCopy size={16} aria-hidden />} onClick={() => setCopying(request)}>
+                {t("materials:actions.duplicate")}
+              </Button>
+            ) : null}
             {available.cancel ? (
               <Button color="red" variant="light" onClick={() => setAction("cancel")}>
                 {t("materials:actions.cancel")}
@@ -144,6 +160,13 @@ export const RequestDetailDrawerContainer = ({ siteId, requestId, onClose }: Req
 
           {action ? <RequestActionsContainer request={request} action={action} onClose={() => setAction(null)} /> : null}
           {editing ? <RequestFormModalContainer request={request} onClose={() => setEditing(false)} /> : null}
+          {copying ? (
+            <RequestFormModalContainer
+              copyOf={copying}
+              onSaved={(saved) => void navigate(requestDetailPath(basePath, saved.siteId, saved.id, search))}
+              onClose={() => setCopying(null)}
+            />
+          ) : null}
         </Stack>
       ) : null}
     </Drawer>

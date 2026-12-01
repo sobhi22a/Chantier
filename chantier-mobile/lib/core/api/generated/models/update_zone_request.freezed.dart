@@ -20,9 +20,10 @@ mixin _$UpdateZoneRequest {
  String get version;/// Bloc du chantier (obligatoire).
  String get block;/// Cote en mètres, 2 décimales, de -20,00 à +60,00 (paramétrable).
  double? get elevation;/// Type de local (classe, couloir, cantine...).
- RoomType? get roomType;/// Numéro du local (1 à 999) ; exige un type de local.
+ String? get roomType;/// Numéro du local (1 à 999) ; exige un type de local.
  int? get roomNumber;/// Libellé libre, seulement si `roomType = Other`.
- String? get roomLabel;
+ String? get roomLabel;/// Superficie en m² (facultative), 2 décimales au maximum.
+ double? get area;
 /// Create a copy of UpdateZoneRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,16 +36,16 @@ $UpdateZoneRequestCopyWith<UpdateZoneRequest> get copyWith => _$UpdateZoneReques
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateZoneRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.block, block) || other.block == block)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateZoneRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.block, block) || other.block == block)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel)&&(identical(other.area, area) || other.area == area));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,block,elevation,roomType,roomNumber,roomLabel);
+int get hashCode => Object.hash(runtimeType,version,block,elevation,roomType,roomNumber,roomLabel,area);
 
 @override
 String toString() {
-  return 'UpdateZoneRequest(version: $version, block: $block, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel)';
+  return 'UpdateZoneRequest(version: $version, block: $block, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel, area: $area)';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $UpdateZoneRequestCopyWith<$Res>  {
   factory $UpdateZoneRequestCopyWith(UpdateZoneRequest value, $Res Function(UpdateZoneRequest) _then) = _$UpdateZoneRequestCopyWithImpl;
 @useResult
 $Res call({
- String version, String block, double? elevation, RoomType? roomType, int? roomNumber, String? roomLabel
+ String version, String block, double? elevation, String? roomType, int? roomNumber, String? roomLabel, double? area
 });
 
 
@@ -71,15 +72,16 @@ class _$UpdateZoneRequestCopyWithImpl<$Res>
 
 /// Create a copy of UpdateZoneRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? block = null,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? block = null,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,Object? area = freezed,}) {
   return _then(_self.copyWith(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,block: null == block ? _self.block : block // ignore: cast_nullable_to_non_nullable
 as String,elevation: freezed == elevation ? _self.elevation : elevation // ignore: cast_nullable_to_non_nullable
 as double?,roomType: freezed == roomType ? _self.roomType : roomType // ignore: cast_nullable_to_non_nullable
-as RoomType?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
+as String?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
 as int?,roomLabel: freezed == roomLabel ? _self.roomLabel : roomLabel // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,area: freezed == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 
@@ -90,7 +92,7 @@ as String?,
 @JsonSerializable()
 
 class _UpdateZoneRequest implements UpdateZoneRequest {
-  const _UpdateZoneRequest({required this.version, required this.block, this.elevation, this.roomType, this.roomNumber, this.roomLabel});
+  const _UpdateZoneRequest({required this.version, required this.block, this.elevation, this.roomType, this.roomNumber, this.roomLabel, this.area});
   factory _UpdateZoneRequest.fromJson(Map<String, dynamic> json) => _$UpdateZoneRequestFromJson(json);
 
 /// Version lue avec la zone ; une version périmée donne 409 `CONFLIT_VERSION`.
@@ -100,11 +102,13 @@ class _UpdateZoneRequest implements UpdateZoneRequest {
 /// Cote en mètres, 2 décimales, de -20,00 à +60,00 (paramétrable).
 @override final  double? elevation;
 /// Type de local (classe, couloir, cantine...).
-@override final  RoomType? roomType;
+@override final  String? roomType;
 /// Numéro du local (1 à 999) ; exige un type de local.
 @override final  int? roomNumber;
 /// Libellé libre, seulement si `roomType = Other`.
 @override final  String? roomLabel;
+/// Superficie en m² (facultative), 2 décimales au maximum.
+@override final  double? area;
 
 /// Create a copy of UpdateZoneRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -119,16 +123,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateZoneRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.block, block) || other.block == block)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateZoneRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.block, block) || other.block == block)&&(identical(other.elevation, elevation) || other.elevation == elevation)&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.roomNumber, roomNumber) || other.roomNumber == roomNumber)&&(identical(other.roomLabel, roomLabel) || other.roomLabel == roomLabel)&&(identical(other.area, area) || other.area == area));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,block,elevation,roomType,roomNumber,roomLabel);
+int get hashCode => Object.hash(runtimeType,version,block,elevation,roomType,roomNumber,roomLabel,area);
 
 @override
 String toString() {
-  return 'UpdateZoneRequest(version: $version, block: $block, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel)';
+  return 'UpdateZoneRequest(version: $version, block: $block, elevation: $elevation, roomType: $roomType, roomNumber: $roomNumber, roomLabel: $roomLabel, area: $area)';
 }
 
 
@@ -139,7 +143,7 @@ abstract mixin class _$UpdateZoneRequestCopyWith<$Res> implements $UpdateZoneReq
   factory _$UpdateZoneRequestCopyWith(_UpdateZoneRequest value, $Res Function(_UpdateZoneRequest) _then) = __$UpdateZoneRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String version, String block, double? elevation, RoomType? roomType, int? roomNumber, String? roomLabel
+ String version, String block, double? elevation, String? roomType, int? roomNumber, String? roomLabel, double? area
 });
 
 
@@ -155,15 +159,16 @@ class __$UpdateZoneRequestCopyWithImpl<$Res>
 
 /// Create a copy of UpdateZoneRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? block = null,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? block = null,Object? elevation = freezed,Object? roomType = freezed,Object? roomNumber = freezed,Object? roomLabel = freezed,Object? area = freezed,}) {
   return _then(_UpdateZoneRequest(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,block: null == block ? _self.block : block // ignore: cast_nullable_to_non_nullable
 as String,elevation: freezed == elevation ? _self.elevation : elevation // ignore: cast_nullable_to_non_nullable
 as double?,roomType: freezed == roomType ? _self.roomType : roomType // ignore: cast_nullable_to_non_nullable
-as RoomType?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
+as String?,roomNumber: freezed == roomNumber ? _self.roomNumber : roomNumber // ignore: cast_nullable_to_non_nullable
 as int?,roomLabel: freezed == roomLabel ? _self.roomLabel : roomLabel // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,area: freezed == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 

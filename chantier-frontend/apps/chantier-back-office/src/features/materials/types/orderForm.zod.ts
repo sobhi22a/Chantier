@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { ApiError, CreateOrderRequest, CreatePurchaseOrderRequest, LastSupplierResponse, UpdateOrderRequest } from "@chantier-frontend/api-core";
+import type { ApiError, CreatePurchaseOrderRequest, LastSupplierResponse, UpdateOrderRequest } from "@chantier-frontend/api-core";
 import { todayDateOnly } from "@chantier-frontend/i18n";
 
 import type { RequestDetail } from "./requestTypes";
@@ -8,6 +8,9 @@ import type { RequestDetail } from "./requestTypes";
 export const PURCHASE_ORDER_MAX = 50;
 export const ORDER_NOTE_MAX = 200;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+/** Prix tel qu'il se saisit : virgule décimale, sans séparateur de milliers. */
+export const priceToText = (value: number | null | undefined): string => (value === null || value === undefined ? "" : String(value).replace(".", ","));
+
 /** Prix en dinars : jusqu'à deux décimales, virgule ou point. Le serveur reste juge (> 0, 2 décimales au plus). */
 const PRICE_PATTERN = /^\d+(?:[.,]\d{1,2})?$/;
 
@@ -24,6 +27,7 @@ export const orderFormSchema = z
     supplierId: z.string().min(1, "materials:order.supplierRequired"),
     orderDate: z.string().regex(DATE_PATTERN, "materials:order.dateRequired").nullable(),
     expectedDeliveryDate: z.string().regex(DATE_PATTERN, "materials:order.dateRequired").nullable(),
+    /** Prix de la commande, saisi à la modification seulement ; à la création, il se saisit ligne par ligne. */
     unitPrice: z.string(),
     purchaseOrderNumber: z.string().max(PURCHASE_ORDER_MAX, "materials:order.purchaseOrderTooLong"),
     note: z.string().max(ORDER_NOTE_MAX, "materials:order.noteTooLong"),
@@ -54,8 +58,6 @@ export const emptyOrderFormValues = (defaults: Partial<OrderFormValues> = {}): O
   ...defaults,
 });
 
-const priceToText = (value: number | null | undefined): string => (value === null || value === undefined ? "" : String(value).replace(".", ","));
-
 export const orderToFormValues = (request: RequestDetail): OrderFormValues => {
   const order = request.order;
   return {
@@ -71,28 +73,14 @@ export const orderToFormValues = (request: RequestDetail): OrderFormValues => {
 const nullIfEmpty = (value: string): string | null => (value.trim() === "" ? null : value.trim());
 
 /**
- * Création : le prix et le n° de bon de commande ne partent que si l'utilisateur y a droit (`withCommercial`, issu de
- * `Prices.View`). `clientId` rend un renvoi idempotent (CA-MAT-005.5). Le montant n'est jamais envoyé : le serveur le calcule.
- */
-export const toCreateOrderRequest = (values: OrderFormValues, clientId: string, withCommercial: boolean): CreateOrderRequest => ({
-  clientId,
-  supplierId: values.supplierId,
-  orderDate: values.orderDate,
-  expectedDeliveryDate: values.expectedDeliveryDate,
-  note: nullIfEmpty(values.note),
-  ...(withCommercial
-    ? { unitPrice: values.unitPrice.trim() === "" ? null : parsePrice(values.unitPrice), purchaseOrderNumber: nullIfEmpty(values.purchaseOrderNumber) }
-    : {}),
-});
-
-/**
- * Commande groupée d'un chantier : mêmes règles que `toCreateOrderRequest`, un prix par demande. Le numéro du bon est
- * attribué par le serveur.
+ * Commande d'un chantier chez un fournisseur. Sans prix saisi, le serveur copie celui de la fiche produit ; `unitPrice` ne
+ * part que s'il en diffère. `expectedAmount` rappelle le montant vu à l'aperçu, la ligne étant refusée s'il a changé. Prix
+ * et référence externe ne partent qu'avec le droit de voir les prix. `clientId` rend un renvoi idempotent (CA-MAT-005.5).
  */
 export const toCreatePurchaseOrderRequest = (
   values: OrderFormValues,
   clientId: string,
-  lines: readonly { requestId: string; price: string }[],
+  lines: readonly { requestId: string; expectedAmount?: number | null; unitPrice?: number }[],
   withCommercial: boolean,
 ): CreatePurchaseOrderRequest => ({
   clientId,
@@ -101,9 +89,10 @@ export const toCreatePurchaseOrderRequest = (
   expectedDeliveryDate: values.expectedDeliveryDate,
   note: nullIfEmpty(values.note),
   ...(withCommercial ? { purchaseOrderNumber: nullIfEmpty(values.purchaseOrderNumber) } : {}),
-  lines: lines.map(({ requestId, price }) => ({
+  lines: lines.map(({ requestId, expectedAmount, unitPrice }) => ({
     requestId,
-    ...(withCommercial ? { unitPrice: price.trim() === "" ? null : parsePrice(price) } : {}),
+    expectedAmount: expectedAmount ?? null,
+    ...(withCommercial && unitPrice !== undefined ? { unitPrice } : {}),
   })),
 });
 
@@ -134,7 +123,7 @@ export const toUpdateOrderRequest = (values: OrderFormValues, request: RequestDe
   if (values.expectedDeliveryDate !== null && values.expectedDeliveryDate !== initial.expectedDeliveryDate) body.expectedDeliveryDate = values.expectedDeliveryDate;
   if (values.note.trim() !== "" && values.note.trim() !== initial.note) body.note = values.note.trim();
   if (withCommercial) {
-    const price = values.unitPrice.trim() === "" ? null : parsePrice(values.unitPrice);
+    const price = parsePrice(values.unitPrice);
     if (price !== null && values.unitPrice.trim() !== initial.unitPrice) body.unitPrice = price;
     if (values.purchaseOrderNumber.trim() !== "" && values.purchaseOrderNumber.trim() !== initial.purchaseOrderNumber) {
       body.purchaseOrderNumber = values.purchaseOrderNumber.trim();

@@ -201,6 +201,7 @@ export const FollowUpContainer = ({ open }: FollowUpContainerProps) => {
         <RequestDetailDrawerContainer
           siteId={open.siteId}
           requestId={open.requestId}
+          basePath={BACK_OFFICE_ROUTES.MATERIAL_FOLLOW_UP}
           onClose={() => void navigate({ pathname: BACK_OFFICE_ROUTES.MATERIAL_FOLLOW_UP, search: location.search })}
         />
       ) : null}

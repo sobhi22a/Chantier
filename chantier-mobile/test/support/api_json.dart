@@ -286,6 +286,7 @@ Map<String, Object?> globalSyncChangeJson(
 Map<String, Object?> materialSettingsJson({
   int defaultNeededByDays = 3,
   num deliveryTolerancePercent = 0,
+  List<Map<String, Object?>> statusLabels = const [],
 }) => {
   'defaultNeededByDays': defaultNeededByDays,
   'deliveryTolerancePercent': deliveryTolerancePercent,
@@ -300,6 +301,7 @@ Map<String, Object?> materialSettingsJson({
     'deliveryCancellation': ['DoubleEntry', 'Other'],
     'reserve': ['QuantityMissing', 'Other'],
   },
+  'statusLabels': statusLabels,
 };
 
 /// `DeliverySyncData` : livraison d'un chantier, **sans** `commercial`, `photos` ni `missingNote`.

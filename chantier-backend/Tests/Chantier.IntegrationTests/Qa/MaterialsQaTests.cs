@@ -75,14 +75,14 @@ public class MaterialsQaTests : DeliveryFixtureBase
     public async Task The_largest_quantity_at_the_largest_price_gives_the_exact_amount_and_an_overflow_is_never_a_server_error()
     {
         var site = await NewSiteAsync();
-        var id = await Chef.NewRequestIdAsync(site.Id, SteelId, 1_000_000_000m, "kg");
+        var id = await Chef.NewRequestIdAsync(site.Id, await KilogramProductAsync(9_999_999.99m), 1_000_000_000m, "kg");
         Assert.That((await Conducteur.PostAsync($"{RequestUrl(site.Id, id)}/approve")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
-        var order = await Achats.PostAsync(OrderUrl(site.Id, id), OrderBody(SupplierId, 9_999_999.99m));
+        var order = await Achats.PostAsync(OrderUrl(site.Id, id), OrderBody(SupplierId));
         var orderJson = await order.JsonAsync();
         var amount = orderJson.GetProperty("order").GetProperty("commercial").GetProperty("amount").GetDecimal();
 
-        var exact = await Chef.PostAsync(DeliveriesUrl(site.Id), DeliveryBody(id, 1_000_000_000m, "kg", Factory.Today(), SupplierId));
+        var exact = await Achats.PostAsync(DeliveriesUrl(site.Id), DeliveryBody(id, 1_000_000_000m, "kg", Factory.Today(), SupplierId));
         var overflow = await Chef.PostAsync(DeliveriesUrl(site.Id), DeliveryBody(id, 1_000_000_000m, "t", Factory.Today(), SupplierId));
         var overflowBody = await overflow.Content.ReadAsStringAsync();
         var detail = await Achats.GetAsync(RequestUrl(site.Id, id));
@@ -209,8 +209,8 @@ public class MaterialsQaTests : DeliveryFixtureBase
         var site = await NewSiteAsync();
         var validated = await ValidatedAsync(siteId: site.Id);
         var delivery = $$"""{"clientId":"{{Guid.NewGuid()}}","requestId":null,"supplierId":null,"freeSupplierName":"Fournisseur libre","productId":null,"freeProductName":"Gravier libre","quantity":{"value":10,"unit":"t"},"deliveryDate":{{literal}},"deliveryNoteNumber":null,"conformity":"Conform"}""";
-        var order = $$"""{"clientId":"{{Guid.NewGuid()}}","supplierId":"{{SupplierId}}","orderDate":{{literal}},"unitPrice":780}""";
-        var planned = $$"""{"clientId":"{{Guid.NewGuid()}}","supplierId":"{{SupplierId}}","orderDate":"{{Iso(Factory.Today())}}","expectedDeliveryDate":{{literal}},"unitPrice":780}""";
+        var order = $$"""{"clientId":"{{Guid.NewGuid()}}","supplierId":"{{SupplierId}}","orderDate":{{literal}}}""";
+        var planned = $$"""{"clientId":"{{Guid.NewGuid()}}","supplierId":"{{SupplierId}}","orderDate":"{{Iso(Factory.Today())}}","expectedDeliveryDate":{{literal}}}""";
 
         var responses = new Dictionary<string, HttpResponseMessage>
         {
@@ -284,8 +284,8 @@ public class MaterialsQaTests : DeliveryFixtureBase
         var orderClient = Guid.NewGuid();
         var deliveryClient = Guid.NewGuid();
 
-        var order = await Achats.PostAsync(OrderUrl(site.Id, requestId), OrderBody(SupplierId, 780m, clientId: orderClient));
-        var otherOrder = await Achats.PostAsync(OrderUrl(site.Id, requestId), OrderBody(SupplierId, 999m, clientId: orderClient));
+        var order = await Achats.PostAsync(OrderUrl(site.Id, requestId), OrderBody(SupplierId, clientId: orderClient));
+        var otherOrder = await Achats.PostAsync(OrderUrl(site.Id, requestId), OrderBody(SupplierId, clientId: orderClient, purchaseOrder: "AUTRE-REF"));
         var delivery = await Chef.PostAsync(DeliveriesUrl(site.Id), DeliveryBody(requestId, 10m, "t", Factory.Today(), SupplierId, clientId: deliveryClient));
         var otherDelivery = await Chef.PostAsync(DeliveriesUrl(site.Id), DeliveryBody(requestId, 99m, "t", Factory.Today(), SupplierId, clientId: deliveryClient));
         var detail = await ReadRequestAsync(requestId, Achats, site.Id);
@@ -300,7 +300,7 @@ public class MaterialsQaTests : DeliveryFixtureBase
             Assert.That(otherDelivery.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(otherDeliveryJson.Id(), Is.EqualTo(deliveryJson.Id()));
             Assert.That(otherDeliveryJson.Property("number"), Is.EqualTo(deliveryJson.Property("number")));
-            Assert.That(detail.GetProperty("order").GetProperty("commercial").GetProperty("unitPrice").GetDecimal(), Is.EqualTo(780m), "le prix du premier envoi");
+            Assert.That(detail.GetProperty("order").GetProperty("commercial").GetProperty("purchaseOrderNumber").GetString(), Is.EqualTo("BC-2026-044"), "le premier envoi");
             Assert.That(detail.Received(), Is.EqualTo(200m), "10 T = 200 sacs, une seule fois");
             Assert.That(detail.GetProperty("deliveries").GetArrayLength(), Is.EqualTo(1));
         });
@@ -377,7 +377,7 @@ public class MaterialsQaTests : DeliveryFixtureBase
         var deliveryEdits = await Task.WhenAll(Enumerable.Range(1, 6).Select(index => Chef.PutAsync(
             DeliveryUrl(site.Id, delivery.Id()), new { version = delivery.Version(), quantity = new { value = (decimal)index, unit = "t" } })));
         var orderEdits = await Task.WhenAll(Enumerable.Range(1, 6).Select(index => Achats.PutAsync(
-            $"{OrderUrl(site.Id, requestId)}", new { version = order.Version(), unitPrice = 700m + index })));
+            $"{OrderUrl(site.Id, requestId)}", new { version = order.Version(), purchaseOrderNumber = $"REF-{index}" })));
         var deliveryCodes = deliveryEdits.Select(response => (int)response.StatusCode).OrderBy(code => code).ToList();
         var orderCodes = orderEdits.Select(response => (int)response.StatusCode).OrderBy(code => code).ToList();
         var finalDelivery = await (await Chef.GetAsync(DeliveryUrl(site.Id, delivery.Id()))).JsonAsync();
@@ -542,7 +542,7 @@ public class MaterialsQaTests : DeliveryFixtureBase
         var photo = await (await Chef.PostAsync(PhotosUrl(site.Id, delivery.Id()), new { clientId = Guid.NewGuid(), takenAt = "2026-11-25T08:10:00Z", contentType = "image/jpeg", sizeBytes = jpeg.Length, sha256 = Sha256Hex(jpeg) })).JsonAsync();
         Assert.That((await Chef.PutBytesAsync(PhotoContentUrl(site.Id, photo.Id()), jpeg)).StatusCode, Is.EqualTo(HttpStatusCode.OK));
         await Chef.PostAsync($"{DeliveryUrl(site.Id, delivery.Id())}/cancel", new { reasonCode = "DoubleEntry" });
-        await Achats.PutAsync(OrderUrl(site.Id, requestId), new { version = (await ReadRequestAsync(requestId, Achats, site.Id)).GetProperty("order").Version(), unitPrice = 800m, purchaseOrderNumber = "BC-QA-9" });
+        await Achats.PutAsync(OrderUrl(site.Id, requestId), new { version = (await ReadRequestAsync(requestId, Achats, site.Id)).GetProperty("order").Version(), purchaseOrderNumber = "BC-QA-9" });
 
         var known = new Dictionary<string, Guid>
         {
@@ -558,7 +558,7 @@ public class MaterialsQaTests : DeliveryFixtureBase
                 || path.Contains("/follow-up", StringComparison.Ordinal) || path.Contains("/suppliers", StringComparison.Ordinal) || path.Contains("/products", StringComparison.Ordinal)
                 || path.Contains("/settings", StringComparison.Ordinal))).ToList();
 
-        string[] priceWords = ["commercial", "unitPrice", "orderedAmount", "receivedValue", "purchaseOrderNumber", "BC-2026-044", "BC-QA-9", "\"amount\""];
+        string[] priceWords = ["commercial", "unitPrice", "priceUnit", "orderedAmount", "receivedValue", "purchaseOrderNumber", "BC-2026-044", "BC-QA-9", "\"amount\""];
         string[] phoneWords = [FieldPhone, "0550000021", "\"phone\""];
         var leaks = new List<string>();
         var fetched = 0;
@@ -678,11 +678,11 @@ public class MaterialsQaTests : DeliveryFixtureBase
     public async Task The_received_value_stops_exactly_at_the_column_limit_with_a_422_and_never_a_server_error()
     {
         var site = await NewSiteAsync();
-        var id = await Chef.NewRequestIdAsync(site.Id, SteelId, 1_000_000_000m, "kg");
+        var id = await Chef.NewRequestIdAsync(site.Id, await KilogramProductAsync(9_999_999.99m), 1_000_000_000m, "kg");
         Assert.That((await Conducteur.PostAsync($"{RequestUrl(site.Id, id)}/approve")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That((await Achats.PostAsync(OrderUrl(site.Id, id), OrderBody(SupplierId, 9_999_999.99m))).StatusCode, Is.EqualTo(HttpStatusCode.Created));
+        Assert.That((await Achats.PostAsync(OrderUrl(site.Id, id), OrderBody(SupplierId))).StatusCode, Is.EqualTo(HttpStatusCode.Created));
 
-        var first = await Chef.PostAsync(DeliveriesUrl(site.Id), DeliveryBody(id, 1_000_000_000m, "kg", Factory.Today(), SupplierId));
+        var first = await Achats.PostAsync(DeliveriesUrl(site.Id), DeliveryBody(id, 1_000_000_000m, "kg", Factory.Today(), SupplierId));
         // 9 999 999 990 000 000,00 + 1 kg x 9 999 999,99 = 9 999 999 999 999 999,99 : exactement la capacite de la colonne.
         var exactlyAtTheLimit = await Chef.PostAsync(DeliveriesUrl(site.Id), DeliveryBody(id, 1m, "kg", Factory.Today(), SupplierId));
         var overTheLimit = await Chef.PostAsync(DeliveriesUrl(site.Id), DeliveryBody(id, 2m, "kg", Factory.Today(), SupplierId));
@@ -705,9 +705,9 @@ public class MaterialsQaTests : DeliveryFixtureBase
     public async Task An_oversized_delivery_sent_from_the_phone_is_rejected_with_its_code_and_the_rest_of_the_batch_goes_through()
     {
         var site = await NewSiteAsync();
-        var id = await Chef.NewRequestIdAsync(site.Id, SteelId, 1_000_000_000m, "kg");
+        var id = await Chef.NewRequestIdAsync(site.Id, await KilogramProductAsync(9_999_999.99m), 1_000_000_000m, "kg");
         Assert.That((await Conducteur.PostAsync($"{RequestUrl(site.Id, id)}/approve")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That((await Achats.PostAsync(OrderUrl(site.Id, id), OrderBody(SupplierId, 9_999_999.99m))).StatusCode, Is.EqualTo(HttpStatusCode.Created));
+        Assert.That((await Achats.PostAsync(OrderUrl(site.Id, id), OrderBody(SupplierId))).StatusCode, Is.EqualTo(HttpStatusCode.Created));
         var oversized = Guid.NewGuid();
         var normal = Guid.NewGuid();
 

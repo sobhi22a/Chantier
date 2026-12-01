@@ -21,6 +21,12 @@ public interface IRequestService
     /// </summary>
     Task<RequestCreationResult> CreateAsync(Guid siteId, CreateRequestDto dto, RequestActionContext? context = null, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Demande de plusieurs lignes sous un seul numero <c>DEM-nnn</c>, <b>tout ou rien</b> : la moindre ligne refusee refuse la demande, sans consommer de numero
+    /// (<c>errors</c> : <c>lines[i]</c> puis le code, ou <c>lines[i].champ</c>). Idempotente par (chantier, <c>clientId</c>).
+    /// </summary>
+    Task<RequestGroupCreationResult> CreateGroupAsync(Guid siteId, CreateRequestGroupDto dto, CancellationToken cancellationToken = default);
+
     /// <summary>Modification avec la version lue : 409 <c>CONFLIT_VERSION</c> (avec l'etat courant) si elle est perimee.</summary>
     Task<MaterialRequestDetailResponse> UpdateAsync(Guid siteId, Guid requestId, UpdateRequestDto dto, CancellationToken cancellationToken = default);
 
@@ -43,6 +49,9 @@ public interface IRequestService
     Task<RequestActionResult> SettleAsync(Guid siteId, Guid requestId, string? reasonCode, string? reasonNote, CancellationToken cancellationToken = default);
 
     Task<RequestActionResult> LinkProductAsync(Guid siteId, Guid requestId, Guid productId, CancellationToken cancellationToken = default);
+
+    /// <summary>Pose ou retire (<c>null</c>) le sous-statut d'une ligne ; trace dans l'historique, sans autre effet (ADR 0020).</summary>
+    Task<RequestActionResult> SetSubStatusAsync(Guid siteId, Guid requestId, Guid? subStatusId, CancellationToken cancellationToken = default);
 
     Task<RequestActionResult> ArchiveAsync(Guid siteId, Guid requestId, CancellationToken cancellationToken = default);
 

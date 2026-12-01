@@ -31,8 +31,20 @@ class MaterialRequests extends Table {
   /// `clientId` de creation, unique par chantier (les `NULL` ne s'excluent pas).
   TextColumn get clientId => text().nullable()();
 
-  /// `DEM-014` ; `null` tant que le serveur n'a pas donne le numero.
+  /// `DEM-014`, `DEM-014/02`... ; `null` tant que le serveur n'a pas donne le numero.
   TextColumn get number => text().nullable()();
+
+  /// Demande (en-tete) dont cette ligne fait partie (ADR 0019) : identifiant du serveur, absent d'une saisie en attente.
+  TextColumn get groupId => text().nullable()();
+
+  /// Identifiant de la demande cree par le telephone : relie les lignes en attente a celles deja envoyees.
+  TextColumn get groupClientId => text().nullable()();
+
+  /// Rang de la ligne dans la demande ; `null` tant que le serveur ne l'a pas donne.
+  IntColumn get lineNumber => integer().nullable()();
+
+  /// Remarque generale de la demande.
+  TextColumn get groupNote => text().nullable()();
 
   /// Produit du catalogue (peut etre absent de la table `products` : catalogue pas encore charge).
   TextColumn get productId => text().nullable()();
@@ -58,6 +70,11 @@ class MaterialRequests extends Table {
   /// `Requested`, `Validated`, `Rejected`, `Ordered`, `PartiallyDelivered`, `Delivered`,
   /// `Received`, `Cancelled` (texte recu : une valeur inconnue est affichee telle quelle).
   TextColumn get status => text()();
+
+  /// Sous-statut libre pose par le bureau (ADR 0020) : nom francais et arabe, recopies avec la demande.
+  TextColumn get subStatusName => text().nullable()();
+  TextColumn get subStatusNameAr => text().nullable()();
+
   TextColumn get statusReasonCode => text().nullable()();
   TextColumn get statusReasonNote => text().nullable()();
 

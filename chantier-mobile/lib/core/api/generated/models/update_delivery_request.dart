@@ -24,6 +24,10 @@ abstract class UpdateDeliveryRequest with _$UpdateDeliveryRequest {
     Conformity? conformity,
     String? reserveReasonCode,
     String? reserveNote,
+
+    /// Prix d'une unité <b>de la livraison</b> en DZD, un prix déjà posé se remplace, il ne s'efface pas. Demande.
+    /// `Prices.View` (403 sinon).
+    double? unitPrice,
   }) = _UpdateDeliveryRequest;
 
   factory UpdateDeliveryRequest.fromJson(Map<String, Object?> json) =>

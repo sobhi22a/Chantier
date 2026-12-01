@@ -12,6 +12,17 @@ export const setAcceptLanguageProvider = (provider: () => string): void => {
   languageProvider = provider;
 };
 
+/** Une liste se répète (`?id=a&id=b`) : c'est ce que lit ASP.NET Core ; « a,b » serait refusé en 400. */
+const serializeParams = (params: Record<string, unknown>): string => {
+  const search = new URLSearchParams();
+  for (const [name, value] of Object.entries(params)) {
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (item !== undefined) search.append(name, String(item));
+    }
+  }
+  return search.toString();
+};
+
 type ApiBaseQuery = ReturnType<typeof fetchBaseQuery>;
 let apiBaseQuery: ApiBaseQuery | undefined;
 
@@ -21,6 +32,7 @@ const getApiBaseQuery = (): ApiBaseQuery => {
   apiBaseQuery ??= fetchBaseQuery({
     baseUrl: getApiBaseUrl(),
     credentials: "include",
+    paramsSerializer: serializeParams,
     prepareHeaders: (headers) => {
       headers.set("Accept", "application/json");
       headers.set("Accept-Language", languageProvider());

@@ -86,8 +86,10 @@ class AppDatabase extends _$AppDatabase {
   ///
   /// * 1 : socle (chantiers, zones, affectations, file d'envoi, etat de synchronisation) ;
   /// * 2 : demandes de materiaux et livraisons (catalogue, demandes, livraisons, photos, fichiers
-  ///   en attente, reglages) et colonnes de conflit de la file d'envoi.
-  static const int currentSchemaVersion = 2;
+  ///   en attente, reglages) et colonnes de conflit de la file d'envoi ;
+  /// * 3 : demande a plusieurs lignes (colonnes `group_*` et `line_number` des demandes) ;
+  /// * 4 : sous-statut des demandes (colonnes `sub_status_*`).
+  static const int currentSchemaVersion = 4;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -120,6 +122,35 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(pendingPhotoFiles);
         await migrator.createIndex(idxPendingPhotoFilesOwner);
         await migrator.createTable(appSettings);
+      }
+      // Depuis le schema 1, la table des demandes vient d'etre creee ci-dessus avec toutes ses
+      // colonnes : rien a lui ajouter.
+      if (from == 2) {
+        for (final column in [
+          materialRequests.groupId,
+          materialRequests.groupClientId,
+          materialRequests.lineNumber,
+          materialRequests.groupNote,
+        ]) {
+          await migrator.addColumn(materialRequests, column);
+        }
+      }
+      if (from >= 2 && from < 4) {
+        await migrator.addColumn(
+          materialRequests,
+          materialRequests.subStatusName,
+        );
+        await migrator.addColumn(
+          materialRequests,
+          materialRequests.subStatusNameAr,
+        );
+      }
+      if (from < 4) {
+        // Les demandes deja sur le telephone n'ont ni en-tete, ni sous-statut, ni numero de bon :
+        // tout se relit a la prochaine synchronisation, y compris les lignes de meme version. La
+        // file d'envoi n'est pas touchee, et l'application reste utilisable hors ligne en attendant.
+        await syncStateDao.remove(SyncStateKeys.cursor);
+        await syncStateDao.set(SyncStateKeys.fullReload, 'true');
       }
     },
     beforeOpen: (details) async {

@@ -37,7 +37,29 @@ public abstract class ProductRequestBase
     /// <example>50</example>
     public decimal? BagMassKg { get; set; }
 
-    protected ProductInput ToInput() => new(NameFr, NameAr, Category, AllowedUnits, DefaultUnit, BagMassKg);
+    /// <summary>
+    /// Prix par unité en DZD hors taxes : obligatoire pour l'unité par défaut et pour chaque unité qui ne se convertit pas avec elle
+    /// (sac, kg et T se convertissent). Demande aussi le droit <c>Prices.View</c>.
+    /// </summary>
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    [MaxLength(11, ErrorMessage = "Un prix par unité au plus.")]
+    public List<ProductUnitPriceRequest>? UnitPrices { get; set; }
+
+    protected ProductInput ToInput() => new(
+        NameFr, NameAr, Category, AllowedUnits, DefaultUnit, BagMassKg,
+        UnitPrices?.Select(price => new ProductUnitPriceInput(price?.Unit, price?.Price)).ToList());
+}
+
+/// <summary>Prix d'une unité du produit.</summary>
+public sealed class ProductUnitPriceRequest
+{
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    public MeasureUnit? Unit { get; set; }
+
+    /// <summary>Supérieur à 0, 2 décimales au plus.</summary>
+    /// <example>780.00</example>
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    public decimal? Price { get; set; }
 }
 
 public sealed class CreateProductRequest : ProductRequestBase

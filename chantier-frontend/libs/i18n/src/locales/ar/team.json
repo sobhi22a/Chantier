@@ -108,7 +108,9 @@
       "Tasks": "المهام وأشغال العمال",
       "Payroll": "أجور العمال",
       "RoomTypes": "أنواع المحلات",
-      "SiteTypes": "أنواع المنشآت"
+      "SiteTypes": "أنواع المنشآت",
+      "RequestStatuses": "حالات الطلبات",
+      "RequestTemplates": "نماذج الطلبات"
     },
     "actions": {
       "View": "عرض",
@@ -123,7 +125,8 @@
       "Settle": "تسوية",
       "Archive": "أرشفة",
       "LinkProduct": "ربط بالدليل",
-      "Attach": "ربط"
+      "Attach": "ربط",
+      "SetSubStatus": "وضع حالة فرعية"
     }
   },
   "tiers": {

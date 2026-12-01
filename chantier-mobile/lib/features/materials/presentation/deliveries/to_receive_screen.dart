@@ -9,6 +9,7 @@ import 'package:chantier_mobile/features/materials/domain/algeria_date.dart';
 import 'package:chantier_mobile/features/materials/domain/delivery_form_rules.dart';
 import 'package:chantier_mobile/features/materials/domain/material_row_extensions.dart';
 import 'package:chantier_mobile/features/materials/domain/order_info.dart';
+import 'package:chantier_mobile/features/materials/domain/purchase_order_listing.dart';
 import 'package:chantier_mobile/features/materials/domain/request_listing.dart';
 import 'package:chantier_mobile/features/materials/domain/request_overlay.dart';
 import 'package:chantier_mobile/features/materials/domain/to_receive_listing.dart';
@@ -28,6 +29,7 @@ class ToReceiveScreen extends StatefulWidget {
     required this.user,
     required this.onOpen,
     this.onWithoutRequest,
+    this.onAllDelivered,
     DateTime Function()? now,
     super.key,
   }) : _now = now;
@@ -37,6 +39,9 @@ class ToReceiveScreen extends StatefulWidget {
 
   /// « Livraison sans demande » : absent sans la permission `Deliveries.Create`.
   final VoidCallback? onWithoutRequest;
+
+  /// « Tout livre » d'un bon de plusieurs lignes (ADR 0021) : absent sans `Deliveries.Create`.
+  final void Function(List<RequestView> lines)? onAllDelivered;
   final DateTime Function()? _now;
 
   @override
@@ -94,6 +99,18 @@ class _ToReceiveScreenState extends State<ToReceiveScreen> {
       languageCode: languageCode,
       query: _query,
     );
+    // « Tout livre » s'affiche une fois par bon, en tete de sa premiere commande visible, et porte
+    // sur toutes ses lignes attendues, filtrees ou non.
+    final allDelivered = <String, List<RequestView>>{};
+    if (widget.onAllDelivered != null) {
+      final seen = <String>{};
+      for (final item in items) {
+        final orderId = item.row.order?.purchaseOrderId;
+        if (orderId == null || !seen.add(orderId)) continue;
+        final lines = linesToDeliver(state.all, orderId);
+        if (lines.length > 1) allDelivered[item.id] = lines;
+      }
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.toReceiveTitle)),
@@ -126,14 +143,40 @@ class _ToReceiveScreenState extends State<ToReceiveScreen> {
                           );
                         }
                         final item = items[index - 1];
+                        final lines = allDelivered[item.id];
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: _ToReceiveTile(
-                            key: ValueKey(item.id),
-                            view: item,
-                            today: today,
-                            canRecord: widget.user.canRecordDelivery,
-                            onTap: () => widget.onOpen(item),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (lines != null) ...[
+                                FilledButton.tonalIcon(
+                                  style: FilledButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(
+                                      AppSizes.primaryButtonHeight,
+                                    ),
+                                  ),
+                                  onPressed: () =>
+                                      widget.onAllDelivered!(lines),
+                                  icon: const Icon(Icons.done_all),
+                                  label: Text(
+                                    l10n.allDeliveredAction(
+                                      Formatters.isolateLtr(
+                                        item.row.order!.number ?? '—',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                              ],
+                              _ToReceiveTile(
+                                key: ValueKey(item.id),
+                                view: item,
+                                today: today,
+                                canRecord: widget.user.canRecordDelivery,
+                                onTap: () => widget.onOpen(item),
+                              ),
+                            ],
                           ),
                         );
                       },
@@ -225,6 +268,8 @@ class _ToReceiveTile extends StatelessWidget {
                   Formatters.isolateName(supplier),
                   style: theme.textTheme.bodyLarge,
                 ),
+              if (row.order?.number != null)
+                LtrText(row.order!.number!, style: theme.textTheme.bodyLarge),
               const SizedBox(height: 4),
               if (remaining != null)
                 Text(

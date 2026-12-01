@@ -11,7 +11,10 @@ import 'product_ref_response.dart';
 import 'quantity.dart';
 import 'request_delivery_item.dart';
 import 'request_history_item.dart';
+import 'request_line_summary.dart';
 import 'request_status.dart';
+import 'request_status_count.dart';
+import 'request_sub_status_ref.dart';
 import 'status_reason_response.dart';
 import 'variance_response.dart';
 
@@ -23,10 +26,14 @@ part 'material_request_detail_response.g.dart';
 abstract class MaterialRequestDetailResponse
     with _$MaterialRequestDetailResponse {
   const factory MaterialRequestDetailResponse({
-    List<RequestHistoryItem>? history,
+    /// Nombre de lignes de la demande par statut, a partir de deux lignes ; absent de la synchronisation.
+    List<RequestStatusCount>? groupStatuses,
 
     /// Livraisons de la demande, annulees comprises ; absentes de la synchronisation (l'entite `delivery` les porte).
     List<RequestDeliveryItem>? deliveries,
+
+    /// Toutes les lignes de la demande, celle-ci comprise, dans leur ordre ; absentes de la synchronisation.
+    List<RequestLineSummary>? lines,
     String? id,
     String? siteId,
 
@@ -37,8 +44,24 @@ abstract class MaterialRequestDetailResponse
     String? clientId,
     DateTime? clientCreatedAt,
 
-    /// Numero `DEM-nnn`, donne par le serveur.
+    /// Numero de la ligne, donne par le serveur : `DEM-014` pour la premiere, `DEM-014/02` ensuite.
     String? number,
+
+    /// En-tete de la demande, partage par ses lignes.
+    String? groupId,
+
+    /// Rang de la ligne dans la demande, a partir de 1.
+    int? lineNumber,
+
+    /// Nombre de lignes de la demande ; absent de la synchronisation (il serait perime).
+    int? lineCount,
+
+    /// Remarque generale de la demande.
+    String? groupNote,
+
+    /// Identifiant de creation de la demande (hors ligne ou groupee) : le telephone y rattache ses lignes encore en attente.
+    String? groupClientId,
+    List<RequestHistoryItem>? history,
     ProductRefResponse? product,
 
     /// Quantite demandee et son unite.
@@ -51,6 +74,9 @@ abstract class MaterialRequestDetailResponse
     String? note,
     RequestStatus? status,
 
+    /// Sous-statut libre de la ligne (ADR 0020), sans effet sur les regles.
+    RequestSubStatusRef? subStatus,
+
     /// Motif du refus ou de l'annulation.
     StatusReasonResponse? statusReason,
 
@@ -59,7 +85,7 @@ abstract class MaterialRequestDetailResponse
 
     /// Reste a livrer, jamais negatif ; absent tant que la demande n'est pas commandee.
     Quantity? remainingQuantity,
-    VarianceResponse? variance,
+    String? updatedByName,
 
     /// Manque definitif accepte (« solde »).
     bool? isSettled,
@@ -83,7 +109,7 @@ abstract class MaterialRequestDetailResponse
     DateTime? createdAt,
     String? createdByName,
     DateTime? updatedAt,
-    String? updatedByName,
+    VarianceResponse? variance,
   }) = _MaterialRequestDetailResponse;
 
   factory MaterialRequestDetailResponse.fromJson(Map<String, Object?> json) =>

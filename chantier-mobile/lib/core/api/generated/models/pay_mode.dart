@@ -5,34 +5,18 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 @JsonEnum()
-enum RoomType {
-  @JsonValue('Classroom')
-  classroom('Classroom'),
-  @JsonValue('Corridor')
-  corridor('Corridor'),
-  @JsonValue('Canteen')
-  canteen('Canteen'),
-  @JsonValue('Refectory')
-  refectory('Refectory'),
-  @JsonValue('Kitchen')
-  kitchen('Kitchen'),
-  @JsonValue('Office')
-  office('Office'),
-  @JsonValue('Sanitary')
-  sanitary('Sanitary'),
-  @JsonValue('TechnicalRoom')
-  technicalRoom('TechnicalRoom'),
-  @JsonValue('Facade')
-  facade('Facade'),
-  @JsonValue('Other')
-  other('Other'),
+enum PayMode {
+  @JsonValue('Monthly')
+  monthly('Monthly'),
+  @JsonValue('PerTask')
+  perTask('PerTask'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);
 
-  const RoomType(this.json);
+  const PayMode(this.json);
 
-  factory RoomType.fromJson(String json) =>
+  factory PayMode.fromJson(String json) =>
       values.firstWhere((e) => e.json == json, orElse: () => $unknown);
 
   final String? json;
@@ -51,6 +35,6 @@ enum RoomType {
   String toString() => json?.toString() ?? super.toString();
 
   /// Returns all defined enum values excluding the $unknown value.
-  static List<RoomType> get $valuesDefined =>
+  static List<PayMode> get $valuesDefined =>
       values.where((value) => value != $unknown).toList();
 }

@@ -7,8 +7,9 @@ import { useZoneDirectoryQuery, useZonesGetQuery } from "@chantier-frontend/api-
 import { formatDateOnly, formatDateTime, formatPercent, Ltr, pickLocalizedName, QuantityText, useLanguage } from "@chantier-frontend/i18n";
 
 import type { RequestDetail } from "../types/requestTypes";
-import { OverdueBadge, PriorityBadge, RequestStatusBadge } from "./RequestBadges.component";
+import { OverdueBadge, PriorityBadge, RequestStatusBadge, SubStatusBadge } from "./RequestBadges.component";
 import { RequestDeliveriesList } from "./RequestDeliveriesList.component";
+import { RequestLines } from "./RequestLines.component";
 import { RequestOrderSummary } from "./RequestOrderSummary.component";
 import { RequestHistory } from "./RequestHistory.component";
 import { useZoneLabelText } from "./ZoneSelect.component";
@@ -66,9 +67,13 @@ export interface RequestDetailViewProps {
   request: RequestDetail;
   /** Adresse de la fiche d'une livraison (tiroir de la liste des livraisons). */
   deliveryHref: (siteId: string, deliveryId: string) => string;
+  /** Adresse de la fiche d'une autre ligne de la même demande. */
+  lineHref: (siteId: string, requestId: string) => string;
+  /** Page du bon de commande de la demande. */
+  purchaseOrderHref?: string;
 }
 
-export const RequestDetailView = ({ request, deliveryHref }: RequestDetailViewProps) => {
+export const RequestDetailView = ({ request, deliveryHref, lineHref, purchaseOrderHref }: RequestDetailViewProps) => {
   const { t } = useTranslation("materials");
   const productDisplay = useProductDisplay();
   const product = productDisplay(request.product);
@@ -85,6 +90,7 @@ export const RequestDetailView = ({ request, deliveryHref }: RequestDetailViewPr
         <Stack gap="md">
           <Group gap="xs">
             <RequestStatusBadge status={request.status} />
+            <SubStatusBadge subStatus={request.subStatus} />
             <PriorityBadge priority={request.priority} />
             <OverdueBadge days={request.overdueDays} />
           </Group>
@@ -179,9 +185,11 @@ export const RequestDetailView = ({ request, deliveryHref }: RequestDetailViewPr
 
       {request.order ? (
         <Panel>
-          <RequestOrderSummary order={request.order} quantity={request.quantity} />
+          <RequestOrderSummary order={request.order} quantity={request.quantity} purchaseOrderHref={purchaseOrderHref} />
         </Panel>
       ) : null}
+
+      <RequestLines request={request} lineHref={lineHref} />
 
       {request.deliveries ? (
         <Panel>

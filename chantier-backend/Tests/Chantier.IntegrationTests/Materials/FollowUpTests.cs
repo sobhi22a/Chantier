@@ -49,7 +49,7 @@ public class FollowUpTests : DeliveryFixtureBase
         var partial = await OrderedRequestAsync(100m, siteId: site.Id);
         await DeliverAsync(partial, 10m, "sac", siteId: site.Id);
         var delivered = await OrderedRequestAsync(100m, siteId: site.Id);
-        await DeliverAsync(delivered, 100m, "sac", siteId: site.Id);
+        await DeliverAsync(delivered, 100m, "sac", siteId: site.Id, by: Achats);
         var closed = await RequestAsync(site.Id, CementId, 5m, "sac", validate: false);
         await Factory.SetStatusAsync(closed, RequestStatus.Cancelled);
         await Factory.SeedSiteAsync();
@@ -137,7 +137,7 @@ public class FollowUpTests : DeliveryFixtureBase
         var site = await NewSiteAsync();
         var today = Factory.Today();
         var delivered = await OrderedRequestAsync(100m, siteId: site.Id, expected: today.AddDays(-3));
-        await DeliverAsync(delivered, 100m, "sac", siteId: site.Id);
+        await DeliverAsync(delivered, 100m, "sac", siteId: site.Id, by: Achats);
         var other = (await Admin.CreateSupplierAsync()).Id();
         var elsewhere = await ValidatedAsync(100m, siteId: site.Id);
         await Achats.PostAsync(OrderUrl(site.Id, elsewhere), OrderBody(other));
@@ -219,7 +219,9 @@ public class FollowUpTests : DeliveryFixtureBase
             for (var index = 0; index < 1000; index++)
             {
                 var fields = new ValidatedRequestFields(CementId, null, new Quantity(10m + index % 7, MeasureUnit.Bag), null, today.AddDays(index % 9 - 4), Priority.Normal, null);
-                var request = MaterialRequest.Create(site.Id, $"DEM-{index + 1:D3}", null, null, fields, null);
+                var group = RequestGroup.Create(site.Id, $"DEM-{index + 1:D3}", null, null);
+                db.RequestGroups.Add(group);
+                var request = MaterialRequest.Create(group, 1, null, null, fields, null);
                 db.MaterialRequests.Add(request);
             }
 

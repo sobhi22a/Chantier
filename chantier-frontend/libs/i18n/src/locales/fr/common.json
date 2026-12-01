@@ -63,7 +63,8 @@
     "roomTypes": "Types de local",
     "siteTypes": "Types d'ouvrage",
     "work": "Tâches et travail",
-    "unitRates": "Unités et prix"
+    "unitRates": "Unités et prix",
+    "requestStatuses": "Statuts des demandes"
   },
   "roles": {
     "Admin": "Administrateur",

@@ -9,11 +9,14 @@ part of 'material_request_detail_response.dart';
 _MaterialRequestDetailResponse _$MaterialRequestDetailResponseFromJson(
   Map<String, dynamic> json,
 ) => _MaterialRequestDetailResponse(
-  history: (json['history'] as List<dynamic>?)
-      ?.map((e) => RequestHistoryItem.fromJson(e as Map<String, dynamic>))
+  groupStatuses: (json['groupStatuses'] as List<dynamic>?)
+      ?.map((e) => RequestStatusCount.fromJson(e as Map<String, dynamic>))
       .toList(),
   deliveries: (json['deliveries'] as List<dynamic>?)
       ?.map((e) => RequestDeliveryItem.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  lines: (json['lines'] as List<dynamic>?)
+      ?.map((e) => RequestLineSummary.fromJson(e as Map<String, dynamic>))
       .toList(),
   id: json['id'] as String?,
   siteId: json['siteId'] as String?,
@@ -23,6 +26,14 @@ _MaterialRequestDetailResponse _$MaterialRequestDetailResponseFromJson(
       ? null
       : DateTime.parse(json['clientCreatedAt'] as String),
   number: json['number'] as String?,
+  groupId: json['groupId'] as String?,
+  lineNumber: (json['lineNumber'] as num?)?.toInt(),
+  lineCount: (json['lineCount'] as num?)?.toInt(),
+  groupNote: json['groupNote'] as String?,
+  groupClientId: json['groupClientId'] as String?,
+  history: (json['history'] as List<dynamic>?)
+      ?.map((e) => RequestHistoryItem.fromJson(e as Map<String, dynamic>))
+      .toList(),
   product: json['product'] == null
       ? null
       : ProductRefResponse.fromJson(json['product'] as Map<String, dynamic>),
@@ -40,6 +51,9 @@ _MaterialRequestDetailResponse _$MaterialRequestDetailResponseFromJson(
   status: json['status'] == null
       ? null
       : RequestStatus.fromJson(json['status'] as String),
+  subStatus: json['subStatus'] == null
+      ? null
+      : RequestSubStatusRef.fromJson(json['subStatus'] as Map<String, dynamic>),
   statusReason: json['statusReason'] == null
       ? null
       : StatusReasonResponse.fromJson(
@@ -51,9 +65,7 @@ _MaterialRequestDetailResponse _$MaterialRequestDetailResponseFromJson(
   remainingQuantity: json['remainingQuantity'] == null
       ? null
       : Quantity.fromJson(json['remainingQuantity'] as Map<String, dynamic>),
-  variance: json['variance'] == null
-      ? null
-      : VarianceResponse.fromJson(json['variance'] as Map<String, dynamic>),
+  updatedByName: json['updatedByName'] as String?,
   isSettled: json['isSettled'] as bool?,
   overdueDays: (json['overdueDays'] as num?)?.toInt(),
   possibleDuplicateOf: json['possibleDuplicateOf'] == null
@@ -79,20 +91,29 @@ _MaterialRequestDetailResponse _$MaterialRequestDetailResponseFromJson(
   updatedAt: json['updatedAt'] == null
       ? null
       : DateTime.parse(json['updatedAt'] as String),
-  updatedByName: json['updatedByName'] as String?,
+  variance: json['variance'] == null
+      ? null
+      : VarianceResponse.fromJson(json['variance'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$MaterialRequestDetailResponseToJson(
   _MaterialRequestDetailResponse instance,
 ) => <String, dynamic>{
-  'history': instance.history,
+  'groupStatuses': instance.groupStatuses,
   'deliveries': instance.deliveries,
+  'lines': instance.lines,
   'id': instance.id,
   'siteId': instance.siteId,
   'siteCode': instance.siteCode,
   'clientId': instance.clientId,
   'clientCreatedAt': instance.clientCreatedAt?.toIso8601String(),
   'number': instance.number,
+  'groupId': instance.groupId,
+  'lineNumber': instance.lineNumber,
+  'lineCount': instance.lineCount,
+  'groupNote': instance.groupNote,
+  'groupClientId': instance.groupClientId,
+  'history': instance.history,
   'product': instance.product,
   'quantity': instance.quantity,
   'zoneId': instance.zoneId,
@@ -100,10 +121,11 @@ Map<String, dynamic> _$MaterialRequestDetailResponseToJson(
   'priority': instance.priority,
   'note': instance.note,
   'status': instance.status,
+  'subStatus': instance.subStatus,
   'statusReason': instance.statusReason,
   'receivedQuantity': instance.receivedQuantity,
   'remainingQuantity': instance.remainingQuantity,
-  'variance': instance.variance,
+  'updatedByName': instance.updatedByName,
   'isSettled': instance.isSettled,
   'overdueDays': instance.overdueDays,
   'possibleDuplicateOf': instance.possibleDuplicateOf,
@@ -117,5 +139,5 @@ Map<String, dynamic> _$MaterialRequestDetailResponseToJson(
   'createdAt': instance.createdAt?.toIso8601String(),
   'createdByName': instance.createdByName,
   'updatedAt': instance.updatedAt?.toIso8601String(),
-  'updatedByName': instance.updatedByName,
+  'variance': instance.variance,
 };

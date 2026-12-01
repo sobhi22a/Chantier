@@ -17,6 +17,8 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
   plannedAfterNeedDays: (json['plannedAfterNeedDays'] as num).toInt(),
   note: json['note'] as String?,
   version: json['version'] as String,
+  number: json['number'] as String?,
+  purchaseOrderId: json['purchaseOrderId'] as String?,
   commercial: json['commercial'] == null
       ? null
       : Commercial2.fromJson(json['commercial'] as Map<String, dynamic>),
@@ -31,5 +33,7 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'plannedAfterNeedDays': instance.plannedAfterNeedDays,
   'note': instance.note,
   'version': instance.version,
+  'number': instance.number,
+  'purchaseOrderId': instance.purchaseOrderId,
   'commercial': instance.commercial,
 };

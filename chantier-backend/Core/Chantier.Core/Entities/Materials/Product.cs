@@ -37,6 +37,12 @@ public class Product : BasicEntity
     /// <summary>Masse d'un sac en kg (50 pour le ciment, 25 pour le monocouche) ; sert aux conversions sac, kg, T.</summary>
     public decimal? BagMassKg { get; private set; }
 
+    /// <summary>Prix par unite (ADR 0022) : un par famille d'unites, dont l'unite par defaut. Vide pour un produit saisi avant les prix.</summary>
+    public IReadOnlyList<ProductUnitPrice> UnitPrices { get; private set; } = [];
+
+    /// <summary>Faux tant que le prix n'est pas saisi : sert au filtre « Prix manquant » (colonne interrogeable).</summary>
+    public bool HasPrice { get; private set; }
+
     public bool IsActive { get; private set; } = true;
 
     public DateTimeOffset? DeactivatedAt { get; private set; }
@@ -112,6 +118,20 @@ public class Product : BasicEntity
             errors.Add("bagMassKg", "La masse du sac doit être supérieure à 0, avec 3 décimales au plus.");
         }
 
+        var prices = input.UnitPrices ?? [];
+        for (var index = 0; index < prices.Count; index++)
+        {
+            if (prices[index].Unit is not { } unit || !Enum.IsDefined(unit))
+            {
+                errors.Add($"unitPrices[{index}].unit", "L'unité du prix est obligatoire.");
+            }
+
+            if (prices[index].Price is not { } price || !OrderRules.IsValidUnitPrice(price))
+            {
+                errors.Add($"unitPrices[{index}].price", OrderRules.UnitPriceMessage);
+            }
+        }
+
         errors.ThrowIfAny();
 
         // Regles metier (422), apres la validation des champs.
@@ -126,6 +146,10 @@ public class Product : BasicEntity
             throw new DomainRuleException(ErrorCodes.MasseSacObligatoire, "La masse d'un sac est obligatoire quand l'unité « sac » est autorisée.");
         }
 
+        var unitPrices = CheckPrices(
+            prices.Select(price => new ProductUnitPrice(price.Unit!.Value, price.Price!.Value)).ToList(),
+            allowed, input.DefaultUnit!.Value, bagAllowed ? input.BagMassKg : null);
+
         NameFr = nameFr!;
         NameAr = nameAr;
         NormalizedNameFr = NameNormalizer.Normalize(nameFr);
@@ -135,5 +159,46 @@ public class Product : BasicEntity
 
         // Sans unite « sac », une masse n'a aucun usage (aucune conversion) : on ne la garde pas.
         BagMassKg = bagAllowed ? input.BagMassKg : null;
+        UnitPrices = unitPrices;
+        HasPrice = true;
+    }
+
+    /// <summary>
+    /// Le prix de l'unite par defaut est obligatoire, et chaque unite autorisee doit avoir un prix : le sien ou celui d'une unite convertible.
+    /// Deux prix pour des unites convertibles entre elles sont refuses (lequel appliquer ?). L'unite par defaut passe en tete.
+    /// </summary>
+    private static List<ProductUnitPrice> CheckPrices(
+        List<ProductUnitPrice> prices, List<MeasureUnit> allowed, MeasureUnit defaultUnit, decimal? bagMassKg)
+    {
+        var errors = new ErrorCollector();
+
+        for (var index = 0; index < prices.Count; index++)
+        {
+            if (!allowed.Contains(prices[index].Unit))
+            {
+                errors.Add($"unitPrices[{index}].unit", "Choisissez une unité autorisée du produit.");
+            }
+        }
+
+        if (prices.All(price => price.Unit != defaultUnit))
+        {
+            errors.Add("unitPrices", $"Le prix pour l'unité « {MeasureUnits.Code(defaultUnit)} » est obligatoire.");
+        }
+
+        for (var index = 0; index < prices.Count; index++)
+        {
+            if (prices.Take(index).Any(other => UnitConverter.CanConvert(prices[index].Unit, other.Unit, bagMassKg)))
+            {
+                errors.Add("unitPrices", $"Un seul prix pour « {MeasureUnits.Code(prices[index].Unit)} » et les unités qui se convertissent avec elle.");
+            }
+        }
+
+        foreach (var unit in allowed.Where(unit => unit != defaultUnit && !prices.Any(price => UnitConverter.CanConvert(unit, price.Unit, bagMassKg))))
+        {
+            errors.Add("unitPrices", $"Le prix pour l'unité « {MeasureUnits.Code(unit)} » est obligatoire.");
+        }
+
+        errors.ThrowIfAny();
+        return prices.OrderBy(price => price.Unit == defaultUnit ? 0 : 1).ToList();
     }
 }

@@ -5,6 +5,7 @@ import 'package:chantier_mobile/core/l10n/locale_cubit.dart';
 import 'package:chantier_mobile/core/logging/app_logging.dart';
 import 'package:chantier_mobile/core/router/app_router.dart';
 import 'package:chantier_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:chantier_mobile/features/materials/data/materials_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -23,6 +24,7 @@ Future<void> main() async {
       router: AppRouter.create(authBloc),
       localeCubit: sl<LocaleCubit>(),
       authBloc: authBloc,
+      materialSettings: sl<MaterialsRepository>().watchSettings(),
     ),
   );
 }

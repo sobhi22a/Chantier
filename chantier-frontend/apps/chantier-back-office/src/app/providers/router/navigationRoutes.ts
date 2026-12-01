@@ -15,8 +15,10 @@ export const BACK_OFFICE_ROUTES = {
   MATERIAL_TO_ORDER: "/materials/to-order",
   MATERIAL_DELIVERIES: "/materials/deliveries",
   MATERIAL_FOLLOW_UP: "/materials/follow-up",
+  MATERIAL_PURCHASE_ORDER: "/materials/purchase-orders/:siteId/:purchaseOrderId",
   CATALOG_PRODUCTS: "/catalog/products",
   CATALOG_SUPPLIERS: "/catalog/suppliers",
+  CATALOG_REQUEST_STATUSES: "/catalog/request-statuses",
   TEAM_TIERS: "/team/workers",
   TEAM_TRADES: "/team/trades",
   TEAM_PAYROLL: "/team/payroll",
@@ -42,6 +44,9 @@ export const siteWorkPath = (siteId: string, params: Record<string, string> = {}
  */
 export const requestDetailPath = (base: string, siteId: string, requestId: string, search = ""): string =>
   `${base}/${siteId}/${requestId}${search}`;
+
+/** Page d'un bon de commande (lien partageable). */
+export const purchaseOrderPath = (siteId: string, purchaseOrderId: string): string => `/materials/purchase-orders/${siteId}/${purchaseOrderId}`;
 
 /** Nouvelle livraison, éventuellement pour une demande : la liste des livraisons ouvre son formulaire (`?create=1`, lien partageable). */
 export const newDeliveryPath = (siteId?: string, requestId?: string): string => {

@@ -1,14 +1,17 @@
-import { Anchor, Checkbox, Group, Paper, Table, Text, UnstyledButton } from "@mantine/core";
+import { Anchor, Checkbox, Group, Paper, Stack, Table, Text, UnstyledButton } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconSelector } from "@tabler/icons-react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import type { MaterialRequestResponse } from "@chantier-frontend/api-core";
 import { formatDateOnly, Ltr, QuantityText, todayDateOnly } from "@chantier-frontend/i18n";
 
-import { OverdueBadge, PriorityBadge, RequestStatusBadge } from "./RequestBadges.component";
+import { purchaseOrderPath } from "../../../app/providers/router/navigationRoutes";
+import { groupRequestRows } from "../types/requestGroups";
+import { OverdueBadge, PriorityBadge, RequestStatusBadge, SubStatusBadge } from "./RequestBadges.component";
 import { RequestZoneText, useProductDisplay } from "./RequestDetailView.component";
+import { RequestGroupRow } from "./RequestGroupRow.component";
 
 import "./materials.style.scss";
 
@@ -27,10 +30,13 @@ export interface RequestsTableProps {
     /** Nombre maximal de demandes d'un lot (50 pour valider, 100 pour archiver). */
     limit: number;
     onToggle: (request: MaterialRequestResponse) => void;
-    onTogglePage: (checked: boolean) => void;
+    /** Coche ou décoche plusieurs lignes d'un coup (la page, ou toute une demande). */
+    onSelect: (requests: readonly MaterialRequestResponse[], checked: boolean) => void;
   };
   /** Actions d'une ligne (valider, refuser…), rendues dans une dernière colonne. */
   renderActions?: (request: MaterialRequestResponse) => ReactNode;
+  /** Actions sur une demande entière (ses lignes affichées), dans la ligne d'en-tête. */
+  renderGroupActions?: (lines: readonly MaterialRequestResponse[]) => ReactNode;
   actionsLabel?: string;
   /** Colonnes de la commande (fournisseur, livraison prévue) : vues « Attendues » et « En retard » du suivi. */
   showOrder?: boolean;
@@ -55,12 +61,25 @@ const SortHeader = ({ column, sort, onSort, label }: { column: RequestSortColumn
 };
 
 /** Tableau des demandes : numéro, chantier, produit, quantité AVEC unité, zone, pour le, urgence et statut (icône et texte), retard. */
-export const RequestsTable = ({ requests, detailHref, showSite, sort, onSort, selection, renderActions, actionsLabel, showOrder = false }: RequestsTableProps) => {
+export const RequestsTable = ({
+  requests,
+  detailHref,
+  showSite,
+  sort,
+  onSort,
+  selection,
+  renderActions,
+  renderGroupActions,
+  actionsLabel,
+  showOrder = false,
+}: RequestsTableProps) => {
   const { t } = useTranslation("materials");
   const productDisplay = useProductDisplay();
   const allChecked = selection !== undefined && requests.length > 0 && requests.every((request) => selection.selectedIds.has(request.id));
   const someChecked = selection !== undefined && requests.some((request) => selection.selectedIds.has(request.id));
   const limitReached = selection !== undefined && selection.selectedIds.size >= selection.limit;
+  // Numéro, produit, quantité, zone, pour le, urgence, statut, plus le chantier et la commande selon la vue.
+  const columns = 7 + (showSite ? 1 : 0) + (showOrder ? 2 : 0);
 
   return (
     <Paper withBorder radius="lg" className="requests-card">
@@ -74,7 +93,7 @@ export const RequestsTable = ({ requests, detailHref, showSite, sort, onSort, se
                     aria-label={t("list.selectAll")}
                     checked={allChecked}
                     indeterminate={someChecked && !allChecked}
-                    onChange={(event) => selection.onTogglePage(event.currentTarget.checked)}
+                    onChange={(event) => selection.onSelect(requests, event.currentTarget.checked)}
                   />
                 </Table.Th>
               ) : null}
@@ -92,12 +111,40 @@ export const RequestsTable = ({ requests, detailHref, showSite, sort, onSort, se
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {requests.map((request) => {
+            {groupRequestRows(requests).map((group) => {
+              const several = group.lineCount > 1;
+              const selectedCount = selection ? group.rows.filter((row) => selection.selectedIds.has(row.id)).length : 0;
+              return (
+                <Fragment key={group.groupId}>
+                  {several ? (
+                    <RequestGroupRow
+                      group={group}
+                      columns={columns}
+                      selection={
+                        selection
+                          ? {
+                              checked: selectedCount === group.rows.length,
+                              indeterminate: selectedCount > 0 && selectedCount < group.rows.length,
+                              disabled: selectedCount === 0 && limitReached,
+                              onChange: (checked) => selection.onSelect(group.rows, checked),
+                            }
+                          : undefined
+                      }
+                      hasActionsColumn={renderActions !== undefined}
+                      actions={renderGroupActions?.(group.rows)}
+                    />
+                  ) : null}
+                  {group.rows.map((request) => {
               const product = productDisplay(request.product);
               const neededBy = formatDateOnly(request.neededBy);
               const checked = selection?.selectedIds.has(request.id) ?? false;
               return (
-                <Table.Tr key={request.id} data-priority={request.priority} bg={checked ? "var(--mantine-color-primary-0)" : undefined}>
+                <Table.Tr
+                  key={request.id}
+                  className={several ? "requests-table__line" : undefined}
+                  data-priority={request.priority}
+                  bg={checked ? "var(--mantine-color-primary-0)" : undefined}
+                >
                   {selection ? (
                     <Table.Td>
                       <Checkbox
@@ -121,7 +168,18 @@ export const RequestsTable = ({ requests, detailHref, showSite, sort, onSort, se
                     </Anchor>
                     {request.order?.number ? (
                       <Text size="xs" c="dimmed" fw={600} mt={4}>
-                        <Ltr>{request.order.number}</Ltr>
+                        {request.order.purchaseOrderId ? (
+                          <Anchor
+                            component={Link}
+                            to={purchaseOrderPath(request.siteId, request.order.purchaseOrderId)}
+                            inherit
+                            aria-label={t("purchaseOrder.open", { number: request.order.number })}
+                          >
+                            <Ltr>{request.order.number}</Ltr>
+                          </Anchor>
+                        ) : (
+                          <Ltr>{request.order.number}</Ltr>
+                        )}
                       </Text>
                     ) : null}
                   </Table.Td>
@@ -150,7 +208,10 @@ export const RequestsTable = ({ requests, detailHref, showSite, sort, onSort, se
                     <PriorityBadge priority={request.priority} />
                   </Table.Td>
                   <Table.Td>
-                    <RequestStatusBadge status={request.status} />
+                    <Stack gap={4} align="flex-start">
+                      <RequestStatusBadge status={request.status} />
+                      <SubStatusBadge subStatus={request.subStatus} />
+                    </Stack>
                   </Table.Td>
                   {showOrder ? <Table.Td>{request.order?.supplierName ? <bdi>{request.order.supplierName}</bdi> : "—"}</Table.Td> : null}
                   {showOrder ? (
@@ -165,6 +226,9 @@ export const RequestsTable = ({ requests, detailHref, showSite, sort, onSort, se
                   ) : null}
                   {renderActions ? <Table.Td className="requests-table__actions">{renderActions(request)}</Table.Td> : null}
                 </Table.Tr>
+              );
+                  })}
+                </Fragment>
               );
             })}
           </Table.Tbody>

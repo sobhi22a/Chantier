@@ -121,6 +121,17 @@ export const backOfficeRoutes: RouteObject[] = [
               { path: ":siteId/:requestId", lazy: loadRequestsSection },
             ],
           },
+          {
+            path: BACK_OFFICE_ROUTES.MATERIAL_PURCHASE_ORDER,
+            element: (
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.REQUESTS}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [
+              { index: true, lazy: async () => ({ Component: (await import("../../../features/materials/sections/PurchaseOrder.section")).default }) },
+            ],
+          },
           // Anciennes pages devenues des onglets : les droits sont ceux de la page « Demandes ».
           { path: `${BACK_OFFICE_ROUTES.MATERIAL_TO_APPROVE}/*`, element: <LegacyRequestsRedirect view="toApprove" /> },
           { path: `${BACK_OFFICE_ROUTES.MATERIAL_TO_ORDER}/*`, element: <LegacyRequestsRedirect view="toOrder" /> },
@@ -165,6 +176,15 @@ export const backOfficeRoutes: RouteObject[] = [
               </PermissionsGuardComponent>
             ),
             children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/catalog/sections/Suppliers.section")).default }) }],
+          },
+          {
+            path: BACK_OFFICE_ROUTES.CATALOG_REQUEST_STATUSES,
+            element: (
+              <PermissionsGuardComponent permission="RequestStatuses.Update">
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/catalog/sections/RequestStatuses.section")).default }) }],
           },
           {
             path: BACK_OFFICE_ROUTES.TEAM_TIERS,

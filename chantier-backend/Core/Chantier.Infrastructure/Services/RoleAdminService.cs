@@ -39,7 +39,8 @@ public sealed partial class RoleAdminService(
             .Select(code =>
             {
                 var parts = code.Split('.', 2);
-                return new PermissionResponse(code, parts[0], parts[1], Permissions.ReservedToAdmin.Contains(code));
+                return new PermissionResponse(
+                    code, parts[0], parts[1], Permissions.ReservedToAdmin.Contains(code), Permissions.ReservedToDirection.Contains(code));
             })
             .ToList();
 
@@ -54,6 +55,7 @@ public sealed partial class RoleAdminService(
 
         var description = CheckDescription(dto.Description, errors);
         var wanted = CheckPermissions(dto.Permissions, errors);
+        CheckReservedToDirection(wanted, name, errors);
         errors.ThrowIfAny();
 
         AppRole role;
@@ -111,6 +113,10 @@ public sealed partial class RoleAdminService(
                     throw new ConflictException(await ToResponseAsync(current, cancellationToken));
                 }
 
+                var reserved = new ErrorCollector();
+                CheckReservedToDirection(wanted, current.Name, reserved);
+                reserved.ThrowIfAny();
+
                 current.Description = description;
                 current.UpdatedAt = time.GetUtcNow();
                 current.UpdatedBy = currentUser.Id;
@@ -151,6 +157,13 @@ public sealed partial class RoleAdminService(
     private static List<string> CheckPermissions(IReadOnlyList<string>? values, ErrorCollector errors)
     {
         var wanted = (values ?? []).Distinct(StringComparer.Ordinal).ToList();
+
+        // Controler les depenses sans voir les caisses n'aurait aucun sens (ADR 0024).
+        if (wanted.Contains(Permissions.CashExpensesControl) && !wanted.Contains(Permissions.CashBoxesView))
+        {
+            wanted.Add(Permissions.CashBoxesView);
+        }
+
         var known = Permissions.All();
         if (wanted.Any(permission => !known.Contains(permission)))
         {
@@ -162,6 +175,14 @@ public sealed partial class RoleAdminService(
         }
 
         return wanted;
+    }
+
+    private static void CheckReservedToDirection(IReadOnlyList<string> wanted, string? roleName, ErrorCollector errors)
+    {
+        if (!string.Equals(roleName, RoleNames.Direction, StringComparison.OrdinalIgnoreCase) && wanted.Any(Permissions.ReservedToDirection.Contains))
+        {
+            errors.Add("permissions", "Une permission réservée à la direction ne peut pas être donnée à un autre rôle.");
+        }
     }
 
     private static DomainRuleException NameTaken() => new(ErrorCodes.RoleExistant, "Un rôle de même nom existe déjà.");

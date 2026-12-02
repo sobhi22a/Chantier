@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Chantier.Core.Entities.Cash;
 using Chantier.Core.Entities.Common;
 using Chantier.Core.Entities.Identity;
 using Chantier.Core.Entities.Materials;
@@ -75,6 +76,16 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Payslip> Payslips => Set<Payslip>();
 
     public DbSet<PayslipLine> PayslipLines => Set<PayslipLine>();
+
+    public DbSet<CashBox> CashBoxes => Set<CashBox>();
+
+    public DbSet<CashTransfer> CashTransfers => Set<CashTransfer>();
+
+    public DbSet<CashExpense> CashExpenses => Set<CashExpense>();
+
+    public DbSet<CashCategory> CashCategories => Set<CashCategory>();
+
+    public DbSet<CashEvent> CashEvents => Set<CashEvent>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

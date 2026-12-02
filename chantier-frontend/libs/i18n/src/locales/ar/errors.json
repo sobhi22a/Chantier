@@ -40,7 +40,7 @@
   "FOURNISSEUR_INACTIF": "هذا المورّد معطّل: لا يمكن إسناد طلبية إليه.",
   "ZONE_HORS_CHANTIER": "هذه المنطقة لا تنتمي إلى هذه الورشة.",
   "LIVRAISON_DEJA_RATTACHEE": "هذا التسليم مرتبط من قبل بطلب آخر.",
-  "PHOTOS_TROP_NOMBREUSES": "تم بلوغ الحد الأقصى لعدد الصور لهذا التسليم.",
+  "PHOTOS_TROP_NOMBREUSES": "تم بلوغ الحد الأقصى لعدد الصور.",
   "PHOTO_DEJA_ENVOYEE": "تم إرسال هذه الصورة من قبل.",
   "FICHIER_TROP_GROS": "حجم الصورة كبير جدًا.",
   "TYPE_FICHIER_REFUSE": "يجب أن يكون الملف صورة JPEG صالحة.",
@@ -77,5 +77,14 @@
   "PRIX_UNITE_EXISTANT": "لهذه الوحدة سعر افتراضي.",
   "PRIX_PRODUIT_MANQUANT": "ليس للمادة سعر: أدخله في بطاقتها.",
   "PRODUIT_HORS_CATALOGUE": "مادة خارج الدليل: أضفها إلى الدليل مع سعرها.",
-  "PRIX_MODIFIE": "تغيّر السعر: تحقق من المبلغ الجديد ثم أعد تقديم الطلبية."
+  "PRIX_MODIFIE": "تغيّر السعر: تحقق من المبلغ الجديد ثم أعد تقديم الطلبية.",
+  "CAISSE_DEJA_OUVERTE": "لدى هذا المسؤول صندوق مفتوح في هذه الورشة.",
+  "CHEF_NON_AFFECTE": "رئيس الورشة غير معيَّن في هذه الورشة.",
+  "CAISSE_OUVERTE_SUR_CHANTIER": "أغلق أولاً الصندوق المفتوح في هذه الورشة.",
+  "CAISSE_CLOTUREE": "هذا الصندوق مغلق.",
+  "TITULAIRE_DESACTIVE": "حساب رئيس الورشة معطَّل: لا يمكنه استلام المبلغ.",
+  "JUSTIFICATIF_OU_MOTIF_OBLIGATOIRE": "أضف صورة أو سبباً.",
+  "AUTO_CONTROLE_INTERDIT": "لا يمكنك مراقبة عمليتك أو تأكيدها بنفسك.",
+  "CLOTURE_IMPOSSIBLE": "تعذّر الإغلاق: الرصيد غير صفري أو توجد عملية بانتظار التأكيد أو مصروف بانتظار المراقبة.",
+  "MONTANT_SUPERIEUR_AU_DISPONIBLE": "المبلغ يتجاوز المتاح في هذا الصندوق."
 }

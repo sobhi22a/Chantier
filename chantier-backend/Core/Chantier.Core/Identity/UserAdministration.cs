@@ -70,8 +70,9 @@ public sealed record RoleResponse(
     string Version);
 
 /// <summary>Permission connue de l'application.</summary>
+/// <param name="ReservedToDirection">Réservée au rôle Direction (et Admin) : ne peut être donnée à aucun autre rôle.</param>
 /// <param name="ReservedToAdmin">Réservée au rôle Admin : ne peut être donnée à aucun autre.</param>
-public sealed record PermissionResponse(string Code, string Resource, string Action, bool ReservedToAdmin);
+public sealed record PermissionResponse(string Code, string Resource, string Action, bool ReservedToAdmin, bool ReservedToDirection);
 
 public interface IRoleAdminService
 {

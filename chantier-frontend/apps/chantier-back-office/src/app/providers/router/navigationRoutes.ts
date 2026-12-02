@@ -1,6 +1,6 @@
 import { AUTHENTICATION_ROUTES } from "@chantier-frontend/authentication";
 
-/** Chemins du back-office (ADR 0007) : `/sign-in`, `/`, `/sites`, `/materials/*`, `/catalog/*`, `/team/*`, `/admin/*`, `/unauthorized`. */
+/** Chemins du back-office (ADR 0007) : `/sign-in`, `/`, `/sites`, `/materials/*`, `/cash/*`, `/catalog/*`, `/team/*`, `/admin/*`, `/unauthorized`. */
 export const BACK_OFFICE_ROUTES = {
   BASE: AUTHENTICATION_ROUTES.BASE,
   SIGN_IN: AUTHENTICATION_ROUTES.SIGN_IN,
@@ -16,6 +16,10 @@ export const BACK_OFFICE_ROUTES = {
   MATERIAL_DELIVERIES: "/materials/deliveries",
   MATERIAL_FOLLOW_UP: "/materials/follow-up",
   MATERIAL_PURCHASE_ORDER: "/materials/purchase-orders/:siteId/:purchaseOrderId",
+  CASH_BOXES: "/cash/boxes",
+  CASH_MINE: "/cash/mine",
+  CASH_TO_CONTROL: "/cash/to-control",
+  CASH_ADVANCES: "/cash/advances",
   CATALOG_PRODUCTS: "/catalog/products",
   CATALOG_SUPPLIERS: "/catalog/suppliers",
   CATALOG_REQUEST_STATUSES: "/catalog/request-statuses",
@@ -55,3 +59,13 @@ export const newDeliveryPath = (siteId?: string, requestId?: string): string => 
   if (requestId) params.set("requestId", requestId);
   return `${BACK_OFFICE_ROUTES.MATERIAL_DELIVERIES}?${params.toString()}`;
 };
+
+/** Fiche d'une caisse (`/cash/boxes/:boxId`) : lien partageable, filtres du journal dans `search`. */
+export const cashBoxPath = (boxId: string, search = ""): string => `${BACK_OFFICE_ROUTES.CASH_BOXES}/${boxId}${search}`;
+
+/**
+ * Dépense ouverte dans un tiroir au-dessus de sa caisse : `/cash/boxes/:boxId/expenses/:expenseId`, ou `/cash/mine/...` quand
+ * le titulaire part de « Mes caisses » (il y reste en fermant le tiroir).
+ */
+export const cashExpensePath = (base: string, boxId: string, expenseId: string, search = ""): string =>
+  `${base}/${boxId}/expenses/${expenseId}${search}`;

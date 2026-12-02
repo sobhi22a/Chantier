@@ -265,7 +265,7 @@ public sealed class AttachBody
     public Guid? RequestId { get; set; }
 }
 
-/// <summary>Métadonnées d'une photo de bon de livraison (créables hors ligne) ; le fichier JPEG est envoyé ensuite par <c>PUT .../content</c>.</summary>
+/// <summary>Métadonnées d'une photo (bon de livraison ou justificatif de dépense, créables hors ligne) ; le fichier JPEG est envoyé ensuite par <c>PUT .../content</c>.</summary>
 public sealed class CreatePhotoRequest
 {
     /// <summary>Identifiant généré par le téléphone : un renvoi donne 200 et les mêmes métadonnées.</summary>

@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Ardalis.Specification;
 using Chantier.Core.Abstractions;
 using Chantier.Core.DTOs.Materials;
@@ -21,7 +20,7 @@ namespace Chantier.Infrastructure.Services.Materials;
 /// temporaire puis deplacement sous un nom aleatoire. Un envoi identique est sans effet (200), un contenu different sur une photo deja envoyee est refuse (409).
 /// La lecture exige <c>DeliveryPhotos.View</c> : sans elle, ou pour un autre chantier, la photo est introuvable (404 indiscernable).
 /// </summary>
-public sealed partial class PhotoService(
+public sealed class PhotoService(
     ApplicationDbContext db,
     IRepositoryBase<Photo> photos,
     IRepositoryBase<Delivery> deliveries,
@@ -33,49 +32,13 @@ public sealed partial class PhotoService(
     IOptions<PhotoStorageOptions> storageOptions,
     TimeProvider time) : IPhotoService
 {
-    private const string JpegContentType = Photo.JpegContentType;
-
-    [GeneratedRegex("^[0-9a-fA-F]{64}$")]
-    private static partial Regex Sha256Pattern();
-
     private long MaxBytes => storageOptions.Value.MaxPhotoBytes;
 
     public async Task<PhotoCreationResult> CreateAsync(Guid siteId, Guid deliveryId, CreatePhotoDto dto, RequestActionContext? context = null, CancellationToken cancellationToken = default)
     {
         await RequireAsync(Permissions.DeliveryPhotosCreate, cancellationToken);
 
-        var errors = new Core.Validation.ErrorCollector();
-        if (dto.ClientId is null || dto.ClientId == Guid.Empty)
-        {
-            errors.Add("clientId", "L'identifiant client est obligatoire.");
-        }
-
-        if (dto.TakenAt is null)
-        {
-            errors.Add("takenAt", "La date de prise de vue est obligatoire.");
-        }
-
-        if (dto.SizeBytes is null or <= 0)
-        {
-            errors.Add("sizeBytes", "La taille du fichier est obligatoire.");
-        }
-
-        if (dto.Sha256 is null || !Sha256Pattern().IsMatch(dto.Sha256))
-        {
-            errors.Add("sha256", "L'empreinte SHA-256 est obligatoire (64 caractères hexadécimaux).");
-        }
-
-        errors.ThrowIfAny();
-
-        if (!IsJpeg(dto.ContentType))
-        {
-            throw new UnsupportedFileTypeException();
-        }
-
-        if (dto.SizeBytes > MaxBytes)
-        {
-            throw new FileTooLargeException();
-        }
+        JpegUpload.CheckMetadata(dto, MaxBytes);
 
         var clientId = dto.ClientId!.Value;
 
@@ -123,7 +86,7 @@ public sealed partial class PhotoService(
                 });
             }, cancellationToken);
 
-            return new PhotoCreationResult(PhotoResponse.From(created.Photo), created.Created);
+            return created.Created ? new PhotoCreationResult(PhotoResponse.From(created.Photo), true) : Existing(created.Photo, deliveryId);
         }
         catch (DbUpdateException exception) when (exception.IsUniqueViolation())
         {
@@ -142,42 +105,23 @@ public sealed partial class PhotoService(
     {
         await RequireAsync(Permissions.DeliveryPhotosCreate, cancellationToken);
 
-        if (!IsJpeg(contentType))
-        {
-            throw new UnsupportedFileTypeException();
-        }
-
-        if (declaredLength > MaxBytes)
-        {
-            throw new FileTooLargeException();
-        }
+        JpegUpload.CheckContent(contentType, declaredLength, MaxBytes);
 
         var photo = await LoadAsync(siteId, photoId, cancellationToken);
+        var linkedDeliveryId = photo.DeliveryId!.Value;
         await using var metered = new MeteredStream(content, MaxBytes);
 
         // Deja envoyee : le meme contenu est un renvoi (200 sans effet), un autre contenu est refuse.
         if (photo.IsUploaded)
         {
-            await metered.DrainAsync(cancellationToken);
-            return metered.Sha256Hex() == photo.Sha256
+            return await JpegUpload.IsSameContentAsync(metered, photo, cancellationToken)
                 ? new PhotoUploadResult(PhotoResponse.From(photo), Stored: false)
                 : throw new ConflictException(PhotoResponse.From(photo), ErrorCodes.PhotoDejaEnvoyee);
         }
 
         await EnsureSiteWritableAsync(siteId, cancellationToken);
 
-        string key;
-        long storedBytes;
-        await using (var staged = await storage.StageAsync(cancellationToken))
-        {
-            storedBytes = await JpegMetadataStripper.StripAsync(metered, staged.Stream, cancellationToken);
-            if (metered.Sha256Hex() != photo.Sha256)
-            {
-                throw new DomainRuleException(ErrorCodes.TypeFichierRefuse, "Le contenu ne correspond pas à l'empreinte déclarée.");
-            }
-
-            key = await storage.CommitAsync(staged, siteId, time.GetUtcNow(), cancellationToken);
-        }
+        var (key, storedBytes) = await JpegUpload.StoreAsync(storage, metered, photo, time.GetUtcNow(), cancellationToken);
 
         try
         {
@@ -185,7 +129,7 @@ public sealed partial class PhotoService(
             {
 
                 // Ordre des verrous (MaterialLocks) : la livraison (dont la photo recue met a jour le compteur), puis la photo.
-                await AppLocks.AcquireAsync(db, MaterialLocks.Delivery(photo.DeliveryId), cancellationToken);
+                await AppLocks.AcquireAsync(db, MaterialLocks.Delivery(linkedDeliveryId), cancellationToken);
                 await AppLocks.AcquireAsync(db, MaterialLocks.Photo(photoId), cancellationToken);
                 return await MaterialLocks.RetryAsync(db, async () =>
                 {
@@ -204,7 +148,7 @@ public sealed partial class PhotoService(
                     current.MarkUploaded(key, storedBytes, time.GetUtcNow());
 
                     // La photo n'existe pour de bon qu'ici (R2-05) : le compteur de la livraison (« BL manquant ») et l'historique n'avancent qu'avec le fichier.
-                    var delivery = await deliveries.FirstOrDefaultAsync(new DeliveryBySiteAndIdSpecification(siteId, current.DeliveryId), cancellationToken)
+                    var delivery = await deliveries.FirstOrDefaultAsync(new DeliveryBySiteAndIdSpecification(siteId, linkedDeliveryId), cancellationToken)
                         ?? throw new NotFoundException();
                     delivery.AddPhoto();
                     events.Add(delivery, MaterialEventType.PhotoAdded, RequestActionContext.Api);
@@ -242,7 +186,7 @@ public sealed partial class PhotoService(
 
     private static PhotoCreationResult Existing(Photo existing, Guid deliveryId)
     {
-        // Le meme clientId pour une autre livraison est une erreur de saisie, jamais la photo d'une autre livraison.
+        // Le meme clientId pour une autre livraison (ou pour un justificatif de caisse) est une erreur de saisie : jamais la photo d'un autre sujet.
         if (existing.DeliveryId != deliveryId)
         {
             throw new Core.Exceptions.ValidationException("clientId", "Cet identifiant client est déjà utilisé.");
@@ -250,9 +194,6 @@ public sealed partial class PhotoService(
 
         return new PhotoCreationResult(PhotoResponse.From(existing), Created: false);
     }
-
-    private static bool IsJpeg(string? contentType)
-        => string.Equals(contentType?.Split(';')[0].Trim(), JpegContentType, StringComparison.OrdinalIgnoreCase);
 
     private async Task<Photo> LoadAsync(Guid siteId, Guid photoId, CancellationToken cancellationToken)
         => await photos.FirstOrDefaultAsync(new PhotoBySiteAndIdSpecification(siteId, photoId), cancellationToken) ?? throw new NotFoundException();

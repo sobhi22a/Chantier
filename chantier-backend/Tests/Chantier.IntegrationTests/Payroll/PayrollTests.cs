@@ -1,6 +1,8 @@
 ﻿using System.Net;
 using System.Text.Json;
 using Chantier.Core.Entities.Identity;
+using Chantier.Core.Materials;
+using Chantier.Core.Validation;
 using Chantier.IntegrationTests.Support;
 using static Chantier.IntegrationTests.Support.SitesTestKit;
 
@@ -231,6 +233,9 @@ public class PayrollTests
     [Test]
     public async Task A_task_is_paid_in_shares_up_to_its_progress_and_keeps_its_history()
     {
+        // La tache est terminee « aujourd'hui » : le reste est du sur le mois en cours, quelle que soit la date d'execution du test.
+        var today = AlgeriaDate.Today(_factory.Time);
+        var currentMonth = MonthText.Of(today);
         var setup = await ArrangeAsync();
         var task = await CreateTaskAsync(setup, 0, 10.5m, null);
         var taskId = task.GetProperty("id").GetGuid();
@@ -253,16 +258,16 @@ public class PayrollTests
         var settings = await (await _admin.GetAsync($"{Payroll}/workers/{setup.Worker}")).JsonAsync();
         var version = settings.GetProperty("version").GetString();
 
-        var tooMuch = await ChooseAsync(setup.Worker, "2026-11", version, null, new { taskId, unitPrice = 333.33m, percent = 20 });
+        var tooMuch = await ChooseAsync(setup.Worker, currentMonth, version, null, new { taskId, unitPrice = 333.33m, percent = 20 });
         var paidSlip = await ChooseAsync(setup.Worker, "2026-10", version, null);
         var done = await _chef.PostAsync(progressUrl, new { progress = 100 });
         Assert.That(done.StatusCode, Is.EqualTo(HttpStatusCode.OK), await done.Content.ReadAsStringAsync());
-        // Termine aujourd'hui (novembre) : le reste est du en novembre.
-        var pending = await RowAsync(setup.Worker, "2026-11");
-        var rest = await (await SlipAsync(setup.Worker, "2026-11")).JsonAsync();
+        // Termine aujourd'hui : le reste est du sur le mois en cours.
+        var pending = await RowAsync(setup.Worker, currentMonth);
+        var rest = await (await SlipAsync(setup.Worker, currentMonth)).JsonAsync();
         var restUrl = $"{Payroll}/payslips/{rest.GetProperty("id").GetGuid()}";
-        await _admin.PostAsync($"{restUrl}/pay", new { version = rest.GetProperty("version").GetString(), paidOn = "2026-11-20" });
-        var history = Items(await TasksOfAsync(setup.Worker, "2026-11")).Single();
+        await _admin.PostAsync($"{restUrl}/pay", new { version = rest.GetProperty("version").GetString(), paidOn = today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) });
+        var history = Items(await TasksOfAsync(setup.Worker, currentMonth)).Single();
 
         Assert.Multiple(async () =>
         {

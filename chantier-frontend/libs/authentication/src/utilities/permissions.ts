@@ -40,8 +40,27 @@ export const MATERIAL_PERMISSIONS = [
   "DeliveryPhotos.View",
 ] as const;
 
-/** Permissions nommées vérifiées par `can("…")` : une action hors Voir/Créer/Modifier/Archiver (tâches : réception). */
-export type MaterialPermission = (typeof MATERIAL_PERMISSIONS)[number] | "Tasks.Approve" | "Payroll.Approve";
+/**
+ * Permissions de la caisse par chef de chantier (contrat `docs/api/caisse-chef-chantier.md` §2, ADR 0024) :
+ * `View` (voir ses caisses), `ViewAll` (toutes les caisses, Direction), `Manage` (ouvrir, alimenter, clôturer, Direction),
+ * `Use` (titulaire : saisir, confirmer), `Control` (contrôler les dépenses, attribuable), `CashCategories.Update` (Direction).
+ */
+export const CASH_PERMISSIONS = [
+  "CashBoxes.View",
+  "CashBoxes.ViewAll",
+  "CashBoxes.Manage",
+  "CashBoxes.Use",
+  "CashExpenses.Control",
+  "CashCategories.Update",
+] as const;
+
+export type CashPermission = (typeof CASH_PERMISSIONS)[number];
+
+/** Voir les caisses de tous les chefs (écran « Caisses ») : tout voir, ou contrôler les dépenses de ses chantiers (`GET /cash-holders`). */
+export const CASH_OVERVIEW_PERMISSIONS: readonly CashPermission[] = ["CashBoxes.ViewAll", "CashExpenses.Control"];
+
+/** Permissions nommées vérifiées par `can("…")` : une action hors Voir/Créer/Modifier/Archiver (tâches : réception ; caisse). */
+export type MaterialPermission = (typeof MATERIAL_PERMISSIONS)[number] | CashPermission | "Tasks.Approve" | "Payroll.Approve";
 
 /**
  * Le suivi d'un chantier (cinq vues, totaux, montants) s'adresse à ceux qui gèrent l'approvisionnement : il suffit d'une de ces

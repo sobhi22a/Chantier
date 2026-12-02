@@ -40,6 +40,8 @@ public sealed class DeliverySyncSource(ApplicationDbContext db, DeliveryProjecto
 /// <summary>
 /// Metadonnees des photos de bon des chantiers visibles. <b>Aucune ligne pour un utilisateur sans <c>DeliveryPhotos.View</c></b> (un ChefEquipe ne voit pas les bons : ils
 /// peuvent montrer des prix). Jamais de chemin de stockage ni d'empreinte ; le fichier se lit par <c>GET .../photos/{id}/content</c>.
+/// <b>Jamais un justificatif de depense de caisse</b> (ADR 0025) : un telephone installe se bloquerait sur une ligne sans livraison, et le droit
+/// des bons ne donne aucun droit sur la caisse.
 /// </summary>
 public sealed class PhotoSyncSource(ApplicationDbContext db, SyncWindow window) : ISyncSource
 {
@@ -50,7 +52,7 @@ public sealed class PhotoSyncSource(ApplicationDbContext db, SyncWindow window) 
             return [];
         }
 
-        var query = db.Photos.AsNoTracking().Where(photo => photo.RowVersion > since && photo.RowVersion < upper);
+        var query = db.Photos.AsNoTracking().Where(photo => photo.DeliveryId != null && photo.RowVersion > since && photo.RowVersion < upper);
         if (scope.VisibleSiteIds is { } visible)
         {
             query = query.Where(photo => visible.Contains(photo.SiteId));

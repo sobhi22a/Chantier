@@ -9,6 +9,8 @@ using Chantier.Core.Paging;
 using Chantier.Core.Sites;
 using Chantier.Core.Specifications.Sites;
 using Chantier.Infrastructure.Persistence;
+using Chantier.Infrastructure.Services.Cash;
+using Chantier.Infrastructure.Sync;
 using Microsoft.EntityFrameworkCore;
 
 namespace Chantier.Infrastructure.Services.Sites;
@@ -130,12 +132,23 @@ public sealed class SiteService(
 
     public async Task<SiteResponse> ArchiveAsync(Guid siteId, CancellationToken cancellationToken = default)
     {
-        var site = await LoadAsync(siteId, cancellationToken);
-        if (!site.IsArchived)
-        {
-            site.Archive(currentUser.Id ?? throw new NotFoundException(), time.GetUtcNow());
-            await sites.UpdateAsync(site, cancellationToken);
-        }
+        // Meme verrou que les affectations et l'ouverture d'une caisse : aucune caisse ne s'ouvre pendant l'archivage (A-9).
+        var site = await DbTransactions.RunAsync(
+            db,
+            async () =>
+            {
+                await AppLocks.AcquireAsync(db, SyncTouch.AssignmentLock(siteId), cancellationToken);
+                var current = await LoadAsync(siteId, cancellationToken);
+                if (!current.IsArchived)
+                {
+                    await CashOpenBoxes.EnsureNoneAsync(db, siteId, holderUserId: null, cancellationToken);
+                    current.Archive(currentUser.Id ?? throw new NotFoundException(), time.GetUtcNow());
+                    await sites.UpdateAsync(current, cancellationToken);
+                }
+
+                return current;
+            },
+            cancellationToken);
 
         return await ToResponseAsync(site, cancellationToken);
     }

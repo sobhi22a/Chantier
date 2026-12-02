@@ -26,4 +26,29 @@ export {
   makeSupplier,
   makeZone,
 } from "./fixtures";
+export { CASH_PERMISSIONS_BY_ROLE } from "./fixtures";
 export type { TestRole } from "./fixtures";
+export {
+  BOX_K1_ID,
+  BOX_K2_ID,
+  CASH_PHOTO_ID,
+  CATEGORY_ADVANCE_ID,
+  CATEGORY_MATERIALS_ID,
+  CATEGORY_MISC_ID,
+  CATEGORY_TRANSPORT_ID,
+  CHEF2_ID,
+  CHEF2_NAME,
+  DIRECTION_ID,
+  EXPENSE_DEC002_ID,
+  FUNDING_ALM002_ID,
+  makeCashBox,
+  makeCashBoxDetail,
+  makeCashBoxK2,
+  makeCashCategories,
+  makeCashExpense,
+  makeCashExpenseDetail,
+  makeCashHolder,
+  makeCashLedgerLine,
+  makeCashSettings,
+  makeCashTransfer,
+} from "./cashFixtures";

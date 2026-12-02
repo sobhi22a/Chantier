@@ -23,7 +23,7 @@ describe("jeu de données de test", () => {
     expect(PERMISSIONS_BY_ROLE.ChefEquipe).not.toContain("Prices.View");
     expect(PERMISSIONS_BY_ROLE.Direction).toContain("Prices.View");
     // La Direction consulte sans bouton d'écriture (CA-MAT-009.6).
-    expect(PERMISSIONS_BY_ROLE.Direction.filter((permission) => /\.(Create|Update|UpdateAny|Approve|Cancel|CancelAny|Archive)$/.test(permission) && !/^(Zones|Sites)\./.test(permission))).toEqual([]);
+    expect(PERMISSIONS_BY_ROLE.Direction.filter((permission) => /\.(Create|Update|UpdateAny|Approve|Cancel|CancelAny|Archive)$/.test(permission) && !/^(Zones|Sites|CashCategories)\./.test(permission))).toEqual([]);
     // Valider : conducteur et administrateur seulement ; le chef d'équipe n'annule que les siennes.
     expect(PERMISSIONS_BY_ROLE.ChefChantier).not.toContain("Requests.Approve");
     expect(PERMISSIONS_BY_ROLE.ChefEquipe).toContain("Requests.Cancel");

@@ -53,7 +53,10 @@ public sealed class PhotoMaintenance(
         return report;
     }
 
-    /// <summary>Une photo dont le fichier n'est jamais arrive (plus de <c>PendingPhotoExpiryDays</c> jours) est supprimee (suppression logique, auteur systeme).</summary>
+    /// <summary>
+    /// Une photo <b>de bon</b> dont le fichier n'est jamais arrive (plus de <c>PendingPhotoExpiryDays</c> jours) est supprimee (suppression logique, auteur systeme).
+    /// Un justificatif de depense n'expire <b>jamais</b> (ADR 0025) : une semaine sans reseau ne doit pas perdre un recu.
+    /// </summary>
     private async Task<int> ExpirePendingPhotosAsync(CancellationToken cancellationToken)
     {
         var limit = time.GetUtcNow().AddDays(-materialsOptions.Value.PendingPhotoExpiryDays);
@@ -61,7 +64,7 @@ public sealed class PhotoMaintenance(
         while (true)
         {
             var batch = await db.Photos
-                .Where(photo => photo.ContentStatus == PhotoContentStatus.Pending && photo.CreatedAt < limit)
+                .Where(photo => photo.DeliveryId != null && photo.ContentStatus == PhotoContentStatus.Pending && photo.CreatedAt < limit)
                 .OrderBy(photo => photo.CreatedAt)
                 .Take(Page)
                 .ToListAsync(cancellationToken);

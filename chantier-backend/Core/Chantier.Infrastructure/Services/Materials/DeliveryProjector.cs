@@ -138,10 +138,10 @@ public sealed class DeliveryProjector(ApplicationDbContext db, IUserDirectory di
 
         var photos = !includePhotos
             ? Enumerable.Empty<Photo>().ToLookup(photo => Guid.Empty)
-            : (await db.Photos.AsNoTracking().Where(photo => deliveryIds.Contains(photo.DeliveryId))
+            : (await db.Photos.AsNoTracking().Where(photo => photo.DeliveryId != null && deliveryIds.Contains(photo.DeliveryId.Value))
                 .OrderBy(photo => photo.CreatedAt).ThenBy(photo => photo.RowVersion)
                 .ToListAsync(cancellationToken))
-                .ToLookup(photo => photo.DeliveryId);
+                .ToLookup(photo => photo.DeliveryId!.Value);
 
         var userIds = deliveries
             .SelectMany(delivery => new[] { delivery.CreatedBy, delivery.UpdatedBy }.OfType<Guid>())

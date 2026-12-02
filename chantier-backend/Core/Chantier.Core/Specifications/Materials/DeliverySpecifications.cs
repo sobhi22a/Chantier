@@ -152,16 +152,22 @@ public sealed class DeliveriesListSpecification : Specification<Delivery>
     }
 }
 
-/// <summary>Une photo lue par (chantier, identifiant) : jamais par identifiant seul (OWASP API1).</summary>
+/// <summary>
+/// Une photo <b>de bon</b> lue par (chantier, identifiant) : jamais par identifiant seul (OWASP API1), et jamais un justificatif de depense de caisse
+/// (ADR 0025 : introuvable par les routes des bons).
+/// </summary>
 public sealed class PhotoBySiteAndIdSpecification : Specification<Photo>, ISingleResultSpecification<Photo>
 {
     public PhotoBySiteAndIdSpecification(Guid siteId, Guid photoId)
     {
-        Query.Where(photo => photo.SiteId == siteId && photo.Id == photoId);
+        Query.Where(photo => photo.SiteId == siteId && photo.Id == photoId && photo.DeliveryId != null);
     }
 }
 
-/// <summary>Idempotence des metadonnees : photo deja recue pour ce (chantier, <c>clientId</c>).</summary>
+/// <summary>
+/// Idempotence des metadonnees : photo deja recue pour ce (chantier, <c>clientId</c>). Lit <b>les deux familles</b> (l'index unique les couvre) :
+/// l'appelant refuse un identifiant deja pris par un autre sujet et ne renvoie jamais la photo trouvee dans ce cas.
+/// </summary>
 public sealed class PhotoByClientIdSpecification : Specification<Photo>, ISingleResultSpecification<Photo>
 {
     public PhotoByClientIdSpecification(Guid siteId, Guid clientId)

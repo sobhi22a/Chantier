@@ -164,13 +164,13 @@ public sealed class ChantierOperationTransformer : IOpenApiOperationTransformer
     }
 
     /// <summary>
-    /// Photo de bon (ADR 0013) : le corps de l'envoi et la reponse de la lecture sont l'image JPEG elle-meme (binaire), pas du JSON : le controleur lit le flux brut,
+    /// Photo de bon ou justificatif de depense (ADR 0013, 0025) : le corps de l'envoi et la reponse de la lecture sont l'image JPEG elle-meme (binaire), pas du JSON : le controleur lit le flux brut,
     /// le generateur ne peut pas le deduire.
     /// </summary>
     private static void DescribeJpegBodies(OpenApiOperation operation)
     {
         const string jpeg = "image/jpeg";
-        if (operation.OperationId == "Photos_Upload")
+        if (operation.OperationId is "Photos_Upload" or "CashPhotos_Upload")
         {
             operation.RequestBody = new OpenApiRequestBody
             {
@@ -179,7 +179,8 @@ public sealed class ChantierOperationTransformer : IOpenApiOperationTransformer
                 Content = new Dictionary<string, OpenApiMediaType> { [jpeg] = new() { Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "binary" } } },
             };
         }
-        else if (operation.OperationId == "Photos_Download" && operation.Responses?.TryGetValue("200", out var ok) == true && ok is OpenApiResponse response)
+        else if (operation.OperationId is "Photos_Download" or "CashPhotos_Download"
+            && operation.Responses?.TryGetValue("200", out var ok) == true && ok is OpenApiResponse response)
         {
             response.Description = "Le fichier JPEG (métadonnées EXIF retirées).";
             response.Content = new Dictionary<string, OpenApiMediaType> { [jpeg] = new() { Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "binary" } } };

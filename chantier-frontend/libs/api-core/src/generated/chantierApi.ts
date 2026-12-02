@@ -45,6 +45,386 @@ const injectedRtkApi = api.injectEndpoints({
         body: queryArg.refreshRequest,
       }),
     }),
+    cashAdvancesForCash: build.query<
+      CashAdvancesForCashApiResponse,
+      CashAdvancesForCashApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-advances`,
+        params: {
+          month: queryArg.month,
+          siteId: queryArg.siteId,
+          holderUserId: queryArg.holderUserId,
+          tierId: queryArg.tierId,
+          q: queryArg.q,
+        },
+      }),
+    }),
+    cashBoxesOpen: build.mutation<
+      CashBoxesOpenApiResponse,
+      CashBoxesOpenApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes`,
+        method: "POST",
+        body: queryArg.openCashBoxRequest,
+      }),
+    }),
+    cashBoxesEligibleHolders: build.query<
+      CashBoxesEligibleHoldersApiResponse,
+      CashBoxesEligibleHoldersApiArg
+    >({
+      query: () => ({ url: `/api/v1/cash-boxes/eligible-holders` }),
+    }),
+    cashBoxesFilters: build.query<
+      CashBoxesFiltersApiResponse,
+      CashBoxesFiltersApiArg
+    >({
+      query: () => ({ url: `/api/v1/cash-boxes/filters` }),
+    }),
+    cashBoxesMine: build.query<CashBoxesMineApiResponse, CashBoxesMineApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/mine`,
+        params: {
+          includeClosed: queryArg.includeClosed,
+        },
+      }),
+    }),
+    cashBoxesGet: build.query<CashBoxesGetApiResponse, CashBoxesGetApiArg>({
+      query: (queryArg) => ({ url: `/api/v1/cash-boxes/${queryArg.boxId}` }),
+    }),
+    cashBoxesClose: build.mutation<
+      CashBoxesCloseApiResponse,
+      CashBoxesCloseApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/close`,
+        method: "POST",
+      }),
+    }),
+    cashExpensesCreate: build.mutation<
+      CashExpensesCreateApiResponse,
+      CashExpensesCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses`,
+        method: "POST",
+        body: queryArg.createCashExpenseRequest,
+      }),
+    }),
+    cashExpensesGet: build.query<
+      CashExpensesGetApiResponse,
+      CashExpensesGetApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses/${queryArg.expenseId}`,
+      }),
+    }),
+    cashExpensesUpdate: build.mutation<
+      CashExpensesUpdateApiResponse,
+      CashExpensesUpdateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses/${queryArg.expenseId}`,
+        method: "PUT",
+        body: queryArg.updateCashExpenseRequest,
+      }),
+    }),
+    cashControlApprove: build.mutation<
+      CashControlApproveApiResponse,
+      CashControlApproveApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses/${queryArg.expenseId}/approve`,
+        method: "POST",
+        body: queryArg.approveCashExpenseBody,
+      }),
+    }),
+    cashExpensesCancel: build.mutation<
+      CashExpensesCancelApiResponse,
+      CashExpensesCancelApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses/${queryArg.expenseId}/cancel`,
+        method: "POST",
+        body: queryArg.cancelCashExpenseBody,
+      }),
+    }),
+    cashExpensesMove: build.mutation<
+      CashExpensesMoveApiResponse,
+      CashExpensesMoveApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses/${queryArg.expenseId}/move`,
+        method: "POST",
+        body: queryArg.moveCashExpenseRequest,
+      }),
+    }),
+    cashPhotosCreate: build.mutation<
+      CashPhotosCreateApiResponse,
+      CashPhotosCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses/${queryArg.expenseId}/photos`,
+        method: "POST",
+        body: queryArg.createPhotoRequest,
+      }),
+    }),
+    cashPhotosDelete: build.mutation<
+      CashPhotosDeleteApiResponse,
+      CashPhotosDeleteApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses/${queryArg.expenseId}/photos/${queryArg.photoId}`,
+        method: "DELETE",
+      }),
+    }),
+    cashControlReject: build.mutation<
+      CashControlRejectApiResponse,
+      CashControlRejectApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses/${queryArg.expenseId}/reject`,
+        method: "POST",
+        body: queryArg.reviewCashExpenseBody,
+      }),
+    }),
+    cashControlRequestInfo: build.mutation<
+      CashControlRequestInfoApiResponse,
+      CashControlRequestInfoApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses/${queryArg.expenseId}/request-info`,
+        method: "POST",
+        body: queryArg.reviewCashExpenseBody,
+      }),
+    }),
+    cashExpensesResubmit: build.mutation<
+      CashExpensesResubmitApiResponse,
+      CashExpensesResubmitApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses/${queryArg.expenseId}/resubmit`,
+        method: "POST",
+        body: queryArg.resubmitCashExpenseBody,
+      }),
+    }),
+    cashControlUndoReview: build.mutation<
+      CashControlUndoReviewApiResponse,
+      CashControlUndoReviewApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/expenses/${queryArg.expenseId}/undo-review`,
+        method: "POST",
+        body: queryArg.reviewCashExpenseBody,
+      }),
+    }),
+    cashFundingsCreate: build.mutation<
+      CashFundingsCreateApiResponse,
+      CashFundingsCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/fundings`,
+        method: "POST",
+        body: queryArg.createCashFundingRequest,
+      }),
+    }),
+    cashFundingsCancel: build.mutation<
+      CashFundingsCancelApiResponse,
+      CashFundingsCancelApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/fundings/${queryArg.fundingId}/cancel`,
+        method: "POST",
+        body: queryArg.cancelCashFundingBody,
+      }),
+    }),
+    cashFundingsConfirm: build.mutation<
+      CashFundingsConfirmApiResponse,
+      CashFundingsConfirmApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/fundings/${queryArg.fundingId}/confirm`,
+        method: "POST",
+      }),
+    }),
+    cashFundingsDispute: build.mutation<
+      CashFundingsDisputeApiResponse,
+      CashFundingsDisputeApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/fundings/${queryArg.fundingId}/dispute`,
+        method: "POST",
+        body: queryArg.disputeCashFundingBody,
+      }),
+    }),
+    cashBoxesLedger: build.query<
+      CashBoxesLedgerApiResponse,
+      CashBoxesLedgerApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/ledger`,
+        params: {
+          month: queryArg.month,
+          from: queryArg["from"],
+          to: queryArg.to,
+          kind: queryArg.kind,
+          categoryId: queryArg.categoryId,
+          status: queryArg.status,
+          noProof: queryArg.noProof,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    cashReturnsCreate: build.mutation<
+      CashReturnsCreateApiResponse,
+      CashReturnsCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/returns`,
+        method: "POST",
+        body: queryArg.createCashReturnRequest,
+      }),
+    }),
+    cashReturnsCreateObserved: build.mutation<
+      CashReturnsCreateObservedApiResponse,
+      CashReturnsCreateObservedApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/returns/observed`,
+        method: "POST",
+        body: queryArg.observedCashReturnRequest,
+      }),
+    }),
+    cashReturnsCancel: build.mutation<
+      CashReturnsCancelApiResponse,
+      CashReturnsCancelApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/returns/${queryArg.returnId}/cancel`,
+        method: "POST",
+        body: queryArg.cashReturnReasonBody,
+      }),
+    }),
+    cashReturnsConfirm: build.mutation<
+      CashReturnsConfirmApiResponse,
+      CashReturnsConfirmApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/returns/${queryArg.returnId}/confirm`,
+        method: "POST",
+      }),
+    }),
+    cashReturnsDispute: build.mutation<
+      CashReturnsDisputeApiResponse,
+      CashReturnsDisputeApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/returns/${queryArg.returnId}/dispute`,
+        method: "POST",
+        body: queryArg.cashReturnReasonBody,
+      }),
+    }),
+    cashBoxesSetThreshold: build.mutation<
+      CashBoxesSetThresholdApiResponse,
+      CashBoxesSetThresholdApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-boxes/${queryArg.boxId}/threshold`,
+        method: "PUT",
+        body: queryArg.updateCashThresholdRequest,
+      }),
+    }),
+    cashCategoriesList: build.query<
+      CashCategoriesListApiResponse,
+      CashCategoriesListApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-categories`,
+        params: {
+          includeInactive: queryArg.includeInactive,
+        },
+      }),
+    }),
+    cashControlList: build.query<
+      CashControlListApiResponse,
+      CashControlListApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-expenses`,
+        params: {
+          status: queryArg.status,
+          holderUserId: queryArg.holderUserId,
+          siteId: queryArg.siteId,
+          categoryId: queryArg.categoryId,
+          from: queryArg["from"],
+          to: queryArg.to,
+          sort: queryArg.sort,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    cashControlApproveBatch: build.mutation<
+      CashControlApproveBatchApiResponse,
+      CashControlApproveBatchApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-expenses/approve`,
+        method: "POST",
+        body: queryArg.approveCashExpensesRequest,
+      }),
+    }),
+    cashExpenseChecksCheck: build.query<
+      CashExpenseChecksCheckApiResponse,
+      CashExpenseChecksCheckApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-expenses/check`,
+        params: {
+          date: queryArg.date,
+          amount: queryArg.amount,
+          categoryId: queryArg.categoryId,
+          tierId: queryArg.tierId,
+          beneficiaryName: queryArg.beneficiaryName,
+          excludeExpenseId: queryArg.excludeExpenseId,
+        },
+      }),
+    }),
+    cashHoldersList: build.query<
+      CashHoldersListApiResponse,
+      CashHoldersListApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-holders`,
+        params: {
+          siteId: queryArg.siteId,
+          includeClosed: queryArg.includeClosed,
+          sort: queryArg.sort,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    cashPhotosDownload: build.query<
+      CashPhotosDownloadApiResponse,
+      CashPhotosDownloadApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-photos/${queryArg.photoId}/content`,
+      }),
+    }),
+    cashPhotosUpload: build.mutation<
+      CashPhotosUploadApiResponse,
+      CashPhotosUploadApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-photos/${queryArg.photoId}/content`,
+        method: "PUT",
+        body: queryArg.body,
+      }),
+    }),
     orderSuggestionsPrices: build.query<
       OrderSuggestionsPricesApiResponse,
       OrderSuggestionsPricesApiArg
@@ -80,6 +460,21 @@ const injectedRtkApi = api.injectEndpoints({
         url: `/api/v1/payroll/bonus`,
         method: "POST",
         body: queryArg.payrollBonusRequest,
+      }),
+    }),
+    cashAdvancesForPayroll: build.query<
+      CashAdvancesForPayrollApiResponse,
+      CashAdvancesForPayrollApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/payroll/cash-advances`,
+        params: {
+          month: queryArg.month,
+          siteId: queryArg.siteId,
+          holderUserId: queryArg.holderUserId,
+          tierId: queryArg.tierId,
+          q: queryArg.q,
+        },
       }),
     }),
     payrollExport: build.query<PayrollExportApiResponse, PayrollExportApiArg>({
@@ -471,6 +866,12 @@ const injectedRtkApi = api.injectEndpoints({
         url: `/api/v1/room-types/${queryArg.roomTypeId}/deactivate`,
         method: "POST",
       }),
+    }),
+    cashSettingsGet: build.query<
+      CashSettingsGetApiResponse,
+      CashSettingsGetApiArg
+    >({
+      query: () => ({ url: `/api/v1/settings/cash` }),
     }),
     materialSettingsGet: build.query<
       MaterialSettingsGetApiResponse,
@@ -1318,6 +1719,296 @@ export type AuthRefreshApiResponse = /** status 200 OK */ AuthResult;
 export type AuthRefreshApiArg = {
   refreshRequest: RefreshRequest;
 };
+export type CashAdvancesForCashApiResponse =
+  /** status 200 OK */ CashAdvancesResponse;
+export type CashAdvancesForCashApiArg = {
+  /** Mois `AAAA-MM`, obligatoire. */
+  month?: string;
+  /** Un chantier. */
+  siteId?: string;
+  /** Les caisses d'un chef. */
+  holderUserId?: string;
+  /** Une personne. */
+  tierId?: string;
+  /** Recherche dans le nom. */
+  q?: string;
+};
+export type CashBoxesOpenApiResponse =
+  | /** status 200 OK */ CashBoxDetailResponse
+  | /** status 201 Created */ CashBoxDetailResponse;
+export type CashBoxesOpenApiArg = {
+  openCashBoxRequest: OpenCashBoxRequest;
+};
+export type CashBoxesEligibleHoldersApiResponse =
+  /** status 200 OK */ CashEligibleHoldersResponse;
+export type CashBoxesEligibleHoldersApiArg = void;
+export type CashBoxesFiltersApiResponse =
+  /** status 200 OK */ CashFiltersResponse;
+export type CashBoxesFiltersApiArg = void;
+export type CashBoxesMineApiResponse = /** status 200 OK */ CashMineResponse;
+export type CashBoxesMineApiArg = {
+  /** Ajouter les caisses clôturées. */
+  includeClosed?: boolean;
+};
+export type CashBoxesGetApiResponse =
+  /** status 200 OK */ CashBoxDetailResponse;
+export type CashBoxesGetApiArg = {
+  boxId: string;
+};
+export type CashBoxesCloseApiResponse = /** status 200 OK */ CashBoxResponse;
+export type CashBoxesCloseApiArg = {
+  boxId: string;
+};
+export type CashExpensesCreateApiResponse =
+  | /** status 200 OK */ CashExpenseResult
+  | /** status 201 Created */ CashExpenseResult;
+export type CashExpensesCreateApiArg = {
+  boxId: string;
+  createCashExpenseRequest: CreateCashExpenseRequest;
+};
+export type CashExpensesGetApiResponse =
+  /** status 200 OK */ CashExpenseDetailResponse;
+export type CashExpensesGetApiArg = {
+  boxId: string;
+  expenseId: string;
+};
+export type CashExpensesUpdateApiResponse =
+  /** status 200 OK */ CashExpenseResult;
+export type CashExpensesUpdateApiArg = {
+  boxId: string;
+  expenseId: string;
+  updateCashExpenseRequest: UpdateCashExpenseRequest;
+};
+export type CashControlApproveApiResponse =
+  /** status 200 OK */ CashExpenseResult;
+export type CashControlApproveApiArg = {
+  boxId: string;
+  expenseId: string;
+  approveCashExpenseBody: ApproveCashExpenseBody;
+};
+export type CashExpensesCancelApiResponse =
+  /** status 200 OK */ CashExpenseResult;
+export type CashExpensesCancelApiArg = {
+  boxId: string;
+  expenseId: string;
+  cancelCashExpenseBody: CancelCashExpenseBody;
+};
+export type CashExpensesMoveApiResponse =
+  | /** status 200 OK */ CashExpenseResult
+  | /** status 201 Created */ CashExpenseResult;
+export type CashExpensesMoveApiArg = {
+  boxId: string;
+  expenseId: string;
+  moveCashExpenseRequest: MoveCashExpenseRequest;
+};
+export type CashPhotosCreateApiResponse =
+  | /** status 200 OK */ CashPhotoResponse
+  | /** status 201 Created */ CashPhotoResponse;
+export type CashPhotosCreateApiArg = {
+  boxId: string;
+  expenseId: string;
+  createPhotoRequest: CreatePhotoRequest;
+};
+export type CashPhotosDeleteApiResponse = unknown;
+export type CashPhotosDeleteApiArg = {
+  boxId: string;
+  expenseId: string;
+  photoId: string;
+};
+export type CashControlRejectApiResponse =
+  /** status 200 OK */ CashExpenseResult;
+export type CashControlRejectApiArg = {
+  boxId: string;
+  expenseId: string;
+  reviewCashExpenseBody: ReviewCashExpenseBody;
+};
+export type CashControlRequestInfoApiResponse =
+  /** status 200 OK */ CashExpenseResult;
+export type CashControlRequestInfoApiArg = {
+  boxId: string;
+  expenseId: string;
+  reviewCashExpenseBody: ReviewCashExpenseBody;
+};
+export type CashExpensesResubmitApiResponse =
+  /** status 200 OK */ CashExpenseResult;
+export type CashExpensesResubmitApiArg = {
+  boxId: string;
+  expenseId: string;
+  resubmitCashExpenseBody: ResubmitCashExpenseBody;
+};
+export type CashControlUndoReviewApiResponse =
+  /** status 200 OK */ CashExpenseResult;
+export type CashControlUndoReviewApiArg = {
+  boxId: string;
+  expenseId: string;
+  reviewCashExpenseBody: ReviewCashExpenseBody;
+};
+export type CashFundingsCreateApiResponse =
+  | /** status 200 OK */ CashTransferResult
+  | /** status 201 Created */ CashTransferResult;
+export type CashFundingsCreateApiArg = {
+  boxId: string;
+  createCashFundingRequest: CreateCashFundingRequest;
+};
+export type CashFundingsCancelApiResponse =
+  /** status 200 OK */ CashTransferResult;
+export type CashFundingsCancelApiArg = {
+  boxId: string;
+  fundingId: string;
+  cancelCashFundingBody: CancelCashFundingBody;
+};
+export type CashFundingsConfirmApiResponse =
+  /** status 200 OK */ CashTransferResult;
+export type CashFundingsConfirmApiArg = {
+  boxId: string;
+  fundingId: string;
+};
+export type CashFundingsDisputeApiResponse =
+  /** status 200 OK */ CashTransferResult;
+export type CashFundingsDisputeApiArg = {
+  boxId: string;
+  fundingId: string;
+  disputeCashFundingBody: DisputeCashFundingBody;
+};
+export type CashBoxesLedgerApiResponse =
+  /** status 200 OK */ PagedResultOfCashLedgerLine;
+export type CashBoxesLedgerApiArg = {
+  /** Caisse. */
+  boxId: string;
+  /** Mois (`AAAA-MM`). */
+  month?: string;
+  /** Date d'opération à partir de (incluse). */
+  from?: null | string;
+  /** Date d'opération jusqu'à (incluse). */
+  to?: null | string;
+  /** `Funding`, `Return` ou `Expense`. */
+  kind?: CashLedgerKind;
+  /** Dépenses d'une catégorie. */
+  categoryId?: string;
+  /** Statut d'un transfert ou d'une dépense (`Submitted`, `Confirmed`, `Cancelled`...). */
+  status?: string;
+  /** `true` : seulement les dépenses sans reçu (motif et aucune photo reçue). */
+  noProof?: boolean;
+  /** Numéro de page, à partir de 1. */
+  page?: number;
+  /** Taille de page (1 à 200). */
+  pageSize?: number;
+};
+export type CashReturnsCreateApiResponse =
+  | /** status 200 OK */ CashTransferResult
+  | /** status 201 Created */ CashTransferResult;
+export type CashReturnsCreateApiArg = {
+  boxId: string;
+  createCashReturnRequest: CreateCashReturnRequest;
+};
+export type CashReturnsCreateObservedApiResponse =
+  | /** status 200 OK */ CashTransferResult
+  | /** status 201 Created */ CashTransferResult;
+export type CashReturnsCreateObservedApiArg = {
+  boxId: string;
+  observedCashReturnRequest: ObservedCashReturnRequest;
+};
+export type CashReturnsCancelApiResponse =
+  /** status 200 OK */ CashTransferResult;
+export type CashReturnsCancelApiArg = {
+  boxId: string;
+  returnId: string;
+  cashReturnReasonBody: CashReturnReasonBody;
+};
+export type CashReturnsConfirmApiResponse =
+  /** status 200 OK */ CashTransferResult;
+export type CashReturnsConfirmApiArg = {
+  boxId: string;
+  returnId: string;
+};
+export type CashReturnsDisputeApiResponse =
+  /** status 200 OK */ CashTransferResult;
+export type CashReturnsDisputeApiArg = {
+  boxId: string;
+  returnId: string;
+  cashReturnReasonBody: CashReturnReasonBody;
+};
+export type CashBoxesSetThresholdApiResponse =
+  /** status 200 OK */ CashBoxResponse;
+export type CashBoxesSetThresholdApiArg = {
+  boxId: string;
+  updateCashThresholdRequest: UpdateCashThresholdRequest;
+};
+export type CashCategoriesListApiResponse =
+  /** status 200 OK */ ItemsResponseOfCashCategoryResponse;
+export type CashCategoriesListApiArg = {
+  /** Ajouter les catégories désactivées. */
+  includeInactive?: boolean;
+};
+export type CashControlListApiResponse =
+  /** status 200 OK */ PagedResultOfCashExpenseResponse;
+export type CashControlListApiArg = {
+  /** `Submitted` (défaut), `NeedsInfo`, `Approved`, `Rejected` ou `Cancelled`. */
+  status?: string;
+  /** Dépenses d'un chef. */
+  holderUserId?: string;
+  /** Dépenses d'un chantier. */
+  siteId?: string;
+  /** Dépenses d'une catégorie. */
+  categoryId?: string;
+  /** Date de dépense à partir de. */
+  from?: null | string;
+  /** Date de dépense jusqu'à. */
+  to?: null | string;
+  /** `date` (défaut), `-date` ou `-amount`. */
+  sort?: string;
+  /** Numéro de page, à partir de 1. */
+  page?: number;
+  /** Taille de page (1 à 200). */
+  pageSize?: number;
+};
+export type CashControlApproveBatchApiResponse =
+  /** status 200 OK */ CashBatchResponse;
+export type CashControlApproveBatchApiArg = {
+  approveCashExpensesRequest: ApproveCashExpensesRequest;
+};
+export type CashExpenseChecksCheckApiResponse =
+  /** status 200 OK */ CashDuplicateCheckResponse;
+export type CashExpenseChecksCheckApiArg = {
+  /** Date de la dépense (obligatoire). */
+  date?: null | string;
+  /** Montant ; sans lui ou sans `categoryId`, `duplicates` est vide. */
+  amount?: number;
+  /** Catégorie. */
+  categoryId?: string;
+  /** Personne payée : ajoute `advancesThisMonth`. */
+  tierId?: string;
+  /** Bénéficiaire saisi librement. */
+  beneficiaryName?: string;
+  /** Dépense en cours de correction, à ignorer. */
+  excludeExpenseId?: string;
+};
+export type CashHoldersListApiResponse =
+  /** status 200 OK */ CashHoldersResponse;
+export type CashHoldersListApiArg = {
+  /** Caisses d'un chantier. */
+  siteId?: string;
+  /** Ajouter les caisses clôturées. */
+  includeClosed?: boolean;
+  /** `holderName` (défaut) ou `-balance`. */
+  sort?: string;
+  /** Numéro de page, à partir de 1. */
+  page?: number;
+  /** Taille de page (1 à 200). */
+  pageSize?: number;
+};
+export type CashPhotosDownloadApiResponse =
+  /** status 200 Le fichier JPEG (métadonnées EXIF retirées). */ Blob;
+export type CashPhotosDownloadApiArg = {
+  photoId: string;
+};
+export type CashPhotosUploadApiResponse =
+  /** status 200 OK */ CashPhotoResponse;
+export type CashPhotosUploadApiArg = {
+  photoId: string;
+  /** Le fichier JPEG lui-même (5 Mo au plus) ; `Content-Type: image/jpeg`. */
+  body: Blob;
+};
 export type OrderSuggestionsPricesApiResponse =
   /** status 200 OK */ OrderPreviewResponse;
 export type OrderSuggestionsPricesApiArg = {
@@ -1339,6 +2030,20 @@ export type PayrollMonthApiArg = {
 export type PayrollBonusApiResponse = /** status 200 OK */ PayrollBonusResponse;
 export type PayrollBonusApiArg = {
   payrollBonusRequest: PayrollBonusRequest;
+};
+export type CashAdvancesForPayrollApiResponse =
+  /** status 200 OK */ CashAdvancesResponse;
+export type CashAdvancesForPayrollApiArg = {
+  /** Mois `AAAA-MM`, obligatoire. */
+  month?: string;
+  /** Un chantier. */
+  siteId?: string;
+  /** Les caisses d'un chef. */
+  holderUserId?: string;
+  /** Une personne. */
+  tierId?: string;
+  /** Recherche dans le nom. */
+  q?: string;
 };
 export type PayrollExportApiResponse =
   /** status 200 Le classeur Excel (.xlsx). */ Blob;
@@ -1589,6 +2294,9 @@ export type RoomTypesDeactivateApiResponse =
 export type RoomTypesDeactivateApiArg = {
   roomTypeId: string;
 };
+export type CashSettingsGetApiResponse =
+  /** status 200 OK */ CashSettingsResponse;
+export type CashSettingsGetApiArg = void;
 export type MaterialSettingsGetApiResponse =
   /** status 200 OK */ MaterialSettingsResponse;
 export type MaterialSettingsGetApiArg = void;
@@ -2297,6 +3005,576 @@ export type RefreshRequest = {
   /** Jeton de rafraîchissement reçu à la connexion ou au dernier renouvellement (il n'est valable qu'une fois). */
   refreshToken: string;
 };
+export type CashAdvanceSite = {
+  siteId: string;
+  siteCode: string;
+  total: number;
+  rejectedTotal: number;
+};
+export type CashAdvancePerson = {
+  tierId: string;
+  fullName: string;
+  total: number;
+  rejectedTotal: number;
+  sites: CashAdvanceSite[];
+};
+export type CashAdvancesResponse = {
+  month: string;
+  total: number;
+  rejectedTotal: number;
+  items: CashAdvancePerson[];
+};
+export type CashBoxStatus = "Open" | "Closed";
+export type CashBoxMark =
+  | "LowBalance"
+  | "Negative"
+  | "Overdraft"
+  | "PendingConfirmation"
+  | "HolderDisabled";
+export type CashBoxResponse = {
+  id: string;
+  clientId: null | string;
+  number: string;
+  siteId: string;
+  siteCode: string;
+  siteName: string;
+  siteNameAr: null | string;
+  holderUserId: string;
+  holderName: string;
+  status: CashBoxStatus;
+  openedOn: string;
+  closedAt: null | string;
+  closedByName: null | string;
+  lowBalanceThreshold: null | number;
+  balance: number;
+  available: number;
+  pendingFundingAmount: number;
+  pendingReturnAmount: number;
+  receivedAmount: number;
+  returnedAmount: number;
+  spentAmount: number;
+  toControlCount: number;
+  toControlAmount: number;
+  rejectedAmount: number;
+  lastHolderOperationAt: null | string;
+  marks: CashBoxMark[];
+  version: string;
+  createdAt: string;
+  createdByName: null | string;
+};
+export type CashTransferKind = "Funding" | "Return";
+export type PaymentMode = "Cash" | "Cheque" | "BankTransfer";
+export type CashTransferStatus =
+  "AwaitingConfirmation" | "Confirmed" | "Disputed" | "Cancelled";
+export type CashDisputeResponse = {
+  reasonCode: string;
+  note: null | string;
+  receivedAmount: null | number;
+  byName: null | string;
+  at: string;
+};
+export type CashCancellationResponse = {
+  reasonCode: null | string;
+  note: null | string;
+  byName: null | string;
+  at: string;
+};
+export type CashTransferMark = "PossibleDuplicate";
+export type CashTransferResponse = {
+  id: string;
+  clientId: null | string;
+  clientCreatedAt: null | string;
+  cashBoxId: string;
+  siteId: string;
+  siteCode: string;
+  kind: CashTransferKind;
+  number: string;
+  amount: number;
+  date: string;
+  paymentMode: PaymentMode;
+  reference: null | string;
+  note: null | string;
+  status: CashTransferStatus;
+  observedByDirection: boolean;
+  dispute: null | CashDisputeResponse;
+  confirmedAt: null | string;
+  confirmedByName: null | string;
+  cancellation: null | CashCancellationResponse;
+  marks: CashTransferMark[];
+  version: string;
+  createdAt: string;
+  createdByName: null | string;
+};
+export type CashExpenseStatus =
+  "Submitted" | "NeedsInfo" | "Approved" | "Rejected" | "Cancelled";
+export type CashReviewResponse = {
+  reasonCode: null | string;
+  note: null | string;
+  byName: null | string;
+  at: string;
+};
+export type CashMovedRef = {
+  expenseId: string;
+  cashBoxId: string;
+  siteCode: string;
+  number: string;
+};
+export type CashExpenseMark =
+  | "Overdraft"
+  | "LargeAmount"
+  | "NoProof"
+  | "PhotoPending"
+  | "PossibleDuplicate"
+  | "Old";
+export type CashExpenseResponse = {
+  id: string;
+  clientId: null | string;
+  clientCreatedAt: null | string;
+  cashBoxId: string;
+  siteId: string;
+  siteCode: string;
+  holderUserId: string;
+  holderName: string;
+  /** Numero `DEC-nnn` du chantier, donne par le serveur ; jamais reutilise. */
+  number: string;
+  amount: number;
+  date: string;
+  categoryId: string;
+  categoryNameFr: string;
+  categoryNameAr: null | string;
+  tierId: null | string;
+  /** Nom de la personne payee (rempli par le serveur, 150 caracteres au plus) ou beneficiaire saisi. */
+  beneficiaryName: null | string;
+  note: null | string;
+  noProofReasonCode: null | string;
+  status: CashExpenseStatus;
+  review: null | CashReviewResponse;
+  holderReply: null | string;
+  cancellation: null | CashCancellationResponse;
+  movedTo: null | CashMovedRef;
+  movedFrom: null | CashMovedRef;
+  /** Photos dont le fichier est recu. */
+  photoCount: number;
+  /** Photos annoncees dont le fichier n'est pas encore arrive. */
+  pendingPhotoCount: number;
+  marks: CashExpenseMark[];
+  version: string;
+  createdAt: string;
+  createdByName: null | string;
+  updatedAt: null | string;
+  updatedByName: null | string;
+};
+export type CashClosureBlockers = {
+  balance: number;
+  pendingTransfers: string[];
+  expensesToControl: string[];
+};
+export type CashBoxDetailResponse = {
+  cashBox: CashBoxResponse;
+  pendingTransfers: CashTransferResponse[];
+  expensesToComplete: CashExpenseResponse[];
+  recentlyRejected: CashExpenseResponse[];
+  closureBlockers: null | CashClosureBlockers;
+};
+export type OpenCashBoxRequest = {
+  /** Chef de chantier actif, affecté au chantier. */
+  holderUserId: string;
+  /** Chantier non archivé, sans caisse ouverte pour ce chef. Il ne change jamais. */
+  siteId: string;
+  /** Date de remise complète, jamais future (heure d'Algérie) ; absente : aujourd'hui. */
+  date?: null | string;
+  /** Seuil « solde bas », facultatif (0 ou plus). */
+  lowBalanceThreshold?: null | number;
+  /** Identifiant généré par le client : un renvoi donne 200 et la même ressource, sans nouveau numéro. */
+  clientId: string;
+  /** « Saisi le » de l'appareil : information seulement. */
+  clientCreatedAt?: null | string;
+  /** Montant en dinars, supérieur à 0, 2 décimales au plus. */
+  amount: number;
+  paymentMode: null | PaymentMode;
+  /** Référence (n° de chèque...), 50 caractères au plus. */
+  reference?: null | string;
+  note?: null | string;
+};
+export type CashSiteRef = {
+  siteId: string;
+  code: string;
+  name: string;
+  nameAr: null | string;
+};
+export type CashEligibleHolder = {
+  userId: string;
+  fullName: string;
+  sites: CashSiteRef[];
+};
+export type CashEligibleHoldersResponse = {
+  items: CashEligibleHolder[];
+};
+export type CashPersonRef = {
+  userId: string;
+  fullName: string;
+};
+export type CashFiltersResponse = {
+  holders: CashPersonRef[];
+  sites: CashSiteRef[];
+};
+export type CashMineResponse = {
+  items: CashBoxResponse[];
+  totalBalance: number;
+};
+export type PhotoContentStatus = "Pending" | "Uploaded";
+export type CashExpensePhotoItem = {
+  id: string;
+  contentStatus: PhotoContentStatus;
+  sizeBytes: number;
+  takenAt: string;
+  createdAt: string;
+  createdByName: null | string;
+};
+export type CashEventType =
+  | "Created"
+  | "ThresholdChanged"
+  | "Confirmed"
+  | "Disputed"
+  | "Cancelled"
+  | "Updated"
+  | "PhotoAdded"
+  | "PhotoRemoved"
+  | "Approved"
+  | "InfoRequested"
+  | "Rejected"
+  | "ReviewUndone"
+  | "Resubmitted"
+  | "Closed";
+export type FieldChange = {
+  field: string;
+  old: null | string;
+  new: null | string;
+};
+export type CashEventSource = "Api" | "Sync";
+export type CashHistoryItem = {
+  id: string;
+  type: CashEventType;
+  fromStatus: null | CashExpenseStatus;
+  toStatus: null | CashExpenseStatus;
+  reasonCode: null | string;
+  reasonNote: null | string;
+  changes: null | FieldChange[];
+  actorName: null | string;
+  occurredAt: string;
+  deviceAt: null | string;
+  source: CashEventSource;
+};
+export type CashExpenseDetailResponse = {
+  photos: CashExpensePhotoItem[];
+  history: CashHistoryItem[];
+  id: string;
+  clientId: null | string;
+  clientCreatedAt: null | string;
+  cashBoxId: string;
+  siteId: string;
+  siteCode: string;
+  holderUserId: string;
+  holderName: string;
+  /** Numero `DEC-nnn` du chantier, donne par le serveur ; jamais reutilise. */
+  number: string;
+  amount: number;
+  date: string;
+  categoryId: string;
+  categoryNameFr: string;
+  categoryNameAr: null | string;
+  tierId: null | string;
+  /** Nom de la personne payee (rempli par le serveur, 150 caracteres au plus) ou beneficiaire saisi. */
+  beneficiaryName: null | string;
+  note: null | string;
+  noProofReasonCode: null | string;
+  status: CashExpenseStatus;
+  review: null | CashReviewResponse;
+  holderReply: null | string;
+  cancellation: null | CashCancellationResponse;
+  movedTo: null | CashMovedRef;
+  movedFrom: null | CashMovedRef;
+  /** Photos dont le fichier est recu. */
+  photoCount: number;
+  /** Photos annoncees dont le fichier n'est pas encore arrive. */
+  pendingPhotoCount: number;
+  marks: CashExpenseMark[];
+  version: string;
+  createdAt: string;
+  createdByName: null | string;
+  updatedAt: null | string;
+  updatedByName: null | string;
+};
+export type CashExpenseResult = {
+  expense: CashExpenseDetailResponse;
+  cashBoxes: CashBoxResponse[];
+};
+export type CreateCashExpenseRequest = {
+  /** Identifiant généré par le client : un renvoi donne 200 et la même dépense, sans nouveau numéro. */
+  clientId: string;
+  /** « Saisi le » de l'appareil : information seulement. */
+  clientCreatedAt?: null | string;
+  /** Montant en dinars, supérieur à 0, 2 décimales au plus. Un dépassement du solde n'est jamais refusé. */
+  amount: number;
+  /** Obligatoire : date de la dépense, complète, jamais future (heure d'Algérie), sans limite dans le passé ; 400 `DATE_INVALIDE` sinon. */
+  date?: null | string;
+  categoryId: string;
+  /** Personne payée du chantier de la caisse : obligatoire pour une catégorie `requiresPerson`, refusée sinon. */
+  tierId?: null | string;
+  /** Bénéficiaire en texte libre (100 caractères au plus) ; remplacé par le nom de la personne quand `tierId` est donné. */
+  beneficiaryName?: null | string;
+  /** Obligatoire pour une catégorie `requiresNote` et avec le motif « sans reçu » `Other`. */
+  note?: null | string;
+  /** Motif « sans reçu » de la liste `noProof` ; obligatoire sans photo. */
+  noProofReasonCode?: null | string;
+  /** `true` : une photo va suivre (422 `JUSTIFICATIF_OU_MOTIF_OBLIGATOIRE` sans photo ni motif). */
+  withPhoto?: boolean;
+};
+export type UpdateCashExpenseRequest = {
+  /** Version de la dépense lue (elle change aussi à l'ajout d'une photo). */
+  version: string;
+  /** Montant en dinars, supérieur à 0, 2 décimales au plus. Un dépassement du solde n'est jamais refusé. */
+  amount: number;
+  /** Obligatoire : date de la dépense, complète, jamais future (heure d'Algérie), sans limite dans le passé ; 400 `DATE_INVALIDE` sinon. */
+  date?: null | string;
+  categoryId: string;
+  /** Personne payée du chantier de la caisse : obligatoire pour une catégorie `requiresPerson`, refusée sinon. */
+  tierId?: null | string;
+  /** Bénéficiaire en texte libre (100 caractères au plus) ; remplacé par le nom de la personne quand `tierId` est donné. */
+  beneficiaryName?: null | string;
+  /** Obligatoire pour une catégorie `requiresNote` et avec le motif « sans reçu » `Other`. */
+  note?: null | string;
+  /** Motif « sans reçu » de la liste `noProof` ; obligatoire sans photo. */
+  noProofReasonCode?: null | string;
+  /** `true` : une photo va suivre (422 `JUSTIFICATIF_OU_MOTIF_OBLIGATOIRE` sans photo ni motif). */
+  withPhoto?: boolean;
+};
+export type ApproveCashExpenseBody = {
+  /** Version de la dépense lue. */
+  version: string;
+};
+export type CancelCashExpenseBody = {
+  /** Motif de la liste `expenseCancellation`. */
+  reasonCode: string;
+  /** Obligatoire avec le motif `Other`. */
+  reasonNote?: null | string;
+};
+export type MoveCashExpenseRequest = {
+  /** Autre caisse ouverte du titulaire (404 si ce n'est pas la sienne, 422 `CAISSE_CLOTUREE` si elle est clôturée). */
+  targetCashBoxId: string;
+  /** Identifiant de la nouvelle dépense : un renvoi donne 200 et la même dépense, sans nouveau numéro. */
+  newClientId: string;
+  /** Autre personne payée, si celle de la dépense n'est pas affectée au chantier de la nouvelle caisse (422 `OUVRIER_NON_AFFECTE`). */
+  tierId?: null | string;
+};
+export type CashPhotoResponse = {
+  id: string;
+  clientId: null | string;
+  expenseId: string;
+  cashBoxId: string;
+  siteId: string;
+  takenAt: string;
+  contentType: string;
+  sizeBytes: number;
+  contentStatus: PhotoContentStatus;
+  version: string;
+  createdAt: string;
+};
+export type CreatePhotoRequest = {
+  /** Identifiant généré par le téléphone : un renvoi donne 200 et les mêmes métadonnées. */
+  clientId?: null | string;
+  clientCreatedAt?: null | string;
+  /** Heure de la prise de vue (téléphone) : information seulement. */
+  takenAt?: null | string;
+  /** Toujours `image/jpeg` (415 `TYPE_FICHIER_REFUSE` sinon). */
+  contentType?: null | string;
+  /** Taille du fichier envoyé, en octets (413 `FICHIER_TROP_GROS` au-delà de `maxPhotoBytes`). */
+  sizeBytes?: null | number;
+  /** Empreinte SHA-256 du fichier envoyé (64 caractères hexadécimaux) : rend l'envoi du fichier idempotent et vérifie son intégrité. */
+  sha256?: null | string;
+};
+export type ReviewCashExpenseBody = {
+  /** Version de la dépense lue. */
+  version: string;
+  /** Rejet seulement : motif de la liste `expenseRejection` de `GET /settings/cash`. */
+  reasonCode?: null | string;
+  /** Obligatoire pour une demande de complément et l'annulation d'un contrôle ; avec le motif `Other` d'un rejet. */
+  reasonNote?: null | string;
+};
+export type ResubmitCashExpenseBody = {
+  reply?: null | string;
+};
+export type CashTransferResult = {
+  transfer: CashTransferResponse;
+  cashBox: CashBoxResponse;
+};
+export type CreateCashFundingRequest = {
+  /** Obligatoire : date de remise complète, jamais future (heure d'Algérie) ; 400 `DATE_INVALIDE` sinon. */
+  date?: null | string;
+  /** Identifiant généré par le client : un renvoi donne 200 et la même ressource, sans nouveau numéro. */
+  clientId: string;
+  /** « Saisi le » de l'appareil : information seulement. */
+  clientCreatedAt?: null | string;
+  /** Montant en dinars, supérieur à 0, 2 décimales au plus. */
+  amount: number;
+  paymentMode: null | PaymentMode;
+  /** Référence (n° de chèque...), 50 caractères au plus. */
+  reference?: null | string;
+  note?: null | string;
+};
+export type CancelCashFundingBody = {
+  reasonNote: string;
+};
+export type DisputeCashFundingBody = {
+  /** Motif de la liste `fundingDispute` de `GET /settings/cash`. */
+  reasonCode: string;
+  /** Obligatoire avec le motif `Other`. */
+  reasonNote?: null | string;
+  /** Montant réellement reçu, obligatoire avec le motif `WrongAmount` (ignoré sinon). */
+  receivedAmount?: null | number;
+};
+export type CashLedgerKind = "Funding" | "Return" | "Expense";
+export type CashLedgerLine = {
+  kind: CashLedgerKind;
+  id: string;
+  number: string;
+  date: string;
+  categoryId: null | string;
+  categoryNameFr: null | string;
+  categoryNameAr: null | string;
+  beneficiaryName: null | string;
+  amount: number;
+  effect: number;
+  balanceAfter: number;
+  status: string;
+  marks: CashExpenseMark[];
+  createdAt: string;
+};
+export type PagedResultOfCashLedgerLine = {
+  items: CashLedgerLine[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+};
+export type CreateCashReturnRequest = {
+  /** Obligatoire : date de remise complète, jamais future (heure d'Algérie) ; 400 `DATE_INVALIDE` sinon. */
+  date?: null | string;
+  /** Identifiant généré par le client : un renvoi donne 200 et la même ressource, sans nouveau numéro. */
+  clientId: string;
+  /** « Saisi le » de l'appareil : information seulement. */
+  clientCreatedAt?: null | string;
+  /** Montant en dinars, supérieur à 0, 2 décimales au plus. */
+  amount: number;
+  paymentMode: null | PaymentMode;
+  /** Référence (n° de chèque...), 50 caractères au plus. */
+  reference?: null | string;
+  note?: null | string;
+};
+export type ObservedCashReturnRequest = {
+  /** Obligatoire : date de remise complète, jamais future (heure d'Algérie). */
+  date?: null | string;
+  /** Pourquoi la direction constate cette restitution (le champ `note` n'est pas utilisé). */
+  reasonNote: string;
+  /** Identifiant généré par le client : un renvoi donne 200 et la même ressource, sans nouveau numéro. */
+  clientId: string;
+  /** « Saisi le » de l'appareil : information seulement. */
+  clientCreatedAt?: null | string;
+  /** Montant en dinars, supérieur à 0, 2 décimales au plus. */
+  amount: number;
+  paymentMode: null | PaymentMode;
+  /** Référence (n° de chèque...), 50 caractères au plus. */
+  reference?: null | string;
+  note?: null | string;
+};
+export type CashReturnReasonBody = {
+  reasonNote: string;
+};
+export type UpdateCashThresholdRequest = {
+  /** Version de la caisse lue. */
+  version: string;
+  /** `null` retire le seuil. */
+  lowBalanceThreshold?: null | number;
+};
+export type CashCategoryResponse = {
+  id: string;
+  nameFr: string;
+  nameAr: null | string;
+  requiresPerson: boolean;
+  requiresNote: boolean;
+  systemCode: null | string;
+  sortOrder: number;
+  isActive: boolean;
+  version: string;
+};
+export type ItemsResponseOfCashCategoryResponse = {
+  items: CashCategoryResponse[];
+};
+export type PagedResultOfCashExpenseResponse = {
+  items: CashExpenseResponse[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+};
+export type CashBatchItemResult = {
+  expenseId: string;
+  status: string;
+  code: null | string;
+};
+export type CashBatchResponse = {
+  results: CashBatchItemResult[];
+};
+export type ApproveCashExpenseItem = {
+  expenseId: string;
+  version: string;
+};
+export type ApproveCashExpensesRequest = {
+  items: ApproveCashExpenseItem[];
+};
+export type CashDuplicateItem = {
+  expenseId: string;
+  cashBoxId: string;
+  siteCode: string;
+  number: string;
+  amount: number;
+  date: string;
+};
+export type CashDuplicateCheckResponse = {
+  duplicates: CashDuplicateItem[];
+  advancesThisMonth: null | number;
+};
+export type CashHolderResponse = {
+  holderUserId: string;
+  holderName: string;
+  openBoxCount: number;
+  receivedAmount: number;
+  returnedAmount: number;
+  spentAmount: number;
+  balance: number;
+  available: number;
+  toControlCount: number;
+  toControlAmount: number;
+  rejectedAmount: number;
+  marks: CashBoxMark[];
+  boxes: CashBoxResponse[];
+};
+export type CashHolderTotals = {
+  openBoxCount: number;
+  receivedAmount: number;
+  returnedAmount: number;
+  spentAmount: number;
+  balance: number;
+  available: number;
+  toControlCount: number;
+  toControlAmount: number;
+  rejectedAmount: number;
+};
+export type CashHoldersResponse = {
+  items: CashHolderResponse[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totals: CashHolderTotals;
+};
 export type MeasureUnit =
   "u" | "ml" | "m2" | "m3" | "kg" | "t" | "sac" | "l" | "h" | "j" | "pj" | "ft";
 export type OrderPreviewLineCommercialResponse = {
@@ -2978,6 +4256,8 @@ export type PermissionResponse = {
   action: string;
   /** Réservée au rôle Admin : ne peut être donnée à aucun autre. */
   reservedToAdmin: boolean;
+  /** Réservée au rôle Direction (et Admin) : ne peut être donnée à aucun autre rôle. */
+  reservedToDirection: boolean;
 };
 export type ItemsResponseOfPermissionResponse = {
   items: PermissionResponse[];
@@ -3017,6 +4297,23 @@ export type UpdateRoomTypeRequest = {
   nameFr: string;
   /** Nom en arabe (facultatif). */
   nameAr?: null | string;
+};
+export type CashReasonsResponse = {
+  noProof: string[];
+  expenseCancellation: string[];
+  expenseRejection: string[];
+  fundingDispute: string[];
+};
+export type CashSettingsResponse = {
+  openingEnabled: boolean;
+  oldExpenseDays: number;
+  largeAmountThreshold: null | number;
+  maxPhotosPerExpense: number;
+  maxPhotoBytes: number;
+  noteMaxLength: number;
+  beneficiaryMaxLength: number;
+  referenceMaxLength: number;
+  reasons: CashReasonsResponse;
 };
 export type MaterialReasonsResponse = {
   rejection: string[];
@@ -3179,7 +4476,6 @@ export type ReserveResponse = {
   note: null | string;
 };
 export type DeliveryStatus = "Recorded" | "Cancelled";
-export type PhotoContentStatus = "Pending" | "Uploaded";
 export type DeliveryPhotoItem = {
   id: string;
   contentStatus: PhotoContentStatus;
@@ -3261,11 +4557,6 @@ export type MaterialEventType =
   | "PhotoAdded"
   | "DeliveryPriceEdited"
   | "SubStatusChanged";
-export type FieldChange = {
-  field: string;
-  old: null | string;
-  new: null | string;
-};
 export type MaterialEventSource = "Api" | "Sync" | "System";
 export type RequestHistoryItem = {
   id: string;
@@ -3383,19 +4674,6 @@ export type PhotoResponse = {
   uploadedAt: null | string;
   version: string;
   createdAt: string;
-};
-export type CreatePhotoRequest = {
-  /** Identifiant généré par le téléphone : un renvoi donne 200 et les mêmes métadonnées. */
-  clientId?: null | string;
-  clientCreatedAt?: null | string;
-  /** Heure de la prise de vue (téléphone) : information seulement. */
-  takenAt?: null | string;
-  /** Toujours `image/jpeg` (415 `TYPE_FICHIER_REFUSE` sinon). */
-  contentType?: null | string;
-  /** Taille du fichier envoyé, en octets (413 `FICHIER_TROP_GROS` au-delà de `maxPhotoBytes`). */
-  sizeBytes?: null | number;
-  /** Empreinte SHA-256 du fichier envoyé (64 caractères hexadécimaux) : rend l'envoi du fichier idempotent et vérifie son intégrité. */
-  sha256?: null | string;
 };
 export type FollowUpCounters = {
   /** A valider : demandees. */
@@ -4178,6 +5456,55 @@ export const {
   useLazyAuthMeQuery,
   useAuthUpdateLanguageMutation,
   useAuthRefreshMutation,
+  useCashAdvancesForCashQuery,
+  useLazyCashAdvancesForCashQuery,
+  useCashBoxesOpenMutation,
+  useCashBoxesEligibleHoldersQuery,
+  useLazyCashBoxesEligibleHoldersQuery,
+  useCashBoxesFiltersQuery,
+  useLazyCashBoxesFiltersQuery,
+  useCashBoxesMineQuery,
+  useLazyCashBoxesMineQuery,
+  useCashBoxesGetQuery,
+  useLazyCashBoxesGetQuery,
+  useCashBoxesCloseMutation,
+  useCashExpensesCreateMutation,
+  useCashExpensesGetQuery,
+  useLazyCashExpensesGetQuery,
+  useCashExpensesUpdateMutation,
+  useCashControlApproveMutation,
+  useCashExpensesCancelMutation,
+  useCashExpensesMoveMutation,
+  useCashPhotosCreateMutation,
+  useCashPhotosDeleteMutation,
+  useCashControlRejectMutation,
+  useCashControlRequestInfoMutation,
+  useCashExpensesResubmitMutation,
+  useCashControlUndoReviewMutation,
+  useCashFundingsCreateMutation,
+  useCashFundingsCancelMutation,
+  useCashFundingsConfirmMutation,
+  useCashFundingsDisputeMutation,
+  useCashBoxesLedgerQuery,
+  useLazyCashBoxesLedgerQuery,
+  useCashReturnsCreateMutation,
+  useCashReturnsCreateObservedMutation,
+  useCashReturnsCancelMutation,
+  useCashReturnsConfirmMutation,
+  useCashReturnsDisputeMutation,
+  useCashBoxesSetThresholdMutation,
+  useCashCategoriesListQuery,
+  useLazyCashCategoriesListQuery,
+  useCashControlListQuery,
+  useLazyCashControlListQuery,
+  useCashControlApproveBatchMutation,
+  useCashExpenseChecksCheckQuery,
+  useLazyCashExpenseChecksCheckQuery,
+  useCashHoldersListQuery,
+  useLazyCashHoldersListQuery,
+  useCashPhotosDownloadQuery,
+  useLazyCashPhotosDownloadQuery,
+  useCashPhotosUploadMutation,
   useOrderSuggestionsPricesQuery,
   useLazyOrderSuggestionsPricesQuery,
   useOrderSuggestionsLastSuppliersQuery,
@@ -4185,6 +5512,8 @@ export const {
   usePayrollMonthQuery,
   useLazyPayrollMonthQuery,
   usePayrollBonusMutation,
+  useCashAdvancesForPayrollQuery,
+  useLazyCashAdvancesForPayrollQuery,
   usePayrollExportQuery,
   useLazyPayrollExportQuery,
   usePayrollGenerateMutation,
@@ -4245,6 +5574,8 @@ export const {
   useRoomTypesUpdateMutation,
   useRoomTypesActivateMutation,
   useRoomTypesDeactivateMutation,
+  useCashSettingsGetQuery,
+  useLazyCashSettingsGetQuery,
   useMaterialSettingsGetQuery,
   useLazyMaterialSettingsGetQuery,
   useSiteTypesListQuery,

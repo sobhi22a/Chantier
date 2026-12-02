@@ -20,6 +20,9 @@
 - Lot matériaux tranche B (W5-W7) : `features/materials/{components,containers,types}` : commande (`OrderForm`, `OrderFormModal.container`), livraisons (`Deliveries*`, `DeliveryForm`, `DeliveryDetailDrawer`), suivi (`FollowUp.container`), routes `/materials/{to-order,deliveries,follow-up}` ; `libs/api-core/src/lib/{photoContent,zoneDirectory}.ts` (endpoints injectés : photo lue en `blob:` par la session, annuaire des zones d'un chantier, 5 pages de 200 puis repli `GET /zones/{id}`) ; tags `DELIVERIES` et `FOLLOW_UP` dans `enhancedApi.ts` ; fixtures `makeOrder/makeDelivery/makeFollowUp/makePhoto` dans `libs/testing`.
 - Aucune permission de suivi dédiée : `FOLLOW_UP_PERMISSIONS` (libs/authentication) = une parmi UpdateAny, Approve, Settle, Orders.Create, Prices.View (exclut ChefEquipe) ; `PermissionsGuard anyOf`.
 
+- Caisse (1A) : `features/cash/{types,components,containers,sections}` ; routes `/cash/boxes`, `/cash/boxes/:boxId[/expenses/:id]`, `/cash/mine[/:boxId/expenses/:id]` ; permissions `CASH_PERMISSIONS`/`CASH_OVERVIEW_PERMISSIONS` (libs/authentication) ; `useCashRights` (titulaire = Use + holderUserId = userId) ; tags `CASH_BOXES` (id, `LIST`, `LEDGER-<boxId>`) et `CASH_EXPENSES` ; photos `useCashPhotoContentQuery` (blob) et `useCashPhotoUpload` (cible passée à chaque ajout, reprise par `retry`) ; `shared/photoImage.ts` (déplacé de materials).
+- Tests caisse : `src/testing/cashMocks.ts` (`mockCashReads`) + `libs/testing/src/cashFixtures.ts` ; `mockSession("ChefChantier", { id: CHEF2_ID })` pour être titulaire, `DIRECTION_ID` pour la direction ; en arabe passer `language: "ar"` à `mockSession` (la langue du compte écrase celle du rendu) ; noms isolés `{{name, isolate}}` : chercher par regex (`/^عرض صناديق/`).
+
 ## Commandes qui marchent
 - Essai réel : API `ASPNETCORE_ENVIRONMENT=Development Seed__Demo=true dotnet run --no-build --no-launch-profile --urls http://localhost:8195` (chaîne SQL via `.env`, voir mémoire backend) ; fetch avec cookie jar dans un test jetable ; arrêter ensuite le processus `Chantier.WebApi`.
 - `cd chantier-frontend && npm run verify` (= `nx run-many -t lint test build typecheck`) ; dev : `npx nx serve chantier-back-office` (3600, strictPort).
@@ -56,6 +59,10 @@
 - Cache RTK : `AuthProvider` fait `resetApiState` sur TRANSITION seulement (session finie par 401, ou autre `id` de profil) ; réagir à l'état « sans profil » boucle (le reset relit `/auth/me`). `renderApp` renvoie aussi `store`.
 - Photos : `useDeliveryPhotoUpload` garde `{clientId, photoId, fichier réduit}` après un échec reprenable (réseau, >= 500) ; « Réessayer l'envoi » ne refait que le PUT (ou rejoue le POST avec le même `clientId`) ; refus 4xx abandonne l'essai ; compteur de places = max(photoCount, photos listées).
 
+- Formulaires de caisse : le formulaire n'apparaît qu'après catégories + réglages : en test, attendre le champ montant (`findByRole`) avant de saisir, sinon échec intermittent sous charge.
+- `useFormContext<FundingFormValues>()` dans `TransferFields` sert l'ouverture ET l'alimentation (FormProvider) ; `count` dans une traduction sans suffixe de pluriel retombe sur la clé de base (fr et ar).
+- API de dev : aucun chantier au démarrage, donc `eligible-holders` est vide tant qu'un chantier n'a pas reçu un ChefChantier (voir marche à suivre de la 1A).
+
 ## Décisions (lien ADR)
 - ADR 0007 (web/i18n/RTL), ADR 0006 (client généré : W3, après B6).
 - Le générateur RTK rend TOUS les champs de `MaterialRequestDetailResponse` facultatifs (héritage) : relire par `asRequestDetail()` (cast documenté).
@@ -65,3 +72,5 @@
 - `PUT /requests` ne peut pas retirer une zone (écart 6 du contrat) ; après validation seuls date, urgence, remarque partent.
 - `crossSiteRequestsList` sert toutes les listes web (chantier optionnel) ; une ligne de liste lit sa zone par `GET /zones/{id}` (cache RTK), à surveiller sur 50 lignes.
 - `tsc -p` direct lit les `dist` périmés des libs : vérifier avec `nx run-many -t typecheck`.
+
+- ADR 0023 à 0026 (caisse) : web 1A sans contrôle ni restitution ni clôture ; bouton « Ouvrir » masqué si `GET /settings/cash` renvoie `openingEnabled: false` ; droits `reservedToDirection` désactivés dans `RoleForm` ; montants jamais calculés côté client (solde, total, solde après ligne viennent du serveur).

@@ -81,4 +81,13 @@ public static class ErrorCodes
     public const string PourcentageInvalide = "POURCENTAGE_INVALIDE";
     public const string FichePayee = "FICHE_PAYEE";
     public const string MontantInvalide = "MONTANT_INVALIDE";
+    public const string CaisseDejaOuverte = "CAISSE_DEJA_OUVERTE";
+    public const string ChefNonAffecte = "CHEF_NON_AFFECTE";
+    public const string CaisseOuverteSurChantier = "CAISSE_OUVERTE_SUR_CHANTIER";
+    public const string CaisseCloturee = "CAISSE_CLOTUREE";
+    public const string TitulaireDesactive = "TITULAIRE_DESACTIVE";
+    public const string JustificatifOuMotifObligatoire = "JUSTIFICATIF_OU_MOTIF_OBLIGATOIRE";
+    public const string AutoControleInterdit = "AUTO_CONTROLE_INTERDIT";
+    public const string ClotureImpossible = "CLOTURE_IMPOSSIBLE";
+    public const string MontantSuperieurAuDisponible = "MONTANT_SUPERIEUR_AU_DISPONIBLE";
 }

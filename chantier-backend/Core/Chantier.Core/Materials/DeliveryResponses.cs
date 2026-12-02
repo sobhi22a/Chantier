@@ -139,7 +139,7 @@ public sealed record PhotoResponse(
     public static PhotoResponse From(Photo photo) => new(
         photo.Id,
         photo.SiteId,
-        photo.DeliveryId,
+        photo.DeliveryId ?? throw new InvalidOperationException("Un justificatif de dépense n'est pas une photo de bon."),
         photo.ClientId,
         photo.TakenAt,
         photo.ContentType,

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace Chantier.Infrastructure.SeedData.Demo;
 
 /// <summary>
-/// Comptes de demonstration (US-SOCLE-018) : les 7 comptes <c>*.dev</c>, sans chantier ni affectation.
+/// Comptes de demonstration (US-SOCLE-018) : les 8 comptes <c>*.dev</c>, sans chantier ni affectation.
 /// <b>Developpement seulement</b> : actif si <c>Seed:Demo = true</c> <b>et</b> environnement Development (<see cref="IsEnabled"/>).
 /// <b>Relancable</b> : ne cree que les comptes manquants, ne modifie ni ne supprime jamais l'existant (un mot de passe change reste change).
 /// Le mot de passe des comptes vient de <c>Seed:DemoPassword</c> (configuration locale) ; il n'est ni dans ce code, ni journalise.

@@ -61,6 +61,7 @@ public static class DatabaseInitializer
         await provider.GetRequiredService<TradeSeeder>().SeedAsync(cancellationToken);
         await provider.GetRequiredService<RoomTypeSeeder>().SeedAsync(cancellationToken);
         await provider.GetRequiredService<SiteTypeSeeder>().SeedAsync(cancellationToken);
+        await provider.GetRequiredService<CashCategorySeeder>().SeedAsync(cancellationToken);
 
         if (configuration.GetValue<bool>(DemoDataSeeder.EnabledKey))
         {

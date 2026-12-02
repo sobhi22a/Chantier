@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, Outlet, type RouteObject } from "react-r
 import {
   AuthGuardComponent,
   AuthProviderComponent,
+  CASH_OVERVIEW_PERMISSIONS,
   ChangePasswordPageComponent,
   DefaultRedirectComponent,
   FOLLOW_UP_PERMISSIONS,
@@ -30,6 +31,23 @@ const loadDeliveriesSection = async () => ({
 });
 const loadFollowUpSection = async () => ({
   Component: (await import("../../../features/materials/sections/FollowUp.section")).default,
+});
+
+// Pages de la caisse chargées à la demande (une copie de code par route).
+const loadBoxesSection = async () => ({
+  Component: (await import("../../../features/cash/sections/Boxes.section")).default,
+});
+const loadMyBoxesSection = async () => ({
+  Component: (await import("../../../features/cash/sections/MyBoxes.section")).default,
+});
+const loadBoxDetailSection = async () => ({
+  Component: (await import("../../../features/cash/sections/BoxDetail.section")).default,
+});
+const loadToControlSection = async () => ({
+  Component: (await import("../../../features/cash/sections/ToControl.section")).default,
+});
+const loadAdvancesSection = async () => ({
+  Component: (await import("../../../features/cash/sections/Advances.section")).default,
 });
 
 // =============== ROUTES =============== //
@@ -157,6 +175,62 @@ export const backOfficeRoutes: RouteObject[] = [
             children: [
               { index: true, lazy: loadFollowUpSection },
               { path: ":siteId/:requestId", lazy: loadFollowUpSection },
+            ],
+          },
+          {
+            // Caisses de tous les chefs (direction, ou contrôle accordé : ses chantiers seulement) : le serveur filtre.
+            path: BACK_OFFICE_ROUTES.CASH_BOXES,
+            element: (
+              <PermissionsGuardComponent anyOf={CASH_OVERVIEW_PERMISSIONS}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: loadBoxesSection }],
+          },
+          {
+            // Dépenses de tous les chefs à contrôler : le droit de contrôle est celui de la direction ou d'un rôle délégué.
+            path: BACK_OFFICE_ROUTES.CASH_TO_CONTROL,
+            element: (
+              <PermissionsGuardComponent permission="CashExpenses.Control">
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: loadToControlSection }],
+          },
+          {
+            // Avances aux personnes : la direction (toutes les caisses visibles) et les titulaires (les leurs).
+            path: BACK_OFFICE_ROUTES.CASH_ADVANCES,
+            element: (
+              <PermissionsGuardComponent anyOf={["CashBoxes.ViewAll", "CashBoxes.Use"]}>
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: loadAdvancesSection }],
+          },
+          {
+            // Mes caisses (titulaire) : la dépense s'ouvre dans un tiroir au-dessus de la même page.
+            path: BACK_OFFICE_ROUTES.CASH_MINE,
+            element: (
+              <PermissionsGuardComponent permission="CashBoxes.Use">
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [
+              { index: true, lazy: loadMyBoxesSection },
+              { path: ":boxId/expenses/:expenseId", lazy: loadMyBoxesSection },
+            ],
+          },
+          {
+            // Fiche d'une caisse et sa dépense ; la visibilité d'une caisse est jugée par le serveur (404 sinon).
+            path: `${BACK_OFFICE_ROUTES.CASH_BOXES}/:boxId`,
+            element: (
+              <PermissionsGuardComponent permission="CashBoxes.View">
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [
+              { index: true, lazy: loadBoxDetailSection },
+              { path: "expenses/:expenseId", lazy: loadBoxDetailSection },
             ],
           },
           {

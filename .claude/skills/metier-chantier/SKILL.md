@@ -95,6 +95,15 @@ Seules conversions autorisées : `sac` ↔ `kg` ↔ `t` (via la masse du sac du 
 - **Ciment théorique** d'un coulage = volume (m³) × dosage (kg/m³, par ex. 350, paramétrable par formule).
 - **Avancement** d'un chantier = moyenne des % des tâches pondérée par leur poids (montant DQE, sinon durée).
 
+## Caisse du chef de chantier (détails : `docs/metier/caisse-chef-chantier.md`, `docs/plans/caisse-chef-chantier.md`)
+- Une caisse et un solde **par couple (chef, chantier)**. Numéros par chantier : `CAI`, `ALM` (alimentation), `DEC` (dépense), `RET` (restitution), `ARR` (comptage).
+- **Direction et Admin** ouvrent, alimentent et contrôlent (exception à « Direction en lecture ») ; le chef confirme chaque alimentation et saisit ses dépenses.
+- **Solde** = alimentations confirmées − restitutions confirmées − dépenses (saisies, à compléter, approuvées) ± écarts de comptage validés. Une dépense rejetée revient au solde (le chef en reste redevable).
+- Solde insuffisant : dépense **acceptée** et marquée « Dépassement », jamais refusée. Photo du reçu, sinon motif « sans reçu ».
+- Argent donné à une personne : la personne est obligatoire (liste), jamais en texte libre ; la retenue sur la paie est saisie à la main.
+- Écriture d'un transfert ou d'une dépense : une seule transaction, sous verrou par caisse.
+- Cas chiffrés : `docs/metier/caisse-chef-chantier.md`, « Règles de calcul » (à reporter dans `calculs.md` après validation).
+
 ## Données sensibles
 - Téléphones, tarifs et évaluations des ouvriers : rôles ChefChantier, ConducteurTravaux et Admin uniquement.
 - Une évaluation est factuelle, datée et signée (auteur), jamais un simple symbole (par ex. 👎) sans motif.

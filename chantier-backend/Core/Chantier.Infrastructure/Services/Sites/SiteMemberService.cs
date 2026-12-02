@@ -5,6 +5,7 @@ using Chantier.Core.Sites;
 using Chantier.Core.Specifications.Sites;
 using Chantier.Core.Sync;
 using Chantier.Infrastructure.Persistence;
+using Chantier.Infrastructure.Services.Cash;
 using Microsoft.EntityFrameworkCore;
 
 namespace Chantier.Infrastructure.Services.Sites;
@@ -65,7 +66,7 @@ public sealed class SiteMemberService(
             return new AssignmentResult(await ToResponseAsync(winner, cancellationToken), Created: false);
         }
 
-        await syncTouch.TouchLinesAsync(siteId, cancellationToken);
+        await syncTouch.TouchLinesAsync(siteId, userId, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         return new AssignmentResult(await ToResponseAsync(member, cancellationToken), Created: true);
@@ -80,6 +81,9 @@ public sealed class SiteMemberService(
         var existing = await members.FirstOrDefaultAsync(new SiteMemberByUserSpecification(siteId, userId), cancellationToken);
         if (existing is not null)
         {
+            // Une caisse ouverte retient son titulaire sur le chantier (A-9) : le verrou ci-dessus est aussi celui de l'ouverture.
+            await CashOpenBoxes.EnsureNoneAsync(db, siteId, userId, cancellationToken);
+
             // Converti en suppression logique par l'intercepteur d'audit : qui et quand sont conserves.
             await members.DeleteAsync(existing, cancellationToken);
         }

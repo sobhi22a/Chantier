@@ -64,6 +64,21 @@ const purchaseOrderTags = (arg: { siteId: string; createPurchaseOrderRequest: { 
 const ME = [{ type: TAGS.ME, id: "CURRENT" }] as const;
 
 /**
+ * Une écriture de caisse recalcule les totaux de la caisse (stockés par le serveur) : on relit la fiche, son journal et les
+ * listes de caisses (par chef, mes caisses). Rien n'est recalculé ici.
+ */
+const cashBoxTags = (boxId: string) => [
+  { type: TAGS.CASH_BOXES, id: boxId },
+  { type: TAGS.CASH_BOXES, id: `LEDGER-${boxId}` },
+  { type: TAGS.CASH_BOXES, ...LIST },
+  // Les dépenses à contrôler et les avances de la direction changent avec toute écriture de caisse.
+  { type: TAGS.CASH_EXPENSES, ...LIST },
+];
+
+/** Une dépense corrigée, annulée ou dont une photo change : sa fiche, et tout ce que la caisse en affiche. */
+const cashExpenseTags = (arg: { boxId: string; expenseId: string }) => [{ type: TAGS.CASH_EXPENSES, id: arg.expenseId }, ...cashBoxTags(arg.boxId)];
+
+/**
  * Étiquettes de cache ajoutées aux endpoints générés (le fichier généré n'est jamais modifié).
  * Une mutation invalide les étiquettes de ce qu'elle change : les listes et fiches se relisent seules.
  */
@@ -259,6 +274,60 @@ export const enhancedApi = chantierApi.enhanceEndpoints({
     payrollDelete: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }, { type: TAGS.WORK_TASKS, id: "ALL" }]) },
     payrollGenerate: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }, { type: TAGS.WORK_TASKS, id: "ALL" }]) },
     payrollBonus: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }, { type: TAGS.WORK_TASKS, id: "ALL" }]) },
+
+    // Caisses (ADR 0023) : le serveur calcule soldes, totaux, marques et solde après chaque ligne ; toute écriture relit la caisse.
+    cashBoxesMine: { providesTags: (result) => queryCacheTagsProvider(TAGS.CASH_BOXES, result?.items) },
+    cashBoxesGet: { providesTags: (_result, _error, arg) => [{ type: TAGS.CASH_BOXES, id: arg.boxId }] },
+    cashBoxesLedger: { providesTags: (_result, _error, arg) => [{ type: TAGS.CASH_BOXES, id: `LEDGER-${arg.boxId}` }] },
+    cashHoldersList: {
+      providesTags: (result) => [
+        { type: TAGS.CASH_BOXES, ...LIST },
+        ...(result?.items ?? []).flatMap((holder) => holder.boxes.map((box) => ({ type: TAGS.CASH_BOXES, id: box.id }))),
+      ],
+    },
+    cashBoxesFilters: { providesTags: [{ type: TAGS.CASH_BOXES, ...LIST }] },
+    cashBoxesEligibleHolders: { providesTags: [{ type: TAGS.CASH_BOXES, ...LIST }] },
+    cashBoxesOpen: { invalidatesTags: onSuccess(() => [{ type: TAGS.CASH_BOXES, ...LIST }]) },
+    cashBoxesSetThreshold: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashFundingsCreate: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashFundingsCancel: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashFundingsConfirm: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashFundingsDispute: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashExpensesGet: { providesTags: (_result, _error, arg) => [{ type: TAGS.CASH_EXPENSES, id: arg.expenseId }] },
+    cashExpensesCreate: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashExpensesUpdate: { invalidatesTags: onSuccess(cashExpenseTags) },
+    cashExpensesCancel: { invalidatesTags: onSuccess(cashExpenseTags) },
+    // Une photo annoncée ou retirée change `pendingPhotoCount` et les marques de la dépense ; la réception du fichier aussi.
+    cashExpensesResubmit: { invalidatesTags: onSuccess(cashExpenseTags) },
+    // Mettre sur une autre caisse : l'ancienne et la nouvelle caisse changent de solde.
+    cashExpensesMove: {
+      invalidatesTags: onSuccess((arg: { boxId: string; expenseId: string; moveCashExpenseRequest: { targetCashBoxId: string } }) => [
+        ...cashExpenseTags(arg),
+        ...cashBoxTags(arg.moveCashExpenseRequest.targetCashBoxId),
+      ]),
+    },
+    // Contrôle de la direction : la dépense, la caisse (rejetée : le montant revient au solde) et la liste « à contrôler ».
+    cashControlList: { providesTags: [{ type: TAGS.CASH_EXPENSES, ...LIST }] },
+    cashControlApprove: { invalidatesTags: onSuccess(cashExpenseTags) },
+    cashControlReject: { invalidatesTags: onSuccess(cashExpenseTags) },
+    cashControlRequestInfo: { invalidatesTags: onSuccess(cashExpenseTags) },
+    cashControlUndoReview: { invalidatesTags: onSuccess(cashExpenseTags) },
+    // Un lot touche plusieurs caisses, inconnues ici : tout ce qui vient des caisses se relit.
+    cashControlApproveBatch: { invalidatesTags: (_result, error) => (error ? [] : [TAGS.CASH_BOXES, TAGS.CASH_EXPENSES]) },
+    cashReturnsCreate: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashReturnsCreateObserved: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashReturnsConfirm: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashReturnsDispute: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashReturnsCancel: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashBoxesClose: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
+    cashAdvancesForCash: { providesTags: [{ type: TAGS.CASH_EXPENSES, ...LIST }] },
+    cashAdvancesForPayroll: { providesTags: [{ type: TAGS.CASH_EXPENSES, ...LIST }] },
+    cashPhotosCreate: { invalidatesTags: onSuccess(cashExpenseTags) },
+    cashPhotosDelete: { invalidatesTags: onSuccess(cashExpenseTags) },
+    cashPhotosUpload: {
+      invalidatesTags: (result, error) =>
+        error || !result ? [] : cashExpenseTags({ boxId: result.cashBoxId, expenseId: result.expenseId }),
+    },
 
     followUpGet: { providesTags: (_result, _error, arg) => [followUpTag(arg.siteId)] },
   },

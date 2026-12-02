@@ -8,6 +8,7 @@ using Chantier.Core.Paging;
 using Chantier.Core.Sites;
 using Chantier.Core.Validation;
 using Chantier.Infrastructure.Persistence;
+using Chantier.Infrastructure.Services.Cash;
 using Chantier.Infrastructure.Services.Materials;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -150,6 +151,8 @@ public sealed class UserAdminService(
             async () =>
             {
                 await AppLocks.AcquireAsync(db, AdminLock, cancellationToken);
+                // Meme verrou que l'ouverture d'une caisse pour ce titulaire (A-9).
+                await AppLocks.AcquireAsync(db, CashLocks.Holder(userId), cancellationToken);
                 var current = await LoadAsync(userId);
                 if (!string.Equals(current.ConcurrencyStamp, dto.Version, StringComparison.Ordinal))
                 {
@@ -161,6 +164,11 @@ public sealed class UserAdminService(
                 if (roleChanged && previousRoles.Contains(RoleNames.Admin))
                 {
                     await EnsureAnotherAdminAsync(current, cancellationToken);
+                }
+
+                if (roleChanged)
+                {
+                    await CashOpenBoxes.EnsureNoneAsync(db, siteId: null, userId, cancellationToken);
                 }
 
                 current.FullName = fullName;

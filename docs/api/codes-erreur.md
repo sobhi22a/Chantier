@@ -58,7 +58,7 @@ Aucun message d'erreur ne contient de nom, d'identifiant de connexion ni de tél
 | `PRIX_MODIFIE` | 422 | Le montant a changé depuis l'aperçu (`expectedAmount`) | demandes |
 | `ZONE_HORS_CHANTIER` | 422 | La zone n'appartient pas à ce chantier (ou n'existe pas) : « Cette zone n'appartient pas à ce chantier » | demandes |
 | `LIVRAISON_DEJA_RATTACHEE` | 422 | Rattacher une livraison déjà rattachée à une autre demande (une livraison sert une seule demande) | demandes |
-| `PHOTOS_TROP_NOMBREUSES` | 422 | Plus de 5 photos pour une livraison (`Materials:MaxPhotosPerDelivery`) | demandes |
+| `PHOTOS_TROP_NOMBREUSES` | 422 | Plus de 5 photos pour une livraison (`Materials:MaxPhotosPerDelivery`) ou pour une dépense de caisse (`Cash:MaxPhotosPerExpense`) | demandes, caisse |
 | `PHOTO_DEJA_ENVOYEE` | 409 | Contenu différent envoyé pour une photo dont le binaire est déjà reçu (même contenu : 200 sans effet) | demandes |
 | `FICHIER_TROP_GROS` | 413 | Image de plus de `Storage:MaxPhotoBytes` (5 Mo par défaut) | demandes |
 | `TYPE_FICHIER_REFUSE` | 415 | Fichier qui n'est pas un JPEG valide (octets magiques ou structure) | demandes |
@@ -79,7 +79,7 @@ Aucun message d'erreur ne contient de nom, d'identifiant de connexion ni de tél
 | `METIER_EXISTANT` | 422 | Nom de métier déjà utilisé (casse, accents et espaces ignorés) | administration |
 | `METIER_INACTIF` | 422 | Attribuer un métier désactivé | administration |
 | `TIERS_INACTIF` | 422 | Affecter une personne désactivée à un chantier | administration |
-| `OUVRIER_NON_AFFECTE` | 422 | Tâche confiée à une personne non affectée au chantier, par un utilisateur sans le droit d'affecter (sinon elle est affectée d'office) | tâches |
+| `OUVRIER_NON_AFFECTE` | 422 | Tâche confiée à une personne non affectée au chantier, par un utilisateur sans le droit d'affecter (sinon elle est affectée d'office) ; dépense payée à une personne qui n'est pas sur le chantier de la caisse à la date de la dépense | tâches, caisse |
 | `METIER_NON_ATTRIBUE` | 422 | Tâche dans un métier que la personne n'a pas | tâches |
 | `ZONE_ARCHIVEE` | 422 | Nouvelle tâche sur une zone archivée | tâches |
 | `TACHE_VERROUILLEE` | 422 | Modifier une tâche réceptionnée ou annulée | tâches |
@@ -89,6 +89,20 @@ Aucun message d'erreur ne contient de nom, d'identifiant de connexion ni de tél
 | `TARIF_MANQUANT` | 422 | Tâche à payer sans prix unitaire pour son métier et son unité | paie |
 | `FICHE_PAYEE` | 422 | Modification ou suppression d'une fiche de paie payée | paie |
 | `MONTANT_INVALIDE` | 422 | Retenues supérieures au montant dû (net négatif) | paie |
+| `CAISSE_DEJA_OUVERTE` | 422 | Une caisse est déjà ouverte pour ce chef sur ce chantier | caisse |
+| `CHEF_NON_AFFECTE` | 422 | Ouvrir une caisse à un chef non affecté au chantier | caisse |
+| `CAISSE_OUVERTE_SUR_CHANTIER` | 422 | Retrait d'affectation, changement de rôle ou archivage bloqué par une caisse ouverte ; `errors.cashBoxes` liste les caisses (`CH-ECO-UV18 / CAI-001`) | caisse |
+| `CAISSE_CLOTUREE` | 422 | Écriture sur une caisse clôturée (sauf l'envoi du fichier d'une photo déjà déclarée) | caisse |
+| `TITULAIRE_DESACTIVE` | 422 | Alimenter la caisse d'un titulaire dont le compte est désactivé | caisse |
+| `JUSTIFICATIF_OU_MOTIF_OBLIGATOIRE` | 422 | Dépense sans photo ni motif « sans reçu », ou retrait de la dernière photo d'une dépense sans motif | caisse |
+| `AUTO_CONTROLE_INTERDIT` | 422 | Contrôler une dépense de sa propre caisse, ou confirmer sa propre remise | caisse |
+| `CLOTURE_IMPOSSIBLE` | 422 | Clôture refusée : solde non nul, remise à confirmer ou dépense à contrôler ; `errors` : `balance`, `pendingTransfers`, `expensesToControl` | caisse |
+| `MONTANT_SUPERIEUR_AU_DISPONIBLE` | 422 | Restitution supérieure au disponible de la caisse | caisse |
+
+**Remarques sur la caisse** (`docs/api/caisse-chef-chantier.md`) :
+- Montant vide, nul, négatif ou à plus de 2 décimales : 400 `VALIDATION` (`errors.amount`), jamais d'arrondi. Date absente ou future : 400 `DATE_INVALIDE` (`errors.date`).
+- Une caisse invisible (celle d'un autre chef, d'un chantier non affecté) répond 404 `INTROUVABLE`, comme une caisse inexistante.
+- Textes français et arabes de départ : `docs/metier/caisse-chef-chantier.md`, section « Messages » (à faire relire, Q-CAI-12).
 
 **Remarques sur le lot demandes de matériaux** (`docs/api/demandes-materiaux-livraisons.md`) :
 - Un motif manquant (refus, annulation, solde, réserve) ou « Autre » sans remarque est une erreur de validation : 400 `VALIDATION` avec `errors.reasonCode` / `errors.reasonNote`. Aucun code dédié.

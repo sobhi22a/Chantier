@@ -2,11 +2,15 @@ import { NavLink, Stack, Text } from "@mantine/core";
 import {
   IconBuilding,
   IconBuildingCommunity,
+  IconCash,
+  IconCashBanknote,
   IconChartBar,
   IconClipboardList,
   IconDoor,
   IconHelmet,
   IconListCheck,
+  IconReportMoney,
+  IconChecklist,
   IconPackage,
   IconRulerMeasure,
   IconShieldLock,
@@ -20,7 +24,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
-import { FOLLOW_UP_PERMISSIONS, PERMISSIONS_RESOURCES, usePermissions } from "@chantier-frontend/authentication";
+import { CASH_OVERVIEW_PERMISSIONS, FOLLOW_UP_PERMISSIONS, PERMISSIONS_RESOURCES, usePermissions } from "@chantier-frontend/authentication";
 
 import { BACK_OFFICE_ROUTES } from "../../../providers/router/navigationRoutes";
 
@@ -34,7 +38,7 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
 );
 
 /**
- * Menu latéral : « Chantiers », « Approvisionnement », « Équipes », « Administration » et « Catalogue ». Une entrée interdite n'est pas affichée
+ * Menu latéral : « Chantiers », « Approvisionnement », « Caisse », « Équipes », « Administration » et « Catalogue ». Une entrée interdite n'est pas affichée
  * (le serveur refuse de toute façon) ; une section sans entrée disparaît.
  */
 export const SidebarNavigation = ({ onNavigate }: { onNavigate?: () => void }) => {
@@ -55,6 +59,9 @@ export const SidebarNavigation = ({ onNavigate }: { onNavigate?: () => void }) =
   const canSeeRequests = can(PERMISSIONS_RESOURCES.REQUESTS, "View");
   const canSeeDeliveries = can("Deliveries.View");
   const canSeeFollowUp = FOLLOW_UP_PERMISSIONS.some((permission) => can(permission));
+  const canSeeCashOverview = CASH_OVERVIEW_PERMISSIONS.some((permission) => can(permission));
+  const canUseCash = can("CashBoxes.Use");
+  const canControlCash = can("CashExpenses.Control");
   const canSeeProducts = can(PERMISSIONS_RESOURCES.PRODUCTS, "View");
   const canSeeSuppliers = can(PERMISSIONS_RESOURCES.SUPPLIERS, "View");
   const canManageStatuses = can("RequestStatuses.Update");
@@ -92,6 +99,14 @@ export const SidebarNavigation = ({ onNavigate }: { onNavigate?: () => void }) =
             {canSeeFollowUp
               ? item(BACK_OFFICE_ROUTES.MATERIAL_FOLLOW_UP, t("nav.followUp"), <IconChartBar size={20} aria-hidden />)
               : null}
+          </Section>
+        ) : null}
+        {canSeeCashOverview || canUseCash ? (
+          <Section title={t("nav.cash")}>
+            {canSeeCashOverview ? item(BACK_OFFICE_ROUTES.CASH_BOXES, t("nav.cashBoxes"), <IconCashBanknote size={20} aria-hidden />) : null}
+            {canControlCash ? item(BACK_OFFICE_ROUTES.CASH_TO_CONTROL, t("nav.cashToControl"), <IconChecklist size={20} aria-hidden />) : null}
+            {canUseCash ? item(BACK_OFFICE_ROUTES.CASH_MINE, t("nav.cashMine"), <IconCash size={20} aria-hidden />) : null}
+            {canSeeCashOverview || canUseCash ? item(BACK_OFFICE_ROUTES.CASH_ADVANCES, t("nav.cashAdvances"), <IconReportMoney size={20} aria-hidden />) : null}
           </Section>
         ) : null}
         {canSeeTiers || canSeePayroll || canSeeTasks ? (

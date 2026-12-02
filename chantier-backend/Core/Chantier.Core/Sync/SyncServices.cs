@@ -46,9 +46,10 @@ public interface ISyncTouch
     /// <summary>
     /// « Touche » les lignes du chantier (zones, affectations). Les zones <b>en cours d'ecriture par une autre transaction sont ignorees</b> : leur version
     /// sera de toute facon posterieure au curseur de tout lecteur (nouvelle ligne ou modification), elles ne sont donc jamais perdues, et attendre leur verrou
-    /// provoquerait un interblocage avec leur controle de cle etrangere sur le chantier.
+    /// provoquerait un interblocage avec leur controle de cle etrangere sur le chantier. <paramref name="userId"/> est la personne affectee : les lignes
+    /// de caisse ne sont touchees que si elle en est le titulaire (ADR 0026).
     /// </summary>
-    Task TouchLinesAsync(Guid siteId, CancellationToken cancellationToken = default);
+    Task TouchLinesAsync(Guid siteId, Guid userId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Un handler d'ecriture par entite (<c>zone</c>...) ; les refus sont des exceptions du domaine, converties en <c>rejected</c> par le service.</summary>

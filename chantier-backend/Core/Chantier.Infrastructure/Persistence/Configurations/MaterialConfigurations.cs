@@ -337,7 +337,10 @@ public sealed class PhotoConfiguration : BasicEntityConfiguration<Photo>
     {
         base.Configure(builder);
 
-        builder.ToTable("Photos");
+        // ADR 0025 : une photo a exactement un lien, un bon de livraison ou une depense de caisse.
+        builder.ToTable("Photos", table => table.HasCheckConstraint(
+            "CK_Photos_OneLink",
+            "([DeliveryId] IS NOT NULL AND [CashExpenseId] IS NULL) OR ([DeliveryId] IS NULL AND [CashExpenseId] IS NOT NULL)"));
 
         builder.Property(photo => photo.SiteId).IsRequired();
         builder.Property(photo => photo.ContentType).HasMaxLength(50).IsRequired();
@@ -346,9 +349,11 @@ public sealed class PhotoConfiguration : BasicEntityConfiguration<Photo>
 
         builder.HasOne<Site>().WithMany().HasForeignKey(photo => photo.SiteId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Delivery>().WithMany().HasForeignKey(photo => photo.DeliveryId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Chantier.Core.Entities.Cash.CashExpense>().WithMany().HasForeignKey(photo => photo.CashExpenseId).OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(photo => new { photo.SiteId, photo.ClientId }).IsUnique().HasFilter("[ClientId] IS NOT NULL");
         builder.HasIndex(photo => photo.DeliveryId);
+        builder.HasIndex(photo => photo.CashExpenseId);
         builder.HasIndex(photo => new { photo.SiteId, photo.RowVersion });
         builder.HasIndex(photo => photo.RowVersion);
     }

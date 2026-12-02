@@ -1,5 +1,6 @@
 using Ardalis.Specification;
 using Chantier.Core.Abstractions;
+using Chantier.Core.Cash;
 using Chantier.Core.Entities.Identity;
 using Chantier.Core.Identity;
 using Chantier.Core.Materials;
@@ -11,6 +12,7 @@ using Chantier.Infrastructure.Persistence;
 using Chantier.Infrastructure.Repositories;
 using Chantier.Infrastructure.SeedData.Demo;
 using Chantier.Infrastructure.Services;
+using Chantier.Infrastructure.Services.Cash;
 using Chantier.Infrastructure.Services.Materials;
 using Chantier.Infrastructure.Services.Sites;
 using Chantier.Infrastructure.Services.Tiers;
@@ -116,6 +118,20 @@ public static class DependencyInjection
         services.AddTransient<IFollowUpService, FollowUpService>();
         services.AddSingleton<IPhotoStorage, FileSystemPhotoStorage>();
 
+        // Caisse des chefs de chantier (ADR 0023 a 0025).
+        services.AddOptions<CashOptions>().BindConfiguration(CashOptions.SectionName);
+        services.AddTransient<CashAccess>();
+        services.AddTransient<CashBoxRecalculator>();
+        services.AddTransient<CashProjector>();
+        services.AddTransient<ICashQueryService, CashQueryService>();
+        services.AddTransient<ICashBoxService, CashBoxService>();
+        services.AddTransient<ICashFundingService, CashFundingService>();
+        services.AddTransient<ICashExpenseService, CashExpenseService>();
+        services.AddTransient<ICashControlService, CashControlService>();
+        services.AddTransient<ICashReturnService, CashReturnService>();
+        services.AddTransient<ICashAdvanceService, CashAdvanceService>();
+        services.AddTransient<ICashPhotoService, CashPhotoService>();
+
         // Synchronisation hors ligne (ADR 0009) : une source par entite lue, un handler par entite ecrite.
         services.AddTransient<ISyncClock, SqlServerSyncClock>();
         services.AddOptions<SyncOptions>().BindConfiguration(SyncOptions.SectionName);
@@ -142,6 +158,7 @@ public static class DependencyInjection
         services.AddScoped<TradeSeeder>();
         services.AddScoped<RoomTypeSeeder>();
         services.AddScoped<SiteTypeSeeder>();
+        services.AddScoped<CashCategorySeeder>();
         services.AddScoped<DemoDataSeeder>();
         services.AddScoped<MaterialsDemoSeeder>();
         services.AddScoped<DatabaseHealthCheck>();

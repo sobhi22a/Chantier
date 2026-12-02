@@ -64,7 +64,12 @@
     "siteTypes": "Types d'ouvrage",
     "work": "Tâches et travail",
     "unitRates": "Unités et prix",
-    "requestStatuses": "Statuts des demandes"
+    "requestStatuses": "Statuts des demandes",
+    "cash": "Caisse",
+    "cashBoxes": "Caisses par chef",
+    "cashMine": "Mes caisses",
+    "cashToControl": "Dépenses à contrôler",
+    "cashAdvances": "Avances aux personnes"
   },
   "roles": {
     "Admin": "Administrateur",

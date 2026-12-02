@@ -23,6 +23,8 @@ export type { NetworkActivityState } from "./lib/networkActivity.slice";
 // Client généré depuis docs/api/openapi.json (npm run generate:api) + étiquettes de cache.
 export { enhancedApi } from "./lib/enhancedApi";
 export { usePhotoContentQuery } from "./lib/photoContent";
+export { useCashPhotoContentQuery } from "./lib/cashPhotoContent";
+export type { CashPhotoContentArg } from "./lib/cashPhotoContent";
 export { useZoneDirectoryQuery } from "./lib/zoneDirectory";
 export type { PhotoContentArg } from "./lib/photoContent";
 export { usePayrollFileMutation } from "./lib/payrollExport";

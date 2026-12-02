@@ -20,6 +20,13 @@ public static class RolePermissionMatrix
         Permissions.ProductsView, Permissions.SuppliersView, Permissions.RequestsView, Permissions.DeliveriesView,
     ];
 
+    // Caisse (ADR 0024) : la direction voit tout, ouvre, alimente et controle. Exception a « Direction lit seulement » (H-ARCH-CAI-09).
+    private static readonly string[] CashDirection =
+    [
+        Permissions.CashBoxesView, Permissions.CashBoxesViewAll, Permissions.CashBoxesManage, Permissions.CashExpensesControl,
+        Permissions.CashCategoriesUpdate,
+    ];
+
     private static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> ByRole = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
     {
         [RoleNames.Admin] =
@@ -50,6 +57,7 @@ public static class RolePermissionMatrix
             Permissions.OrdersCreate, Permissions.OrdersUpdate, Permissions.OrdersCancel,
             Permissions.DeliveriesCreate, Permissions.DeliveriesUpdate, Permissions.DeliveriesAttach,
             Permissions.DeliveryPhotosCreate, Permissions.DeliveryPhotosView,
+            .. CashDirection,
         ],
         [RoleNames.Direction] =
         [
@@ -58,6 +66,7 @@ public static class RolePermissionMatrix
             Permissions.RoomTypesView, Permissions.SiteTypesView, Permissions.TradesView, Permissions.TiersView, Permissions.SiteTiersView, Permissions.TasksView,
             .. MaterialsReadOnly,
             Permissions.PricesView, Permissions.DeliveryPhotosView,
+            .. CashDirection,
         ],
         [RoleNames.ConducteurTravaux] =
         [
@@ -103,6 +112,7 @@ public static class RolePermissionMatrix
             Permissions.RequestsSetSubStatus, Permissions.RequestTemplatesCreate, Permissions.RequestTemplatesDelete,
             Permissions.DeliveriesCreate, Permissions.DeliveriesUpdate, Permissions.DeliveriesAttach,
             Permissions.DeliveryPhotosCreate, Permissions.DeliveryPhotosView,
+            Permissions.CashBoxesView, Permissions.CashBoxesUse,
         ],
         [RoleNames.ChefEquipe] =
         [

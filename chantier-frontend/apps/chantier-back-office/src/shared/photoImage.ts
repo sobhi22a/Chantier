@@ -1,5 +1,5 @@
 /**
- * Préparation d'une photo de bon de livraison avant l'envoi (ADR 0013) : JPEG seulement, réduite à 1 600 px de grand côté,
+ * Préparation d'une photo (bon de livraison, ADR 0013 ; justificatif de dépense, ADR 0025) avant l'envoi : JPEG seulement, réduite à 1 600 px de grand côté,
  * qualité 0,7 (cible de 1 à 2 Mo). La réduction passe par un canvas, donc sans métadonnées EXIF ; le serveur retire de toute façon
  * celles qui resteraient. L'empreinte SHA-256 rend l'envoi du fichier idempotent et vérifie son intégrité.
  */

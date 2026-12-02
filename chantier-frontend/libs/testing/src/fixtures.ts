@@ -67,6 +67,13 @@ const materialPermissions = (role: TestRole): string[] =>
     .filter(([, roles]) => roles.includes(role))
     .map(([permission]) => permission);
 
+/** Droits de la caisse par rôle (contrat `docs/api/caisse-chef-chantier.md` §2) : seuls Admin, Direction et ChefChantier en ont. */
+export const CASH_PERMISSIONS_BY_ROLE: Partial<Record<TestRole, string[]>> = {
+  Admin: ["CashBoxes.View", "CashBoxes.ViewAll", "CashBoxes.Manage", "CashCategories.Update", "CashExpenses.Control"],
+  Direction: ["CashBoxes.View", "CashBoxes.ViewAll", "CashBoxes.Manage", "CashCategories.Update", "CashExpenses.Control"],
+  ChefChantier: ["CashBoxes.View", "CashBoxes.Use"],
+};
+
 /** Droits de gestion des ouvriers (matrice `RolePermissionMatrix` du serveur). */
 const TEAM_MANAGE = [
   "Trades.View",
@@ -118,8 +125,20 @@ export const PERMISSIONS_BY_ROLE: Record<TestRole, string[]> = {
     "Payroll.Update",
     "Payroll.Approve",
     ...materialPermissions("Admin"),
+    ...(CASH_PERMISSIONS_BY_ROLE.Admin ?? []),
   ],
-  Direction: [...VIEW, "ContractAmount.View", "RoomTypes.View", "SiteTypes.View", "Trades.View", "Tiers.View", "SiteTiers.View", "Tasks.View", ...materialPermissions("Direction")],
+  Direction: [
+    ...VIEW,
+    "ContractAmount.View",
+    "RoomTypes.View",
+    "SiteTypes.View",
+    "Trades.View",
+    "Tiers.View",
+    "SiteTiers.View",
+    "Tasks.View",
+    ...materialPermissions("Direction"),
+    ...(CASH_PERMISSIONS_BY_ROLE.Direction ?? []),
+  ],
   ConducteurTravaux: [
     ...VIEW,
     "Zones.Create",
@@ -137,6 +156,7 @@ export const PERMISSIONS_BY_ROLE: Record<TestRole, string[]> = {
     "Zones.Update",
     ...TEAM_MANAGE.filter((permission) => permission !== "Trades.Create" && permission !== "Trades.Update" && !["RoomTypes.Create", "RoomTypes.Update", "RoomTypes.Delete", "SiteTypes.Create", "SiteTypes.Update", "SiteTypes.Delete"].includes(permission)),
     ...materialPermissions("ChefChantier"),
+    ...(CASH_PERMISSIONS_BY_ROLE.ChefChantier ?? []),
   ],
   ChefEquipe: [...VIEW, "RoomTypes.View", "SiteTypes.View", "Trades.View", "SiteTiers.View", "Tasks.View", ...materialPermissions("ChefEquipe")],
 };

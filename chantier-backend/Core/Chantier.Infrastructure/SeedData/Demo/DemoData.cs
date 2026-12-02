@@ -16,6 +16,9 @@ public static class DemoData
     public const string CrewLeaderUser = "equipe.dev";
     public const string UnassignedUser = "nonaffecte.dev";
 
+    /// <summary>Second chef de chantier : titulaire de deux caisses dans les exemples de la caisse.</summary>
+    public const string SecondForemanUser = "chef2.dev";
+
     public sealed record DemoAccount(string UserName, string FullName, string Role, string Phone);
 
     public static IReadOnlyList<DemoAccount> Accounts { get; } =
@@ -27,5 +30,6 @@ public static class DemoData
         new(ForemanUser, "Mourad B.", RoleNames.ChefChantier, "0550 00 00 15"),
         new(CrewLeaderUser, "Toufik G.", RoleNames.ChefEquipe, "0550 00 00 16"),
         new(UnassignedUser, "Nadia Z.", RoleNames.ChefChantier, "0550 00 00 17"),
+        new(SecondForemanUser, "Karim Z.", RoleNames.ChefChantier, "0550 00 00 18"),
     ];
 }

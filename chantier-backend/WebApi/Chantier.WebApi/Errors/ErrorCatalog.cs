@@ -57,7 +57,7 @@ public static class ErrorCatalog
         [ErrorCodes.PrixModifie] = new(422, "Prix modifié", "Le prix a changé : vérifiez le nouveau montant avant de commander."),
         [ErrorCodes.ZoneHorsChantier] = new(422, "Zone hors chantier", "Cette zone n'appartient pas à ce chantier."),
         [ErrorCodes.LivraisonDejaRattachee] = new(422, "Livraison déjà rattachée", "Cette livraison est déjà rattachée à une demande."),
-        [ErrorCodes.PhotosTropNombreuses] = new(422, "Trop de photos", "Le nombre maximal de photos pour cette livraison est atteint."),
+        [ErrorCodes.PhotosTropNombreuses] = new(422, "Trop de photos", "Le nombre maximal de photos est atteint."),
         [ErrorCodes.PhotoDejaEnvoyee] = new(409, "Photo déjà envoyée", "Cette photo a déjà été envoyée avec un autre contenu."),
         [ErrorCodes.FichierTropGros] = new(413, "Fichier trop volumineux", "Le fichier est trop volumineux."),
         [ErrorCodes.TypeFichierRefuse] = new(415, "Type de fichier refusé", "Seules les images JPEG sont acceptées."),
@@ -88,6 +88,15 @@ public static class ErrorCatalog
         [ErrorCodes.PourcentageInvalide] = new(422, "Pourcentage invalide", "La part payée ne peut pas dépasser l'avancement du travail."),
         [ErrorCodes.FichePayee] = new(422, "Fiche payée", "Cette fiche de paie est payée : elle ne change plus."),
         [ErrorCodes.MontantInvalide] = new(422, "Montant invalide", "Les retenues dépassent ce qui est dû : le net serait négatif."),
+        [ErrorCodes.CaisseDejaOuverte] = new(422, "Caisse déjà ouverte", "Ce chef a déjà une caisse ouverte sur ce chantier."),
+        [ErrorCodes.ChefNonAffecte] = new(422, "Chef non affecté", "Ce chef n'est pas affecté à ce chantier."),
+        [ErrorCodes.CaisseOuverteSurChantier] = new(422, "Caisse ouverte", "Clôturez d'abord la caisse ouverte sur ce chantier."),
+        [ErrorCodes.CaisseCloturee] = new(422, "Caisse clôturée", "Cette caisse est clôturée."),
+        [ErrorCodes.TitulaireDesactive] = new(422, "Titulaire désactivé", "Le compte de ce chef est désactivé : il ne peut pas recevoir d'argent."),
+        [ErrorCodes.JustificatifOuMotifObligatoire] = new(422, "Justificatif obligatoire", "Ajoutez une photo ou un motif."),
+        [ErrorCodes.AutoControleInterdit] = new(422, "Contrôle interdit", "Vous ne pouvez pas contrôler ou confirmer votre propre opération."),
+        [ErrorCodes.ClotureImpossible] = new(422, "Clôture impossible", "Solde non nul, remise à confirmer ou dépense à contrôler : réglez-les avant de clôturer."),
+        [ErrorCodes.MontantSuperieurAuDisponible] = new(422, "Montant trop grand", "Le montant dépasse le disponible de cette caisse."),
     };
 
     public static Entry Get(string code) =>

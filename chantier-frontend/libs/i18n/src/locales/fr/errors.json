@@ -40,7 +40,7 @@
   "FOURNISSEUR_INACTIF": "Ce fournisseur est désactivé : il ne peut plus recevoir de commande.",
   "ZONE_HORS_CHANTIER": "Cette zone n'appartient pas à ce chantier.",
   "LIVRAISON_DEJA_RATTACHEE": "Cette livraison est déjà rattachée à une autre demande.",
-  "PHOTOS_TROP_NOMBREUSES": "Le nombre maximal de photos pour cette livraison est atteint.",
+  "PHOTOS_TROP_NOMBREUSES": "Le nombre maximal de photos est atteint.",
   "PHOTO_DEJA_ENVOYEE": "Cette photo a déjà été envoyée.",
   "FICHIER_TROP_GROS": "L'image est trop volumineuse.",
   "TYPE_FICHIER_REFUSE": "Le fichier doit être une image JPEG valide.",
@@ -77,5 +77,14 @@
   "PRIX_UNITE_EXISTANT": "Cette unité a déjà un prix par défaut.",
   "PRIX_PRODUIT_MANQUANT": "Le produit n'a pas de prix : saisissez-le sur sa fiche.",
   "PRODUIT_HORS_CATALOGUE": "Produit hors catalogue : ajoutez-le au catalogue avec son prix.",
-  "PRIX_MODIFIE": "Le prix a changé : vérifiez le nouveau montant puis commandez à nouveau."
+  "PRIX_MODIFIE": "Le prix a changé : vérifiez le nouveau montant puis commandez à nouveau.",
+  "CAISSE_DEJA_OUVERTE": "Ce chef a déjà une caisse ouverte sur ce chantier.",
+  "CHEF_NON_AFFECTE": "Ce chef n'est pas affecté à ce chantier.",
+  "CAISSE_OUVERTE_SUR_CHANTIER": "Clôturez d'abord la caisse ouverte sur ce chantier.",
+  "CAISSE_CLOTUREE": "Cette caisse est clôturée.",
+  "TITULAIRE_DESACTIVE": "Le compte de ce chef est désactivé : il ne peut pas recevoir d'argent.",
+  "JUSTIFICATIF_OU_MOTIF_OBLIGATOIRE": "Ajoutez une photo ou un motif.",
+  "AUTO_CONTROLE_INTERDIT": "Vous ne pouvez pas contrôler ou confirmer votre propre opération.",
+  "CLOTURE_IMPOSSIBLE": "Clôture impossible : solde non nul, remise à confirmer ou dépense à contrôler.",
+  "MONTANT_SUPERIEUR_AU_DISPONIBLE": "Le montant dépasse le disponible de cette caisse."
 }

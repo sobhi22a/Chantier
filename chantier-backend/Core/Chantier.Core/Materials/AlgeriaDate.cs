@@ -8,8 +8,11 @@ public static class AlgeriaDate
 {
     private static readonly TimeZoneInfo Zone = Resolve();
 
-    public static DateOnly Today(TimeProvider time)
-        => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time.GetUtcNow(), Zone).DateTime);
+    public static DateOnly Today(TimeProvider time) => Of(time.GetUtcNow());
+
+    /// <summary>Jour d'Algerie d'un horodatage : le 01/12 a 23 h 30 UTC est deja le 02/12.</summary>
+    public static DateOnly Of(DateTimeOffset instant)
+        => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, Zone).DateTime);
 
     /// <summary>Date de besoin proposee : aujourd'hui + <paramref name="days"/> jours calendaires (defaut 3, H-MAT-05).</summary>
     public static DateOnly DefaultNeededBy(DateOnly today, int days) => today.AddDays(days);

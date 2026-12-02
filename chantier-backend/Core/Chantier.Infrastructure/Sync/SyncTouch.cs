@@ -1,3 +1,4 @@
+using Chantier.Core.Entities.Cash;
 using Chantier.Core.Entities.Materials;
 using Chantier.Core.Entities.Sites;
 using Chantier.Core.Entities.Tiers;
@@ -21,7 +22,13 @@ public sealed class SyncTouch(ApplicationDbContext db, SyncWindow window) : ISyn
 
     /// <summary>Entites touchees, en plus du chantier lui-meme.</summary>
     public static readonly IReadOnlyList<Type> TouchedEntityTypes =
-        [typeof(Zone), typeof(SiteMember), typeof(RequestGroup), typeof(MaterialRequest), typeof(MaterialOrder), typeof(PurchaseOrder), typeof(Delivery), typeof(Photo), typeof(SiteTier), typeof(WorkTask)];
+    [
+        typeof(Zone), typeof(SiteMember), typeof(RequestGroup), typeof(MaterialRequest), typeof(MaterialOrder), typeof(PurchaseOrder), typeof(Delivery), typeof(Photo),
+        typeof(SiteTier), typeof(WorkTask), typeof(CashBox), typeof(CashTransfer), typeof(CashExpense),
+    ];
+
+    /// <summary>Verrou applicatif des affectations d'un chantier : pris aussi par tout ce qui depend de qui est affecte (ouverture d'une caisse, archivage).</summary>
+    public static string AssignmentLock(Guid siteId) => $"site-assign:{siteId}";
 
     /// <summary>
     /// Verrou <b>applicatif</b> (<c>sp_getapplock</c>, lie a la transaction) pour mettre les affectations d'un meme chantier en file, puis ligne du chantier
@@ -30,7 +37,7 @@ public sealed class SyncTouch(ApplicationDbContext db, SyncWindow window) : ISyn
     /// </summary>
     public async Task LockSiteAsync(Guid siteId, CancellationToken cancellationToken = default)
     {
-        var resource = $"site-assign:{siteId}";
+        var resource = AssignmentLock(siteId);
         var status = await db.Database
             .SqlQuery<int>($"DECLARE @status int; EXEC @status = sp_getapplock @Resource = {resource}, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000; SELECT @status AS [Value]")
             .ToListAsync(cancellationToken);
@@ -46,7 +53,7 @@ public sealed class SyncTouch(ApplicationDbContext db, SyncWindow window) : ISyn
             .ExecuteUpdateAsync(set => set.SetProperty(site => site.UpdatedAt, site => site.UpdatedAt), cancellationToken);
     }
 
-    public async Task TouchLinesAsync(Guid siteId, CancellationToken cancellationToken = default)
+    public async Task TouchLinesAsync(Guid siteId, Guid userId, CancellationToken cancellationToken = default)
     {
         // Entites a nombreuses lignes (zones, demandes...) : on releve d'abord celles qui sont lisibles (READPAST ignore les lignes verrouillees en ecriture par
         // d'autres transactions), puis on touche chacune par sa cle primaire. Un UPDATE filtre par chantier parcourrait les lignes en prenant un verrou sur chacune,
@@ -57,8 +64,11 @@ public sealed class SyncTouch(ApplicationDbContext db, SyncWindow window) : ISyn
         var cutoff = window.Cutoff;
         foreach (var table in ReadpastTables())
         {
-            var select = string.Concat("SELECT Id AS [Value] FROM [", table, "] WITH (READPAST) WHERE SiteId = @siteId AND DeletedAt IS NULL", WindowCondition(table, cutoff is not null));
-            var ids = await db.Database.SqlQueryRaw<Guid>(select, SelectParameters(siteId, cutoff)).ToListAsync(cancellationToken);
+            var select = string.Concat(
+                "SELECT Id AS [Value] FROM [", table, "] WITH (READPAST) WHERE SiteId = @siteId AND DeletedAt IS NULL",
+                WindowCondition(table, cutoff is not null),
+                HolderCondition(table));
+            var ids = await db.Database.SqlQueryRaw<Guid>(select, SelectParameters(siteId, userId, cutoff)).ToListAsync(cancellationToken);
 
             foreach (var batch in ids.Chunk(BatchSize))
             {
@@ -74,8 +84,35 @@ public sealed class SyncTouch(ApplicationDbContext db, SyncWindow window) : ISyn
             .ExecuteUpdateAsync(set => set.SetProperty(member => member.UpdatedAt, member => member.UpdatedAt), cancellationToken);
     }
 
-    private static object[] SelectParameters(Guid siteId, DateTimeOffset? cutoff)
-        => cutoff is { } limit ? [new SqlParameter("@siteId", siteId), new SqlParameter("@cutoff", limit)] : [new SqlParameter("@siteId", siteId)];
+    private static object[] SelectParameters(Guid siteId, Guid userId, DateTimeOffset? cutoff)
+    {
+        var parameters = new List<object> { new SqlParameter("@siteId", siteId), new SqlParameter("@userId", userId) };
+        if (cutoff is { } limit)
+        {
+            parameters.Add(new SqlParameter("@cutoff", limit));
+        }
+
+        return [.. parameters];
+    }
+
+    /// <summary>
+    /// ADR 0026 : les lignes de caisse ne vont qu'au <b>titulaire</b> ; elles (et leurs justificatifs) ne sont touchees que s'il est la personne
+    /// affectee. Affecter un collegue ne reecrit aucune caisse. Les photos de bon ne sont pas concernees.
+    /// </summary>
+    private static string HolderCondition(string table)
+    {
+        const string OwnBox = "SELECT 1 FROM [CashBoxes] AS b WHERE b.HolderUserId = @userId AND b.Id = ";
+
+        return table switch
+        {
+            "CashBoxes" => " AND HolderUserId = @userId",
+            "CashTransfers" => $" AND EXISTS ({OwnBox}[CashTransfers].CashBoxId)",
+            "CashExpenses" => $" AND EXISTS ({OwnBox}[CashExpenses].CashBoxId)",
+            "Photos" => " AND ([Photos].CashExpenseId IS NULL OR EXISTS (SELECT 1 FROM [CashExpenses] AS e INNER JOIN [CashBoxes] AS b ON b.Id = e.CashBoxId "
+                + "WHERE e.Id = [Photos].CashExpenseId AND b.HolderUserId = @userId))",
+            _ => string.Empty,
+        };
+    }
 
     /// <summary>
     /// Condition SQL « dans la fenetre » d'une table : <b>meme regle que <see cref="SyncWindow"/></b> (un test les compare). Noms de statuts et de tables : constantes du modele,

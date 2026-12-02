@@ -38,6 +38,12 @@ public class SeedAndMigrationTests
         });
     }
 
+    /// <summary>
+    /// Migrations deja appliquees dont le seul retrait est un index remplace dans la meme migration (aucune donnee perdue). Une migration ne
+    /// s'ajoute ici qu'apres relecture ; les tables, colonnes et lignes restent interdites partout.
+    /// </summary>
+    private static readonly string[] ReviewedIndexReplacements = ["20261126145105_AddPartialTaskPayments.cs"];
+
     [Test]
     public void The_migration_up_method_never_drops_anything()
     {
@@ -50,7 +56,11 @@ public class SeedAndMigrationTests
             {
                 Assert.That(up, Does.Not.Contain("DropTable"), Path.GetFileName(path));
                 Assert.That(up, Does.Not.Contain("DropColumn"), Path.GetFileName(path));
-                Assert.That(up, Does.Not.Contain("DropIndex"), Path.GetFileName(path));
+                if (!ReviewedIndexReplacements.Contains(Path.GetFileName(path)))
+                {
+                    Assert.That(up, Does.Not.Contain("DropIndex"), Path.GetFileName(path));
+                }
+
                 Assert.That(up, Does.Not.Contain("DeleteData"), Path.GetFileName(path));
             });
         }
@@ -86,7 +96,13 @@ public class SeedAndMigrationTests
                 Assert.That(RolePermissionMatrix.For(role), Does.Contain(Permissions.SitesView), role);
             }
 
-            Assert.That(RolePermissionMatrix.For(RoleNames.Direction).Where(p => p.EndsWith(".Create") || p.EndsWith(".Update") || p.EndsWith(".Delete")), Is.Empty, "CA-003.4 : Direction en lecture seule.");
+            // Seule exception a la lecture seule : la caisse (H-ARCH-CAI-09, ADR 0024 : la direction ouvre, alimente, controle et tient les categories).
+            Assert.That(
+                RolePermissionMatrix.For(RoleNames.Direction)
+                    .Where(p => p.EndsWith(".Create") || p.EndsWith(".Update") || p.EndsWith(".Delete"))
+                    .Where(p => p != Permissions.CashCategoriesUpdate),
+                Is.Empty,
+                "CA-003.4 : Direction en lecture seule hors caisse.");
         });
     }
 

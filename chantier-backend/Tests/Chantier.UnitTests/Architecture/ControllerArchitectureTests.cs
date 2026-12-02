@@ -136,9 +136,14 @@ public class ControllerArchitectureTests
             "RowVersion", "Status", "Number", "SiteId", "Role", "IsActive", "CreatedByName", "UpdatedByName",
         };
 
+        // Seule exception declaree : a l'ouverture d'une caisse, le chantier est un choix de saisie (route hors /sites, ADR 0024) ; le serveur
+        // verifie qu'il est visible, non archive et que le chef y est affecte.
+        var declared = new[] { "OpenCashBoxRequest.SiteId" };
+
         var requests = WebApi.GetTypes().Where(type => type.Namespace?.StartsWith("Chantier.WebApi.Models", StringComparison.Ordinal) == true && type.Name.EndsWith("Request", StringComparison.Ordinal));
         var offenders = requests
             .SelectMany(type => type.GetProperties().Where(property => forbidden.Contains(property.Name)).Select(property => $"{type.Name}.{property.Name}"))
+            .Except(declared)
             .ToList();
 
         Assert.That(offenders, Is.Empty);

@@ -71,11 +71,11 @@ public class DemoDataTests
     }
 
     [Test]
-    public async Task Loading_creates_the_7_accounts_and_no_site_zone_nor_assignment()
+    public async Task Loading_creates_the_8_accounts_and_no_site_zone_nor_assignment()
     {
         using var factory = await StartAsync();
 
-        Assert.That(await CountsAsync(factory), Is.EqualTo((0, 0, 0, 7, 7)));
+        Assert.That(await CountsAsync(factory), Is.EqualTo((0, 0, 0, 8, 8)));
     }
 
     [Test]
@@ -134,7 +134,7 @@ public class DemoDataTests
     }
 
     [Test]
-    public async Task The_seven_accounts_have_the_roles_and_the_fictitious_phones_of_the_table()
+    public async Task The_eight_accounts_have_the_roles_and_the_fictitious_phones_of_the_table()
     {
         using var factory = await StartAsync();
         await using var scope = factory.Services.CreateAsyncScope();
@@ -158,8 +158,9 @@ public class DemoDataTests
                 ("chef.dev", "Mourad B.", "ChefChantier"),
                 ("equipe.dev", "Toufik G.", "ChefEquipe"),
                 ("nonaffecte.dev", "Nadia Z.", "ChefChantier"),
+                ("chef2.dev", "Karim Z.", "ChefChantier"),
             }));
-            Assert.That(actual.Select(account => account.Phone), Is.EqualTo(Enumerable.Range(11, 7).Select(number => $"0550 00 00 {number}")));
+            Assert.That(actual.Select(account => account.Phone), Is.EqualTo(Enumerable.Range(11, 8).Select(number => $"0550 00 00 {number}")));
             Assert.That(actual.All(account => account.Active && !account.MustChange), Is.True);
         });
     }

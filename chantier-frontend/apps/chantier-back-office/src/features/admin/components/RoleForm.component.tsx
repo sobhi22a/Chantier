@@ -118,10 +118,16 @@ export const RoleForm = ({ mode, initialValues, catalog, readOnly, onSubmit, onC
                       <Checkbox
                         key={permission.code}
                         label={actionLabel(permission.action)}
-                        description={permission.reservedToAdmin ? t("team:roles.reserved") : undefined}
+                        description={
+                          permission.reservedToAdmin
+                            ? t("team:roles.reserved")
+                            : permission.reservedToDirection
+                              ? t("team:roles.reservedDirection")
+                              : undefined
+                        }
                         aria-label={`${resourceLabel(resource)} : ${actionLabel(permission.action)}`}
                         checked={checked}
-                        disabled={readOnly || permission.reservedToAdmin}
+                        disabled={readOnly || permission.reservedToAdmin || permission.reservedToDirection}
                         onChange={(event) => toggle(permission.code, event.currentTarget.checked)}
                       />
                     );

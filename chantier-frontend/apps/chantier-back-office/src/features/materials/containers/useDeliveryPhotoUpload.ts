@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { isApiError, useApiErrorMessage, usePhotosCreateMutation, usePhotosUploadMutation } from "@chantier-frontend/api-core";
 import { useNotifications } from "@chantier-frontend/user-interface";
 
-import { PhotoImageError, preparePhoto, type PreparedPhoto } from "../types/photoImage";
+import { PhotoImageError, preparePhoto, type PreparedPhoto } from "../../../shared/photoImage";
 
 const DEFAULT_MAX_PHOTO_BYTES = 5_242_880;
 

@@ -72,6 +72,7 @@
     "system": "Rôle fixe",
     "locked": "Les droits de l’administrateur ne se modifient pas.",
     "reserved": "Réservé à l’administrateur",
+    "reservedDirection": "Réservé à la direction : ce droit ne se donne pas à un autre rôle.",
     "edit": "Modifier les droits de {{name}}",
     "view": "Voir les droits de {{name}}",
     "editAction": "Modifier",
@@ -110,7 +111,10 @@
       "RoomTypes": "Types de local",
       "SiteTypes": "Types d'ouvrage",
       "RequestStatuses": "Statuts des demandes",
-      "RequestTemplates": "Modèles de demande"
+      "RequestTemplates": "Modèles de demande",
+      "CashBoxes": "Caisses des chefs de chantier",
+      "CashExpenses": "Dépenses de caisse",
+      "CashCategories": "Catégories de dépense de caisse"
     },
     "actions": {
       "View": "Voir",
@@ -126,7 +130,11 @@
       "Archive": "Archiver",
       "LinkProduct": "Rattacher au catalogue",
       "Attach": "Rattacher",
-      "SetSubStatus": "Poser un sous-statut"
+      "SetSubStatus": "Poser un sous-statut",
+      "ViewAll": "Voir toutes les caisses",
+      "Manage": "Ouvrir, alimenter et clôturer",
+      "Use": "Tenir sa caisse (titulaire)",
+      "Control": "Contrôler les dépenses"
     }
   },
   "tiers": {

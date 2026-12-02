@@ -30,13 +30,14 @@ Aucune réorganisation, aucun renommage massif, aucune réécriture « parce que
 3. **Calculs côté serveur** en `decimal` (métrés, montants, totaux, avancement) ; le client affiche, il ne fait pas foi.
 4. **Montants en DZD**, 2 décimales, arrondi au centime « loin de zéro » (`MidpointRounding.AwayFromZero`).
 5. **Numérotation par chantier** : DEM-001, BC-001 (bon de commande), LIV-001, T-001, PB-001, SIT-001 ; unique, générée par le serveur.
+   Caisse du chef de chantier : CAI-001 (caisse), ALM-001 (alimentation), DEC-001 (décaissement), RET-001 (restitution), ARR-001 (comptage), aussi par chantier.
 6. **Hors ligne d'abord** : toute création mobile porte un `clientId` (GUID) ; le serveur est idempotent.
 7. **Interface français + arabe (RTL)** ; une saisie terrain prend moins de 30 secondes.
 8. **Données personnelles** (téléphones, évaluations des ouvriers) : visibles seulement par les rôles autorisés, jamais dans les logs.
 9. **Traçabilité** : qui a créé, modifié, validé, et quand.
 
 ## Rôles
-Admin · Direction (lecture, rapports) · ConducteurTravaux (valide demandes et situations) · Achats (commandes, livraisons)
+Admin · Direction (lecture, rapports ; **écrit** sur la caisse : ouvre, alimente, contrôle, règle `docs/plans/caisse-chef-chantier.md`) · ConducteurTravaux (valide demandes et situations) · Achats (commandes, livraisons)
 · ChefChantier (saisit tout sur ses chantiers) · ChefEquipe (signale besoins et problèmes, photos).
 Un utilisateur ne voit que les chantiers auxquels il est affecté.
 

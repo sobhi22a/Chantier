@@ -38,11 +38,11 @@ public class SiteNumberTests
     }
 
     [Test]
-    public void The_six_prefixes_of_the_rules_are_the_only_known_ones()
+    public void The_prefixes_of_the_rules_are_the_only_known_ones()
     {
         Assert.Multiple(() =>
         {
-            Assert.That(NumberPrefixes.All, Is.EqualTo(new[] { "DEM", "LIV", "T", "PB", "SIT", "BC" }));
+            Assert.That(NumberPrefixes.All, Is.EqualTo(new[] { "DEM", "LIV", "T", "PB", "SIT", "BC", "CAI", "ALM", "DEC", "RET", "ARR" }));
             Assert.That(NumberPrefixes.IsKnown("DEM"), Is.True);
             Assert.That(NumberPrefixes.IsKnown("dem"), Is.False);
             Assert.That(NumberPrefixes.IsKnown(null), Is.False);

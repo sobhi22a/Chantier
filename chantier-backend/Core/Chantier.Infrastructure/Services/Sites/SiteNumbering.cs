@@ -9,8 +9,8 @@ namespace Chantier.Infrastructure.Services.Sites;
 /// transaction de l'appelant. Le verrou d'ecriture reste pris jusqu'a la fin de la transaction : les creations d'un meme chantier se
 /// mettent en file, et une annulation ne consomme aucun numero.
 /// <para>
-/// Les six compteurs (DEM, LIV, T, PB, SIT, BC, valeur 0) sont crees <b>avec le chantier</b> (<c>Site.Create</c>) et, pour les chantiers
-/// existants, par les migrations <c>BackfillSiteCounters</c> et <c>AddPurchaseOrders</c> : le chemin normal ne cree donc jamais de ligne (defaut D-6 de la QA).
+/// Les compteurs de tous les prefixes (valeur 0) sont crees <b>avec le chantier</b> (<c>Site.Create</c>) et, pour les chantiers
+/// existants, par les migrations <c>BackfillSiteCounters</c>, <c>AddPurchaseOrders</c> et <c>AddCashBoxes</c> : le chemin normal ne cree donc jamais de ligne (defaut D-6 de la QA).
 /// </para>
 /// <para>
 /// Repli pour un chantier sans compteur (insertion manuelle, import) : la ligne est creee <b>dans la transaction de l'appelant</b>, sous un

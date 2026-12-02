@@ -72,6 +72,7 @@
     "system": "دور ثابت",
     "locked": "صلاحيات المسؤول لا يمكن تعديلها.",
     "reserved": "خاص بالمسؤول",
+    "reservedDirection": "خاص بالإدارة: لا يمكن منح هذه الصلاحية لدور آخر.",
     "edit": "تعديل صلاحيات {{name}}",
     "view": "عرض صلاحيات {{name}}",
     "editAction": "تعديل",
@@ -110,7 +111,10 @@
       "RoomTypes": "أنواع المحلات",
       "SiteTypes": "أنواع المنشآت",
       "RequestStatuses": "حالات الطلبات",
-      "RequestTemplates": "نماذج الطلبات"
+      "RequestTemplates": "نماذج الطلبات",
+      "CashBoxes": "صناديق رؤساء الورشات",
+      "CashExpenses": "مصاريف الصندوق",
+      "CashCategories": "فئات مصاريف الصندوق"
     },
     "actions": {
       "View": "عرض",
@@ -126,7 +130,11 @@
       "Archive": "أرشفة",
       "LinkProduct": "ربط بالدليل",
       "Attach": "ربط",
-      "SetSubStatus": "وضع حالة فرعية"
+      "SetSubStatus": "وضع حالة فرعية",
+      "ViewAll": "رؤية كل الصناديق",
+      "Manage": "فتح الصندوق وتموينه وإغلاقه",
+      "Use": "تسيير صندوقه (صاحب الصندوق)",
+      "Control": "مراقبة المصاريف"
     }
   },
   "tiers": {

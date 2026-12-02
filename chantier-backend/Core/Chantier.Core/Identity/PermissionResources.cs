@@ -29,6 +29,9 @@ public static class PermissionResources
     public const string SiteTiers = "SiteTiers";
     public const string Tasks = "Tasks";
     public const string Payroll = "Payroll";
+    public const string CashBoxes = "CashBoxes";
+    public const string CashExpenses = "CashExpenses";
+    public const string CashCategories = "CashCategories";
 }
 
 public static class PermissionActions
@@ -51,6 +54,12 @@ public static class PermissionActions
     public const string LinkProduct = "LinkProduct";
     public const string SetSubStatus = "SetSubStatus";
     public const string Attach = "Attach";
+
+    // Caisse (docs/api/caisse-chef-chantier.md, ADR 0024).
+    public const string ViewAll = "ViewAll";
+    public const string Manage = "Manage";
+    public const string Use = "Use";
+    public const string Control = "Control";
 }
 
 /// <summary>Permissions du socle sous la forme <c>Ressource.Action</c>, telles qu'exposees par <c>GET /auth/me</c>.</summary>
@@ -148,6 +157,14 @@ public static class Permissions
     public const string PayrollUpdate = "Payroll.Update";
     public const string PayrollApprove = "Payroll.Approve";
 
+    // Caisses des chefs de chantier (ADR 0024). Use = actions du titulaire sur sa caisse ; Control = controler les depenses (delegable).
+    public const string CashBoxesView = "CashBoxes.View";
+    public const string CashBoxesViewAll = "CashBoxes.ViewAll";
+    public const string CashBoxesManage = "CashBoxes.Manage";
+    public const string CashBoxesUse = "CashBoxes.Use";
+    public const string CashExpensesControl = "CashExpenses.Control";
+    public const string CashCategoriesUpdate = "CashCategories.Update";
+
     /// <summary>
     /// Permissions qu'aucun autre role qu'Admin ne peut recevoir : elles permettraient de s'attribuer des droits
     /// (comptes, roles) ou de lire le telephone d'un compte (H-17).
@@ -155,6 +172,15 @@ public static class Permissions
     public static readonly IReadOnlySet<string> ReservedToAdmin = new HashSet<string>(StringComparer.Ordinal)
     {
         UsersCreate, UsersUpdate, UserPhoneView, RolesView, RolesCreate, RolesUpdate,
+    };
+
+    /// <summary>
+    /// Permissions de la caisse qui ne se donnent qu'au role Direction (l'Admin est verrouille) : tout voir, gerer les caisses, tenir les
+    /// categories (H-ARCH-CAI-05).
+    /// </summary>
+    public static readonly IReadOnlySet<string> ReservedToDirection = new HashSet<string>(StringComparer.Ordinal)
+    {
+        CashBoxesViewAll, CashBoxesManage, CashCategoriesUpdate,
     };
 
     /// <summary>Toutes les permissions connues du code (catalogue propose a l'ecran des roles).</summary>

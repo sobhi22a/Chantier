@@ -68,7 +68,12 @@
     "siteTypes": "أنواع المنشآت",
     "work": "المهام والأشغال",
     "unitRates": "الوحدات والأسعار",
-    "requestStatuses": "حالات الطلبات"
+    "requestStatuses": "حالات الطلبات",
+    "cash": "الصندوق",
+    "cashBoxes": "الصناديق حسب رئيس الورشة",
+    "cashMine": "صناديقي",
+    "cashToControl": "مصاريف بانتظار المراقبة",
+    "cashAdvances": "سُلف الأشخاص"
   },
   "roles": {
     "Admin": "المسؤول",

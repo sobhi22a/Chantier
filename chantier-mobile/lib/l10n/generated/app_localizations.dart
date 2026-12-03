@@ -4322,6 +4322,36 @@ abstract class AppLocalizations {
   /// **'Ouvrir'**
   String get zoneOpen;
 
+  /// No description provided for @zoneArea.
+  ///
+  /// In fr, this message translates to:
+  /// **'Superficie'**
+  String get zoneArea;
+
+  /// No description provided for @zoneAreaLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Superficie (facultative)'**
+  String get zoneAreaLabel;
+
+  /// No description provided for @zoneAreaHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'En m², 2 décimales au plus.'**
+  String get zoneAreaHelp;
+
+  /// No description provided for @zoneAreaInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Superficie supérieure à 0, 2 décimales au plus.'**
+  String get zoneAreaInvalid;
+
+  /// No description provided for @zonePreview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu'**
+  String get zonePreview;
+
   /// No description provided for @zoneDuplicate.
   ///
   /// In fr, this message translates to:

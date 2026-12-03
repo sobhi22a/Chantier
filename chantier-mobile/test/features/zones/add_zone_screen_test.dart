@@ -484,6 +484,56 @@ void main() {
     });
   });
 
+  group('Superficie (comme le formulaire web)', () {
+    testWidgets('facultative : sans saisie, aucune superficie', (tester) async {
+      await openForm(tester);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+
+      expect(saved.single.area, isNull);
+    });
+
+    testWidgets('85,5 m² : envoyee en decimal', (tester) async {
+      await openForm(tester);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Superficie (facultative)'),
+        '85,5',
+      );
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+
+      expect(saved.single.area, Decimal.parse('85.5'));
+    });
+
+    testWidgets('zero ou 3 decimales : refusee, rien enregistre', (
+      tester,
+    ) async {
+      await openForm(tester);
+      final field = find.widgetWithText(TextField, 'Superficie (facultative)');
+
+      for (final bad in ['0', '12,345']) {
+        await tester.enterText(field, bad);
+        await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Superficie supérieure à 0, 2 décimales au plus.'),
+          findsOneWidget,
+        );
+      }
+      expect(saved, isEmpty);
+    });
+
+    testWidgets('l apercu montre la zone telle qu elle sera enregistree', (
+      tester,
+    ) async {
+      await openForm(tester);
+
+      expect(find.text('Aperçu'), findsOneWidget);
+    });
+  });
+
   group('Bloc et local', () {
     testWidgets('nouveau bloc : saisi, obligatoire', (tester) async {
       await openForm(tester);

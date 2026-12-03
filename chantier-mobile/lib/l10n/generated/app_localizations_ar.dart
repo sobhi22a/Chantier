@@ -2371,6 +2371,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get zoneOpen => 'فتح';
 
   @override
+  String get zoneArea => 'المساحة';
+
+  @override
+  String get zoneAreaLabel => 'المساحة (اختيارية)';
+
+  @override
+  String get zoneAreaHelp => 'بالمتر المربع، برقمين بعد الفاصلة على الأكثر.';
+
+  @override
+  String get zoneAreaInvalid =>
+      'المساحة أكبر من 0، برقمين بعد الفاصلة على الأكثر.';
+
+  @override
+  String get zonePreview => 'معاينة';
+
+  @override
   String get zoneDuplicate => 'نسخ';
 
   @override

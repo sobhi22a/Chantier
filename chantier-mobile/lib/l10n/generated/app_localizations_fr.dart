@@ -2376,6 +2376,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get zoneOpen => 'Ouvrir';
 
   @override
+  String get zoneArea => 'Superficie';
+
+  @override
+  String get zoneAreaLabel => 'Superficie (facultative)';
+
+  @override
+  String get zoneAreaHelp => 'En m², 2 décimales au plus.';
+
+  @override
+  String get zoneAreaInvalid =>
+      'Superficie supérieure à 0, 2 décimales au plus.';
+
+  @override
+  String get zonePreview => 'Aperçu';
+
+  @override
   String get zoneDuplicate => 'Dupliquer';
 
   @override

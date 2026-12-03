@@ -67,6 +67,9 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
   String? _roomLabelError;
   String? _blockError;
 
+  final _areaController = TextEditingController();
+  String? _areaError;
+
   @override
   void initState() {
     super.initState();
@@ -78,6 +81,7 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
     _blockController.dispose();
     _elevationController.dispose();
     _roomLabelController.dispose();
+    _areaController.dispose();
     super.dispose();
   }
 
@@ -149,6 +153,10 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
     _roomNumber = (payload['roomNumber'] as int?) ?? 1;
     _numberTouched = true;
     _roomLabelController.text = (payload['roomLabel'] as String?) ?? '';
+    final area = payload['area'];
+    if (area is num) {
+      _areaController.text = area.toStringAsFixed(2).replaceAll('.', ',');
+    }
   }
 
   /// Numero suivant libre pour (bloc, cote, type) : souvent aucun reglage a faire (5 gestes).
@@ -225,12 +233,18 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
     if (_roomType == 'Other' && roomLabel.isEmpty) {
       labelError = l10n.zoneRoomLabelRequired;
     }
+    final area = ZoneRules.parseArea(_areaController.text);
+    final areaError = area.invalid ? l10n.zoneAreaInvalid : null;
 
-    if (blockError != null || elevationError != null || labelError != null) {
+    if (blockError != null ||
+        elevationError != null ||
+        labelError != null ||
+        areaError != null) {
       setState(() {
         _blockError = blockError;
         _elevationError = elevationError;
         _roomLabelError = labelError;
+        _areaError = areaError;
       });
       unawaited(HapticFeedback.heavyImpact());
       return;
@@ -239,7 +253,7 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
     // Bouton inactif des l'appui : un second appui ne part pas (anti-doublon).
     setState(() {
       _saving = true;
-      _blockError = _elevationError = _roomLabelError = null;
+      _blockError = _elevationError = _roomLabelError = _areaError = null;
     });
 
     final preview = ZoneRow(
@@ -253,6 +267,7 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
           ? null
           : _roomNumber,
       roomLabel: _roomType == 'Other' ? roomLabel : null,
+      area: area.value,
       version: 0,
       isPending: true,
       createdAt: DateTime.now().toUtc(),
@@ -267,6 +282,7 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
         roomType: preview.roomType,
         roomNumber: preview.roomNumber,
         roomLabel: preview.roomLabel,
+        area: area.value,
         label: zoneLabel(l10n, preview),
       ),
       replacing: widget.replacing,
@@ -326,6 +342,8 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
                           section(l10n.zoneRoomType, _roomSection(l10n)),
                           if (_roomType != null && _roomType != 'Other')
                             section(l10n.zoneRoomNumber, _numberStepper(l10n)),
+                          section(l10n.zoneArea, _areaSection(l10n)),
+                          _previewCard(l10n),
                         ],
                       ),
                     ),
@@ -488,6 +506,56 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
       selection: TextSelection.collapsed(offset: flipped.length),
     );
     setState(() => _elevationError = null);
+  }
+
+  /// Superficie (m²), facultative : meme champ que le formulaire web.
+  Widget _areaSection(AppLocalizations l10n) => TextField(
+    controller: _areaController,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+    textDirection: TextDirection.ltr,
+    decoration: InputDecoration(
+      labelText: l10n.zoneAreaLabel,
+      suffixText: 'm²',
+      helperText: l10n.zoneAreaHelp,
+      errorText: _areaError,
+    ),
+    onChanged: (_) => setState(() => _areaError = null),
+  );
+
+  /// Apercu : la zone telle qu'elle sera enregistree (comme « Aperçu » sur le web).
+  Widget _previewCard(AppLocalizations l10n) {
+    final elevation = _effectiveElevation;
+    final block = _effectiveBlock;
+    final room = _roomType;
+    final preview = ZoneRow(
+      id: _clientId,
+      siteId: widget.siteId,
+      block: block == null || block.isEmpty ? '…' : block,
+      elevation: elevation,
+      roomType: room,
+      roomNumber: (room == null || room == 'Other') ? null : _roomNumber,
+      roomLabel: room == 'Other' ? _roomLabelController.text.trim() : null,
+      version: 0,
+      isPending: true,
+      createdAt: DateTime.now().toUtc(),
+    );
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppSizes.radius),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.zonePreview, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 4),
+          LtrText(zoneLabel(l10n, preview), style: theme.textTheme.titleMedium),
+        ],
+      ),
+    );
   }
 
   Widget _roomSection(AppLocalizations l10n) => Column(

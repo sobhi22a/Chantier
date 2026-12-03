@@ -22,6 +22,23 @@ abstract final class ZoneRules {
   static String get minLabel => signedElevation(elevationMin);
   static String get maxLabel => signedElevation(elevationMax);
 
+  static const double areaMax = 100000;
+
+  /// Superficie en m² (facultative) : vide -> `(null, false)` ; positive, 2 decimales au plus,
+  /// sinon `invalid`. Meme regle que le formulaire web et le serveur.
+  static ({Decimal? value, bool invalid}) parseArea(String input) {
+    final text = input.trim();
+    if (text.isEmpty) return (value: null, invalid: false);
+    if (!RegExp(r'^\d{1,6}([.,]\d{1,2})?$').hasMatch(text)) {
+      return (value: null, invalid: true);
+    }
+    final value = Decimal.parse(text.replaceAll(',', '.'));
+    if (value <= Decimal.zero || value > Decimal.parse('$areaMax')) {
+      return (value: null, invalid: true);
+    }
+    return (value: value, invalid: false);
+  }
+
   /// Resultat de la lecture d'une cote saisie au clavier.
   static ElevationParse parseElevation(String input) {
     final text = input.trim().replaceAll(',', '.').replaceAll('−', '-');

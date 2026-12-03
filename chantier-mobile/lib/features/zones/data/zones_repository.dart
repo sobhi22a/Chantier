@@ -19,6 +19,7 @@ class NewZone extends Equatable {
     this.roomType,
     this.roomNumber,
     this.roomLabel,
+    this.area,
   });
 
   /// GUID cree a l'ouverture du formulaire (anti-doublon).
@@ -30,6 +31,9 @@ class NewZone extends Equatable {
   final String? roomType;
   final int? roomNumber;
   final String? roomLabel;
+
+  /// Superficie en m² (facultative), comme le formulaire web.
+  final Decimal? area;
 
   /// Libelle lisible pour « Envois en attente » (`Bloc 01 · +3,40 m · Classe 07`).
   final String label;
@@ -44,6 +48,7 @@ class NewZone extends Equatable {
     roomType,
     roomNumber,
     roomLabel,
+    area,
     label,
   ];
 }
@@ -107,6 +112,7 @@ class ZonesRepository {
       roomType: zone.roomType,
       roomNumber: zone.roomNumber,
       roomLabel: zone.roomLabel,
+      area: zone.area,
       version: 0,
       isPending: true,
       createdAt: now,
@@ -169,6 +175,7 @@ class ZonesRepository {
     if (zone.roomType != null) 'roomType': zone.roomType,
     if (zone.roomNumber != null) 'roomNumber': zone.roomNumber,
     if ((zone.roomLabel ?? '').isNotEmpty) 'roomLabel': zone.roomLabel,
+    if (zone.area != null) 'area': double.parse(zone.area!.toStringAsFixed(2)),
   };
 
   /// Derniere zone utilisee (preselectionnee, CA-009.1, CA-011.1), si elle existe encore.

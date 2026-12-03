@@ -47,7 +47,7 @@ public sealed class ZoneSyncPushHandler(
         var dto = new CreateZoneDto(
             operation.ClientId,
             payload.ClientCreatedAt,
-            new ZoneInput(payload.Block ?? string.Empty, payload.Elevation, payload.RoomType, payload.RoomNumber, payload.RoomLabel));
+            new ZoneInput(payload.Block ?? string.Empty, payload.Elevation, payload.RoomType, payload.RoomNumber, payload.RoomLabel, payload.Area));
 
         try
         {
@@ -94,5 +94,6 @@ public sealed class ZoneSyncPushHandler(
         decimal? Elevation,
         string? RoomType,
         int? RoomNumber,
-        string? RoomLabel);
+        string? RoomLabel,
+        decimal? Area = null);
 }

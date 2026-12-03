@@ -128,7 +128,7 @@ public class ZoneTests
     public void The_default_room_types_are_the_ones_of_the_contract()
         => Assert.That(
             RoomType.Defaults.Select(type => type.Code),
-            Is.EquivalentTo(new[] { "Classroom", "Corridor", "Canteen", "Refectory", "Kitchen", "Office", "Sanitary", "TechnicalRoom", "Facade", "Other" }));
+            Is.EquivalentTo(new[] { "Classroom", "Corridor", "Canteen", "Refectory", "Kitchen", "Office", "Sanitary", "TechnicalRoom", "Facade", "Floor", "Apartment", "Bedroom", "Other" }));
 
     // --- Creation hors ligne ---
 

@@ -13,6 +13,7 @@
   "LOT_TROP_GRAND": "Trop d'opérations envoyées en une seule fois. Réessayez avec un lot plus petit.",
   "CODE_CHANTIER_EXISTANT": "Ce code de chantier est déjà utilisé.",
   "ZONE_EXISTANTE": "Cette zone existe déjà.",
+  "ZONE_UTILISEE": "Cette zone est déjà utilisée par une tâche ou une demande : archivez-la plutôt que la supprimer.",
   "CHANTIER_ARCHIVE": "Ce chantier est archivé : aucune nouvelle saisie n'est possible.",
   "COMPTE_DESACTIVE": "Ce compte est désactivé : il ne peut pas être affecté.",
   "MOT_DE_PASSE_FAIBLE": "Le mot de passe est trop faible. Choisissez-en un plus long et plus varié.",

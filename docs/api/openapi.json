@@ -18993,7 +18993,257 @@
         ]
       }
     },
+    "/api/v1/sites/{siteId}/zones/structure": {
+      "post": {
+        "tags": [
+          "Zones"
+        ],
+        "summary": "Créer d'un coup une structure de zones (étages, appartements, chambres...) avec leurs superficies et leurs cotes.\n201 et les zones créées ; 200 sans zone si le même `clientId` avait déjà été reçu.",
+        "operationId": "Zones_CreateStructure",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateZoneStructureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoneStructureResult"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoneStructureResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Règle métier non respectée ; `code` donne la raison (voir le catalogue des codes d'erreur).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/sites/{siteId}/zones/{zoneId}": {
+      "delete": {
+        "tags": [
+          "Zones"
+        ],
+        "summary": "Supprimer une zone et son contenu avant que le travail commence. 422 `ZONE_UTILISEE` dès qu'une tâche ou une demande s'y rapporte :\non archive alors.",
+        "operationId": "Zones_Delete",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "zoneId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Règle métier non respectée ; `code` donne la raison (voir le catalogue des codes d'erreur).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      },
       "get": {
         "tags": [
           "Zones"
@@ -19283,6 +19533,155 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ZoneResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Règle métier non respectée ; `code` donne la raison (voir le catalogue des codes d'erreur).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/sites/{siteId}/zones/{zoneId}/duplicate": {
+      "post": {
+        "tags": [
+          "Zones"
+        ],
+        "summary": "Copier une zone avec tout son contenu (étages, appartements, chambres, superficies). Un bloc se copie sous un nouveau nom ;\nune sous-zone se copie à côté de l'originale, numérotée à la suite.",
+        "operationId": "Zones_Duplicate",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "zoneId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateZoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoneStructureResult"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoneStructureResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -26349,6 +26748,50 @@
         },
         "description": "Création, y compris hors ligne : `clientId` rend l'envoi idempotent."
       },
+      "CreateZoneStructureRequest": {
+        "required": [
+          "levels"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifiant généré par le téléphone : un renvoi avec le même `clientId` ne recrée rien.",
+            "format": "uuid"
+          },
+          "parentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Zone qui reçoit la structure ; sans elle, le bloc `block` la reçoit (il est créé s'il n'existe pas).",
+            "format": "uuid"
+          },
+          "block": {
+            "examples": [
+              "Bloc A"
+            ],
+            "maxLength": 50,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Bloc, obligatoire sans `parentId`."
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneLevelRequest"
+            },
+            "description": "Niveaux à créer, du plus haut au plus bas (1 à 4)."
+          }
+        },
+        "description": "Structure de zones à créer d'un coup : par exemple un bloc de 6 étages, de 4 appartements par étage et de 4 chambres par appartement.\nChaque niveau de `levels` est répété dans chaque zone du niveau précédent."
+      },
       "CursorPageOfZoneResponse": {
         "required": [
           "items",
@@ -27356,6 +27799,56 @@
           }
         },
         "description": "Demande semblable deja ouverte (avertissement, jamais un blocage)."
+      },
+      "DuplicateZoneRequest": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifiant généré par le téléphone : un renvoi avec le même `clientId` ne recopie rien.",
+            "format": "uuid"
+          },
+          "block": {
+            "examples": [
+              "Bloc B"
+            ],
+            "maxLength": 50,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Nom de la copie d'un bloc (zone de premier niveau) ; ignoré pour une sous-zone, qui reste dans son bloc."
+          },
+          "count": {
+            "examples": [
+              1
+            ],
+            "maximum": 50,
+            "minimum": 1,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Nombre de copies d'une sous-zone, numérotées à la suite (1 par défaut, 50 au plus).",
+            "format": "int32"
+          },
+          "elevation": {
+            "examples": [
+              12.8
+            ],
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Cote en mètres de la copie (et de ses sous-zones qui avaient la même cote que l'original).",
+            "format": "double"
+          }
+        },
+        "description": "Copie d'une zone avec tout son contenu : un bloc exige le nom de la copie, une sous-zone est copiée à la suite."
       },
       "FieldChange": {
         "required": [
@@ -35309,12 +35802,83 @@
         },
         "description": "Zone d'une tâche, de quoi composer son libellé."
       },
+      "ZoneLevelRequest": {
+        "required": [
+          "roomType"
+        ],
+        "type": "object",
+        "properties": {
+          "roomType": {
+            "examples": [
+              "Apartment"
+            ],
+            "type": "string",
+            "description": "Type de local de ce niveau (Floor, Apartment, Bedroom, ou un type du catalogue)."
+          },
+          "count": {
+            "examples": [
+              4
+            ],
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Nombre de zones créées dans chaque zone du niveau précédent (1 à 200).",
+            "format": "int32"
+          },
+          "startNumber": {
+            "examples": [
+              1
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Numéro de la première zone (1 par défaut).",
+            "format": "int32"
+          },
+          "area": {
+            "examples": [
+              85.5
+            ],
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Superficie en m² de chaque zone du niveau (facultative), 2 décimales au maximum.",
+            "format": "double"
+          },
+          "elevationStart": {
+            "examples": [
+              0
+            ],
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Cote en mètres de la première zone ; sans elle, les zones reprennent la cote de leur parent.",
+            "format": "double"
+          },
+          "elevationStep": {
+            "examples": [
+              3
+            ],
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Écart de cote entre deux zones successives (hauteur d'étage), en mètres. Le serveur fait le calcul.",
+            "format": "double"
+          }
+        },
+        "description": "Un niveau d'une structure : plusieurs zones du même type, numérotées à la suite."
+      },
       "ZoneResponse": {
         "required": [
           "id",
           "siteId",
           "clientId",
           "clientCreatedAt",
+          "parentId",
           "block",
           "elevation",
           "roomType",
@@ -35354,6 +35918,14 @@
             ],
             "description": "« Saisi le » du téléphone : information seulement, jamais utilisée pour trier ou décider.",
             "format": "date-time"
+          },
+          "parentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Zone qui contient celle-ci (bloc, étage, appartement...) ; absent pour une zone de premier niveau.",
+            "format": "uuid"
           },
           "block": {
             "type": "string",
@@ -35445,6 +36017,25 @@
           }
         },
         "description": "Zone d'un chantier : bloc, cote (en mètres) et local. Identique à la ligne `zone` de la synchronisation."
+      },
+      "ZoneStructureResult": {
+        "required": [
+          "zones",
+          "created"
+        ],
+        "type": "object",
+        "properties": {
+          "zones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneResponse"
+            }
+          },
+          "created": {
+            "type": "boolean"
+          }
+        },
+        "description": "Zones créées par une structure ; `Created = false` et aucune zone si le même `clientId` avait déjà été reçu."
       },
       "ZoneWorkerResponse": {
         "required": [

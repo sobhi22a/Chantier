@@ -1452,6 +1452,22 @@ const injectedRtkApi = api.injectEndpoints({
         body: queryArg.createZoneRequest,
       }),
     }),
+    zonesCreateStructure: build.mutation<
+      ZonesCreateStructureApiResponse,
+      ZonesCreateStructureApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/zones/structure`,
+        method: "POST",
+        body: queryArg.createZoneStructureRequest,
+      }),
+    }),
+    zonesDelete: build.mutation<ZonesDeleteApiResponse, ZonesDeleteApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/zones/${queryArg.zoneId}`,
+        method: "DELETE",
+      }),
+    }),
     zonesGet: build.query<ZonesGetApiResponse, ZonesGetApiArg>({
       query: (queryArg) => ({
         url: `/api/v1/sites/${queryArg.siteId}/zones/${queryArg.zoneId}`,
@@ -1468,6 +1484,16 @@ const injectedRtkApi = api.injectEndpoints({
       query: (queryArg) => ({
         url: `/api/v1/sites/${queryArg.siteId}/zones/${queryArg.zoneId}/archive`,
         method: "POST",
+      }),
+    }),
+    zonesDuplicate: build.mutation<
+      ZonesDuplicateApiResponse,
+      ZonesDuplicateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/sites/${queryArg.siteId}/zones/${queryArg.zoneId}/duplicate`,
+        method: "POST",
+        body: queryArg.duplicateZoneRequest,
       }),
     }),
     zonesRestore: build.mutation<ZonesRestoreApiResponse, ZonesRestoreApiArg>({
@@ -2760,6 +2786,18 @@ export type ZonesCreateApiArg = {
   siteId: string;
   createZoneRequest: CreateZoneRequest;
 };
+export type ZonesCreateStructureApiResponse =
+  | /** status 200 OK */ ZoneStructureResult
+  | /** status 201 Created */ ZoneStructureResult;
+export type ZonesCreateStructureApiArg = {
+  siteId: string;
+  createZoneStructureRequest: CreateZoneStructureRequest;
+};
+export type ZonesDeleteApiResponse = unknown;
+export type ZonesDeleteApiArg = {
+  siteId: string;
+  zoneId: string;
+};
 export type ZonesGetApiResponse = /** status 200 OK */ ZoneResponse;
 export type ZonesGetApiArg = {
   siteId: string;
@@ -2775,6 +2813,14 @@ export type ZonesArchiveApiResponse = /** status 200 OK */ ZoneResponse;
 export type ZonesArchiveApiArg = {
   siteId: string;
   zoneId: string;
+};
+export type ZonesDuplicateApiResponse =
+  | /** status 200 OK */ ZoneStructureResult
+  | /** status 201 Created */ ZoneStructureResult;
+export type ZonesDuplicateApiArg = {
+  siteId: string;
+  zoneId: string;
+  duplicateZoneRequest: DuplicateZoneRequest;
 };
 export type ZonesRestoreApiResponse = /** status 200 OK */ ZoneResponse;
 export type ZonesRestoreApiArg = {
@@ -5128,6 +5174,8 @@ export type ZoneResponse = {
   clientId: null | string;
   /** « Saisi le » du téléphone : information seulement, jamais utilisée pour trier ou décider. */
   clientCreatedAt: null | string;
+  /** Zone qui contient celle-ci (bloc, étage, appartement...) ; absent pour une zone de premier niveau. */
+  parentId: null | string;
   /** Bloc, par exemple `Bloc 01`. */
   block: string;
   /** Cote en mètres, 2 décimales (affichage signé côté client : −1,90 ; ±0,00 ; +3,40). */
@@ -5177,6 +5225,34 @@ export type CreateZoneRequest = {
   /** Superficie en m² (facultative), 2 décimales au maximum. */
   area?: null | number;
 };
+export type ZoneStructureResult = {
+  zones: ZoneResponse[];
+  created: boolean;
+};
+export type ZoneLevelRequest = {
+  /** Type de local de ce niveau (Floor, Apartment, Bedroom, ou un type du catalogue). */
+  roomType: string;
+  /** Nombre de zones créées dans chaque zone du niveau précédent (1 à 200). */
+  count?: number;
+  /** Numéro de la première zone (1 par défaut). */
+  startNumber?: null | number;
+  /** Superficie en m² de chaque zone du niveau (facultative), 2 décimales au maximum. */
+  area?: null | number;
+  /** Cote en mètres de la première zone ; sans elle, les zones reprennent la cote de leur parent. */
+  elevationStart?: null | number;
+  /** Écart de cote entre deux zones successives (hauteur d'étage), en mètres. Le serveur fait le calcul. */
+  elevationStep?: null | number;
+};
+export type CreateZoneStructureRequest = {
+  /** Identifiant généré par le téléphone : un renvoi avec le même `clientId` ne recrée rien. */
+  clientId?: null | string;
+  /** Zone qui reçoit la structure ; sans elle, le bloc `block` la reçoit (il est créé s'il n'existe pas). */
+  parentId?: null | string;
+  /** Bloc, obligatoire sans `parentId`. */
+  block?: null | string;
+  /** Niveaux à créer, du plus haut au plus bas (1 à 4). */
+  levels: ZoneLevelRequest[];
+};
 export type UpdateZoneRequest = {
   /** Version lue avec la zone ; une version périmée donne 409 `CONFLIT_VERSION`. */
   version: string;
@@ -5192,6 +5268,16 @@ export type UpdateZoneRequest = {
   roomLabel?: null | string;
   /** Superficie en m² (facultative), 2 décimales au maximum. */
   area?: null | number;
+};
+export type DuplicateZoneRequest = {
+  /** Identifiant généré par le téléphone : un renvoi avec le même `clientId` ne recopie rien. */
+  clientId?: null | string;
+  /** Nom de la copie d'un bloc (zone de premier niveau) ; ignoré pour une sous-zone, qui reste dans son bloc. */
+  block?: null | string;
+  /** Nombre de copies d'une sous-zone, numérotées à la suite (1 par défaut, 50 au plus). */
+  count?: null | number;
+  /** Cote en mètres de la copie (et de ses sous-zones qui avaient la même cote que l'original). */
+  elevation?: null | number;
 };
 export type SupplierResponse = {
   id: string;
@@ -5659,10 +5745,13 @@ export const {
   useZonesListQuery,
   useLazyZonesListQuery,
   useZonesCreateMutation,
+  useZonesCreateStructureMutation,
+  useZonesDeleteMutation,
   useZonesGetQuery,
   useLazyZonesGetQuery,
   useZonesUpdateMutation,
   useZonesArchiveMutation,
+  useZonesDuplicateMutation,
   useZonesRestoreMutation,
   useSuppliersListQuery,
   useLazySuppliersListQuery,

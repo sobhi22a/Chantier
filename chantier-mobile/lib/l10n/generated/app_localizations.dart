@@ -4129,6 +4129,306 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Connexion requise pour cette action.'**
   String get teamNeedsNetwork;
+
+  /// No description provided for @roomTypeFloor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étage'**
+  String get roomTypeFloor;
+
+  /// No description provided for @roomTypeApartment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appartement'**
+  String get roomTypeApartment;
+
+  /// No description provided for @roomTypeBedroom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chambre'**
+  String get roomTypeBedroom;
+
+  /// No description provided for @structureCreateBlock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un bloc (étages, appartements…)'**
+  String get structureCreateBlock;
+
+  /// No description provided for @structureAddChildren.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter des sous-zones'**
+  String get structureAddChildren;
+
+  /// No description provided for @structureTitleBlock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau bloc'**
+  String get structureTitleBlock;
+
+  /// No description provided for @structureTitleChildren.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-zones'**
+  String get structureTitleChildren;
+
+  /// No description provided for @structureInside.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans : {zone}'**
+  String structureInside(String zone);
+
+  /// No description provided for @structureBlockName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du bloc'**
+  String get structureBlockName;
+
+  /// No description provided for @structureBlockHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Bloc A'**
+  String get structureBlockHint;
+
+  /// No description provided for @structureBlockRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom du bloc est obligatoire.'**
+  String get structureBlockRequired;
+
+  /// No description provided for @structureLevel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Niveau {n}'**
+  String structureLevel(int n);
+
+  /// No description provided for @structureType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de zone'**
+  String get structureType;
+
+  /// No description provided for @structureCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre'**
+  String get structureCount;
+
+  /// No description provided for @structureStartNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Premier numéro'**
+  String get structureStartNumber;
+
+  /// No description provided for @structureArea.
+  ///
+  /// In fr, this message translates to:
+  /// **'Superficie de chacune (m²)'**
+  String get structureArea;
+
+  /// No description provided for @structureElevationStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cote de la première (m)'**
+  String get structureElevationStart;
+
+  /// No description provided for @structureElevationStep.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écart entre deux (m)'**
+  String get structureElevationStep;
+
+  /// No description provided for @structureMoreOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéros et cotes'**
+  String get structureMoreOptions;
+
+  /// No description provided for @structureAddLevel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un niveau'**
+  String get structureAddLevel;
+
+  /// No description provided for @structureRemoveLevel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ce niveau'**
+  String get structureRemoveLevel;
+
+  /// No description provided for @structureTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 zone sera créée} other{{count} zones seront créées}}'**
+  String structureTotal(int count);
+
+  /// No description provided for @structureTooMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de zones : 1 000 au maximum à la fois.'**
+  String get structureTooMany;
+
+  /// No description provided for @structureInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez les nombres, les superficies et les cotes.'**
+  String get structureInvalid;
+
+  /// No description provided for @structureSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer les zones'**
+  String get structureSave;
+
+  /// No description provided for @structureCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 zone créée} other{{count} zones créées}}'**
+  String structureCreated(int count);
+
+  /// No description provided for @structureAlreadyDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces zones sont déjà créées.'**
+  String get structureAlreadyDone;
+
+  /// No description provided for @structureNeedsNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion requise pour créer une structure de zones.'**
+  String get structureNeedsNetwork;
+
+  /// No description provided for @zoneChildCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 sous-zone} other{{count} sous-zones}}'**
+  String zoneChildCount(int count);
+
+  /// No description provided for @zoneContents.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu'**
+  String get zoneContents;
+
+  /// No description provided for @zoneNoChildren.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune sous-zone pour l\'instant.'**
+  String get zoneNoChildren;
+
+  /// No description provided for @zoneOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir'**
+  String get zoneOpen;
+
+  /// No description provided for @zoneDuplicate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dupliquer'**
+  String get zoneDuplicate;
+
+  /// No description provided for @zoneDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get zoneDelete;
+
+  /// No description provided for @zoneDuplicateTitleBlock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dupliquer le bloc'**
+  String get zoneDuplicateTitleBlock;
+
+  /// No description provided for @zoneDuplicateTitleZone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dupliquer la zone'**
+  String get zoneDuplicateTitleZone;
+
+  /// No description provided for @zoneDuplicateBlockName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du nouveau bloc'**
+  String get zoneDuplicateBlockName;
+
+  /// No description provided for @zoneDuplicateBlockHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Bloc B'**
+  String get zoneDuplicateBlockHint;
+
+  /// No description provided for @zoneDuplicateBlockRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom du nouveau bloc est obligatoire.'**
+  String get zoneDuplicateBlockRequired;
+
+  /// No description provided for @zoneDuplicateCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de copies (1 à 50)'**
+  String get zoneDuplicateCount;
+
+  /// No description provided for @zoneDuplicateElevation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cote de la copie (m, facultatif)'**
+  String get zoneDuplicateElevation;
+
+  /// No description provided for @zoneDuplicateInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez le nombre de copies et la cote.'**
+  String get zoneDuplicateInvalid;
+
+  /// No description provided for @zoneDuplicateContains.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune sous-zone à copier.} =1{1 sous-zone sera copiée avec elle.} other{{count} sous-zones seront copiées avec elle.}}'**
+  String zoneDuplicateContains(int count);
+
+  /// No description provided for @zoneDuplicateSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dupliquer'**
+  String get zoneDuplicateSave;
+
+  /// No description provided for @zoneDuplicated.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 zone copiée} other{{count} zones copiées}}'**
+  String zoneDuplicated(int count);
+
+  /// No description provided for @zoneNeedsNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion requise pour dupliquer ou supprimer une zone.'**
+  String get zoneNeedsNetwork;
+
+  /// No description provided for @zoneDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer cette zone ?'**
+  String get zoneDeleteTitle;
+
+  /// No description provided for @zoneDeleteBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{La zone sera supprimée.} =1{La zone et sa sous-zone seront supprimées.} other{La zone et ses {count} sous-zones seront supprimées.}} C\'est possible tant que le travail n\'a pas commencé ; ensuite, il faut l\'archiver.'**
+  String zoneDeleteBody(int count);
+
+  /// No description provided for @zoneDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zone supprimée'**
+  String get zoneDeleted;
+
+  /// No description provided for @errorZoneUtilisee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette zone est déjà utilisée (travaux ou demandes) : archivez-la au lieu de la supprimer.'**
+  String get errorZoneUtilisee;
 }
 
 class _AppLocalizationsDelegate

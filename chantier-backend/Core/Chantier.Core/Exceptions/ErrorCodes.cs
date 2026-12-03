@@ -74,6 +74,7 @@ public static class ErrorCodes
     public const string OuvrierNonAffecte = "OUVRIER_NON_AFFECTE";
     public const string MetierNonAttribue = "METIER_NON_ATTRIBUE";
     public const string ZoneArchivee = "ZONE_ARCHIVEE";
+    public const string ZoneUtilisee = "ZONE_UTILISEE";
     public const string TacheVerrouillee = "TACHE_VERROUILLEE";
     public const string TacheDejaPayee = "TACHE_DEJA_PAYEE";
     public const string PaieNonConfiguree = "PAIE_NON_CONFIGUREE";

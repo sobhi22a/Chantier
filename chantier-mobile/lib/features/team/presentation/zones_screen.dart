@@ -10,9 +10,13 @@ import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/features/auth/domain/auth_user.dart';
 import 'package:chantier_mobile/features/sites/presentation/site_detail_cubit.dart';
 import 'package:chantier_mobile/features/team/data/team_remote.dart';
+import 'package:chantier_mobile/features/team/domain/zone_structure.dart';
 import 'package:chantier_mobile/features/team/presentation/assign_worker_sheet.dart';
 import 'package:chantier_mobile/features/team/presentation/team_format.dart';
+import 'package:chantier_mobile/features/team/presentation/zone_duplicate_sheet.dart';
+import 'package:chantier_mobile/features/team/presentation/zone_structure_sheet.dart';
 import 'package:chantier_mobile/features/team/presentation/zone_team_cubit.dart';
+import 'package:chantier_mobile/features/zones/data/zones_repository.dart';
 import 'package:chantier_mobile/features/zones/domain/zone_format.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -24,133 +28,143 @@ const int collapseAboveZones = 150;
 /// Zones affichees par bloc, puis ajoutees a chaque « Afficher plus ».
 const int zonesPerStep = 100;
 
-/// Zones du chantier, groupees par bloc, avec les memes informations que la page web : cote,
-/// local, surface, ouvriers de chaque zone (metier, quantite, statut, avancement) et les actions
-/// « Ajouter un ouvrier », « Avancement », « Terminer ».
-///
-/// Les zones viennent de la base locale (hors ligne) ; surfaces et ouvriers sont lus en ligne.
-class ZonesScreen extends StatelessWidget {
-  const ZonesScreen({
+/// Actions sur les zones (ouvrier, avancement, fin de travail, structure), partagees par l'ecran
+/// des zones et l'ecran d'une zone.
+class ZoneActions {
+  const ZoneActions({
     required this.user,
     required this.remote,
+    required this.zones,
     required this.siteId,
-    required this.onAddZone,
-    super.key,
   });
 
   final AuthUser user;
   final TeamRemote remote;
+  final ZonesRepository zones;
   final String siteId;
-  final void Function(SiteRow site) onAddZone;
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final detail = context.watch<SiteDetailCubit>().state;
-    final team = context.watch<ZoneTeamCubit>().state;
-    final site = detail.site;
-    final active = site != null && site.archivedAt == null;
-    final canAddZone = active && user.can(Permissions.zonesCreate);
+  bool canCreateZones({required bool siteActive}) =>
+      siteActive && user.can(Permissions.zonesCreate);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.siteZonesTitle),
-        actions: [
-          IconButton(
-            tooltip: l10n.actionRefresh,
-            icon: const Icon(Icons.refresh),
-            onPressed: () => context.read<ZoneTeamCubit>().load(),
-          ),
-        ],
-      ),
-      floatingActionButton: canAddZone
-          ? FloatingActionButton.extended(
-              onPressed: () => onAddZone(site),
-              icon: const Icon(Icons.add_location_alt),
-              label: Text(l10n.siteNewZone),
-            )
-          : null,
-      body: !detail.loaded
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: () => context.read<ZoneTeamCubit>().load(),
-              child: _list(context, detail, team, active),
-            ),
-    );
-  }
+  /// Dupliquer : droit de creation, zone deja connue du serveur (pas en attente d'envoi).
+  bool canDuplicate(ZoneRow zone, {required bool siteActive}) =>
+      canCreateZones(siteActive: siteActive) &&
+      zone.archivedAt == null &&
+      !zone.isPending;
 
-  Widget _list(
-    BuildContext context,
-    SiteDetailState detail,
-    ZoneTeamState team,
-    bool active,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final groups = <String, List<ZoneRow>>{};
-    for (final zone in detail.zones) {
-      groups.putIfAbsent(zone.block, () => []).add(zone);
-    }
-    final openByDefault = detail.zones.length <= collapseAboveZones;
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.screenPadding,
-        AppSizes.screenPadding,
-        AppSizes.screenPadding,
-        96,
-      ),
-      children: [
-        if (team.error != null)
-          _OfflineBanner(
-            text:
-                team.error is NetworkApiException ||
-                    team.error is TimeoutApiException
-                ? l10n.teamOnlineOnly
-                : apiErrorMessage(l10n, team.error!),
-          ),
-        if (detail.zones.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 32),
-            child: Text(
-              l10n.siteNoZones,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          ),
-        for (final entry in groups.entries)
-          _BlockSection(
-            key: ValueKey('block-${entry.key}'),
-            block: entry.key,
-            zones: entry.value,
-            initiallyOpen: openByDefault,
-            buildCard: (zone) => ZoneCard(
-              key: ValueKey(zone.id),
-              zone: zone,
-              area: team.areas[zone.id],
-              workers: team.workersByZone[zone.id] ?? const [],
-              onAssign:
-                  active &&
-                      zone.archivedAt == null &&
-                      !zone.isPending &&
-                      user.can(Permissions.tasksCreate)
-                  ? () => _assign(context, zone, team.areas[zone.id])
-                  : null,
-              onProgress: user.can(Permissions.tasksUpdate)
-                  ? (worker) => _progress(context, worker)
-                  : null,
-              onComplete: user.can(Permissions.tasksUpdate)
-                  ? (worker) => _complete(context, worker)
-                  : null,
-            ),
-          ),
-      ],
-    );
-  }
+  /// Supprimer : droit de suppression, et aucun ouvrier sur la zone elle-meme. Le serveur refuse
+  /// (`ZONE_UTILISEE`) des qu'une tache ou une demande se rapporte a la zone ou a son contenu.
+  bool canDelete(
+    ZoneRow zone, {
+    required bool siteActive,
+    required bool hasWorkers,
+  }) =>
+      siteActive &&
+      user.can(Permissions.zonesDelete) &&
+      zone.archivedAt == null &&
+      !zone.isPending &&
+      !hasWorkers;
+
+  bool canAssign(ZoneRow zone, {required bool siteActive}) =>
+      siteActive &&
+      zone.archivedAt == null &&
+      !zone.isPending &&
+      user.can(Permissions.tasksCreate);
 
   void _toast(BuildContext context, String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-  Future<void> _assign(BuildContext context, ZoneRow zone, double? area) async {
+  /// « Creer un bloc » (sans [parent]) ou « Ajouter des sous-zones » sous [parent].
+  Future<void> addStructure(
+    BuildContext context, {
+    ZoneRow? parent,
+    String? parentTitle,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final created = await showZoneStructureSheet(
+      context,
+      remote: remote,
+      zones: zones,
+      siteId: siteId,
+      parent: parent,
+      parentTitle: parentTitle,
+    );
+    if (created == null || !context.mounted) return;
+    _toast(
+      context,
+      created == 0 ? l10n.structureAlreadyDone : l10n.structureCreated(created),
+    );
+  }
+
+  /// « Dupliquer » une zone ou un bloc avec tout son contenu.
+  Future<void> duplicate(
+    BuildContext context,
+    ZoneRow zone, {
+    required int containedCount,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final created = await showZoneDuplicateSheet(
+      context,
+      remote: remote,
+      zones: zones,
+      siteId: siteId,
+      zone: zone,
+      containedCount: containedCount,
+    );
+    if (created == null || !context.mounted) return;
+    _toast(context, l10n.zoneDuplicated(created));
+  }
+
+  /// « Supprimer » apres confirmation ; renvoie `true` si la zone a ete supprimee (l'ecran d'une
+  /// zone se referme alors).
+  Future<bool> delete(
+    BuildContext context,
+    ZoneRow zone, {
+    required int containedCount,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l10n.zoneDeleteTitle),
+        content: Text(l10n.zoneDeleteBody(containedCount)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(l10n.actionCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialog).colorScheme.error,
+            ),
+            child: Text(l10n.zoneDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return false;
+    try {
+      await remote.deleteZone(siteId, zone.id);
+      await zones.removeZoneTree(siteId, zone.id);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.zoneDeleted)));
+      return true;
+    } on ApiException catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            error is NetworkApiException || error is TimeoutApiException
+                ? l10n.zoneNeedsNetwork
+                : apiErrorMessage(l10n, error),
+          ),
+        ),
+      );
+      return false;
+    }
+  }
+
+  Future<void> assign(BuildContext context, ZoneRow zone, double? area) async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<ZoneTeamCubit>();
     final created = await showAssignWorkerSheet(
@@ -172,10 +186,7 @@ class ZonesScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _progress(
-    BuildContext context,
-    ZoneWorkerResponse worker,
-  ) async {
+  Future<void> progress(BuildContext context, ZoneWorkerResponse worker) async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<ZoneTeamCubit>();
     final value = await showModalBottomSheet<int>(
@@ -192,10 +203,7 @@ class ZonesScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _complete(
-    BuildContext context,
-    ZoneWorkerResponse worker,
-  ) async {
+  Future<void> complete(BuildContext context, ZoneWorkerResponse worker) async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<ZoneTeamCubit>();
     final confirmed = await showDialog<bool>(
@@ -249,6 +257,187 @@ class ZonesScreen extends StatelessWidget {
   }
 }
 
+/// Zones du chantier, groupees par bloc, avec les memes informations que la page web : cote,
+/// local, surface, ouvriers de chaque zone (metier, quantite, statut, avancement) et les actions
+/// « Ajouter un ouvrier », « Avancement », « Terminer ».
+///
+/// Un bloc peut contenir des etages, qui contiennent des appartements, qui contiennent des
+/// chambres : seules les zones de premier niveau sont listees ici, chacune ouvre son contenu.
+/// Les zones viennent de la base locale (hors ligne) ; surfaces et ouvriers sont lus en ligne.
+class ZonesScreen extends StatelessWidget {
+  const ZonesScreen({
+    required this.user,
+    required this.remote,
+    required this.zonesRepository,
+    required this.siteId,
+    required this.onAddZone,
+    required this.onOpenZone,
+    super.key,
+  });
+
+  final AuthUser user;
+  final TeamRemote remote;
+  final ZonesRepository zonesRepository;
+  final String siteId;
+  final void Function(SiteRow site) onAddZone;
+  final void Function(ZoneRow zone) onOpenZone;
+
+  ZoneActions get _actions => ZoneActions(
+    user: user,
+    remote: remote,
+    zones: zonesRepository,
+    siteId: siteId,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final detail = context.watch<SiteDetailCubit>().state;
+    final team = context.watch<ZoneTeamCubit>().state;
+    final site = detail.site;
+    final active = site != null && site.archivedAt == null;
+    final canAddZone = _actions.canCreateZones(siteActive: active);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.siteZonesTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.actionRefresh,
+            icon: const Icon(Icons.refresh),
+            onPressed: () => context.read<ZoneTeamCubit>().load(),
+          ),
+        ],
+      ),
+      floatingActionButton: canAddZone
+          ? FloatingActionButton.extended(
+              onPressed: () => onAddZone(site!),
+              icon: const Icon(Icons.add_location_alt),
+              label: Text(l10n.siteNewZone),
+            )
+          : null,
+      body: !detail.loaded
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: () => context.read<ZoneTeamCubit>().load(),
+              child: _list(context, detail, team, active, canAddZone),
+            ),
+    );
+  }
+
+  Widget _list(
+    BuildContext context,
+    SiteDetailState detail,
+    ZoneTeamState team,
+    bool active,
+    bool canAddZone,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final tree = ZoneTree(detail.zones);
+    final groups = <String, List<ZoneRow>>{};
+    for (final zone in tree.roots) {
+      groups.putIfAbsent(zone.block, () => []).add(zone);
+    }
+    final openByDefault = detail.zones.length <= collapseAboveZones;
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.screenPadding,
+        AppSizes.screenPadding,
+        AppSizes.screenPadding,
+        96,
+      ),
+      children: [
+        if (team.error != null)
+          _OfflineBanner(
+            text:
+                team.error is NetworkApiException ||
+                    team.error is TimeoutApiException
+                ? l10n.teamOnlineOnly
+                : apiErrorMessage(l10n, team.error!),
+          ),
+        if (canAddZone)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: OutlinedButton.icon(
+              onPressed: () => _actions.addStructure(context),
+              icon: const Icon(Icons.apartment),
+              label: Text(l10n.structureCreateBlock),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(
+                  AppSizes.primaryButtonHeight,
+                ),
+              ),
+            ),
+          ),
+        if (detail.zones.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32),
+            child: Text(
+              l10n.siteNoZones,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+          ),
+        for (final entry in groups.entries)
+          _BlockSection(
+            key: ValueKey('block-${entry.key}'),
+            block: entry.key,
+            zones: entry.value,
+            total: entry.value.fold<int>(
+              entry.value.length,
+              (sum, zone) => sum + tree.descendantCount(zone.id),
+            ),
+            initiallyOpen: openByDefault,
+            buildCard: (zone) => ZoneCard(
+              key: ValueKey(zone.id),
+              zone: zone,
+              area: zone.area?.toDouble() ?? team.areas[zone.id],
+              workers: team.workersByZone[zone.id] ?? const [],
+              childCount: tree.childCount(zone.id),
+              onOpen: () => onOpenZone(zone),
+              onDuplicate: _actions.canDuplicate(zone, siteActive: active)
+                  ? () => _actions.duplicate(
+                      context,
+                      zone,
+                      containedCount: tree.descendantCount(zone.id),
+                    )
+                  : null,
+              onDelete:
+                  _actions.canDelete(
+                    zone,
+                    siteActive: active,
+                    hasWorkers:
+                        (team.workersByZone[zone.id] ?? const []).isNotEmpty,
+                  )
+                  ? () => _actions.delete(
+                      context,
+                      zone,
+                      containedCount: tree.descendantCount(zone.id),
+                    )
+                  : null,
+              onAssign:
+                  tree.childCount(zone.id) == 0 &&
+                      _actions.canAssign(zone, siteActive: active)
+                  ? () => _actions.assign(
+                      context,
+                      zone,
+                      zone.area?.toDouble() ?? team.areas[zone.id],
+                    )
+                  : null,
+              onProgress: user.can(Permissions.tasksUpdate)
+                  ? (worker) => _actions.progress(context, worker)
+                  : null,
+              onComplete: user.can(Permissions.tasksUpdate)
+                  ? (worker) => _actions.complete(context, worker)
+                  : null,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Titre texte d'une zone (pour les feuilles et les lecteurs d'ecran) : `+3,40 m · Classe 02`.
 String zoneTitle(AppLocalizations l10n, ZoneRow zone) {
   final elevation = zone.elevation;
@@ -296,6 +485,7 @@ class _BlockSection extends StatefulWidget {
   const _BlockSection({
     required this.block,
     required this.zones,
+    required this.total,
     required this.initiallyOpen,
     required this.buildCard,
     super.key,
@@ -303,6 +493,9 @@ class _BlockSection extends StatefulWidget {
 
   final String block;
   final List<ZoneRow> zones;
+
+  /// Zones du bloc, sous-zones comprises.
+  final int total;
   final bool initiallyOpen;
   final Widget Function(ZoneRow zone) buildCard;
 
@@ -328,7 +521,7 @@ class _BlockSectionState extends State<_BlockSection> {
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           title: LtrText(widget.block, style: context.keyValueStyle),
-          subtitle: Text(l10n.zoneBlockCount(widget.zones.length)),
+          subtitle: Text(l10n.zoneBlockCount(widget.total)),
           children: [
             for (final zone in visible) widget.buildCard(zone),
             if (widget.zones.length > _shown)
@@ -352,7 +545,11 @@ class ZoneCard extends StatelessWidget {
     required this.zone,
     required this.area,
     required this.workers,
+    this.childCount = 0,
+    this.onOpen,
     this.onAssign,
+    this.onDuplicate,
+    this.onDelete,
     this.onProgress,
     this.onComplete,
     super.key,
@@ -361,7 +558,15 @@ class ZoneCard extends StatelessWidget {
   final ZoneRow zone;
   final double? area;
   final List<ZoneWorkerResponse> workers;
+
+  /// Sous-zones directes ; si elle en contient, la carte ouvre son contenu (`onOpen`).
+  final int childCount;
+  final VoidCallback? onOpen;
   final VoidCallback? onAssign;
+
+  /// Boutons presents seulement si l'utilisateur en a le droit (jamais grises).
+  final VoidCallback? onDuplicate;
+  final VoidCallback? onDelete;
   final void Function(ZoneWorkerResponse worker)? onProgress;
   final void Function(ZoneWorkerResponse worker)? onComplete;
 
@@ -374,79 +579,138 @@ class ZoneCard extends StatelessWidget {
     final archived = zone.archivedAt != null;
     return Container(
       margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: archived ? AppColors.surfaceContainer : AppColors.surface,
         borderRadius: BorderRadius.circular(AppSizes.radius),
         border: Border.all(color: AppColors.steel),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSizes.radius),
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (elevation != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (elevation != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: LtrText(
+                        elevationWithUnit(elevation),
+                        style: context.keyValueStyle.copyWith(
+                          color: AppColors.onPrimary,
+                        ),
+                      ),
+                    ),
+                  Text(
+                    room ?? (elevation == null ? l10n.zoneWholeBlock : ''),
+                    style: theme.textTheme.titleMedium,
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: LtrText(
-                    elevationWithUnit(elevation),
-                    style: context.keyValueStyle.copyWith(
-                      color: AppColors.onPrimary,
+                  if (onOpen != null) const Icon(Icons.chevron_right),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  if (area != null)
+                    _Pill(
+                      icon: Icons.square_foot,
+                      text: quantityText(l10n, area!, MeasureUnit.m2),
+                    ),
+                  if (childCount > 0)
+                    _Pill(
+                      icon: Icons.account_tree,
+                      text: l10n.zoneChildCount(childCount),
+                    ),
+                  if (zone.isPending)
+                    _Pill(icon: Icons.schedule, text: l10n.zonePendingBadge),
+                  if (archived)
+                    _Pill(
+                      icon: Icons.inventory_2,
+                      text: l10n.zoneArchivedBadge,
+                    ),
+                ],
+              ),
+              for (final worker in workers)
+                _WorkerRow(
+                  key: ValueKey(worker.taskId),
+                  worker: worker,
+                  onProgress: onProgress,
+                  onComplete: onComplete,
+                ),
+              if (onAssign != null) ...[
+                const SizedBox(height: 12),
+                FilledButton.tonalIcon(
+                  onPressed: onAssign,
+                  icon: const Icon(Icons.person_add),
+                  label: Text(l10n.zoneAssignWorker),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(
+                      AppSizes.primaryButtonHeight,
                     ),
                   ),
                 ),
-              Text(
-                room ?? (elevation == null ? l10n.zoneWholeBlock : ''),
-                style: theme.textTheme.titleMedium,
-              ),
+              ],
+              if (onDuplicate != null || onDelete != null)
+                ZoneManageButtons(onDuplicate: onDuplicate, onDelete: onDelete),
             ],
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              if (area != null)
-                _Pill(
-                  icon: Icons.square_foot,
-                  text: quantityText(l10n, area!, MeasureUnit.m2),
-                ),
-              if (zone.isPending)
-                _Pill(icon: Icons.schedule, text: l10n.zonePendingBadge),
-              if (archived)
-                _Pill(icon: Icons.inventory_2, text: l10n.zoneArchivedBadge),
-            ],
-          ),
-          for (final worker in workers)
-            _WorkerRow(
-              key: ValueKey(worker.taskId),
-              worker: worker,
-              onProgress: onProgress,
-              onComplete: onComplete,
-            ),
-          if (onAssign != null) ...[
-            const SizedBox(height: 12),
-            FilledButton.tonalIcon(
-              onPressed: onAssign,
-              icon: const Icon(Icons.person_add),
-              label: Text(l10n.zoneAssignWorker),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(
-                  AppSizes.primaryButtonHeight,
-                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// « Dupliquer » et « Supprimer » : deux boutons de la hauteur d'un doigt ganté.
+class ZoneManageButtons extends StatelessWidget {
+  const ZoneManageButtons({this.onDuplicate, this.onDelete, super.key});
+
+  final VoidCallback? onDuplicate;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final error = Theme.of(context).colorScheme.error;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          if (onDuplicate != null)
+            TextButton.icon(
+              onPressed: onDuplicate,
+              icon: const Icon(Icons.copy_all),
+              label: Text(l10n.zoneDuplicate),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, AppSizes.minTapTarget),
               ),
             ),
-          ],
+          if (onDelete != null)
+            TextButton.icon(
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline),
+              label: Text(l10n.zoneDelete),
+              style: TextButton.styleFrom(
+                foregroundColor: error,
+                minimumSize: const Size(0, AppSizes.minTapTarget),
+              ),
+            ),
         ],
       ),
     );

@@ -10,6 +10,9 @@ export const ROOM_TYPES = [
   "Sanitary",
   "TechnicalRoom",
   "Facade",
+  "Floor",
+  "Apartment",
+  "Bedroom",
   "Other",
 ] as const;
 export type BuiltInRoomType = (typeof ROOM_TYPES)[number];

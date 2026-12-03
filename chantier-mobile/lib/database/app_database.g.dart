@@ -1234,6 +1234,17 @@ class $ZonesTable extends Zones with TableInfo<$ZonesTable, ZoneRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<String> parentId = GeneratedColumn<String>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<Decimal?, String> elevation =
       GeneratedColumn<String>(
@@ -1276,6 +1287,15 @@ class $ZonesTable extends Zones with TableInfo<$ZonesTable, ZoneRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String> area =
+      GeneratedColumn<String>(
+        'area',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Decimal?>($ZonesTable.$converterarean);
   static const VerificationMeta _archivedAtMeta = const VerificationMeta(
     'archivedAt',
   );
@@ -1352,10 +1372,12 @@ class $ZonesTable extends Zones with TableInfo<$ZonesTable, ZoneRow> {
     siteId,
     clientId,
     block,
+    parentId,
     elevation,
     roomType,
     roomNumber,
     roomLabel,
+    area,
     archivedAt,
     version,
     isPending,
@@ -1401,6 +1423,12 @@ class $ZonesTable extends Zones with TableInfo<$ZonesTable, ZoneRow> {
       );
     } else if (isInserting) {
       context.missing(_blockMeta);
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
     }
     if (data.containsKey('room_type')) {
       context.handle(
@@ -1492,6 +1520,10 @@ class $ZonesTable extends Zones with TableInfo<$ZonesTable, ZoneRow> {
         DriftSqlType.string,
         data['${effectivePrefix}block'],
       )!,
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_id'],
+      ),
       elevation: $ZonesTable.$converterelevationn.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -1509,6 +1541,12 @@ class $ZonesTable extends Zones with TableInfo<$ZonesTable, ZoneRow> {
       roomLabel: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}room_label'],
+      ),
+      area: $ZonesTable.$converterarean.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}area'],
+        ),
       ),
       archivedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -1546,6 +1584,10 @@ class $ZonesTable extends Zones with TableInfo<$ZonesTable, ZoneRow> {
       const DecimalTextConverter();
   static TypeConverter<Decimal?, String?> $converterelevationn =
       NullAwareTypeConverter.wrap($converterelevation);
+  static TypeConverter<Decimal, String> $converterarea =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $converterarean =
+      NullAwareTypeConverter.wrap($converterarea);
 }
 
 class ZoneRow extends DataClass implements Insertable<ZoneRow> {
@@ -1556,11 +1598,18 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
   final String? clientId;
   final String block;
 
+  /// Zone qui contient celle-ci (bloc, etage, appartement...) ; `NULL` pour une zone de premier
+  /// niveau. Pas de cle etrangere : l'ordre des lignes d'un pull n'est pas garanti.
+  final String? parentId;
+
   /// Cote en metres, 2 decimales (−1.90, 0.00, 3.40).
   final Decimal? elevation;
   final String? roomType;
   final int? roomNumber;
   final String? roomLabel;
+
+  /// Superficie en m², 2 decimales (texte, comme la cote : aucun flottant).
+  final Decimal? area;
   final DateTime? archivedAt;
   final int version;
 
@@ -1574,10 +1623,12 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
     required this.siteId,
     this.clientId,
     required this.block,
+    this.parentId,
     this.elevation,
     this.roomType,
     this.roomNumber,
     this.roomLabel,
+    this.area,
     this.archivedAt,
     required this.version,
     required this.isPending,
@@ -1594,6 +1645,9 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
       map['client_id'] = Variable<String>(clientId);
     }
     map['block'] = Variable<String>(block);
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<String>(parentId);
+    }
     if (!nullToAbsent || elevation != null) {
       map['elevation'] = Variable<String>(
         $ZonesTable.$converterelevationn.toSql(elevation),
@@ -1607,6 +1661,9 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
     }
     if (!nullToAbsent || roomLabel != null) {
       map['room_label'] = Variable<String>(roomLabel);
+    }
+    if (!nullToAbsent || area != null) {
+      map['area'] = Variable<String>($ZonesTable.$converterarean.toSql(area));
     }
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<DateTime>(archivedAt);
@@ -1631,6 +1688,9 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
           ? const Value.absent()
           : Value(clientId),
       block: Value(block),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
       elevation: elevation == null && nullToAbsent
           ? const Value.absent()
           : Value(elevation),
@@ -1643,6 +1703,7 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
       roomLabel: roomLabel == null && nullToAbsent
           ? const Value.absent()
           : Value(roomLabel),
+      area: area == null && nullToAbsent ? const Value.absent() : Value(area),
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
@@ -1668,10 +1729,12 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
       siteId: serializer.fromJson<String>(json['siteId']),
       clientId: serializer.fromJson<String?>(json['clientId']),
       block: serializer.fromJson<String>(json['block']),
+      parentId: serializer.fromJson<String?>(json['parentId']),
       elevation: serializer.fromJson<Decimal?>(json['elevation']),
       roomType: serializer.fromJson<String?>(json['roomType']),
       roomNumber: serializer.fromJson<int?>(json['roomNumber']),
       roomLabel: serializer.fromJson<String?>(json['roomLabel']),
+      area: serializer.fromJson<Decimal?>(json['area']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
       version: serializer.fromJson<int>(json['version']),
       isPending: serializer.fromJson<bool>(json['isPending']),
@@ -1688,10 +1751,12 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
       'siteId': serializer.toJson<String>(siteId),
       'clientId': serializer.toJson<String?>(clientId),
       'block': serializer.toJson<String>(block),
+      'parentId': serializer.toJson<String?>(parentId),
       'elevation': serializer.toJson<Decimal?>(elevation),
       'roomType': serializer.toJson<String?>(roomType),
       'roomNumber': serializer.toJson<int?>(roomNumber),
       'roomLabel': serializer.toJson<String?>(roomLabel),
+      'area': serializer.toJson<Decimal?>(area),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
       'version': serializer.toJson<int>(version),
       'isPending': serializer.toJson<bool>(isPending),
@@ -1706,10 +1771,12 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
     String? siteId,
     Value<String?> clientId = const Value.absent(),
     String? block,
+    Value<String?> parentId = const Value.absent(),
     Value<Decimal?> elevation = const Value.absent(),
     Value<String?> roomType = const Value.absent(),
     Value<int?> roomNumber = const Value.absent(),
     Value<String?> roomLabel = const Value.absent(),
+    Value<Decimal?> area = const Value.absent(),
     Value<DateTime?> archivedAt = const Value.absent(),
     int? version,
     bool? isPending,
@@ -1721,10 +1788,12 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
     siteId: siteId ?? this.siteId,
     clientId: clientId.present ? clientId.value : this.clientId,
     block: block ?? this.block,
+    parentId: parentId.present ? parentId.value : this.parentId,
     elevation: elevation.present ? elevation.value : this.elevation,
     roomType: roomType.present ? roomType.value : this.roomType,
     roomNumber: roomNumber.present ? roomNumber.value : this.roomNumber,
     roomLabel: roomLabel.present ? roomLabel.value : this.roomLabel,
+    area: area.present ? area.value : this.area,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
     version: version ?? this.version,
     isPending: isPending ?? this.isPending,
@@ -1740,12 +1809,14 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
       siteId: data.siteId.present ? data.siteId.value : this.siteId,
       clientId: data.clientId.present ? data.clientId.value : this.clientId,
       block: data.block.present ? data.block.value : this.block,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
       elevation: data.elevation.present ? data.elevation.value : this.elevation,
       roomType: data.roomType.present ? data.roomType.value : this.roomType,
       roomNumber: data.roomNumber.present
           ? data.roomNumber.value
           : this.roomNumber,
       roomLabel: data.roomLabel.present ? data.roomLabel.value : this.roomLabel,
+      area: data.area.present ? data.area.value : this.area,
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
@@ -1766,10 +1837,12 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
           ..write('siteId: $siteId, ')
           ..write('clientId: $clientId, ')
           ..write('block: $block, ')
+          ..write('parentId: $parentId, ')
           ..write('elevation: $elevation, ')
           ..write('roomType: $roomType, ')
           ..write('roomNumber: $roomNumber, ')
           ..write('roomLabel: $roomLabel, ')
+          ..write('area: $area, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('version: $version, ')
           ..write('isPending: $isPending, ')
@@ -1786,10 +1859,12 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
     siteId,
     clientId,
     block,
+    parentId,
     elevation,
     roomType,
     roomNumber,
     roomLabel,
+    area,
     archivedAt,
     version,
     isPending,
@@ -1805,10 +1880,12 @@ class ZoneRow extends DataClass implements Insertable<ZoneRow> {
           other.siteId == this.siteId &&
           other.clientId == this.clientId &&
           other.block == this.block &&
+          other.parentId == this.parentId &&
           other.elevation == this.elevation &&
           other.roomType == this.roomType &&
           other.roomNumber == this.roomNumber &&
           other.roomLabel == this.roomLabel &&
+          other.area == this.area &&
           other.archivedAt == this.archivedAt &&
           other.version == this.version &&
           other.isPending == this.isPending &&
@@ -1822,10 +1899,12 @@ class ZonesCompanion extends UpdateCompanion<ZoneRow> {
   final Value<String> siteId;
   final Value<String?> clientId;
   final Value<String> block;
+  final Value<String?> parentId;
   final Value<Decimal?> elevation;
   final Value<String?> roomType;
   final Value<int?> roomNumber;
   final Value<String?> roomLabel;
+  final Value<Decimal?> area;
   final Value<DateTime?> archivedAt;
   final Value<int> version;
   final Value<bool> isPending;
@@ -1838,10 +1917,12 @@ class ZonesCompanion extends UpdateCompanion<ZoneRow> {
     this.siteId = const Value.absent(),
     this.clientId = const Value.absent(),
     this.block = const Value.absent(),
+    this.parentId = const Value.absent(),
     this.elevation = const Value.absent(),
     this.roomType = const Value.absent(),
     this.roomNumber = const Value.absent(),
     this.roomLabel = const Value.absent(),
+    this.area = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.version = const Value.absent(),
     this.isPending = const Value.absent(),
@@ -1855,10 +1936,12 @@ class ZonesCompanion extends UpdateCompanion<ZoneRow> {
     required String siteId,
     this.clientId = const Value.absent(),
     required String block,
+    this.parentId = const Value.absent(),
     this.elevation = const Value.absent(),
     this.roomType = const Value.absent(),
     this.roomNumber = const Value.absent(),
     this.roomLabel = const Value.absent(),
+    this.area = const Value.absent(),
     this.archivedAt = const Value.absent(),
     required int version,
     this.isPending = const Value.absent(),
@@ -1876,10 +1959,12 @@ class ZonesCompanion extends UpdateCompanion<ZoneRow> {
     Expression<String>? siteId,
     Expression<String>? clientId,
     Expression<String>? block,
+    Expression<String>? parentId,
     Expression<String>? elevation,
     Expression<String>? roomType,
     Expression<int>? roomNumber,
     Expression<String>? roomLabel,
+    Expression<String>? area,
     Expression<DateTime>? archivedAt,
     Expression<int>? version,
     Expression<bool>? isPending,
@@ -1893,10 +1978,12 @@ class ZonesCompanion extends UpdateCompanion<ZoneRow> {
       if (siteId != null) 'site_id': siteId,
       if (clientId != null) 'client_id': clientId,
       if (block != null) 'block': block,
+      if (parentId != null) 'parent_id': parentId,
       if (elevation != null) 'elevation': elevation,
       if (roomType != null) 'room_type': roomType,
       if (roomNumber != null) 'room_number': roomNumber,
       if (roomLabel != null) 'room_label': roomLabel,
+      if (area != null) 'area': area,
       if (archivedAt != null) 'archived_at': archivedAt,
       if (version != null) 'version': version,
       if (isPending != null) 'is_pending': isPending,
@@ -1912,10 +1999,12 @@ class ZonesCompanion extends UpdateCompanion<ZoneRow> {
     Value<String>? siteId,
     Value<String?>? clientId,
     Value<String>? block,
+    Value<String?>? parentId,
     Value<Decimal?>? elevation,
     Value<String?>? roomType,
     Value<int?>? roomNumber,
     Value<String?>? roomLabel,
+    Value<Decimal?>? area,
     Value<DateTime?>? archivedAt,
     Value<int>? version,
     Value<bool>? isPending,
@@ -1929,10 +2018,12 @@ class ZonesCompanion extends UpdateCompanion<ZoneRow> {
       siteId: siteId ?? this.siteId,
       clientId: clientId ?? this.clientId,
       block: block ?? this.block,
+      parentId: parentId ?? this.parentId,
       elevation: elevation ?? this.elevation,
       roomType: roomType ?? this.roomType,
       roomNumber: roomNumber ?? this.roomNumber,
       roomLabel: roomLabel ?? this.roomLabel,
+      area: area ?? this.area,
       archivedAt: archivedAt ?? this.archivedAt,
       version: version ?? this.version,
       isPending: isPending ?? this.isPending,
@@ -1958,6 +2049,9 @@ class ZonesCompanion extends UpdateCompanion<ZoneRow> {
     if (block.present) {
       map['block'] = Variable<String>(block.value);
     }
+    if (parentId.present) {
+      map['parent_id'] = Variable<String>(parentId.value);
+    }
     if (elevation.present) {
       map['elevation'] = Variable<String>(
         $ZonesTable.$converterelevationn.toSql(elevation.value),
@@ -1971,6 +2065,11 @@ class ZonesCompanion extends UpdateCompanion<ZoneRow> {
     }
     if (roomLabel.present) {
       map['room_label'] = Variable<String>(roomLabel.value);
+    }
+    if (area.present) {
+      map['area'] = Variable<String>(
+        $ZonesTable.$converterarean.toSql(area.value),
+      );
     }
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
@@ -2003,10 +2102,12 @@ class ZonesCompanion extends UpdateCompanion<ZoneRow> {
           ..write('siteId: $siteId, ')
           ..write('clientId: $clientId, ')
           ..write('block: $block, ')
+          ..write('parentId: $parentId, ')
           ..write('elevation: $elevation, ')
           ..write('roomType: $roomType, ')
           ..write('roomNumber: $roomNumber, ')
           ..write('roomLabel: $roomLabel, ')
+          ..write('area: $area, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('version: $version, ')
           ..write('isPending: $isPending, ')
@@ -20557,10 +20658,12 @@ typedef $$ZonesTableCreateCompanionBuilder =
       required String siteId,
       Value<String?> clientId,
       required String block,
+      Value<String?> parentId,
       Value<Decimal?> elevation,
       Value<String?> roomType,
       Value<int?> roomNumber,
       Value<String?> roomLabel,
+      Value<Decimal?> area,
       Value<DateTime?> archivedAt,
       required int version,
       Value<bool> isPending,
@@ -20575,10 +20678,12 @@ typedef $$ZonesTableUpdateCompanionBuilder =
       Value<String> siteId,
       Value<String?> clientId,
       Value<String> block,
+      Value<String?> parentId,
       Value<Decimal?> elevation,
       Value<String?> roomType,
       Value<int?> roomNumber,
       Value<String?> roomLabel,
+      Value<Decimal?> area,
       Value<DateTime?> archivedAt,
       Value<int> version,
       Value<bool> isPending,
@@ -20633,6 +20738,11 @@ class $$ZonesTableFilterComposer extends Composer<_$AppDatabase, $ZonesTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnWithTypeConverterFilters<Decimal?, Decimal, String> get elevation =>
       $composableBuilder(
         column: $table.elevation,
@@ -20653,6 +20763,12 @@ class $$ZonesTableFilterComposer extends Composer<_$AppDatabase, $ZonesTable> {
     column: $table.roomLabel,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String> get area =>
+      $composableBuilder(
+        column: $table.area,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
@@ -20732,6 +20848,11 @@ class $$ZonesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get elevation => $composableBuilder(
     column: $table.elevation,
     builder: (column) => ColumnOrderings(column),
@@ -20749,6 +20870,11 @@ class $$ZonesTableOrderingComposer
 
   ColumnOrderings<String> get roomLabel => $composableBuilder(
     column: $table.roomLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get area => $composableBuilder(
+    column: $table.area,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -20824,6 +20950,9 @@ class $$ZonesTableAnnotationComposer
   GeneratedColumn<String> get block =>
       $composableBuilder(column: $table.block, builder: (column) => column);
 
+  GeneratedColumn<String> get parentId =>
+      $composableBuilder(column: $table.parentId, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<Decimal?, String> get elevation =>
       $composableBuilder(column: $table.elevation, builder: (column) => column);
 
@@ -20837,6 +20966,9 @@ class $$ZonesTableAnnotationComposer
 
   GeneratedColumn<String> get roomLabel =>
       $composableBuilder(column: $table.roomLabel, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get area =>
+      $composableBuilder(column: $table.area, builder: (column) => column);
 
   GeneratedColumn<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
@@ -20916,10 +21048,12 @@ class $$ZonesTableTableManager
                 Value<String> siteId = const Value.absent(),
                 Value<String?> clientId = const Value.absent(),
                 Value<String> block = const Value.absent(),
+                Value<String?> parentId = const Value.absent(),
                 Value<Decimal?> elevation = const Value.absent(),
                 Value<String?> roomType = const Value.absent(),
                 Value<int?> roomNumber = const Value.absent(),
                 Value<String?> roomLabel = const Value.absent(),
+                Value<Decimal?> area = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<bool> isPending = const Value.absent(),
@@ -20932,10 +21066,12 @@ class $$ZonesTableTableManager
                 siteId: siteId,
                 clientId: clientId,
                 block: block,
+                parentId: parentId,
                 elevation: elevation,
                 roomType: roomType,
                 roomNumber: roomNumber,
                 roomLabel: roomLabel,
+                area: area,
                 archivedAt: archivedAt,
                 version: version,
                 isPending: isPending,
@@ -20950,10 +21086,12 @@ class $$ZonesTableTableManager
                 required String siteId,
                 Value<String?> clientId = const Value.absent(),
                 required String block,
+                Value<String?> parentId = const Value.absent(),
                 Value<Decimal?> elevation = const Value.absent(),
                 Value<String?> roomType = const Value.absent(),
                 Value<int?> roomNumber = const Value.absent(),
                 Value<String?> roomLabel = const Value.absent(),
+                Value<Decimal?> area = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
                 required int version,
                 Value<bool> isPending = const Value.absent(),
@@ -20966,10 +21104,12 @@ class $$ZonesTableTableManager
                 siteId: siteId,
                 clientId: clientId,
                 block: block,
+                parentId: parentId,
                 elevation: elevation,
                 roomType: roomType,
                 roomNumber: roomNumber,
                 roomLabel: roomLabel,
+                area: area,
                 archivedAt: archivedAt,
                 version: version,
                 isPending: isPending,

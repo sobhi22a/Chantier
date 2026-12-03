@@ -15,3 +15,29 @@ public sealed record ZoneInput(
 public sealed record CreateZoneDto(Guid? ClientId, DateTimeOffset? ClientCreatedAt, ZoneInput Data);
 
 public sealed record UpdateZoneDto(string Version, ZoneInput Data);
+
+/// <summary>
+/// Un niveau d'une structure : <see cref="Count"/> zones du meme type, numerotees a partir de <see cref="StartNumber"/>.
+/// La cote de la zone <c>i</c> vaut <see cref="ElevationStart"/> + <c>i</c> x <see cref="ElevationStep"/> (calcul du serveur) ;
+/// sans cote propre, une zone reprend celle de son parent.
+/// </summary>
+public sealed record ZoneLevelDto(
+    string? RoomType,
+    int Count,
+    int? StartNumber,
+    decimal? Area,
+    decimal? ElevationStart,
+    decimal? ElevationStep);
+
+/// <summary>
+/// Structure a creer d'un coup sous <see cref="ParentId"/> (ou, sans parent, sous le bloc <see cref="Block"/>) : chaque niveau de
+/// <see cref="Levels"/> est repete dans chaque zone du niveau precedent. <c>ClientId</c> rend l'envoi idempotent.
+/// </summary>
+public sealed record ZoneStructureDto(Guid? ClientId, Guid? ParentId, string? Block, IReadOnlyList<ZoneLevelDto> Levels);
+
+/// <summary>
+/// Copie d'une zone et de tout ce qu'elle contient. Une zone de premier niveau (bloc) exige le nom <see cref="Block"/> de la copie ;
+/// une sous-zone est copiee a cote de l'originale, numerotee a la suite (<see cref="Count"/> copies, 1 par defaut).
+/// <see cref="Elevation"/> remplace la cote de la zone copiee et de ses sous-zones qui avaient la meme. <c>ClientId</c> rend l'envoi idempotent.
+/// </summary>
+public sealed record ZoneDuplicateDto(Guid? ClientId, string? Block, int? Count, decimal? Elevation);

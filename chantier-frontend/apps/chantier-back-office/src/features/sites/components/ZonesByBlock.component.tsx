@@ -1,5 +1,15 @@
 import { ActionIcon, Badge, Button, Group, Progress, SimpleGrid, Stack, Text, UnstyledButton, VisuallyHidden } from "@mantine/core";
-import { IconArchive, IconArchiveOff, IconChevronDown, IconChevronUp, IconPencil, IconUserPlus } from "@tabler/icons-react";
+import {
+  IconArchive,
+  IconArchiveOff,
+  IconChevronDown,
+  IconChevronUp,
+  IconCopy,
+  IconPencil,
+  IconPlus,
+  IconTrash,
+  IconUserPlus,
+} from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -15,7 +25,7 @@ import {
   ZONE_LABEL_SEPARATOR,
 } from "@chantier-frontend/i18n";
 
-import { groupZonesByBlock } from "../types/zoneGrouping";
+import { ancestorsOf, groupZonesByBlock } from "../types/zoneGrouping";
 
 /** Au-delà de ce nombre de zones, les blocs sont repliés à l'ouverture (fiche légère même avec 5 000 zones). */
 export const COLLAPSE_ABOVE_ZONES = 150;
@@ -30,6 +40,11 @@ export interface ZonesByBlockProps {
   onEdit: (zone: ZoneResponse) => void;
   onArchive: (zone: ZoneResponse) => void;
   onRestore: (zone: ZoneResponse) => void;
+  /** Ajouter des sous-zones, copier : absents sans le droit de créer une zone. */
+  onAddChildren?: (zone: ZoneResponse) => void;
+  onDuplicate?: (zone: ZoneResponse) => void;
+  /** Supprimer (tant que rien ne s'y rapporte) : absent sans le droit de supprimer une zone. */
+  onDelete?: (zone: ZoneResponse) => void;
   /** Ouvriers de chaque zone (tâches non annulées) ; absent sans le droit de voir les tâches. */
   workersByZone?: ReadonlyMap<string, readonly ZoneWorkerResponse[]>;
   /** Confier un travail sur une zone ; absent sans le droit de créer une tâche. */
@@ -77,6 +92,9 @@ export const ZonesByBlock = ({
   onEdit,
   onArchive,
   onRestore,
+  onAddChildren,
+  onDuplicate,
+  onDelete,
   workersByZone,
   onAssign,
   onProgress,
@@ -101,6 +119,17 @@ export const ZonesByBlock = ({
       roomTypeName,
       meter: t("common:units.meter"),
     });
+  const byId = new Map(zones.map((zone) => [zone.id, zone] as const));
+  const childCount = new Map<string, number>();
+  for (const zone of zones) {
+    if (zone.parentId) childCount.set(zone.parentId, (childCount.get(zone.parentId) ?? 0) + 1);
+  }
+  // Chemin de la zone sous son bloc : `Étage 04 › Appartement 02` (le bloc racine, sans local, n'y figure pas).
+  const pathOf = (zone: ZoneResponse): string =>
+    ancestorsOf(zone, byId)
+      .map((ancestor) => buildZoneLabelParts(ancestor, { roomTypeName, meter: t("common:units.meter") }).room)
+      .filter((room): room is string => Boolean(room))
+      .join(" › ");
 
   return (
     <Stack gap="md">
@@ -140,11 +169,23 @@ export const ZonesByBlock = ({
                     {visibleZones.map((zone) => {
                       const archived = zone.archivedAt !== null;
                       const hasArea = zone.area !== null && zone.area !== undefined;
+                      const path = pathOf(zone);
+                      const contained = childCount.get(zone.id) ?? 0;
                       return (
-                        <li key={zone.id} className="zone-card" data-archived={archived || undefined}>
+                        <li key={zone.id} className="zone-card" data-archived={archived || undefined} data-nested={zone.parentId ? true : undefined}>
+                          {path ? (
+                            <Text size="xs" c="dimmed" className="zone-card__path">
+                              <bdi>{path}</bdi>
+                            </Text>
+                          ) : null}
                           <ZoneTitle zone={zone} />
-                          {hasArea || archived ? (
+                          {hasArea || archived || contained > 0 ? (
                             <Group gap="xs">
+                              {contained > 0 ? (
+                                <Badge variant="light" color="gray" tt="none" size="lg">
+                                  {t("sites:zones.blockCount", { count: contained })}
+                                </Badge>
+                              ) : null}
                               {hasArea ? (
                                 <Badge variant="outline" color="gray" tt="none" size="lg">
                                   <QuantityText quantity={{ value: zone.area as number, unit: "m2" }} />
@@ -200,6 +241,25 @@ export const ZonesByBlock = ({
                             );
                           })}
                           <Group gap="xs" justify="flex-end" wrap="nowrap" className="zone-card__actions">
+                            {onAddChildren && !archived ? (
+                              <ActionIcon
+                                variant="light"
+                                aria-label={t("sites:zones.structure.addAria", { zone: plainLabel(zone) })}
+                                onClick={() => onAddChildren(zone)}
+                              >
+                                <IconPlus size={18} aria-hidden />
+                              </ActionIcon>
+                            ) : null}
+                            {onDuplicate && !archived ? (
+                              <ActionIcon
+                                variant="subtle"
+                                color="gray"
+                                aria-label={t("sites:zones.duplicate.aria", { zone: plainLabel(zone) })}
+                                onClick={() => onDuplicate(zone)}
+                              >
+                                <IconCopy size={18} aria-hidden />
+                              </ActionIcon>
+                            ) : null}
                             {onAssign && !archived ? (
                               <ActionIcon
                                 variant="light"
@@ -227,6 +287,16 @@ export const ZonesByBlock = ({
                                 onClick={() => onArchive(zone)}
                               >
                                 <IconArchive size={18} aria-hidden />
+                              </ActionIcon>
+                            ) : null}
+                            {onDelete ? (
+                              <ActionIcon
+                                variant="subtle"
+                                color="red"
+                                aria-label={t("sites:zones.delete.aria", { zone: plainLabel(zone) })}
+                                onClick={() => onDelete(zone)}
+                              >
+                                <IconTrash size={18} aria-hidden />
                               </ActionIcon>
                             ) : null}
                             {canArchive && archived ? (

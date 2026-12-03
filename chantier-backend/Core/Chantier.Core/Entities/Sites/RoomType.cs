@@ -17,6 +17,9 @@ public static class RoomType
     public const string Sanitary = "Sanitary";
     public const string TechnicalRoom = "TechnicalRoom";
     public const string Facade = "Facade";
+    public const string Floor = "Floor";
+    public const string Apartment = "Apartment";
+    public const string Bedroom = "Bedroom";
 
     /// <summary>Seul type qui accepte un libelle libre : il reste toujours disponible.</summary>
     public const string Other = "Other";
@@ -33,6 +36,9 @@ public static class RoomType
         (Sanitary, "Sanitaires", "مرافق صحية"),
         (TechnicalRoom, "Local technique", "محل تقني"),
         (Facade, "Façade", "واجهة"),
+        (Floor, "Étage", "طابق"),
+        (Apartment, "Appartement", "شقة"),
+        (Bedroom, "Chambre", "غرفة"),
         (Other, "Autre", "آخر"),
     ];
 }

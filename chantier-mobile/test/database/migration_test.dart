@@ -72,7 +72,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 4);
+      await verifier.migrateAndValidate(db, AppDatabase.currentSchemaVersion);
 
       final kept = (await db.outboxDao.getByClientId('c-1'))!;
       expect(kept.ownerUserId, 'user-a');
@@ -127,7 +127,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 4);
+      await verifier.migrateAndValidate(db, AppDatabase.currentSchemaVersion);
 
       final kept = await db
           .customSelect('SELECT * FROM material_requests')
@@ -151,7 +151,7 @@ void main() {
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
 
-      await verifier.migrateAndValidate(db, 4);
+      await verifier.migrateAndValidate(db, AppDatabase.currentSchemaVersion);
 
       final state = await db.customSelect('SELECT * FROM sync_state').get();
       final values = {
@@ -179,7 +179,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 5);
+      await verifier.migrateAndValidate(db, AppDatabase.currentSchemaVersion);
 
       final kept = await db.customSelect('SELECT * FROM sites').getSingle();
       expect(kept.read<String>('code'), 'UV18');
@@ -213,6 +213,41 @@ void main() {
           'idx_cash_photos_expense',
           'idx_pending_cash_photo_files_owner',
         ]),
+      );
+    },
+  );
+
+  test(
+    'v5 -> v6 : les zones gardent leurs donnees, gagnent parent et surface, et tout se relit',
+    () async {
+      final schema = await verifier.schemaAt(5);
+      schema.rawDatabase.execute("""
+        INSERT INTO sites
+          (id, code, name, type, wilaya, commune, owner, version, created_at, created_by_name)
+        VALUES
+          ('site-uv18', 'UV18', 'Ecole UV18', 'School', 'Alger', 'Alger Centre', 'Wilaya', 3,
+           1795600000, 'Admin')
+      """);
+      schema.rawDatabase.execute("""
+        INSERT INTO zones
+          (id, site_id, block, room_type, room_number, version, is_pending, created_at)
+        VALUES
+          ('zone-1', 'site-uv18', 'Bloc 01', 'Classroom', 2, 200, 0, 1795600000)
+      """);
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 6);
+
+      final kept = await db.customSelect('SELECT * FROM zones').getSingle();
+      expect(kept.read<String>('block'), 'Bloc 01');
+      expect(kept.readNullable<String>('parent_id'), isNull);
+      expect(kept.readNullable<String>('area'), isNull);
+      final state = await db.customSelect('SELECT * FROM sync_state').get();
+      expect(
+        {for (final r in state) r.read<String>('key')},
+        contains('full_reload'),
+        reason: 'les zones sont relues pour recevoir parent et surface',
       );
     },
   );

@@ -134,6 +134,15 @@
   }
 }
 
+.zone-card[data-nested] {
+  border-inline-start: 4px solid #ffc300;
+}
+
+.zone-card__path {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .zone-card__title {
   display: flex;
   flex-wrap: wrap;

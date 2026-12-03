@@ -1,6 +1,9 @@
 import 'package:chantier_mobile/core/api/api_clients.dart';
 import 'package:chantier_mobile/core/api/generated/export.dart';
 import 'package:chantier_mobile/core/network/dio_client.dart';
+import 'package:chantier_mobile/database/app_database.dart';
+import 'package:chantier_mobile/features/sites/data/sync_decoder.dart';
+import 'package:chantier_mobile/features/team/domain/zone_structure.dart';
 
 /// Equipe du chantier : ouvriers, metiers et travaux par zone.
 ///
@@ -10,6 +13,33 @@ import 'package:chantier_mobile/core/network/dio_client.dart';
 abstract interface class TeamRemote {
   /// Surface (m²) de chaque zone du chantier, par identifiant de zone (absente si inconnue).
   Future<Map<String, double>> zoneAreas(String siteId);
+
+  /// Cree d'un coup une structure de zones (etages, appartements, chambres...) sous [parentId], ou
+  /// sous le bloc [block] (cree s'il n'existe pas). `clientId` rend l'appel idempotent : un renvoi
+  /// ne cree rien. Renvoie les zones creees, pretes a ranger dans la base locale.
+  Future<List<ZoneRow>> createStructure({
+    required String siteId,
+    required String clientId,
+    required List<ZoneLevelSpec> levels,
+    String? parentId,
+    String? block,
+  });
+
+  /// Copie [zoneId] avec tout son contenu : un bloc sous le nom [block], une sous-zone a cote de
+  /// l'originale ([count] copies, cote [elevation] facultative). `clientId` rend l'appel
+  /// idempotent. Renvoie les zones creees, pretes a ranger dans la base locale.
+  Future<List<ZoneRow>> duplicateZone({
+    required String siteId,
+    required String zoneId,
+    required String clientId,
+    String? block,
+    int? count,
+    double? elevation,
+  });
+
+  /// Supprime une zone et son contenu avant que le travail commence (422 `ZONE_UTILISEE` sinon :
+  /// on archive).
+  Future<void> deleteZone(String siteId, String zoneId);
 
   /// Qui travaille sur chaque zone (travaux non annules).
   Future<List<ZoneWorkerResponse>> zoneWorkers(String siteId);
@@ -88,6 +118,67 @@ class TeamRemoteSource implements TeamRemote {
     }
     return areas;
   }
+
+  @override
+  Future<List<ZoneRow>> createStructure({
+    required String siteId,
+    required String clientId,
+    required List<ZoneLevelSpec> levels,
+    String? parentId,
+    String? block,
+  }) async {
+    final result = await ApiClients.guard(
+      () => _clients.zones.zonesCreateStructure(
+        siteId: siteId,
+        body: CreateZoneStructureRequest(
+          clientId: clientId,
+          parentId: parentId,
+          block: block?.trim(),
+          levels: [
+            for (final level in levels)
+              ZoneLevelRequest(
+                roomType: level.roomType,
+                count: level.count,
+                startNumber: level.startNumber,
+                area: level.area,
+                elevationStart: level.elevationStart,
+                elevationStep: level.elevationStep,
+              ),
+          ],
+        ),
+      ),
+    );
+    return [for (final zone in result.zones) decodeZoneResource(zone.toJson())];
+  }
+
+  @override
+  Future<List<ZoneRow>> duplicateZone({
+    required String siteId,
+    required String zoneId,
+    required String clientId,
+    String? block,
+    int? count,
+    double? elevation,
+  }) async {
+    final result = await ApiClients.guard(
+      () => _clients.zones.zonesDuplicate(
+        siteId: siteId,
+        zoneId: zoneId,
+        body: DuplicateZoneRequest(
+          clientId: clientId,
+          block: block?.trim(),
+          count: count,
+          elevation: elevation,
+        ),
+      ),
+    );
+    return [for (final zone in result.zones) decodeZoneResource(zone.toJson())];
+  }
+
+  @override
+  Future<void> deleteZone(String siteId, String zoneId) => ApiClients.guard(
+    () => _clients.zones.zonesDelete(siteId: siteId, zoneId: zoneId),
+  );
 
   @override
   Future<List<ZoneWorkerResponse>> zoneWorkers(String siteId) async =>

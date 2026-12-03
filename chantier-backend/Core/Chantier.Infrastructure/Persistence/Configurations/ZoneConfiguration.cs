@@ -24,10 +24,16 @@ public sealed class ZoneConfiguration : BasicEntityConfiguration<Zone>
             .HasForeignKey(zone => zone.SiteId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Une meme combinaison (bloc, cote, local, numero, libelle) une seule fois par chantier parmi les zones actives.
+        // Hierarchie : une zone appartient a au plus une zone parente du meme chantier.
+        builder.HasOne<Zone>()
+            .WithMany()
+            .HasForeignKey(zone => zone.ParentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Une meme combinaison (parent, bloc, cote, local, numero, libelle) une seule fois par chantier parmi les zones actives.
         // SQL Server traite NULL comme une valeur egale dans un index unique : les valeurs absentes comptent bien dans l'unicite.
         // Une zone archivee libere sa combinaison ; la restaurer peut donc se heurter a ZONE_EXISTANTE.
-        builder.HasIndex(zone => new { zone.SiteId, zone.Block, zone.Elevation, zone.RoomType, zone.RoomNumber, zone.RoomLabel })
+        builder.HasIndex(zone => new { zone.SiteId, zone.ParentId, zone.Block, zone.Elevation, zone.RoomType, zone.RoomNumber, zone.RoomLabel })
             .IsUnique()
             .HasFilter("[DeletedAt] IS NULL AND [ArchivedAt] IS NULL");
 

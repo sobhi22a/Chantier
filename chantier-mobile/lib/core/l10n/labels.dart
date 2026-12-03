@@ -15,6 +15,9 @@ const List<String> roomTypeValues = [
   'Sanitary',
   'TechnicalRoom',
   'Facade',
+  'Floor',
+  'Apartment',
+  'Bedroom',
   'Other',
 ];
 
@@ -28,6 +31,9 @@ String roomTypeLabel(AppLocalizations l10n, String value) => switch (value) {
   'Sanitary' => l10n.roomTypeSanitary,
   'TechnicalRoom' => l10n.roomTypeTechnicalRoom,
   'Facade' => l10n.roomTypeFacade,
+  'Floor' => l10n.roomTypeFloor,
+  'Apartment' => l10n.roomTypeApartment,
+  'Bedroom' => l10n.roomTypeBedroom,
   'Other' => l10n.roomTypeOther,
   _ => value,
 };

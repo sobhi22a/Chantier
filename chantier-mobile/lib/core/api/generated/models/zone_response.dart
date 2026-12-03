@@ -20,6 +20,9 @@ abstract class ZoneResponse with _$ZoneResponse {
     /// « Saisi le » du téléphone : information seulement, jamais utilisée pour trier ou décider.
     required DateTime? clientCreatedAt,
 
+    /// Zone qui contient celle-ci (bloc, étage, appartement...) ; absent pour une zone de premier niveau.
+    required String? parentId,
+
     /// Bloc, par exemple `Bloc 01`.
     required String block,
 

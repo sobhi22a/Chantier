@@ -2504,6 +2504,9 @@ namespace Chantier.Infrastructure.Persistence.Migrations
                         .HasPrecision(7, 2)
                         .HasColumnType("decimal(7,2)");
 
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("RoomLabel")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -2532,13 +2535,15 @@ namespace Chantier.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ParentId");
+
                     b.HasIndex("SiteId", "ClientId")
                         .IsUnique()
                         .HasFilter("[ClientId] IS NOT NULL");
 
                     b.HasIndex("SiteId", "RowVersion");
 
-                    b.HasIndex("SiteId", "Block", "Elevation", "RoomType", "RoomNumber", "RoomLabel")
+                    b.HasIndex("SiteId", "ParentId", "Block", "Elevation", "RoomType", "RoomNumber", "RoomLabel")
                         .IsUnique()
                         .HasFilter("[DeletedAt] IS NULL AND [ArchivedAt] IS NULL");
 
@@ -3335,6 +3340,11 @@ namespace Chantier.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Chantier.Core.Entities.Sites.Zone", b =>
                 {
+                    b.HasOne("Chantier.Core.Entities.Sites.Zone", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Chantier.Core.Entities.Sites.Site", null)
                         .WithMany()
                         .HasForeignKey("SiteId")

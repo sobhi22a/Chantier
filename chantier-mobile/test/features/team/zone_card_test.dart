@@ -30,6 +30,8 @@ void main() {
     List<ZoneWorkerResponse> workers = const [],
     double? area = 48,
     VoidCallback? onAssign,
+    VoidCallback? onDuplicate,
+    VoidCallback? onDelete,
     Locale locale = const Locale('fr'),
   }) async {
     tester.view.physicalSize = const Size(800, 2000);
@@ -45,6 +47,8 @@ void main() {
               area: area,
               workers: workers,
               onAssign: onAssign,
+              onDuplicate: onDuplicate,
+              onDelete: onDelete,
               onProgress: (_) {},
               onComplete: (_) {},
             ),
@@ -75,7 +79,9 @@ void main() {
     expect(find.text('Terminer'), findsOneWidget);
   });
 
-  testWidgets('travail termine : plus d\'actions d\'avancement', (tester) async {
+  testWidgets('travail termine : plus d\'actions d\'avancement', (
+    tester,
+  ) async {
     await pumpCard(
       tester,
       workers: [_worker(status: WorkTaskStatus.done, progress: 100)],
@@ -97,12 +103,28 @@ void main() {
     expect(called, isTrue);
   });
 
-  testWidgets('arabe : metier en arabe', (tester) async {
+  testWidgets('« Dupliquer » et « Supprimer » seulement si permis', (
+    tester,
+  ) async {
+    await pumpCard(tester);
+    expect(find.text('Dupliquer'), findsNothing);
+    expect(find.text('Supprimer'), findsNothing);
+
+    var duplicated = false;
+    var deleted = false;
     await pumpCard(
       tester,
-      workers: [_worker()],
-      locale: const Locale('ar'),
+      onDuplicate: () => duplicated = true,
+      onDelete: () => deleted = true,
     );
+    await tester.tap(find.text('Dupliquer'));
+    await tester.tap(find.text('Supprimer'));
+    expect(duplicated, isTrue);
+    expect(deleted, isTrue);
+  });
+
+  testWidgets('arabe : metier en arabe', (tester) async {
+    await pumpCard(tester, workers: [_worker()], locale: const Locale('ar'));
 
     expect(findTextContaining('مبلّط'), findsOneWidget);
   });

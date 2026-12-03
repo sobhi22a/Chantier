@@ -329,4 +329,21 @@ void main() {
       },
     );
   });
+
+  group('Suppression en ligne (zone et contenu)', () {
+    test('retire la zone et tous ses descendants, rien d autre', () async {
+      await db.zonesDao.upsertIfNewer(zoneRow(id: 'bloc', roomType: null));
+      await db.zonesDao.upsertIfNewer(zoneRow(id: 'etage', parentId: 'bloc'));
+      await db.zonesDao.upsertIfNewer(zoneRow(id: 'appt', parentId: 'etage'));
+      await db.zonesDao.upsertIfNewer(zoneRow(id: 'autre', roomNumber: 9));
+
+      final removed = await repository.removeZoneTree('site-uv18', 'etage');
+
+      expect(removed, 2);
+      expect(await db.zonesDao.getById('etage'), isNull);
+      expect(await db.zonesDao.getById('appt'), isNull);
+      expect(await db.zonesDao.getById('bloc'), isNotNull);
+      expect(await db.zonesDao.getById('autre'), isNotNull);
+    });
+  });
 }

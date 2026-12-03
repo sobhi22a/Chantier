@@ -41,6 +41,31 @@ public sealed class ZonesBySiteSpecification : Specification<Zone>
     }
 }
 
+/// <summary>Toutes les zones d'un chantier qui ont un parent (archivees comprises) : de quoi retrouver une descendance sans requete par niveau.</summary>
+public sealed class ChildZonesBySiteSpecification : Specification<Zone>
+{
+    public ChildZonesBySiteSpecification(Guid siteId)
+    {
+        Query.Where(zone => zone.SiteId == siteId && zone.ParentId != null);
+    }
+}
+
+/// <summary>Zone active sans parent, d'un bloc donne, sans cote ni local : la zone « bloc » elle-meme.</summary>
+public sealed class BlockRootZoneSpecification : Specification<Zone>, ISingleResultSpecification<Zone>
+{
+    public BlockRootZoneSpecification(Guid siteId, string block)
+    {
+        Query.Where(zone => zone.SiteId == siteId
+            && zone.ArchivedAt == null
+            && zone.ParentId == null
+            && zone.Block == block
+            && zone.Elevation == null
+            && zone.RoomType == null
+            && zone.RoomNumber == null
+            && zone.RoomLabel == null);
+    }
+}
+
 /// <summary>Une zone lue par (chantier, identifiant) : jamais par identifiant seul (OWASP API1).</summary>
 public sealed class ZoneBySiteAndIdSpecification : Specification<Zone>, ISingleResultSpecification<Zone>
 {
@@ -65,11 +90,12 @@ public sealed class ZoneByClientIdSpecification : Specification<Zone>, ISingleRe
 /// </summary>
 public sealed class ZoneByPositionSpecification : Specification<Zone>, ISingleResultSpecification<Zone>
 {
-    public ZoneByPositionSpecification(Guid siteId, string block, decimal? elevation, string? roomType, int? roomNumber, string? roomLabel, Guid? exceptZoneId = null)
+    public ZoneByPositionSpecification(Guid siteId, string block, decimal? elevation, string? roomType, int? roomNumber, string? roomLabel, Guid? parentId = null, Guid? exceptZoneId = null)
     {
         // La comparaison avec une valeur nulle devient « IS NULL » (semantique C# d'EF Core).
         Query.Where(zone => zone.SiteId == siteId
             && zone.ArchivedAt == null
+            && zone.ParentId == parentId
             && zone.Block == block
             && zone.Elevation == elevation
             && zone.RoomType == roomType

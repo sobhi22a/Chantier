@@ -220,7 +220,11 @@ class RequestTile extends StatelessWidget {
                           if (zone != null)
                             _InfoRow(
                               icon: Icons.place_outlined,
-                              text: zoneLabelForDisplay(l10n, zone),
+                              text: zoneLabelForDisplay(
+                                l10n,
+                                zone,
+                                byId: zones,
+                              ),
                             ),
                           _InfoRow(
                             icon: Icons.event,

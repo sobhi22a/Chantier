@@ -117,7 +117,8 @@ class AppDatabase extends _$AppDatabase {
   /// * 4 : sous-statut des demandes (colonnes `sub_status_*`) ;
   /// * 5 : caisse par chef de chantier (categories, personnes du chantier, caisses, remises,
   ///   depenses, photos de justificatif et fichiers en attente, ADR 0023, 0025, 0026).
-  static const int currentSchemaVersion = 5;
+  /// * 6 : zones imbriquees (colonnes `parent_id` et `area` des zones).
+  static const int currentSchemaVersion = 6;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -193,6 +194,14 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createIndex(idxCashPhotosExpense);
         await migrator.createTable(pendingCashPhotoFiles);
         await migrator.createIndex(idxPendingCashPhotoFilesOwner);
+      }
+      if (from < 6) {
+        await migrator.addColumn(zones, zones.parentId);
+        await migrator.addColumn(zones, zones.area);
+        // Les zones deja sur le telephone n'ont ni parent ni surface : tout se relit a la prochaine
+        // synchronisation (les lignes de meme version sont ecrasees). La file d'envoi n'est pas touchee.
+        await syncStateDao.remove(SyncStateKeys.cursor);
+        await syncStateDao.set(SyncStateKeys.fullReload, 'true');
       }
     },
     beforeOpen: (details) async {

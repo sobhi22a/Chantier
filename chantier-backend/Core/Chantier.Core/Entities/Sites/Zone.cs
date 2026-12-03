@@ -26,6 +26,9 @@ public class Zone : BasicEntity, ISiteScoped, IHasClientId
 
     public DateTimeOffset? ClientCreatedAt { get; private set; }
 
+    /// <summary>Zone qui contient celle-ci (bloc, etage, appartement...) ; <c>null</c> pour une zone de premier niveau. Ne change jamais.</summary>
+    public Guid? ParentId { get; private set; }
+
     public string Block { get; private set; } = string.Empty;
 
     /// <summary>Cote en metres, 2 decimales (de -20,00 a +60,00 par defaut).</summary>
@@ -47,7 +50,13 @@ public class Zone : BasicEntity, ISiteScoped, IHasClientId
 
     public bool IsArchived => ArchivedAt is not null;
 
-    public static Zone Create(Guid siteId, CreateZoneDto dto, ZoneOptions rules)
+    /// <summary>Profondeur maximale d'une hierarchie (bloc, etage, appartement, chambre, et quelques niveaux de reserve).</summary>
+    public const int MaxDepth = 8;
+
+    /// <summary>
+    /// Cree une zone. Sous un <paramref name="parent"/>, la zone appartient au meme bloc que lui : le bloc recu est ignore.
+    /// </summary>
+    public static Zone Create(Guid siteId, CreateZoneDto dto, ZoneOptions rules, Zone? parent = null)
     {
         var errors = new ErrorCollector();
         if (dto.ClientId == Guid.Empty)
@@ -60,10 +69,14 @@ public class Zone : BasicEntity, ISiteScoped, IHasClientId
             SiteId = siteId,
             ClientId = dto.ClientId,
             ClientCreatedAt = dto.ClientCreatedAt,
+            ParentId = parent?.Id,
         };
-        zone.Apply(dto.Data, rules, errors);
+        zone.Apply(parent is null ? dto.Data : dto.Data with { Block = parent.Block }, rules, errors);
         return zone;
     }
+
+    /// <summary>Le bloc d'une zone racine change : ses sous-zones le suivent (le serveur garde un seul bloc par arbre).</summary>
+    public void FollowBlock(string block) => Block = block;
 
     public void Update(ZoneInput input, ZoneOptions rules) => Apply(input, rules, new ErrorCollector());
 

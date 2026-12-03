@@ -336,8 +336,10 @@ ZoneRow zoneRowFromJson(Map<String, Object?> json, int version) {
       id: zone.id,
       siteId: zone.siteId,
       clientId: zone.clientId,
+      parentId: zone.parentId,
       block: zone.block,
       elevation: _decimal(zone.elevation, 2),
+      area: _decimal(zone.area, 2),
       // Chaine du contrat conservee telle quelle (un type inconnu ne devient pas `$unknown`).
       roomType: json['roomType'] as String?,
       roomNumber: zone.roomNumber,

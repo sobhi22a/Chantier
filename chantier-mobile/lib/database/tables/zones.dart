@@ -18,12 +18,19 @@ class Zones extends Table {
   TextColumn get clientId => text().nullable()();
   TextColumn get block => text()();
 
+  /// Zone qui contient celle-ci (bloc, etage, appartement...) ; `NULL` pour une zone de premier
+  /// niveau. Pas de cle etrangere : l'ordre des lignes d'un pull n'est pas garanti.
+  TextColumn get parentId => text().nullable()();
+
   /// Cote en metres, 2 decimales (−1.90, 0.00, 3.40).
   TextColumn get elevation =>
       text().nullable().map(const DecimalTextConverter())();
   TextColumn get roomType => text().nullable()();
   IntColumn get roomNumber => integer().nullable()();
   TextColumn get roomLabel => text().nullable()();
+
+  /// Superficie en m², 2 decimales (texte, comme la cote : aucun flottant).
+  TextColumn get area => text().nullable().map(const DecimalTextConverter())();
   DateTimeColumn get archivedAt => dateTime().nullable()();
   IntColumn get version => integer()();
 

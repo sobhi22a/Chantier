@@ -108,6 +108,9 @@ export const enhancedApi = chantierApi.enhanceEndpoints({
     zonesGet: { providesTags: (result) => (result ? queryCacheTagsProvider(TAGS.ZONES, result) : []) },
     zonesCreate: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.ZONES, id: `SITE-${arg.siteId}` }]) },
     zonesUpdate: { invalidatesTags: onSuccess((arg: { siteId: string; zoneId: string }) => [{ type: TAGS.ZONES, id: arg.zoneId }, { type: TAGS.ZONES, id: `SITE-${arg.siteId}` }, { type: TAGS.WORK_TASKS, id: arg.siteId }]) },
+    zonesCreateStructure: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.ZONES, id: `SITE-${arg.siteId}` }]) },
+    zonesDuplicate: { invalidatesTags: onSuccess((arg: { siteId: string }) => [{ type: TAGS.ZONES, id: `SITE-${arg.siteId}` }]) },
+    zonesDelete: { invalidatesTags: onSuccess((arg: { siteId: string; zoneId: string }) => [{ type: TAGS.ZONES, id: arg.zoneId }, { type: TAGS.ZONES, id: `SITE-${arg.siteId}` }]) },
     zonesArchive: { invalidatesTags: onSuccess((arg: { siteId: string; zoneId: string }) => [{ type: TAGS.ZONES, id: arg.zoneId }, { type: TAGS.ZONES, id: `SITE-${arg.siteId}` }, { type: TAGS.WORK_TASKS, id: arg.siteId }]) },
     zonesRestore: { invalidatesTags: onSuccess((arg: { siteId: string; zoneId: string }) => [{ type: TAGS.ZONES, id: arg.zoneId }, { type: TAGS.ZONES, id: `SITE-${arg.siteId}` }, { type: TAGS.WORK_TASKS, id: arg.siteId }]) },
 

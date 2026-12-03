@@ -79,6 +79,7 @@ class _ZonePickerState extends State<ZonePicker> {
           if (b == null) return 1;
           return a.compareTo(b);
         });
+    final byId = {for (final z in widget.zones) z.id: z};
     final rooms = [
       for (final z in widget.zones)
         if (z.block == _block && z.elevation == _elevation) z,
@@ -146,9 +147,9 @@ class _ZonePickerState extends State<ZonePicker> {
             selected: _zone,
             searchThreshold: 8,
             searchHint: l10n.zoneSearchHint,
-            searchText: (z) => roomLabelText(l10n, z) ?? '',
+            searchText: (z) => zoneRoomPath(l10n, z, byId) ?? '',
             labelBuilder: (context, zone, style) =>
-                Text(roomLabelText(l10n, zone) ?? '—', style: style),
+                Text(zoneRoomPath(l10n, zone, byId) ?? '—', style: style),
             onSelected: _choose,
           ),
         ],
@@ -184,12 +185,14 @@ class _ZoneSearchState extends State<_ZoneSearch> {
         .split(RegExp(r'\s+'))
         .where((t) => t.isNotEmpty)
         .toList();
+    final byId = {for (final z in widget.zones) z.id: z};
     final results = tokens.isEmpty
         ? const <ZoneRow>[]
         : [
             for (final zone in widget.zones)
               if (tokens.every(
-                (t) => zoneLabel(l10n, zone).toLowerCase().contains(t),
+                (t) =>
+                    zoneLabel(l10n, zone, byId: byId).toLowerCase().contains(t),
               ))
                 zone,
           ];
@@ -212,7 +215,7 @@ class _ZoneSearchState extends State<_ZoneSearch> {
           ListTile(
             minTileHeight: 56,
             selected: zone.id == widget.selected?.id,
-            title: Text(zoneLabelForDisplay(l10n, zone)),
+            title: Text(zoneLabelForDisplay(l10n, zone, byId: byId)),
             trailing: zone.id == widget.selected?.id
                 ? const Icon(Icons.check)
                 : null,

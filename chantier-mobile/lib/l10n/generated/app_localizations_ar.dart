@@ -2176,16 +2176,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get taskCreated => 'تم إسناد العمل.';
 
   @override
-  String get taskNoWorkerYet => 'لا يوجد عامل في هذا الورشة: قم بتوظيف عامل.';
+  String get taskNoWorkerYet => 'لا يوجد عامل في هذه الورشة: قم بتوظيف عامل.';
 
   @override
   String get workersTitle => 'العمال';
 
   @override
-  String get workersOnSite => 'في هذا الورشة';
+  String get workersOnSite => 'في هذه الورشة';
 
   @override
-  String get workersNone => 'لا يوجد عامل معيَّن في هذا الورشة.';
+  String get workersNone => 'لا يوجد عامل معيَّن في هذه الورشة.';
 
   @override
   String get workersToRecruit => 'عمال للتوظيف';
@@ -2234,4 +2234,229 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get teamNeedsNetwork => 'هذا الإجراء يتطلب اتصالاً بالشبكة.';
+
+  @override
+  String get roomTypeFloor => 'طابق';
+
+  @override
+  String get roomTypeApartment => 'شقة';
+
+  @override
+  String get roomTypeBedroom => 'غرفة';
+
+  @override
+  String get structureCreateBlock => 'إنشاء بناية (طوابق، شقق…)';
+
+  @override
+  String get structureAddChildren => 'إضافة مناطق فرعية';
+
+  @override
+  String get structureTitleBlock => 'بناية جديدة';
+
+  @override
+  String get structureTitleChildren => 'مناطق فرعية';
+
+  @override
+  String structureInside(String zone) {
+    return 'داخل: $zone';
+  }
+
+  @override
+  String get structureBlockName => 'اسم البناية';
+
+  @override
+  String get structureBlockHint => 'مثال: بناية أ';
+
+  @override
+  String get structureBlockRequired => 'اسم البناية إلزامي.';
+
+  @override
+  String structureLevel(int n) {
+    return 'المستوى $n';
+  }
+
+  @override
+  String get structureType => 'نوع المنطقة';
+
+  @override
+  String get structureCount => 'العدد';
+
+  @override
+  String get structureStartNumber => 'الرقم الأول';
+
+  @override
+  String get structureArea => 'مساحة كل منطقة (م²)';
+
+  @override
+  String get structureElevationStart => 'منسوب الأولى (م)';
+
+  @override
+  String get structureElevationStep => 'الفرق بين منطقتين (م)';
+
+  @override
+  String get structureMoreOptions => 'الأرقام والمناسيب';
+
+  @override
+  String get structureAddLevel => 'إضافة مستوى';
+
+  @override
+  String get structureRemoveLevel => 'حذف هذا المستوى';
+
+  @override
+  String structureTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيتم إنشاء $count منطقة',
+      many: 'سيتم إنشاء $count منطقة',
+      few: 'سيتم إنشاء $count مناطق',
+      two: 'سيتم إنشاء منطقتين',
+      one: 'سيتم إنشاء منطقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get structureTooMany =>
+      'عدد المناطق كبير: 1000 كحد أقصى في المرة الواحدة.';
+
+  @override
+  String get structureInvalid => 'تحقق من الأعداد والمساحات والمناسيب.';
+
+  @override
+  String get structureSave => 'إنشاء المناطق';
+
+  @override
+  String structureCreated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم إنشاء $count منطقة',
+      many: 'تم إنشاء $count منطقة',
+      few: 'تم إنشاء $count مناطق',
+      two: 'تم إنشاء منطقتين',
+      one: 'تم إنشاء منطقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get structureAlreadyDone => 'هذه المناطق منشأة من قبل.';
+
+  @override
+  String get structureNeedsNetwork =>
+      'إنشاء هيكل المناطق يتطلب اتصالاً بالشبكة.';
+
+  @override
+  String zoneChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منطقة فرعية',
+      many: '$count منطقة فرعية',
+      few: '$count مناطق فرعية',
+      two: 'منطقتان فرعيتان',
+      one: 'منطقة فرعية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get zoneContents => 'المحتوى';
+
+  @override
+  String get zoneNoChildren => 'لا توجد مناطق فرعية بعد.';
+
+  @override
+  String get zoneOpen => 'فتح';
+
+  @override
+  String get zoneDuplicate => 'نسخ';
+
+  @override
+  String get zoneDelete => 'حذف';
+
+  @override
+  String get zoneDuplicateTitleBlock => 'نسخ الكتلة';
+
+  @override
+  String get zoneDuplicateTitleZone => 'نسخ المنطقة';
+
+  @override
+  String get zoneDuplicateBlockName => 'اسم الكتلة الجديدة';
+
+  @override
+  String get zoneDuplicateBlockHint => 'مثال: كتلة ب';
+
+  @override
+  String get zoneDuplicateBlockRequired => 'اسم الكتلة الجديدة إلزامي.';
+
+  @override
+  String get zoneDuplicateCount => 'عدد النسخ (من 1 إلى 50)';
+
+  @override
+  String get zoneDuplicateElevation => 'منسوب النسخة (م، اختياري)';
+
+  @override
+  String get zoneDuplicateInvalid => 'تحقق من عدد النسخ ومن المنسوب.';
+
+  @override
+  String zoneDuplicateContains(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ستُنسخ معها $count منطقة فرعية.',
+      many: 'ستُنسخ معها $count منطقة فرعية.',
+      few: 'ستُنسخ معها $count مناطق فرعية.',
+      two: 'ستُنسخ معها منطقتان فرعيتان.',
+      one: 'ستُنسخ معها منطقة فرعية واحدة.',
+      zero: 'لا توجد مناطق فرعية للنسخ.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get zoneDuplicateSave => 'نسخ';
+
+  @override
+  String zoneDuplicated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نُسخت $count منطقة',
+      many: 'نُسخت $count منطقة',
+      few: 'نُسخت $count مناطق',
+      two: 'نُسخت منطقتان',
+      one: 'نُسخت منطقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get zoneNeedsNetwork => 'نسخ منطقة أو حذفها يتطلب اتصالاً بالشبكة.';
+
+  @override
+  String get zoneDeleteTitle => 'حذف هذه المنطقة؟';
+
+  @override
+  String zoneDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ستُحذف المنطقة ومناطقها الفرعية ($count).',
+      many: 'ستُحذف المنطقة ومناطقها الفرعية ($count).',
+      few: 'ستُحذف المنطقة ومناطقها الفرعية ($count).',
+      two: 'ستُحذف المنطقة ومنطقتاها الفرعيتان.',
+      one: 'ستُحذف المنطقة ومنطقتها الفرعية.',
+      zero: 'ستُحذف المنطقة.',
+    );
+    return '$_temp0 ذلك ممكن ما دام العمل لم يبدأ؛ بعد ذلك يجب أرشفتها.';
+  }
+
+  @override
+  String get zoneDeleted => 'تم حذف المنطقة';
+
+  @override
+  String get errorZoneUtilisee =>
+      'هذه المنطقة مستعملة بالفعل (أشغال أو طلبات): قم بأرشفتها بدل حذفها.';
 }

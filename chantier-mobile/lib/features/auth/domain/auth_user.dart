@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 /// que ce que le serveur autorise ; le serveur refuse de toute facon (CA-003).
 abstract final class Permissions {
   static const String zonesCreate = 'Zones.Create';
+  static const String zonesDelete = 'Zones.Delete';
   static const String contractAmountView = 'ContractAmount.View';
 
   // Equipe : ouvriers du chantier et travaux par zone (en ligne).

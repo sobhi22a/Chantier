@@ -2248,4 +2248,213 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get teamNeedsNetwork => 'Connexion requise pour cette action.';
+
+  @override
+  String get roomTypeFloor => 'Étage';
+
+  @override
+  String get roomTypeApartment => 'Appartement';
+
+  @override
+  String get roomTypeBedroom => 'Chambre';
+
+  @override
+  String get structureCreateBlock => 'Créer un bloc (étages, appartements…)';
+
+  @override
+  String get structureAddChildren => 'Ajouter des sous-zones';
+
+  @override
+  String get structureTitleBlock => 'Nouveau bloc';
+
+  @override
+  String get structureTitleChildren => 'Sous-zones';
+
+  @override
+  String structureInside(String zone) {
+    return 'Dans : $zone';
+  }
+
+  @override
+  String get structureBlockName => 'Nom du bloc';
+
+  @override
+  String get structureBlockHint => 'Ex. Bloc A';
+
+  @override
+  String get structureBlockRequired => 'Le nom du bloc est obligatoire.';
+
+  @override
+  String structureLevel(int n) {
+    return 'Niveau $n';
+  }
+
+  @override
+  String get structureType => 'Type de zone';
+
+  @override
+  String get structureCount => 'Nombre';
+
+  @override
+  String get structureStartNumber => 'Premier numéro';
+
+  @override
+  String get structureArea => 'Superficie de chacune (m²)';
+
+  @override
+  String get structureElevationStart => 'Cote de la première (m)';
+
+  @override
+  String get structureElevationStep => 'Écart entre deux (m)';
+
+  @override
+  String get structureMoreOptions => 'Numéros et cotes';
+
+  @override
+  String get structureAddLevel => 'Ajouter un niveau';
+
+  @override
+  String get structureRemoveLevel => 'Retirer ce niveau';
+
+  @override
+  String structureTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zones seront créées',
+      one: '1 zone sera créée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get structureTooMany => 'Trop de zones : 1 000 au maximum à la fois.';
+
+  @override
+  String get structureInvalid =>
+      'Vérifiez les nombres, les superficies et les cotes.';
+
+  @override
+  String get structureSave => 'Créer les zones';
+
+  @override
+  String structureCreated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zones créées',
+      one: '1 zone créée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get structureAlreadyDone => 'Ces zones sont déjà créées.';
+
+  @override
+  String get structureNeedsNetwork =>
+      'Connexion requise pour créer une structure de zones.';
+
+  @override
+  String zoneChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sous-zones',
+      one: '1 sous-zone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get zoneContents => 'Contenu';
+
+  @override
+  String get zoneNoChildren => 'Aucune sous-zone pour l\'instant.';
+
+  @override
+  String get zoneOpen => 'Ouvrir';
+
+  @override
+  String get zoneDuplicate => 'Dupliquer';
+
+  @override
+  String get zoneDelete => 'Supprimer';
+
+  @override
+  String get zoneDuplicateTitleBlock => 'Dupliquer le bloc';
+
+  @override
+  String get zoneDuplicateTitleZone => 'Dupliquer la zone';
+
+  @override
+  String get zoneDuplicateBlockName => 'Nom du nouveau bloc';
+
+  @override
+  String get zoneDuplicateBlockHint => 'Ex. Bloc B';
+
+  @override
+  String get zoneDuplicateBlockRequired =>
+      'Le nom du nouveau bloc est obligatoire.';
+
+  @override
+  String get zoneDuplicateCount => 'Nombre de copies (1 à 50)';
+
+  @override
+  String get zoneDuplicateElevation => 'Cote de la copie (m, facultatif)';
+
+  @override
+  String get zoneDuplicateInvalid => 'Vérifiez le nombre de copies et la cote.';
+
+  @override
+  String zoneDuplicateContains(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sous-zones seront copiées avec elle.',
+      one: '1 sous-zone sera copiée avec elle.',
+      zero: 'Aucune sous-zone à copier.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get zoneDuplicateSave => 'Dupliquer';
+
+  @override
+  String zoneDuplicated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zones copiées',
+      one: '1 zone copiée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get zoneNeedsNetwork =>
+      'Connexion requise pour dupliquer ou supprimer une zone.';
+
+  @override
+  String get zoneDeleteTitle => 'Supprimer cette zone ?';
+
+  @override
+  String zoneDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'La zone et ses $count sous-zones seront supprimées.',
+      one: 'La zone et sa sous-zone seront supprimées.',
+      zero: 'La zone sera supprimée.',
+    );
+    return '$_temp0 C\'est possible tant que le travail n\'a pas commencé ; ensuite, il faut l\'archiver.';
+  }
+
+  @override
+  String get zoneDeleted => 'Zone supprimée';
+
+  @override
+  String get errorZoneUtilisee =>
+      'Cette zone est déjà utilisée (travaux ou demandes) : archivez-la au lieu de la supprimer.';
 }

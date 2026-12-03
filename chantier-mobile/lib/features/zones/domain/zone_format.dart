@@ -37,24 +37,58 @@ String? roomLabelText(AppLocalizations l10n, ZoneRow zone) {
 
 /// `Bloc 01 · +3,40 m · Classe 02` (les parties absentes sont omises). Texte brut : pour
 /// l'enregistrer (libelle de la file d'envoi) ou le comparer.
-String zoneLabel(AppLocalizations l10n, ZoneRow zone) =>
-    _zoneLabel(l10n, zone, isolate: false);
+String zoneLabel(
+  AppLocalizations l10n,
+  ZoneRow zone, {
+  Map<String, ZoneRow>? byId,
+}) => _zoneLabel(l10n, zone, isolate: false, byId: byId);
 
 /// Meme libelle pour l'**affichage** : bloc et cote isoles en gauche-a-droite, le local suit le
 /// sens de la langue.
-String zoneLabelForDisplay(AppLocalizations l10n, ZoneRow zone) =>
-    _zoneLabel(l10n, zone, isolate: true);
+///
+/// Avec [byId] (les zones du chantier par identifiant), une zone imbriquee porte son chemin :
+/// `Bloc A · +9,60 m · Etage 04 › Appartement 02 › Chambre 01` (sans lui, trois chambres de meme
+/// numero seraient indiscernables).
+String zoneLabelForDisplay(
+  AppLocalizations l10n,
+  ZoneRow zone, {
+  Map<String, ZoneRow>? byId,
+}) => _zoneLabel(l10n, zone, isolate: true, byId: byId);
 
 String _zoneLabel(
   AppLocalizations l10n,
   ZoneRow zone, {
   required bool isolate,
+  Map<String, ZoneRow>? byId,
 }) {
   String ltr(String text) => isolate ? Formatters.isolateLtr(text) : text;
   final elevation = zone.elevation;
   return [
     ltr(zone.block),
     if (elevation != null) ltr(elevationWithUnit(elevation)),
-    ?roomLabelText(l10n, zone),
+    ?zoneRoomPath(l10n, zone, byId),
   ].join(' · ');
 }
+
+/// Local de la zone, precede de ceux qui la contiennent : `Etage 04 › Appartement 02 › Chambre 01`
+/// (le bloc racine, sans local, est omis). Sans [byId], le local seul.
+String? zoneRoomPath(
+  AppLocalizations l10n,
+  ZoneRow zone,
+  Map<String, ZoneRow>? byId,
+) {
+  final parts = <String>[];
+  ZoneRow? current = zone;
+  for (var depth = 0; current != null && depth < 16; depth++) {
+    final room = roomLabelText(l10n, current);
+    if (room != null) parts.insert(0, room);
+    final parent = current.parentId;
+    current = byId == null || parent == null ? null : byId[parent];
+  }
+  return parts.isEmpty ? null : parts.join(' › ');
+}
+
+/// Nom court d'une zone dans un chemin ou un titre : `Etage 03` ; le bloc lui-meme (sans local)
+/// garde le nom du bloc.
+String zoneShortLabel(AppLocalizations l10n, ZoneRow zone) =>
+    roomLabelText(l10n, zone) ?? zone.block;

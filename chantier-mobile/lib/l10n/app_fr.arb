@@ -1051,5 +1051,111 @@
   "workerRemove": "Retirer",
   "workerRemoved": "Ouvrier retiré du chantier.",
   "teamSave": "Enregistrer",
-  "teamNeedsNetwork": "Connexion requise pour cette action."
+  "teamNeedsNetwork": "Connexion requise pour cette action.",
+  "roomTypeFloor": "Étage",
+  "roomTypeApartment": "Appartement",
+  "roomTypeBedroom": "Chambre",
+  "structureCreateBlock": "Créer un bloc (étages, appartements…)",
+  "structureAddChildren": "Ajouter des sous-zones",
+  "structureTitleBlock": "Nouveau bloc",
+  "structureTitleChildren": "Sous-zones",
+  "structureInside": "Dans : {zone}",
+  "@structureInside": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "structureBlockName": "Nom du bloc",
+  "structureBlockHint": "Ex. Bloc A",
+  "structureBlockRequired": "Le nom du bloc est obligatoire.",
+  "structureLevel": "Niveau {n}",
+  "@structureLevel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "structureType": "Type de zone",
+  "structureCount": "Nombre",
+  "structureStartNumber": "Premier numéro",
+  "structureArea": "Superficie de chacune (m²)",
+  "structureElevationStart": "Cote de la première (m)",
+  "structureElevationStep": "Écart entre deux (m)",
+  "structureMoreOptions": "Numéros et cotes",
+  "structureAddLevel": "Ajouter un niveau",
+  "structureRemoveLevel": "Retirer ce niveau",
+  "structureTotal": "{count, plural, =1{1 zone sera créée} other{{count} zones seront créées}}",
+  "@structureTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "structureTooMany": "Trop de zones : 1 000 au maximum à la fois.",
+  "structureInvalid": "Vérifiez les nombres, les superficies et les cotes.",
+  "structureSave": "Créer les zones",
+  "structureCreated": "{count, plural, =1{1 zone créée} other{{count} zones créées}}",
+  "@structureCreated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "structureAlreadyDone": "Ces zones sont déjà créées.",
+  "structureNeedsNetwork": "Connexion requise pour créer une structure de zones.",
+  "zoneChildCount": "{count, plural, =1{1 sous-zone} other{{count} sous-zones}}",
+  "@zoneChildCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zoneContents": "Contenu",
+  "zoneNoChildren": "Aucune sous-zone pour l'instant.",
+  "zoneOpen": "Ouvrir",
+  "zoneDuplicate": "Dupliquer",
+  "zoneDelete": "Supprimer",
+  "zoneDuplicateTitleBlock": "Dupliquer le bloc",
+  "zoneDuplicateTitleZone": "Dupliquer la zone",
+  "zoneDuplicateBlockName": "Nom du nouveau bloc",
+  "zoneDuplicateBlockHint": "Ex. Bloc B",
+  "zoneDuplicateBlockRequired": "Le nom du nouveau bloc est obligatoire.",
+  "zoneDuplicateCount": "Nombre de copies (1 à 50)",
+  "zoneDuplicateElevation": "Cote de la copie (m, facultatif)",
+  "zoneDuplicateInvalid": "Vérifiez le nombre de copies et la cote.",
+  "zoneDuplicateContains": "{count, plural, =0{Aucune sous-zone à copier.} =1{1 sous-zone sera copiée avec elle.} other{{count} sous-zones seront copiées avec elle.}}",
+  "@zoneDuplicateContains": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zoneDuplicateSave": "Dupliquer",
+  "zoneDuplicated": "{count, plural, =1{1 zone copiée} other{{count} zones copiées}}",
+  "@zoneDuplicated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zoneNeedsNetwork": "Connexion requise pour dupliquer ou supprimer une zone.",
+  "zoneDeleteTitle": "Supprimer cette zone ?",
+  "zoneDeleteBody": "{count, plural, =0{La zone sera supprimée.} =1{La zone et sa sous-zone seront supprimées.} other{La zone et ses {count} sous-zones seront supprimées.}} C'est possible tant que le travail n'a pas commencé ; ensuite, il faut l'archiver.",
+  "@zoneDeleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zoneDeleted": "Zone supprimée",
+  "errorZoneUtilisee": "Cette zone est déjà utilisée (travaux ou demandes) : archivez-la au lieu de la supprimer."
 }

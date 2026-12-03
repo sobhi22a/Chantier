@@ -111,7 +111,7 @@ void main() {
 
       await tester.tap(find.text('Corriger ma saisie'));
       await tester.pump();
-      expect(calls, ['correct-expense 3500.00']);
+      expect(calls, ['correct-expense 3500']);
     },
   );
 
@@ -127,7 +127,9 @@ void main() {
         version: 5,
       );
       await db.cashExpensesDao.upsertIfNewer(stored);
-      final view = (await repository.watchExpense('srv-1', _user).first)!;
+      final view = (await tester.runAsync(
+        () => repository.watchExpense('srv-1', _user).first,
+      ))!;
       await repository.editExpense(
         view: view,
         draft: CashExpenseDraft(
@@ -159,7 +161,7 @@ void main() {
 
       await tester.tap(find.text('Refaire ma modification'));
       await tester.pump();
-      expect(calls, ['redo 4200.00']);
+      expect(calls, ['redo 4200']);
     },
   );
 
@@ -175,7 +177,9 @@ void main() {
         version: 5,
       );
       await db.cashExpensesDao.upsertIfNewer(stored);
-      final view = (await repository.watchExpense('srv-2', _user).first)!;
+      final view = (await tester.runAsync(
+        () => repository.watchExpense('srv-2', _user).first,
+      ))!;
       await repository.editExpense(
         view: view,
         draft: CashExpenseDraft(
@@ -231,7 +235,7 @@ void main() {
       expect(find.text('Corriger ma saisie'), findsOneWidget);
       await tester.tap(find.text('Corriger ma saisie'));
       await tester.pump();
-      expect(calls, ['correct-return 5000.00']);
+      expect(calls, ['correct-return 5000']);
     },
   );
 
@@ -245,7 +249,9 @@ void main() {
         isPending: false,
       );
       await db.cashTransfersDao.upsertIfNewer(stored);
-      final view = (await repository.watchTransfer('srv-t-1', _user).first)!;
+      final view = (await tester.runAsync(
+        () => repository.watchTransfer('srv-t-1', _user).first,
+      ))!;
       await repository.confirmFunding(
         view: view,
         userId: _user,

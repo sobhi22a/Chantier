@@ -180,6 +180,40 @@ class ZonesRepository {
   Future<void> rememberZone(String userId, String zoneId) =>
       _db.userPrefsDao.set(userId, UserPrefKeys.lastZoneId, zoneId);
 
+  /// Range dans la base locale des zones creees en ligne (structure) : meme resultat qu'un pull,
+  /// sans attendre le prochain.
+  Future<void> applyServerZones(List<ZoneRow> rows) =>
+      _db.transaction(() async {
+        for (final row in rows) {
+          await _db.zonesDao.upsertIfNewer(row);
+        }
+      });
+
+  /// Retire de la base locale une zone supprimee en ligne, avec tout son contenu (le serveur
+  /// supprime les sous-zones avec elle). Renvoie le nombre de zones retirees.
+  Future<int> removeZoneTree(String siteId, String zoneId) async {
+    final all = await _db.zonesDao
+        .watchBySite(siteId, includeArchived: true)
+        .first;
+    final children = <String, List<String>>{};
+    for (final zone in all) {
+      final parent = zone.parentId;
+      if (parent != null) children.putIfAbsent(parent, () => []).add(zone.id);
+    }
+    final ids = <String>{};
+    final stack = [zoneId];
+    while (stack.isNotEmpty) {
+      final id = stack.removeLast();
+      if (ids.add(id)) stack.addAll(children[id] ?? const []);
+    }
+    await _db.transaction(() async {
+      for (final id in ids) {
+        await _db.zonesDao.deleteZone(id);
+      }
+    });
+    return ids.length;
+  }
+
   Stream<List<ZoneRow>> watchZones(String siteId) =>
       _db.zonesDao.watchBySite(siteId);
 }

@@ -1,5 +1,15 @@
 import { Alert, Anchor, Button, Checkbox, Divider, Group, SimpleGrid, Stack } from "@mantine/core";
-import { IconArchive, IconArchiveOff, IconArrowLeft, IconChecklist, IconInfoCircle, IconLayoutGrid, IconPencil, IconPlus } from "@tabler/icons-react";
+import {
+  IconArchive,
+  IconArchiveOff,
+  IconArrowLeft,
+  IconBuildingSkyscraper,
+  IconChecklist,
+  IconInfoCircle,
+  IconLayoutGrid,
+  IconPencil,
+  IconPlus,
+} from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -12,12 +22,13 @@ import {
   useSitesRestoreMutation,
   useWorkTasksZoneWorkersQuery,
   useZonesArchiveMutation,
+  useZonesDeleteMutation,
   useZonesRestoreMutation,
   type ZoneResponse,
   type ZoneWorkerResponse,
 } from "@chantier-frontend/api-core";
 import { PERMISSIONS_RESOURCES, usePermissions } from "@chantier-frontend/authentication";
-import { pickLocalizedName, useLanguage } from "@chantier-frontend/i18n";
+import { formatZoneLabel, pickLocalizedName, useLanguage, useRoomTypeName } from "@chantier-frontend/i18n";
 import {
   GenericConfirmDialogComponent,
   GenericEmptyComponent,
@@ -38,7 +49,9 @@ import { ZonesByBlock } from "../components/ZonesByBlock.component";
 import { SiteFormModalContainer } from "./SiteFormModal.container";
 import { SiteMembersPanelContainer } from "./SiteMembersPanel.container";
 import { SiteWorkersPanelContainer } from "./SiteWorkersPanel.container";
+import { ZoneDuplicateModalContainer } from "./ZoneDuplicateModal.container";
 import { ZoneFormModalContainer } from "./ZoneFormModal.container";
+import { ZoneStructureModalContainer } from "./ZoneStructureModal.container";
 import { ZonesPagesContainer } from "./ZonesPages.container";
 
 import "../components/siteDetail.style.scss";
@@ -48,6 +61,10 @@ type Dialog =
   | { kind: "archiveSite" }
   | { kind: "restoreSite" }
   | { kind: "addZone" }
+  | { kind: "addBlock" }
+  | { kind: "addChildren"; zone: ZoneResponse }
+  | { kind: "duplicateZone"; zone: ZoneResponse }
+  | { kind: "deleteZone"; zone: ZoneResponse }
   | { kind: "editZone"; zone: ZoneResponse }
   | { kind: "archiveZone"; zone: ZoneResponse }
   | { kind: "restoreZone"; zone: ZoneResponse }
@@ -61,6 +78,7 @@ type Dialog =
 export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
   const { t } = useTranslation(["sites", "common", "team"]);
   const { language } = useLanguage();
+  const roomTypeName = useRoomTypeName();
   const { can } = usePermissions();
   const { describe, getMessage } = useApiErrorMessage();
   const { showNotification } = useNotifications();
@@ -78,8 +96,10 @@ export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
   const [restoreSite, restoreSiteState] = useSitesRestoreMutation();
   const [archiveZone, archiveZoneState] = useZonesArchiveMutation();
   const [restoreZone, restoreZoneState] = useZonesRestoreMutation();
+  const [deleteZone, deleteZoneState] = useZonesDeleteMutation();
 
   const closeDialog = () => setDialog(null);
+  const zoneText = (zone: ZoneResponse): string => formatZoneLabel(zone, { roomTypeName, meter: t("common:units.meter") });
 
   const run = async (action: () => Promise<unknown>, successMessage: string) => {
     try {
@@ -170,6 +190,11 @@ export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
               onChange={(event) => setShowArchivedZones(event.currentTarget.checked)}
             />
             {canAddZone ? (
+              <Button variant="default" leftSection={<IconBuildingSkyscraper size={18} aria-hidden />} onClick={() => setDialog({ kind: "addBlock" })}>
+                {t("sites:zones.structure.createBlock")}
+              </Button>
+            ) : null}
+            {canAddZone ? (
               <Button leftSection={<IconPlus size={18} aria-hidden />} onClick={() => setDialog({ kind: "addZone" })}>
                 {t("sites:zones.add")}
               </Button>
@@ -196,12 +221,26 @@ export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
                     onEdit={(zone) => setDialog({ kind: "editZone", zone })}
                     onArchive={(zone) => setDialog({ kind: "archiveZone", zone })}
                     onRestore={(zone) => setDialog({ kind: "restoreZone", zone })}
+                    onAddChildren={canAddZone ? (zone) => setDialog({ kind: "addChildren", zone }) : undefined}
+                    onDuplicate={canAddZone ? (zone) => setDialog({ kind: "duplicateZone", zone }) : undefined}
+                    onDelete={canArchiveZones ? (zone) => setDialog({ kind: "deleteZone", zone }) : undefined}
                     workersByZone={canSeeTasks ? workersByZone : undefined}
                     onAssign={canAssignWork ? (zone) => setDialog({ kind: "assignZone", zone }) : undefined}
                     onProgress={canFollowWork ? (worker) => setDialog({ kind: "taskProgress", worker }) : undefined}
                     onComplete={canFollowWork ? (worker) => setDialog({ kind: "taskComplete", worker }) : undefined}
                   />
                 )}
+                {dialog?.kind === "addBlock" || dialog?.kind === "addChildren" ? (
+                  <ZoneStructureModalContainer
+                    siteId={siteId}
+                    parent={dialog.kind === "addChildren" ? dialog.zone : undefined}
+                    parentLabel={dialog.kind === "addChildren" ? zoneText(dialog.zone) : undefined}
+                    onClose={closeDialog}
+                  />
+                ) : null}
+                {dialog?.kind === "duplicateZone" ? (
+                  <ZoneDuplicateModalContainer siteId={siteId} zone={dialog.zone} label={zoneText(dialog.zone)} onClose={closeDialog} />
+                ) : null}
                 {dialog?.kind === "addZone" || dialog?.kind === "editZone" ? (
                   <ZoneFormModalContainer
                     siteId={siteId}
@@ -280,6 +319,18 @@ export const SiteDetailContainer = ({ siteId }: { siteId: string }) => {
         onConfirm={() =>
           dialog?.kind === "archiveZone" &&
           void run(() => archiveZone({ siteId, zoneId: dialog.zone.id }).unwrap(), t("sites:zones.archivedDone"))
+        }
+      />
+      <GenericConfirmDialogComponent
+        opened={dialog?.kind === "deleteZone"}
+        danger
+        title={t("sites:zones.delete.title")}
+        message={t("sites:zones.delete.message")}
+        confirmLabel={t("common:actions.delete")}
+        loading={deleteZoneState.isLoading}
+        onCancel={closeDialog}
+        onConfirm={() =>
+          dialog?.kind === "deleteZone" && void run(() => deleteZone({ siteId, zoneId: dialog.zone.id }).unwrap(), t("sites:zones.delete.done"))
         }
       />
       <GenericConfirmDialogComponent

@@ -71,6 +71,7 @@ import 'package:chantier_mobile/features/team/data/team_remote.dart';
 import 'package:chantier_mobile/features/team/presentation/workers_cubit.dart';
 import 'package:chantier_mobile/features/team/presentation/workers_screen.dart';
 import 'package:chantier_mobile/features/team/presentation/zone_team_cubit.dart';
+import 'package:chantier_mobile/features/team/presentation/zone_node_screen.dart';
 import 'package:chantier_mobile/features/team/presentation/zones_screen.dart';
 import 'package:chantier_mobile/features/zones/data/zones_repository.dart';
 import 'package:chantier_mobile/features/zones/presentation/add_zone_screen.dart';
@@ -107,6 +108,8 @@ abstract final class AppRouter {
   static String newZone(String siteId) => '/sites/$siteId/zones/new';
 
   static String zones(String siteId) => '/sites/$siteId/zones';
+  static String zoneNode(String siteId, String zoneId) =>
+      '/sites/$siteId/zone/$zoneId';
 
   static String workers(String siteId) => '/sites/$siteId/workers';
 
@@ -264,8 +267,44 @@ abstract final class AppRouter {
                         child: ZonesScreen(
                           user: user,
                           remote: sl<TeamRemote>(),
+                          zonesRepository: sl<ZonesRepository>(),
                           siteId: siteId,
                           onAddZone: (site) => context.push(newZone(site.id)),
+                          onOpenZone: (zone) =>
+                              context.push(zoneNode(siteId, zone.id)),
+                        ),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'zone/:zoneId',
+                    builder: (context, state) {
+                      final siteId = state.pathParameters['siteId']!;
+                      final user = authBloc.state.user!;
+                      return MultiBlocProvider(
+                        providers: [
+                          BlocProvider(
+                            create: (_) => SiteDetailCubit(
+                              repository: sl<SitesRepository>(),
+                              siteId: siteId,
+                            ),
+                          ),
+                          BlocProvider(
+                            create: (_) => ZoneTeamCubit(
+                              remote: sl<TeamRemote>(),
+                              siteId: siteId,
+                              withWorkers: user.can(Permissions.tasksView),
+                            ),
+                          ),
+                        ],
+                        child: ZoneNodeScreen(
+                          user: user,
+                          remote: sl<TeamRemote>(),
+                          zonesRepository: sl<ZonesRepository>(),
+                          siteId: siteId,
+                          zoneId: state.pathParameters['zoneId']!,
+                          onOpenZone: (zone) =>
+                              context.push(zoneNode(siteId, zone.id)),
                         ),
                       );
                     },

@@ -878,8 +878,14 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                 _zoneIsPending = zone.isPending;
               });
             },
-            child: (style) =>
-                Text(zoneLabelForDisplay(l10n, zone), style: style),
+            child: (style) => Text(
+              zoneLabelForDisplay(
+                l10n,
+                zone,
+                byId: {for (final z in _zones) z.id: z},
+              ),
+              style: style,
+            ),
           ),
         OptionChip(
           selected: false,

@@ -7,8 +7,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'create_order_request.freezed.dart';
 part 'create_order_request.g.dart';
 
-/// Commande d'une demande validée. Quantité et unité sont celles de la demande (non modifiables) ; le montant est calculé par le serveur ; le client ne fixe ni le statut.
-/// ni l'auteur. Réservé aux rôles qui voient les prix (Achats, Admin).
+/// Commande d'une demande validée. Quantité et unité sont celles de la demande (non modifiables) ; le prix est copié de la fiche produit (ou saisi pour cette.
+/// commande) et le montant calculé par le serveur ; le client ne fixe ni le statut ni l'auteur. Réservé aux rôles qui voient les prix (Achats, Admin).
 @Freezed()
 abstract class CreateOrderRequest with _$CreateOrderRequest {
   const factory CreateOrderRequest({
@@ -24,7 +24,7 @@ abstract class CreateOrderRequest with _$CreateOrderRequest {
     /// Livraison prévue, complète et pas avant la date de commande. Au-delà de la date de besoin : avertissement (`plannedAfterNeedDays`), jamais un blocage.
     DateTime? expectedDeliveryDate,
 
-    /// Prix unitaire hors taxes par unité de commande, en DZD, supérieur à 0, 2 décimales au plus. Facultatif (« à renseigner »).
+    /// Prix propre à cette commande, par unité du prix de la fiche, supérieur à 0 ; absent : celui de la fiche. Demande `Prices.View`.
     double? unitPrice,
 
     /// N° du bon de commande (50 caractères au plus).

@@ -398,6 +398,60 @@ abstract class AppLocalizations {
   /// **'Seules les images JPEG sont acceptées.'**
   String get errorTypeFichierRefuse;
 
+  /// No description provided for @errorCaisseDejaOuverte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce chef a déjà une caisse ouverte sur ce chantier.'**
+  String get errorCaisseDejaOuverte;
+
+  /// No description provided for @errorChefNonAffecte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce chef n\'est pas affecté à ce chantier.'**
+  String get errorChefNonAffecte;
+
+  /// No description provided for @errorCaisseOuverteSurChantier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturez d\'abord la caisse ouverte sur ce chantier.'**
+  String get errorCaisseOuverteSurChantier;
+
+  /// No description provided for @errorCaisseCloturee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette caisse est clôturée.'**
+  String get errorCaisseCloturee;
+
+  /// No description provided for @errorTitulaireDesactive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le compte de ce chef est désactivé : il ne peut pas recevoir d\'argent.'**
+  String get errorTitulaireDesactive;
+
+  /// No description provided for @errorJustificatifOuMotifObligatoire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une photo ou un motif.'**
+  String get errorJustificatifOuMotifObligatoire;
+
+  /// No description provided for @errorAutoControleInterdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas contrôler ou confirmer votre propre opération.'**
+  String get errorAutoControleInterdit;
+
+  /// No description provided for @errorClotureImpossible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôture impossible : solde non nul, remise à confirmer ou dépense à contrôler.'**
+  String get errorClotureImpossible;
+
+  /// No description provided for @errorMontantSuperieurAuDisponible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant dépasse le disponible de cette caisse.'**
+  String get errorMontantSuperieurAuDisponible;
+
   /// No description provided for @errorNetwork.
   ///
   /// In fr, this message translates to:
@@ -1015,6 +1069,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Compte'**
   String get settingsAccount;
+
+  /// No description provided for @siteNewZone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle zone'**
+  String get siteNewZone;
 
   /// No description provided for @zoneAddButton.
   ///
@@ -2252,6 +2312,36 @@ abstract class AppLocalizations {
   /// **'réceptionner'**
   String get conflictActionReceive;
 
+  /// No description provided for @cashConflictActionResubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'renvoyer'**
+  String get cashConflictActionResubmit;
+
+  /// No description provided for @cashConflictActionMove.
+  ///
+  /// In fr, this message translates to:
+  /// **'mettre sur une autre caisse'**
+  String get cashConflictActionMove;
+
+  /// No description provided for @cashConflictActionConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'confirmer'**
+  String get cashConflictActionConfirm;
+
+  /// No description provided for @cashConflictActionDispute.
+  ///
+  /// In fr, this message translates to:
+  /// **'contester'**
+  String get cashConflictActionDispute;
+
+  /// No description provided for @cashConflictActionRemovePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'retirer un justificatif'**
+  String get cashConflictActionRemovePhoto;
+
   /// No description provided for @conflictServerStatus.
   ///
   /// In fr, this message translates to:
@@ -3175,6 +3265,870 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Dupliquer'**
   String get requestActionDuplicate;
+
+  /// No description provided for @cashBoxesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes caisses'**
+  String get cashBoxesTitle;
+
+  /// No description provided for @cashBoxesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune caisse pour le moment.'**
+  String get cashBoxesEmpty;
+
+  /// No description provided for @cashBoxStatusOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouverte'**
+  String get cashBoxStatusOpen;
+
+  /// No description provided for @cashBoxStatusClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermée'**
+  String get cashBoxStatusClosed;
+
+  /// No description provided for @cashBoxBalanceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde'**
+  String get cashBoxBalanceLabel;
+
+  /// No description provided for @cashBoxAvailableLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get cashBoxAvailableLabel;
+
+  /// No description provided for @cashMarkNegative.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde négatif'**
+  String get cashMarkNegative;
+
+  /// No description provided for @cashMarkOverdraft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvert'**
+  String get cashMarkOverdraft;
+
+  /// No description provided for @cashMarkLowBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde faible'**
+  String get cashMarkLowBalance;
+
+  /// No description provided for @cashMarkPendingConfirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise à confirmer'**
+  String get cashMarkPendingConfirmation;
+
+  /// No description provided for @cashMarkHolderDisabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte désactivé'**
+  String get cashMarkHolderDisabled;
+
+  /// No description provided for @cashNewExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle dépense'**
+  String get cashNewExpense;
+
+  /// No description provided for @cashExpenseStatusSubmitted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyée'**
+  String get cashExpenseStatusSubmitted;
+
+  /// No description provided for @cashExpenseStatusNeedsInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'À corriger'**
+  String get cashExpenseStatusNeedsInfo;
+
+  /// No description provided for @cashExpenseStatusApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validée'**
+  String get cashExpenseStatusApproved;
+
+  /// No description provided for @cashExpenseStatusRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée'**
+  String get cashExpenseStatusRejected;
+
+  /// No description provided for @cashExpenseStatusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get cashExpenseStatusCancelled;
+
+  /// No description provided for @cashTransferKindFunding.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise reçue'**
+  String get cashTransferKindFunding;
+
+  /// No description provided for @cashTransferKindReturn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restitution'**
+  String get cashTransferKindReturn;
+
+  /// No description provided for @cashTransferStatusAwaitingConfirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'À confirmer'**
+  String get cashTransferStatusAwaitingConfirmation;
+
+  /// No description provided for @cashTransferStatusConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmée'**
+  String get cashTransferStatusConfirmed;
+
+  /// No description provided for @cashTransferStatusDisputed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contestée'**
+  String get cashTransferStatusDisputed;
+
+  /// No description provided for @cashTransferStatusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get cashTransferStatusCancelled;
+
+  /// No description provided for @cashReasonVendorWithoutReceipt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur sans facture'**
+  String get cashReasonVendorWithoutReceipt;
+
+  /// No description provided for @cashReasonPrivateTransporter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transporteur privé'**
+  String get cashReasonPrivateTransporter;
+
+  /// No description provided for @cashReasonReceiptLost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Justificatif perdu'**
+  String get cashReasonReceiptLost;
+
+  /// No description provided for @cashReasonPaidInHand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé en main'**
+  String get cashReasonPaidInHand;
+
+  /// No description provided for @cashReasonEntryError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur de saisie'**
+  String get cashReasonEntryError;
+
+  /// No description provided for @cashReasonDuplicate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doublon'**
+  String get cashReasonDuplicate;
+
+  /// No description provided for @cashReasonGoodsReturned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marchandise rendue'**
+  String get cashReasonGoodsReturned;
+
+  /// No description provided for @cashReasonWrongBox.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mauvaise caisse'**
+  String get cashReasonWrongBox;
+
+  /// No description provided for @cashReasonWrongAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant erroné'**
+  String get cashReasonWrongAmount;
+
+  /// No description provided for @cashReasonNothingReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien reçu'**
+  String get cashReasonNothingReceived;
+
+  /// No description provided for @cashReasonOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get cashReasonOther;
+
+  /// No description provided for @cashBoxDetailExpensesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses'**
+  String get cashBoxDetailExpensesTitle;
+
+  /// No description provided for @cashBoxDetailTransfersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remises et restitutions'**
+  String get cashBoxDetailTransfersTitle;
+
+  /// No description provided for @cashExpensesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune dépense.'**
+  String get cashExpensesEmpty;
+
+  /// No description provided for @cashTransfersEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune remise.'**
+  String get cashTransfersEmpty;
+
+  /// No description provided for @cashExpenseFormTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle dépense'**
+  String get cashExpenseFormTitle;
+
+  /// No description provided for @cashExpenseFormAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get cashExpenseFormAmount;
+
+  /// No description provided for @cashExpenseFormAmountInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez un montant valide, en DZD.'**
+  String get cashExpenseFormAmountInvalid;
+
+  /// No description provided for @cashExpenseFormDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get cashExpenseFormDate;
+
+  /// No description provided for @cashExpenseFormCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get cashExpenseFormCategory;
+
+  /// No description provided for @cashExpenseFormCategoryRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une catégorie.'**
+  String get cashExpenseFormCategoryRequired;
+
+  /// No description provided for @cashExpenseFormBeneficiary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bénéficiaire'**
+  String get cashExpenseFormBeneficiary;
+
+  /// No description provided for @cashExpenseFormBeneficiaryRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la personne payée.'**
+  String get cashExpenseFormBeneficiaryRequired;
+
+  /// No description provided for @cashExpenseFormNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remarque'**
+  String get cashExpenseFormNote;
+
+  /// No description provided for @cashExpenseFormNoteRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une remarque est obligatoire pour cette catégorie.'**
+  String get cashExpenseFormNoteRequired;
+
+  /// No description provided for @cashExpenseFormPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Justificatif'**
+  String get cashExpenseFormPhotos;
+
+  /// No description provided for @cashExpenseFormTakePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photographier le justificatif'**
+  String get cashExpenseFormTakePhoto;
+
+  /// No description provided for @cashExpenseFormNoPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans justificatif'**
+  String get cashExpenseFormNoPhoto;
+
+  /// No description provided for @cashExpenseFormNoProofReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif de l\'absence de justificatif'**
+  String get cashExpenseFormNoProofReason;
+
+  /// No description provided for @cashExpenseFormNoProofReasonRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une photo ou choisissez un motif.'**
+  String get cashExpenseFormNoProofReasonRequired;
+
+  /// No description provided for @cashExpenseFormSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get cashExpenseFormSave;
+
+  /// No description provided for @cashExpenseSavedPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense enregistrée. En attente d\'envoi.'**
+  String get cashExpenseSavedPending;
+
+  /// No description provided for @cashExpensePhotoLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Justificatif de dépense'**
+  String get cashExpensePhotoLabel;
+
+  /// No description provided for @cashExpenseTooManyPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de justificatifs ({max} au maximum).'**
+  String cashExpenseTooManyPhotos(int max);
+
+  /// No description provided for @cashExpenseFormEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger la dépense'**
+  String get cashExpenseFormEditTitle;
+
+  /// No description provided for @cashExpenseActionCorrect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger'**
+  String get cashExpenseActionCorrect;
+
+  /// No description provided for @cashExpenseActionCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get cashExpenseActionCancel;
+
+  /// No description provided for @cashExpenseActionResubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer'**
+  String get cashExpenseActionResubmit;
+
+  /// No description provided for @cashExpenseActionAddPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un justificatif'**
+  String get cashExpenseActionAddPhoto;
+
+  /// No description provided for @cashExpenseCancelReasonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif de l\'annulation'**
+  String get cashExpenseCancelReasonTitle;
+
+  /// No description provided for @cashExpenseCancelConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la dépense'**
+  String get cashExpenseCancelConfirm;
+
+  /// No description provided for @cashExpenseCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense annulée. En attente d\'envoi.'**
+  String get cashExpenseCancelled;
+
+  /// No description provided for @cashExpenseResubmitTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer la dépense'**
+  String get cashExpenseResubmitTitle;
+
+  /// No description provided for @cashExpenseResubmitHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expliquez la correction apportée'**
+  String get cashExpenseResubmitHint;
+
+  /// No description provided for @cashExpenseResubmitRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expliquez la correction apportée.'**
+  String get cashExpenseResubmitRequired;
+
+  /// No description provided for @cashExpenseResubmitted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense renvoyée. En attente d\'envoi.'**
+  String get cashExpenseResubmitted;
+
+  /// No description provided for @cashExpenseReviewNoteLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif du conducteur de travaux'**
+  String get cashExpenseReviewNoteLabel;
+
+  /// No description provided for @cashExpenseHolderReplyLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réponse'**
+  String get cashExpenseHolderReplyLabel;
+
+  /// No description provided for @cashExpensePhotosTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Justificatifs'**
+  String get cashExpensePhotosTitle;
+
+  /// No description provided for @cashExpenseNoPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun justificatif.'**
+  String get cashExpenseNoPhotos;
+
+  /// No description provided for @cashExpenseAlreadyQueued.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà en attente d\'envoi.'**
+  String get cashExpenseAlreadyQueued;
+
+  /// No description provided for @cashExpensePhotoAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Justificatif ajouté. En attente d\'envoi.'**
+  String get cashExpensePhotoAdded;
+
+  /// No description provided for @cashNewReturn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle restitution'**
+  String get cashNewReturn;
+
+  /// No description provided for @cashPaymentModeCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces'**
+  String get cashPaymentModeCash;
+
+  /// No description provided for @cashPaymentModeCheque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chèque'**
+  String get cashPaymentModeCheque;
+
+  /// No description provided for @cashPaymentModeBankTransfer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Virement bancaire'**
+  String get cashPaymentModeBankTransfer;
+
+  /// No description provided for @cashTransferPaymentModeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode de paiement'**
+  String get cashTransferPaymentModeLabel;
+
+  /// No description provided for @cashTransferReferenceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence'**
+  String get cashTransferReferenceLabel;
+
+  /// No description provided for @cashTransferActionConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get cashTransferActionConfirm;
+
+  /// No description provided for @cashTransferActionDispute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contester'**
+  String get cashTransferActionDispute;
+
+  /// No description provided for @cashTransferActionCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get cashTransferActionCancel;
+
+  /// No description provided for @cashTransferConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alimentation confirmée.'**
+  String get cashTransferConfirmed;
+
+  /// No description provided for @cashTransferDisputeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif de la contestation'**
+  String get cashTransferDisputeTitle;
+
+  /// No description provided for @cashTransferDisputeConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contester'**
+  String get cashTransferDisputeConfirm;
+
+  /// No description provided for @cashTransferDisputed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contestation enregistrée. En attente d\'envoi.'**
+  String get cashTransferDisputed;
+
+  /// No description provided for @cashTransferCancelTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la restitution'**
+  String get cashTransferCancelTitle;
+
+  /// No description provided for @cashTransferCancelHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expliquez le motif de l\'annulation'**
+  String get cashTransferCancelHint;
+
+  /// No description provided for @cashTransferCancelRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expliquez le motif de l\'annulation.'**
+  String get cashTransferCancelRequired;
+
+  /// No description provided for @cashTransferCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restitution annulée. En attente d\'envoi.'**
+  String get cashTransferCancelled;
+
+  /// No description provided for @cashReturnFormTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle restitution'**
+  String get cashReturnFormTitle;
+
+  /// No description provided for @cashReturnFormPaymentModeRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un mode de paiement.'**
+  String get cashReturnFormPaymentModeRequired;
+
+  /// No description provided for @cashReturnSavedPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restitution enregistrée. En attente d\'envoi.'**
+  String get cashReturnSavedPending;
+
+  /// No description provided for @teamOnlineOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Surfaces et ouvriers : connexion requise. Les zones affichées viennent du téléphone.'**
+  String get teamOnlineOnly;
+
+  /// No description provided for @zoneWholeBlock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le bloc'**
+  String get zoneWholeBlock;
+
+  /// No description provided for @zoneBlockCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 zone} other{{count} zones}}'**
+  String zoneBlockCount(int count);
+
+  /// No description provided for @zoneArchivedBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivée'**
+  String get zoneArchivedBadge;
+
+  /// No description provided for @zoneShowMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher plus'**
+  String get zoneShowMore;
+
+  /// No description provided for @zoneAssignWorker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un ouvrier'**
+  String get zoneAssignWorker;
+
+  /// No description provided for @zoneNoWorker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun ouvrier sur cette zone.'**
+  String get zoneNoWorker;
+
+  /// No description provided for @taskStatusPlanned.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get taskStatusPlanned;
+
+  /// No description provided for @taskStatusInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get taskStatusInProgress;
+
+  /// No description provided for @taskStatusDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get taskStatusDone;
+
+  /// No description provided for @taskStatusAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réceptionné'**
+  String get taskStatusAccepted;
+
+  /// No description provided for @taskStatusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get taskStatusCancelled;
+
+  /// No description provided for @taskProgressAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancement'**
+  String get taskProgressAction;
+
+  /// No description provided for @taskCompleteAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get taskCompleteAction;
+
+  /// No description provided for @taskProgressTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancement du travail'**
+  String get taskProgressTitle;
+
+  /// No description provided for @taskProgressSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancement enregistré.'**
+  String get taskProgressSaved;
+
+  /// No description provided for @taskCompleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer ce travail ?'**
+  String get taskCompleteTitle;
+
+  /// No description provided for @taskCompleteBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il sera marqué terminé à la date d\'aujourd\'hui.'**
+  String get taskCompleteBody;
+
+  /// No description provided for @taskCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail terminé.'**
+  String get taskCompleted;
+
+  /// No description provided for @taskAssignTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confier un travail'**
+  String get taskAssignTitle;
+
+  /// No description provided for @taskWorker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrier'**
+  String get taskWorker;
+
+  /// No description provided for @taskTrade.
+  ///
+  /// In fr, this message translates to:
+  /// **'Métier'**
+  String get taskTrade;
+
+  /// No description provided for @taskUnit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unité'**
+  String get taskUnit;
+
+  /// No description provided for @taskQuantity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité'**
+  String get taskQuantity;
+
+  /// No description provided for @taskPlannedDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date prévue'**
+  String get taskPlannedDate;
+
+  /// No description provided for @taskWorkerRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un ouvrier.'**
+  String get taskWorkerRequired;
+
+  /// No description provided for @taskTradeRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un métier.'**
+  String get taskTradeRequired;
+
+  /// No description provided for @taskQuantityInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez une quantité supérieure à 0.'**
+  String get taskQuantityInvalid;
+
+  /// No description provided for @taskCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail confié.'**
+  String get taskCreated;
+
+  /// No description provided for @taskNoWorkerYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun ouvrier sur ce chantier : recrutez-en un.'**
+  String get taskNoWorkerYet;
+
+  /// No description provided for @workersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvriers'**
+  String get workersTitle;
+
+  /// No description provided for @workersOnSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur ce chantier'**
+  String get workersOnSite;
+
+  /// No description provided for @workersNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun ouvrier affecté à ce chantier.'**
+  String get workersNone;
+
+  /// No description provided for @workersToRecruit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvriers à recruter'**
+  String get workersToRecruit;
+
+  /// No description provided for @workersNoneToRecruit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun autre ouvrier disponible.'**
+  String get workersNoneToRecruit;
+
+  /// No description provided for @workersSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un ouvrier'**
+  String get workersSearchHint;
+
+  /// No description provided for @workerRecruit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recruter'**
+  String get workerRecruit;
+
+  /// No description provided for @workerRecruited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrier affecté au chantier.'**
+  String get workerRecruited;
+
+  /// No description provided for @workerNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel ouvrier'**
+  String get workerNew;
+
+  /// No description provided for @workerFullName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom complet'**
+  String get workerFullName;
+
+  /// No description provided for @workerPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone (facultatif)'**
+  String get workerPhone;
+
+  /// No description provided for @workerTrades.
+  ///
+  /// In fr, this message translates to:
+  /// **'Métiers'**
+  String get workerTrades;
+
+  /// No description provided for @workerNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le nom.'**
+  String get workerNameRequired;
+
+  /// No description provided for @workerTradesRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins un métier.'**
+  String get workerTradesRequired;
+
+  /// No description provided for @workerCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrier créé et affecté au chantier.'**
+  String get workerCreated;
+
+  /// No description provided for @workerRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get workerRemove;
+
+  /// No description provided for @workerRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrier retiré du chantier.'**
+  String get workerRemoved;
+
+  /// No description provided for @teamSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get teamSave;
+
+  /// No description provided for @teamNeedsNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion requise pour cette action.'**
+  String get teamNeedsNetwork;
 }
 
 class _AppLocalizationsDelegate

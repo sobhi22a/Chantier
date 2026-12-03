@@ -34,6 +34,7 @@ class PhotoCaptureSection extends StatefulWidget {
     required this.maxBytes,
     this.alreadyTaken = 0,
     this.now,
+    this.addLabel,
     super.key,
   });
 
@@ -50,6 +51,9 @@ class PhotoCaptureSection extends StatefulWidget {
   /// Photos deja enregistrees pour la livraison (comptent dans la limite).
   final int alreadyTaken;
   final DateTime Function()? now;
+
+  /// Texte du bouton ; par defaut celui du bon de livraison (`l10n.photoAdd`).
+  final String? addLabel;
 
   @override
   State<PhotoCaptureSection> createState() => _PhotoCaptureSectionState();
@@ -182,7 +186,7 @@ class _PhotoCaptureSectionState extends State<PhotoCaptureSection> {
             minimumSize: const Size.fromHeight(AppSizes.primaryButtonHeight),
           ),
           icon: const Icon(Icons.photo_camera),
-          label: Text(l10n.photoAdd),
+          label: Text(widget.addLabel ?? l10n.photoAdd),
         ),
         if (_total > 0)
           Padding(

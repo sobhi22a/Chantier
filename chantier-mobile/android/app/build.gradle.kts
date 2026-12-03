@@ -23,7 +23,7 @@ android {
         // Identifiant provisoire (ADR 0008) : a confirmer avant toute publication.
         applicationId = "dz.chantier.terrain"
         // Android 6 minimum : exige par flutter_secure_storage 10 (Keystore).
-        minSdk = 23
+        minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

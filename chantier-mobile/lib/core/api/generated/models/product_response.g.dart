@@ -30,6 +30,9 @@ _ProductResponse _$ProductResponseFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['updatedAt'] as String),
       updatedByName: json['updatedByName'] as String?,
+      unitPrices: (json['unitPrices'] as List<dynamic>?)
+          ?.map((e) => UnitPrices.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$ProductResponseToJson(_ProductResponse instance) =>
@@ -48,4 +51,5 @@ Map<String, dynamic> _$ProductResponseToJson(_ProductResponse instance) =>
       'createdByName': instance.createdByName,
       'updatedAt': instance.updatedAt?.toIso8601String(),
       'updatedByName': instance.updatedByName,
+      'unitPrices': instance.unitPrices,
     };

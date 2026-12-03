@@ -24,7 +24,8 @@ mixin _$ProductResponse {
  ProductResponseDefaultUnit get defaultUnit;/// Masse d'un sac en kg (50 pour le ciment) ; obligatoire si l'unité `sac` est autorisée. Sert aux conversions sac, kg, T.
  double? get bagMassKg;/// Un produit désactivé reste affiché dans l'historique mais ne peut plus être demandé ni livré.
  bool get isActive; DateTime? get deactivatedAt;/// Jeton de concurrence (entier décimal en chaîne), à renvoyer à la modification.
- String get version; DateTime get createdAt; String? get createdByName; DateTime? get updatedAt; String? get updatedByName;
+ String get version; DateTime get createdAt; String? get createdByName; DateTime? get updatedAt; String? get updatedByName;/// Prix par unité en DZD hors taxes, unité par défaut en tête. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0022).
+ List<UnitPrices>? get unitPrices;
 /// Create a copy of ProductResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -37,16 +38,16 @@ $ProductResponseCopyWith<ProductResponse> get copyWith => _$ProductResponseCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.nameFr, nameFr) || other.nameFr == nameFr)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other.allowedUnits, allowedUnits)&&(identical(other.defaultUnit, defaultUnit) || other.defaultUnit == defaultUnit)&&(identical(other.bagMassKg, bagMassKg) || other.bagMassKg == bagMassKg)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.deactivatedAt, deactivatedAt) || other.deactivatedAt == deactivatedAt)&&(identical(other.version, version) || other.version == version)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdByName, createdByName) || other.createdByName == createdByName)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.updatedByName, updatedByName) || other.updatedByName == updatedByName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.nameFr, nameFr) || other.nameFr == nameFr)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other.allowedUnits, allowedUnits)&&(identical(other.defaultUnit, defaultUnit) || other.defaultUnit == defaultUnit)&&(identical(other.bagMassKg, bagMassKg) || other.bagMassKg == bagMassKg)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.deactivatedAt, deactivatedAt) || other.deactivatedAt == deactivatedAt)&&(identical(other.version, version) || other.version == version)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdByName, createdByName) || other.createdByName == createdByName)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.updatedByName, updatedByName) || other.updatedByName == updatedByName)&&const DeepCollectionEquality().equals(other.unitPrices, unitPrices));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,nameFr,nameAr,category,const DeepCollectionEquality().hash(allowedUnits),defaultUnit,bagMassKg,isActive,deactivatedAt,version,createdAt,createdByName,updatedAt,updatedByName);
+int get hashCode => Object.hash(runtimeType,id,nameFr,nameAr,category,const DeepCollectionEquality().hash(allowedUnits),defaultUnit,bagMassKg,isActive,deactivatedAt,version,createdAt,createdByName,updatedAt,updatedByName,const DeepCollectionEquality().hash(unitPrices));
 
 @override
 String toString() {
-  return 'ProductResponse(id: $id, nameFr: $nameFr, nameAr: $nameAr, category: $category, allowedUnits: $allowedUnits, defaultUnit: $defaultUnit, bagMassKg: $bagMassKg, isActive: $isActive, deactivatedAt: $deactivatedAt, version: $version, createdAt: $createdAt, createdByName: $createdByName, updatedAt: $updatedAt, updatedByName: $updatedByName)';
+  return 'ProductResponse(id: $id, nameFr: $nameFr, nameAr: $nameAr, category: $category, allowedUnits: $allowedUnits, defaultUnit: $defaultUnit, bagMassKg: $bagMassKg, isActive: $isActive, deactivatedAt: $deactivatedAt, version: $version, createdAt: $createdAt, createdByName: $createdByName, updatedAt: $updatedAt, updatedByName: $updatedByName, unitPrices: $unitPrices)';
 }
 
 
@@ -57,7 +58,7 @@ abstract mixin class $ProductResponseCopyWith<$Res>  {
   factory $ProductResponseCopyWith(ProductResponse value, $Res Function(ProductResponse) _then) = _$ProductResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String nameFr, String? nameAr, ProductResponseCategory category, List<ProductResponseAllowedUnits> allowedUnits, ProductResponseDefaultUnit defaultUnit, double? bagMassKg, bool isActive, DateTime? deactivatedAt, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName
+ String id, String nameFr, String? nameAr, ProductResponseCategory category, List<ProductResponseAllowedUnits> allowedUnits, ProductResponseDefaultUnit defaultUnit, double? bagMassKg, bool isActive, DateTime? deactivatedAt, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName, List<UnitPrices>? unitPrices
 });
 
 
@@ -73,7 +74,7 @@ class _$ProductResponseCopyWithImpl<$Res>
 
 /// Create a copy of ProductResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nameFr = null,Object? nameAr = freezed,Object? category = null,Object? allowedUnits = null,Object? defaultUnit = null,Object? bagMassKg = freezed,Object? isActive = null,Object? deactivatedAt = freezed,Object? version = null,Object? createdAt = null,Object? createdByName = freezed,Object? updatedAt = freezed,Object? updatedByName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nameFr = null,Object? nameAr = freezed,Object? category = null,Object? allowedUnits = null,Object? defaultUnit = null,Object? bagMassKg = freezed,Object? isActive = null,Object? deactivatedAt = freezed,Object? version = null,Object? createdAt = null,Object? createdByName = freezed,Object? updatedAt = freezed,Object? updatedByName = freezed,Object? unitPrices = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,nameFr: null == nameFr ? _self.nameFr : nameFr // ignore: cast_nullable_to_non_nullable
@@ -89,7 +90,8 @@ as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: 
 as DateTime,createdByName: freezed == createdByName ? _self.createdByName : createdByName // ignore: cast_nullable_to_non_nullable
 as String?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,updatedByName: freezed == updatedByName ? _self.updatedByName : updatedByName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,unitPrices: freezed == unitPrices ? _self.unitPrices : unitPrices // ignore: cast_nullable_to_non_nullable
+as List<UnitPrices>?,
   ));
 }
 
@@ -100,7 +102,7 @@ as String?,
 @JsonSerializable()
 
 class _ProductResponse implements ProductResponse {
-  const _ProductResponse({required this.id, required this.nameFr, required this.nameAr, required this.category, required final  List<ProductResponseAllowedUnits> allowedUnits, required this.defaultUnit, required this.bagMassKg, required this.isActive, required this.deactivatedAt, required this.version, required this.createdAt, required this.createdByName, required this.updatedAt, required this.updatedByName}): _allowedUnits = allowedUnits;
+  const _ProductResponse({required this.id, required this.nameFr, required this.nameAr, required this.category, required final  List<ProductResponseAllowedUnits> allowedUnits, required this.defaultUnit, required this.bagMassKg, required this.isActive, required this.deactivatedAt, required this.version, required this.createdAt, required this.createdByName, required this.updatedAt, required this.updatedByName, final  List<UnitPrices>? unitPrices}): _allowedUnits = allowedUnits,_unitPrices = unitPrices;
   factory _ProductResponse.fromJson(Map<String, dynamic> json) => _$ProductResponseFromJson(json);
 
 @override final  String id;
@@ -132,6 +134,17 @@ class _ProductResponse implements ProductResponse {
 @override final  String? createdByName;
 @override final  DateTime? updatedAt;
 @override final  String? updatedByName;
+/// Prix par unité en DZD hors taxes, unité par défaut en tête. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0022).
+ final  List<UnitPrices>? _unitPrices;
+/// Prix par unité en DZD hors taxes, unité par défaut en tête. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0022).
+@override List<UnitPrices>? get unitPrices {
+  final value = _unitPrices;
+  if (value == null) return null;
+  if (_unitPrices is EqualUnmodifiableListView) return _unitPrices;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 
 /// Create a copy of ProductResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -146,16 +159,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.nameFr, nameFr) || other.nameFr == nameFr)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other._allowedUnits, _allowedUnits)&&(identical(other.defaultUnit, defaultUnit) || other.defaultUnit == defaultUnit)&&(identical(other.bagMassKg, bagMassKg) || other.bagMassKg == bagMassKg)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.deactivatedAt, deactivatedAt) || other.deactivatedAt == deactivatedAt)&&(identical(other.version, version) || other.version == version)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdByName, createdByName) || other.createdByName == createdByName)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.updatedByName, updatedByName) || other.updatedByName == updatedByName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.nameFr, nameFr) || other.nameFr == nameFr)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other._allowedUnits, _allowedUnits)&&(identical(other.defaultUnit, defaultUnit) || other.defaultUnit == defaultUnit)&&(identical(other.bagMassKg, bagMassKg) || other.bagMassKg == bagMassKg)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.deactivatedAt, deactivatedAt) || other.deactivatedAt == deactivatedAt)&&(identical(other.version, version) || other.version == version)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdByName, createdByName) || other.createdByName == createdByName)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.updatedByName, updatedByName) || other.updatedByName == updatedByName)&&const DeepCollectionEquality().equals(other._unitPrices, _unitPrices));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,nameFr,nameAr,category,const DeepCollectionEquality().hash(_allowedUnits),defaultUnit,bagMassKg,isActive,deactivatedAt,version,createdAt,createdByName,updatedAt,updatedByName);
+int get hashCode => Object.hash(runtimeType,id,nameFr,nameAr,category,const DeepCollectionEquality().hash(_allowedUnits),defaultUnit,bagMassKg,isActive,deactivatedAt,version,createdAt,createdByName,updatedAt,updatedByName,const DeepCollectionEquality().hash(_unitPrices));
 
 @override
 String toString() {
-  return 'ProductResponse(id: $id, nameFr: $nameFr, nameAr: $nameAr, category: $category, allowedUnits: $allowedUnits, defaultUnit: $defaultUnit, bagMassKg: $bagMassKg, isActive: $isActive, deactivatedAt: $deactivatedAt, version: $version, createdAt: $createdAt, createdByName: $createdByName, updatedAt: $updatedAt, updatedByName: $updatedByName)';
+  return 'ProductResponse(id: $id, nameFr: $nameFr, nameAr: $nameAr, category: $category, allowedUnits: $allowedUnits, defaultUnit: $defaultUnit, bagMassKg: $bagMassKg, isActive: $isActive, deactivatedAt: $deactivatedAt, version: $version, createdAt: $createdAt, createdByName: $createdByName, updatedAt: $updatedAt, updatedByName: $updatedByName, unitPrices: $unitPrices)';
 }
 
 
@@ -166,7 +179,7 @@ abstract mixin class _$ProductResponseCopyWith<$Res> implements $ProductResponse
   factory _$ProductResponseCopyWith(_ProductResponse value, $Res Function(_ProductResponse) _then) = __$ProductResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String nameFr, String? nameAr, ProductResponseCategory category, List<ProductResponseAllowedUnits> allowedUnits, ProductResponseDefaultUnit defaultUnit, double? bagMassKg, bool isActive, DateTime? deactivatedAt, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName
+ String id, String nameFr, String? nameAr, ProductResponseCategory category, List<ProductResponseAllowedUnits> allowedUnits, ProductResponseDefaultUnit defaultUnit, double? bagMassKg, bool isActive, DateTime? deactivatedAt, String version, DateTime createdAt, String? createdByName, DateTime? updatedAt, String? updatedByName, List<UnitPrices>? unitPrices
 });
 
 
@@ -182,7 +195,7 @@ class __$ProductResponseCopyWithImpl<$Res>
 
 /// Create a copy of ProductResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? nameFr = null,Object? nameAr = freezed,Object? category = null,Object? allowedUnits = null,Object? defaultUnit = null,Object? bagMassKg = freezed,Object? isActive = null,Object? deactivatedAt = freezed,Object? version = null,Object? createdAt = null,Object? createdByName = freezed,Object? updatedAt = freezed,Object? updatedByName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? nameFr = null,Object? nameAr = freezed,Object? category = null,Object? allowedUnits = null,Object? defaultUnit = null,Object? bagMassKg = freezed,Object? isActive = null,Object? deactivatedAt = freezed,Object? version = null,Object? createdAt = null,Object? createdByName = freezed,Object? updatedAt = freezed,Object? updatedByName = freezed,Object? unitPrices = freezed,}) {
   return _then(_ProductResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,nameFr: null == nameFr ? _self.nameFr : nameFr // ignore: cast_nullable_to_non_nullable
@@ -198,7 +211,8 @@ as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: 
 as DateTime,createdByName: freezed == createdByName ? _self.createdByName : createdByName // ignore: cast_nullable_to_non_nullable
 as String?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,updatedByName: freezed == updatedByName ? _self.updatedByName : updatedByName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,unitPrices: freezed == unitPrices ? _self._unitPrices : unitPrices // ignore: cast_nullable_to_non_nullable
+as List<UnitPrices>?,
   ));
 }
 

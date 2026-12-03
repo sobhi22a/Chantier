@@ -179,6 +179,32 @@ String requestFieldLabel(AppLocalizations l10n, String field) =>
       _ => field,
     };
 
+/// Champ modifiable d'une depense de caisse, tel que nomme dans `changes` (« A verifier »,
+/// ADR 0011) ; champ inconnu : tel que recu.
+String cashExpenseFieldLabel(AppLocalizations l10n, String field) =>
+    switch (field) {
+      'amount' => l10n.cashExpenseFormAmount,
+      'date' => l10n.cashExpenseFormDate,
+      'categoryId' => l10n.cashExpenseFormCategory,
+      'tierId' || 'beneficiaryName' => l10n.cashExpenseFormBeneficiary,
+      'note' => l10n.fieldNote,
+      'noProofReasonCode' => l10n.cashExpenseFormNoProofReason,
+      _ => field,
+    };
+
+/// Action d'une saisie `transition` de caisse refusee ou en conflit (« Votre action : ... »,
+/// « A verifier »).
+String cashConflictActionLabel(AppLocalizations l10n, String action) =>
+    switch (action) {
+      'cancel' => l10n.conflictActionCancel,
+      'resubmit' => l10n.cashConflictActionResubmit,
+      'move' => l10n.cashConflictActionMove,
+      'confirm' => l10n.cashConflictActionConfirm,
+      'dispute' => l10n.cashConflictActionDispute,
+      'remove' => l10n.cashConflictActionRemovePhoto,
+      _ => action,
+    };
+
 /// Pourquoi une livraison n'est pas rattachee a une demande (`unattachedReason`) ; valeur
 /// inconnue : telle que recue.
 String unattachedReasonLabel(AppLocalizations l10n, String value) =>
@@ -188,3 +214,77 @@ String unattachedReasonLabel(AppLocalizations l10n, String value) =>
       'RequestMissing' => l10n.unattachedRequestMissing,
       _ => value,
     };
+
+/// Statut d'une caisse (`cashBox.status`, ADR 0023, 0026).
+String cashBoxStatusLabel(AppLocalizations l10n, String value) =>
+    switch (value) {
+      'Open' => l10n.cashBoxStatusOpen,
+      'Closed' => l10n.cashBoxStatusClosed,
+      _ => value,
+    };
+
+/// Alerte d'une caisse (`cashBox.marks`) ; valeur inconnue : masquee par l'appelant.
+String? cashBoxMarkLabel(AppLocalizations l10n, String value) =>
+    switch (value) {
+      'Negative' => l10n.cashMarkNegative,
+      'Overdraft' => l10n.cashMarkOverdraft,
+      'LowBalance' => l10n.cashMarkLowBalance,
+      'PendingConfirmation' => l10n.cashMarkPendingConfirmation,
+      'HolderDisabled' => l10n.cashMarkHolderDisabled,
+      _ => null,
+    };
+
+/// Statut d'une depense de caisse (`cashExpense.status`, ADR 0023, 0026).
+String cashExpenseStatusLabel(AppLocalizations l10n, String value) =>
+    switch (value) {
+      'Submitted' => l10n.cashExpenseStatusSubmitted,
+      'NeedsInfo' => l10n.cashExpenseStatusNeedsInfo,
+      'Approved' => l10n.cashExpenseStatusApproved,
+      'Rejected' => l10n.cashExpenseStatusRejected,
+      'Cancelled' => l10n.cashExpenseStatusCancelled,
+      _ => value,
+    };
+
+/// Genre d'une remise (`cashTransfer.kind`).
+String cashTransferKindLabel(AppLocalizations l10n, String value) =>
+    switch (value) {
+      'Funding' => l10n.cashTransferKindFunding,
+      'Return' => l10n.cashTransferKindReturn,
+      _ => value,
+    };
+
+/// Statut d'une remise (`cashTransfer.status`).
+String cashTransferStatusLabel(AppLocalizations l10n, String value) =>
+    switch (value) {
+      'AwaitingConfirmation' => l10n.cashTransferStatusAwaitingConfirmation,
+      'Confirmed' => l10n.cashTransferStatusConfirmed,
+      'Disputed' => l10n.cashTransferStatusDisputed,
+      'Cancelled' => l10n.cashTransferStatusCancelled,
+      _ => value,
+    };
+
+/// Mode de paiement d'une remise (`cashTransfer.paymentMode`).
+String cashPaymentModeLabel(AppLocalizations l10n, String value) =>
+    switch (value) {
+      'Cash' => l10n.cashPaymentModeCash,
+      'Cheque' => l10n.cashPaymentModeCheque,
+      'BankTransfer' => l10n.cashPaymentModeBankTransfer,
+      _ => value,
+    };
+
+/// Motif d'une depense sans justificatif, d'annulation ou de contestation (codes partages par
+/// cas, ADR 0023, 0026) ; code inconnu : affiche tel quel.
+String cashReasonLabel(AppLocalizations l10n, String code) => switch (code) {
+  'VendorWithoutReceipt' => l10n.cashReasonVendorWithoutReceipt,
+  'PrivateTransporter' => l10n.cashReasonPrivateTransporter,
+  'ReceiptLost' => l10n.cashReasonReceiptLost,
+  'PaidInHand' => l10n.cashReasonPaidInHand,
+  'EntryError' => l10n.cashReasonEntryError,
+  'Duplicate' => l10n.cashReasonDuplicate,
+  'GoodsReturned' => l10n.cashReasonGoodsReturned,
+  'WrongBox' => l10n.cashReasonWrongBox,
+  'WrongAmount' => l10n.cashReasonWrongAmount,
+  'NothingReceived' => l10n.cashReasonNothingReceived,
+  'Other' => l10n.cashReasonOther,
+  _ => code,
+};

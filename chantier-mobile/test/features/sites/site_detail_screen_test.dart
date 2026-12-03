@@ -130,9 +130,16 @@ void main() {
     });
 
     testWidgets(
-      'montant visible avec la permission : 185 000 000,00 DZD (CA-007.8)',
+      'montant visible pour la Direction : 185 000 000,00 DZD (CA-007.8)',
       (tester) async {
-        await pumpDetail(tester, state: full());
+        await pumpDetail(
+          tester,
+          state: full(),
+          user: testUser(
+            role: 'Direction',
+            permissions: const ['Sites.View', 'ContractAmount.View'],
+          ),
+        );
 
         expect(find.text('Montant'), findsOneWidget);
         expect(
@@ -309,7 +316,15 @@ void main() {
     testWidgets('arabe : codes, dates et montants de gauche a droite', (
       tester,
     ) async {
-      await pumpDetail(tester, locale: const Locale('ar'), state: full());
+      await pumpDetail(
+        tester,
+        locale: const Locale('ar'),
+        state: full(),
+        user: testUser(
+          role: 'Direction',
+          permissions: const ['Sites.View', 'ContractAmount.View'],
+        ),
+      );
 
       for (final text in [
         'CH-ECO-UV18',
@@ -400,8 +415,8 @@ void main() {
     testWidgets('visible avec la permission Zones.Create', (tester) async {
       await pumpDetail(tester, state: full());
 
-      expect(find.text('+ Zone'), findsOneWidget);
-      await tester.tap(find.text('+ Zone'));
+      expect(find.text('Nouvelle zone'), findsOneWidget);
+      await tester.tap(find.text('Nouvelle zone'));
       expect(addZoneRequests.single.id, uv18.id);
     });
 
@@ -417,7 +432,7 @@ void main() {
         ),
       );
 
-      expect(find.text('+ Zone'), findsNothing);
+      expect(find.text('Nouvelle zone'), findsNothing);
     });
 
     testWidgets('absent sur un chantier archive (CA-011.9)', (tester) async {
@@ -426,13 +441,13 @@ void main() {
         state: full(site: siteRow(archivedAt: DateTime.utc(2026, 11, 1))),
       );
 
-      expect(find.text('+ Zone'), findsNothing);
+      expect(find.text('Nouvelle zone'), findsNothing);
     });
 
-    testWidgets('arabe : « + منطقة »', (tester) async {
+    testWidgets('arabe : « منطقة جديدة »', (tester) async {
       await pumpDetail(tester, locale: const Locale('ar'), state: full());
 
-      expect(find.text('+ منطقة'), findsOneWidget);
+      expect(find.text('منطقة جديدة'), findsOneWidget);
     });
   });
 
@@ -576,7 +591,7 @@ void main() {
       );
       final button = find.ancestor(
         of: find.text('طلب جديد'),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        matching: find.byType(InkWell),
       );
       expect(button, findsOneWidget);
       expect(tester.getSize(button).height, greaterThanOrEqualTo(56));

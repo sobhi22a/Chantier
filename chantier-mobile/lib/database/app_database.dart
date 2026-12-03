@@ -3,25 +3,38 @@ import 'package:chantier_mobile/database/converters/date_only_text.dart';
 import 'package:chantier_mobile/database/converters/decimal_text.dart';
 import 'package:chantier_mobile/database/converters/string_list_text.dart';
 import 'package:chantier_mobile/database/daos/app_settings_dao.dart';
+import 'package:chantier_mobile/database/daos/cash_boxes_dao.dart';
+import 'package:chantier_mobile/database/daos/cash_categories_dao.dart';
+import 'package:chantier_mobile/database/daos/cash_expenses_dao.dart';
+import 'package:chantier_mobile/database/daos/cash_photos_dao.dart';
+import 'package:chantier_mobile/database/daos/cash_transfers_dao.dart';
 import 'package:chantier_mobile/database/daos/deliveries_dao.dart';
 import 'package:chantier_mobile/database/daos/delivery_photos_dao.dart';
 import 'package:chantier_mobile/database/daos/material_requests_dao.dart';
 import 'package:chantier_mobile/database/daos/outbox_dao.dart';
 import 'package:chantier_mobile/database/daos/products_dao.dart';
 import 'package:chantier_mobile/database/daos/site_members_dao.dart';
+import 'package:chantier_mobile/database/daos/site_people_dao.dart';
 import 'package:chantier_mobile/database/daos/sites_dao.dart';
 import 'package:chantier_mobile/database/daos/suppliers_dao.dart';
 import 'package:chantier_mobile/database/daos/sync_state_dao.dart';
 import 'package:chantier_mobile/database/daos/user_prefs_dao.dart';
 import 'package:chantier_mobile/database/daos/zones_dao.dart';
 import 'package:chantier_mobile/database/tables/app_settings.dart';
+import 'package:chantier_mobile/database/tables/cash_boxes.dart';
+import 'package:chantier_mobile/database/tables/cash_categories.dart';
+import 'package:chantier_mobile/database/tables/cash_expenses.dart';
+import 'package:chantier_mobile/database/tables/cash_photos.dart';
+import 'package:chantier_mobile/database/tables/cash_transfers.dart';
 import 'package:chantier_mobile/database/tables/deliveries.dart';
 import 'package:chantier_mobile/database/tables/delivery_photos.dart';
 import 'package:chantier_mobile/database/tables/material_requests.dart';
 import 'package:chantier_mobile/database/tables/outbox_operations.dart';
+import 'package:chantier_mobile/database/tables/pending_cash_photo_files.dart';
 import 'package:chantier_mobile/database/tables/pending_photo_files.dart';
 import 'package:chantier_mobile/database/tables/products.dart';
 import 'package:chantier_mobile/database/tables/site_members.dart';
+import 'package:chantier_mobile/database/tables/site_people.dart';
 import 'package:chantier_mobile/database/tables/sites.dart';
 import 'package:chantier_mobile/database/tables/suppliers.dart';
 import 'package:chantier_mobile/database/tables/sync_state.dart';
@@ -55,6 +68,13 @@ part 'app_database.g.dart';
     DeliveryPhotos,
     PendingPhotoFiles,
     AppSettings,
+    CashCategories,
+    SitePeople,
+    CashBoxes,
+    CashTransfers,
+    CashExpenses,
+    CashPhotos,
+    PendingCashPhotoFiles,
   ],
   daos: [
     SitesDao,
@@ -69,6 +89,12 @@ part 'app_database.g.dart';
     DeliveriesDao,
     DeliveryPhotosDao,
     AppSettingsDao,
+    CashCategoriesDao,
+    SitePeopleDao,
+    CashBoxesDao,
+    CashTransfersDao,
+    CashExpensesDao,
+    CashPhotosDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -88,8 +114,10 @@ class AppDatabase extends _$AppDatabase {
   /// * 2 : demandes de materiaux et livraisons (catalogue, demandes, livraisons, photos, fichiers
   ///   en attente, reglages) et colonnes de conflit de la file d'envoi ;
   /// * 3 : demande a plusieurs lignes (colonnes `group_*` et `line_number` des demandes) ;
-  /// * 4 : sous-statut des demandes (colonnes `sub_status_*`).
-  static const int currentSchemaVersion = 4;
+  /// * 4 : sous-statut des demandes (colonnes `sub_status_*`) ;
+  /// * 5 : caisse par chef de chantier (categories, personnes du chantier, caisses, remises,
+  ///   depenses, photos de justificatif et fichiers en attente, ADR 0023, 0025, 0026).
+  static const int currentSchemaVersion = 5;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -151,6 +179,20 @@ class AppDatabase extends _$AppDatabase {
         // file d'envoi n'est pas touchee, et l'application reste utilisable hors ligne en attendant.
         await syncStateDao.remove(SyncStateKeys.cursor);
         await syncStateDao.set(SyncStateKeys.fullReload, 'true');
+      }
+      if (from < 5) {
+        await migrator.createTable(cashCategories);
+        await migrator.createTable(sitePeople);
+        await migrator.createIndex(idxSitePeopleSite);
+        await migrator.createTable(cashBoxes);
+        await migrator.createTable(cashTransfers);
+        await migrator.createIndex(idxCashTransfersBox);
+        await migrator.createTable(cashExpenses);
+        await migrator.createIndex(idxCashExpensesBox);
+        await migrator.createTable(cashPhotos);
+        await migrator.createIndex(idxCashPhotosExpense);
+        await migrator.createTable(pendingCashPhotoFiles);
+        await migrator.createIndex(idxPendingCashPhotoFilesOwner);
       }
     },
     beforeOpen: (details) async {
@@ -245,6 +287,12 @@ class AppDatabase extends _$AppDatabase {
   /// n'est perdu avant la confirmation du serveur (ADR 0013).
   Future<void> purgeSyncedData() => transaction(() async {
     // Explicite, sans dependre de la cascade : enfants d'abord.
+    await delete(cashPhotos).go();
+    await delete(cashExpenses).go();
+    await delete(cashTransfers).go();
+    await delete(cashBoxes).go();
+    await delete(sitePeople).go();
+    await delete(cashCategories).go();
     await delete(deliveryPhotos).go();
     await delete(deliveries).go();
     await delete(materialRequests).go();

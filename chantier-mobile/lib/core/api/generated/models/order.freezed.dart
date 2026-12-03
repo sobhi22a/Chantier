@@ -22,7 +22,7 @@ mixin _$Order {
  String? get note;/// Jeton de concurrence de la commande (entier decimal en chaine).
  String get version;/// Numero `BC-nnn` du bon qui porte cette commande ; absent d'une commande anterieure aux bons. Non commercial : visible de qui voit la demande.
  String? get number;/// Identifiant de ce bon, pour le lire en entier ; absent d'une commande anterieure aux bons.
- String? get purchaseOrderId;/// Donnees commerciales d'une commande : prix unitaire HT (par unite de commande), montant (quantite x prix, arrondi au centime), valeur recue (somme des montants.
+ String? get purchaseOrderId;/// Donnees commerciales d'une commande : prix unitaire HT fige (par `priceUnit`), montant (quantite x prix, arrondi au centime), valeur recue (somme des montants.
 /// arrondis des livraisons) et n° de bon de commande, en DZD. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0012).
  Commercial2? get commercial;
 /// Create a copy of Order
@@ -116,7 +116,7 @@ class _Order implements Order {
 @override final  String? number;
 /// Identifiant de ce bon, pour le lire en entier ; absent d'une commande anterieure aux bons.
 @override final  String? purchaseOrderId;
-/// Donnees commerciales d'une commande : prix unitaire HT (par unite de commande), montant (quantite x prix, arrondi au centime), valeur recue (somme des montants.
+/// Donnees commerciales d'une commande : prix unitaire HT fige (par `priceUnit`), montant (quantite x prix, arrondi au centime), valeur recue (somme des montants.
 /// arrondis des livraisons) et n° de bon de commande, en DZD. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0012).
 @override final  Commercial2? commercial;
 

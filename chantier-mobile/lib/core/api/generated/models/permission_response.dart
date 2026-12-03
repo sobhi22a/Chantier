@@ -17,6 +17,9 @@ abstract class PermissionResponse with _$PermissionResponse {
 
     /// Réservée au rôle Admin : ne peut être donnée à aucun autre.
     required bool reservedToAdmin,
+
+    /// Réservée au rôle Direction (et Admin) : ne peut être donnée à aucun autre rôle.
+    required bool reservedToDirection,
   }) = _PermissionResponse;
 
   factory PermissionResponse.fromJson(Map<String, Object?> json) =>

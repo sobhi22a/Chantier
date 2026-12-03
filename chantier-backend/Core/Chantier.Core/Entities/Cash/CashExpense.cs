@@ -1,5 +1,6 @@
 using System.Globalization;
 using Chantier.Core.Cash;
+using Chantier.Core.DTOs.Cash;
 using Chantier.Core.Entities.Common;
 using Chantier.Core.Exceptions;
 using Chantier.Core.Materials;
@@ -274,6 +275,9 @@ public class CashExpense : BasicEntity, ISiteScoped, IHasClientId
     }
 
     public CashExpenseFingerprint Fingerprint() => new(Amount, Date, CategoryId, TierId, BeneficiaryName);
+
+    /// <summary>Champs actuels, forme brute (relecture par le serveur) : sert de base a une correction partielle hors ligne (ADR 0011).</summary>
+    public CashExpenseFields CurrentFields() => new(Amount, Date, CategoryId, TierId, BeneficiaryName, Note, NoProofReasonCode, PhotoCount + PendingPhotoCount > 0);
 
     private void Apply(ValidatedCashExpense fields)
     {

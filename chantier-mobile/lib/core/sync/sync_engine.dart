@@ -11,6 +11,9 @@ import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/database/converters/material_json_guard.dart';
 import 'package:chantier_mobile/database/tables/outbox_operations.dart';
 import 'package:chantier_mobile/database/tables/sync_state.dart';
+import 'package:chantier_mobile/features/cash/data/cash_photo_upload_service.dart';
+import 'package:chantier_mobile/features/cash/data/cash_repository.dart';
+import 'package:chantier_mobile/features/cash/domain/cash_settings.dart';
 import 'package:chantier_mobile/features/materials/data/materials_repository.dart';
 import 'package:chantier_mobile/features/materials/data/photo_upload_service.dart';
 import 'package:chantier_mobile/features/materials/domain/material_settings.dart';
@@ -40,7 +43,9 @@ class SyncEngine {
     required SyncRemote remote,
     required SitesRepository sites,
     required MaterialsRepository materials,
+    required CashRepository cash,
     PhotoUploadService? photoUploads,
+    CashPhotoUploadService? cashPhotoUploads,
     required String? Function() currentUserId,
     required ConnectivityMonitor connectivity,
     Backoff? backoff,
@@ -53,7 +58,9 @@ class SyncEngine {
        _remote = remote,
        _sites = sites,
        _materials = materials,
+       _cash = cash,
        _photoUploads = photoUploads,
+       _cashPhotoUploads = cashPhotoUploads,
        _currentUserId = currentUserId,
        _connectivity = connectivity,
        _backoff = backoff ?? Backoff(),
@@ -63,7 +70,9 @@ class SyncEngine {
   final SyncRemote _remote;
   final SitesRepository _sites;
   final MaterialsRepository _materials;
+  final CashRepository _cash;
   final PhotoUploadService? _photoUploads;
+  final CashPhotoUploadService? _cashPhotoUploads;
   final String? Function() _currentUserId;
   final ConnectivityMonitor _connectivity;
   final Backoff _backoff;
@@ -124,6 +133,7 @@ class SyncEngine {
       await _protectOtherUsersData(userId);
       await _refreshProfile();
       await _refreshMaterialSettings();
+      await _refreshCashSettings();
       final toRetry = await _push(userId);
       await _reloadIfTooOld();
       final received = await _pull(userId);
@@ -133,6 +143,7 @@ class SyncEngine {
       // ne fait pas perdre les donnees deja synchronisees, et les fichiers restants repartent
       // a la prochaine synchronisation (delai exponentiel).
       await _photoUploads?.uploadPending(userId);
+      await _cashPhotoUploads?.uploadPending(userId);
       if (toRetry > 0) {
         // Echec momentane du serveur sur certaines operations : rien n'est perdu, reprise avec
         // delai exponentiel.
@@ -277,6 +288,42 @@ class SyncEngine {
         ],
       });
 
+  /// `GET /settings/cash` : copie locale des reglages de la caisse (listes de motifs, limites de
+  /// saisie) pour le hors ligne. Memes regles que [_refreshMaterialSettings] : ne bloque jamais
+  /// l'envoi, sauf panne reseau ou session refusee.
+  Future<void> _refreshCashSettings() async {
+    try {
+      final response = await _remote.cashSettings();
+      await _cash.saveSettings(_toCashSettings(response));
+    } on ApiException catch (error) {
+      switch (error) {
+        case NetworkApiException() ||
+            TimeoutApiException() ||
+            UnauthorizedApiException() ||
+            ForbiddenApiException():
+          rethrow;
+        default:
+          _log.warning('Reglages de la caisse indisponibles (${error.code}).');
+      }
+    }
+  }
+
+  static CashSettings _toCashSettings(CashSettingsResponse response) =>
+      CashSettings.fromJson({
+        'oldExpenseDays': response.oldExpenseDays,
+        'largeAmountThreshold': response.largeAmountThreshold,
+        'maxPhotosPerExpense': response.maxPhotosPerExpense,
+        'maxPhotoBytes': response.maxPhotoBytes,
+        'noteMaxLength': response.noteMaxLength,
+        'beneficiaryMaxLength': response.beneficiaryMaxLength,
+        'referenceMaxLength': response.referenceMaxLength,
+        'reasons': {
+          'noProof': response.reasons.noProof,
+          'expenseCancellation': response.reasons.expenseCancellation,
+          'fundingDispute': response.reasons.fundingDispute,
+        },
+      });
+
   // --- Push ----------------------------------------------------------------------------------
 
   /// Retourne le nombre d'operations a **renvoyer plus tard** (resultat `retry`, ou aucune reponse
@@ -343,6 +390,9 @@ class SyncEngine {
       'requestClientId',
       'deliveryClientId',
       'zoneClientId',
+      'expenseClientId',
+      'transferClientId',
+      'photoClientId',
     ].any((key) => payload[key] is String && clientIds.contains(payload[key]));
   }
 
@@ -431,6 +481,10 @@ class SyncEngine {
               await _materials.applyPushedDelivery(result.resource);
             case 'photo':
               await _materials.applyPushedPhoto(result.resource);
+            case 'cashExpense' || 'cashTransfer':
+              await _cash.applyPushedCashResource(result.resource);
+            case 'cashPhoto':
+              await _cash.applyPushedCashPhoto(result.resource);
           }
           await _db.outboxDao.deleteOperation(row.id);
         } on SyncDecodeException {
@@ -448,6 +502,8 @@ class SyncEngine {
           await _materials.applyServerState(result.current);
         } else if (row.entity == 'delivery') {
           await _materials.applyServerDelivery(result.current);
+        } else if (row.entity == 'cashExpense' || row.entity == 'cashTransfer') {
+          await _cash.applyServerCashState(result.current);
         }
         await _db.outboxDao.markFailed(
           row.id,

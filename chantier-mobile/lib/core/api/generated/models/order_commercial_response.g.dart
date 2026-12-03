@@ -13,6 +13,9 @@ _OrderCommercialResponse _$OrderCommercialResponseFromJson(
   amount: (json['amount'] as num?)?.toDouble(),
   receivedValue: (json['receivedValue'] as num?)?.toDouble(),
   purchaseOrderNumber: json['purchaseOrderNumber'] as String?,
+  priceUnit: json['priceUnit'] == null
+      ? null
+      : MeasureUnit.fromJson(json['priceUnit'] as String),
 );
 
 Map<String, dynamic> _$OrderCommercialResponseToJson(
@@ -22,4 +25,5 @@ Map<String, dynamic> _$OrderCommercialResponseToJson(
   'amount': instance.amount,
   'receivedValue': instance.receivedValue,
   'purchaseOrderNumber': instance.purchaseOrderNumber,
+  'priceUnit': instance.priceUnit,
 };

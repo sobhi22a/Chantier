@@ -30,6 +30,8 @@ abstract class ProductsClient {
   /// [page] - Numéro de page, à partir de 1.
   ///
   /// [pageSize] - Taille de page (1 à 200).
+  ///
+  /// [missingPrice] - Limiter aux produits sans prix (`true`) ou avec prix (`false`) ; demande `Prices.View`.
   @GET('/api/v1/products')
   Future<PagedResultOfProductResponse> productsList({
     @Query('page') int? page = 1,
@@ -38,9 +40,10 @@ abstract class ProductsClient {
     @Query('category') ProductCategory? category,
     @Query('isActive') bool? isActive,
     @Query('sort') String? sort,
+    @Query('missingPrice') bool? missingPrice,
   });
 
-  /// Créer un produit (Achats, Admin). 422 `PRODUIT_EXISTANT`, `MASSE_SAC_OBLIGATOIRE`, `UNITE_NON_AUTORISEE`.
+  /// Créer un produit avec son prix (Achats, Admin). 422 `PRODUIT_EXISTANT`, `MASSE_SAC_OBLIGATOIRE`, `UNITE_NON_AUTORISEE`.
   @POST('/api/v1/products')
   Future<ProductResponse> productsCreate({
     @Body() required CreateProductRequest body,

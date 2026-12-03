@@ -7,7 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'create_photo_request.freezed.dart';
 part 'create_photo_request.g.dart';
 
-/// Métadonnées d'une photo de bon de livraison (créables hors ligne) ; le fichier JPEG est envoyé ensuite par `PUT .../content`.
+/// Métadonnées d'une photo (bon de livraison ou justificatif de dépense, créables hors ligne) ; le fichier JPEG est envoyé ensuite par `PUT .../content`.
 @Freezed()
 abstract class CreatePhotoRequest with _$CreatePhotoRequest {
   const factory CreatePhotoRequest({

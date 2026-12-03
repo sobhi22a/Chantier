@@ -63,17 +63,24 @@ class CapturedPhoto extends Equatable {
 /// ne sont ni vus ni envoyes par un autre compte du meme telephone. Un fichier n'est supprime
 /// qu'apres la confirmation du serveur, ou sur decision de l'utilisateur.
 class PhotoFiles {
-  PhotoFiles({required Future<Directory> Function() rootProvider})
-    : _rootProvider = rootProvider;
+  /// [folderName] : sous-dossier du proprietaire (ADR 0025, caisse) : un nom different pour
+  /// chaque famille de photos (bons / justificatifs de depense) evite qu'un nettoyage
+  /// d'orphelins de l'une supprime un fichier en attente de l'autre (chacune ne connait que ses
+  /// propres chemins, `PhotoUploadService.knownRelativePaths`).
+  PhotoFiles({
+    required Future<Directory> Function() rootProvider,
+    this.folderName = 'pending_photos',
+  }) : _rootProvider = rootProvider;
 
   final Future<Directory> Function() _rootProvider;
+  final String folderName;
 
   /// Dossier des photos en attente du proprietaire (cree au besoin).
   Future<Directory> ownerDirectory(String ownerUserId) async {
     final root = await _rootProvider();
     final directory = Directory(
       '${root.path}${Platform.pathSeparator}$ownerUserId'
-      '${Platform.pathSeparator}pending_photos',
+      '${Platform.pathSeparator}$folderName',
     );
     return directory.create(recursive: true);
   }
@@ -111,7 +118,7 @@ class PhotoFiles {
     }
 
     final directory = await ownerDirectory(ownerUserId);
-    final relativePath = 'pending_photos/$clientId.jpg';
+    final relativePath = '$folderName/$clientId.jpg';
     final target = File(
       '${directory.path}${Platform.pathSeparator}$clientId.jpg',
     );
@@ -152,7 +159,7 @@ class PhotoFiles {
     await for (final entity in directory.list()) {
       if (entity is! File) continue;
       final name = entity.uri.pathSegments.last;
-      if (knownRelativePaths.contains('pending_photos/$name')) continue;
+      if (knownRelativePaths.contains('$folderName/$name')) continue;
       final modified = (await entity.lastModified()).toUtc();
       if (now.toUtc().difference(modified) < grace) continue;
       await _deleteQuietly(entity);

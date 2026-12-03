@@ -165,7 +165,7 @@
     "title": "Ouvrir une caisse",
     "holder": "Chef de chantier",
     "holderPlaceholder": "Choisir le chef",
-    "noHolder": "Aucun chef sans caisse ouverte.",
+    "noHolder": "Aucun chef disponible. Il faut un chef de chantier actif, affecté à un chantier non archivé, sans caisse ouverte sur ce chantier.",
     "site": "Chantier",
     "siteHelp": "La caisse est liée à ce chantier pour toujours.",
     "sitePlaceholder": "Choisir le chantier",

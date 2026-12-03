@@ -14,6 +14,10 @@ import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:chantier_mobile/features/auth/domain/auth_repository.dart';
 import 'package:chantier_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:chantier_mobile/features/cash/data/cash_photo_remote.dart';
+import 'package:chantier_mobile/features/cash/data/cash_photo_upload_service.dart';
+import 'package:chantier_mobile/features/cash/data/cash_photo_viewer.dart';
+import 'package:chantier_mobile/features/cash/data/cash_repository.dart';
 import 'package:chantier_mobile/features/materials/data/deliveries_repository.dart';
 import 'package:chantier_mobile/features/materials/data/history_remote.dart';
 import 'package:chantier_mobile/features/materials/data/materials_repository.dart';
@@ -24,6 +28,7 @@ import 'package:chantier_mobile/features/materials/data/photo_upload_service.dar
 import 'package:chantier_mobile/features/materials/data/supplier_contact.dart';
 import 'package:chantier_mobile/features/sites/data/sites_remote_source.dart';
 import 'package:chantier_mobile/features/sites/data/sites_repository.dart';
+import 'package:chantier_mobile/features/team/data/team_remote.dart';
 import 'package:chantier_mobile/features/zones/data/zones_repository.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
@@ -96,24 +101,53 @@ Future<void> initializeDependencies({
         listThrottle: const Duration(milliseconds: 300),
       ),
     )
+    // Caisse du chef de chantier (ADR 0023, 0025, 0026) : titulaire seulement.
+    ..registerLazySingleton<CashRepository>(
+      () => CashRepository(
+        database: sl(),
+        outbox: sl(),
+        onLocalWrite: () => sl<SyncScheduler>().notifyLocalWrite(),
+        listThrottle: const Duration(milliseconds: 300),
+      ),
+    )
     // Photos des bons de livraison (ADR 0013) : fichiers dans le dossier prive de l'application
     // (jamais de stockage large), appareil photo sans permission, envoi un fichier a la fois.
     ..registerLazySingleton<PhotoFiles>(
       () => PhotoFiles(rootProvider: getApplicationSupportDirectory),
     )
+    // Justificatifs de depense (ADR 0025) : dossier prive distinct (`cashPhotoFiles`) pour que le
+    // nettoyage d'orphelins de l'une ne supprime pas un fichier en attente de l'autre.
+    ..registerLazySingleton<PhotoFiles>(
+      () => PhotoFiles(
+        rootProvider: getApplicationSupportDirectory,
+        folderName: 'pending_cash_photos',
+      ),
+      instanceName: 'cashPhotoFiles',
+    )
     ..registerLazySingleton<PhotoCapture>(ImagePickerCapture.new)
     ..registerLazySingleton<PhotoRemote>(() => PhotoRemoteSource(sl()))
+    ..registerLazySingleton<CashPhotoRemote>(() => CashPhotoRemoteSource(sl()))
     ..registerLazySingleton<PhotoViewer>(() => PhotoViewer(sl()))
+    ..registerLazySingleton<CashPhotoViewer>(() => CashPhotoViewer(sl()))
     // Historique lu a la demande, en ligne (R2-02) : copie en memoire seulement.
     ..registerLazySingleton<HistorySource>(() => HistoryRemoteSource(sl()))
     ..registerLazySingleton<PhotoUploadService>(
       () => PhotoUploadService(database: sl(), remote: sl(), files: sl()),
+    )
+    ..registerLazySingleton<CashPhotoUploadService>(
+      () => CashPhotoUploadService(
+        database: sl(),
+        remote: sl(),
+        files: sl<PhotoFiles>(instanceName: 'cashPhotoFiles'),
+      ),
     )
     // Contact fournisseur : numero lu en ligne, jamais stocke (ADR 0012).
     ..registerLazySingleton<SupplierContactSource>(
       () => SupplierContactRemote(sl()),
     )
     ..registerLazySingleton<PhoneDialer>(UrlLauncherDialer.new)
+    // Equipe : ouvriers et travaux par zone, en ligne seulement.
+    ..registerLazySingleton<TeamRemote>(() => TeamRemoteSource(sl(), sl()))
     // Authentification
     ..registerLazySingleton<AuthRepository>(
       () => AuthRepositoryImpl(
@@ -124,6 +158,7 @@ Future<void> initializeDependencies({
         config: sl(),
         onLocalDataPurged: () {
           sl<PhotoViewer>().clear();
+          sl<CashPhotoViewer>().clear();
           sl<HistorySource>().clear();
         },
       ),
@@ -139,7 +174,9 @@ Future<void> initializeDependencies({
         remote: sl(),
         sites: sl(),
         materials: sl(),
+        cash: sl(),
         photoUploads: sl(),
+        cashPhotoUploads: sl(),
         currentUserId: () => sl<AuthRepository>().currentUser?.id,
         connectivity: sl(),
         onProfile: sl<AuthRepository>().applyProfile,

@@ -3676,6 +3676,8 @@ export type PayrollRow = {
   pendingAmount: number;
   /** Tâches en attente sans prix unitaire. */
   missingRateCount: number;
+  /** Avances payées par les caisses ce mois-ci (date de la dépense ; ni rejetées ni annulées). Lecture seule : rien n'est retenu sur la fiche. */
+  cashAdvanceAmount: number;
   payslip: null | PayslipResponse;
 };
 export type PayrollMonthResponse = {

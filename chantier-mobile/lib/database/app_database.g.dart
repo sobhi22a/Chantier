@@ -10889,6 +10889,8468 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   }
 }
 
+class $CashCategoriesTable extends CashCategories
+    with TableInfo<$CashCategoriesTable, CashCategoryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CashCategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameFrMeta = const VerificationMeta('nameFr');
+  @override
+  late final GeneratedColumn<String> nameFr = GeneratedColumn<String>(
+    'name_fr',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameArMeta = const VerificationMeta('nameAr');
+  @override
+  late final GeneratedColumn<String> nameAr = GeneratedColumn<String>(
+    'name_ar',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _requiresPersonMeta = const VerificationMeta(
+    'requiresPerson',
+  );
+  @override
+  late final GeneratedColumn<bool> requiresPerson = GeneratedColumn<bool>(
+    'requires_person',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("requires_person" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _requiresNoteMeta = const VerificationMeta(
+    'requiresNote',
+  );
+  @override
+  late final GeneratedColumn<bool> requiresNote = GeneratedColumn<bool>(
+    'requires_note',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("requires_note" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _systemCodeMeta = const VerificationMeta(
+    'systemCode',
+  );
+  @override
+  late final GeneratedColumn<String> systemCode = GeneratedColumn<String>(
+    'system_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    nameFr,
+    nameAr,
+    requiresPerson,
+    requiresNote,
+    systemCode,
+    sortOrder,
+    isActive,
+    version,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cash_categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CashCategoryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name_fr')) {
+      context.handle(
+        _nameFrMeta,
+        nameFr.isAcceptableOrUnknown(data['name_fr']!, _nameFrMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameFrMeta);
+    }
+    if (data.containsKey('name_ar')) {
+      context.handle(
+        _nameArMeta,
+        nameAr.isAcceptableOrUnknown(data['name_ar']!, _nameArMeta),
+      );
+    }
+    if (data.containsKey('requires_person')) {
+      context.handle(
+        _requiresPersonMeta,
+        requiresPerson.isAcceptableOrUnknown(
+          data['requires_person']!,
+          _requiresPersonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('requires_note')) {
+      context.handle(
+        _requiresNoteMeta,
+        requiresNote.isAcceptableOrUnknown(
+          data['requires_note']!,
+          _requiresNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('system_code')) {
+      context.handle(
+        _systemCodeMeta,
+        systemCode.isAcceptableOrUnknown(data['system_code']!, _systemCodeMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CashCategoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CashCategoryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      nameFr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_fr'],
+      )!,
+      nameAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_ar'],
+      ),
+      requiresPerson: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}requires_person'],
+      )!,
+      requiresNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}requires_note'],
+      )!,
+      systemCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}system_code'],
+      ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+    );
+  }
+
+  @override
+  $CashCategoriesTable createAlias(String alias) {
+    return $CashCategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class CashCategoryRow extends DataClass implements Insertable<CashCategoryRow> {
+  final String id;
+  final String nameFr;
+  final String? nameAr;
+
+  /// Une personne payee (ouvrier, sous-traitant) est obligatoire pour cette categorie.
+  final bool requiresPerson;
+
+  /// Une remarque est obligatoire pour cette categorie (« Divers »).
+  final bool requiresNote;
+
+  /// `WorkerAdvance`... : code stable, facultatif.
+  final String? systemCode;
+  final int sortOrder;
+  final bool isActive;
+
+  /// Version serveur (`rowversion`) : comparee **numeriquement** (ADR 0009).
+  final int version;
+  const CashCategoryRow({
+    required this.id,
+    required this.nameFr,
+    this.nameAr,
+    required this.requiresPerson,
+    required this.requiresNote,
+    this.systemCode,
+    required this.sortOrder,
+    required this.isActive,
+    required this.version,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name_fr'] = Variable<String>(nameFr);
+    if (!nullToAbsent || nameAr != null) {
+      map['name_ar'] = Variable<String>(nameAr);
+    }
+    map['requires_person'] = Variable<bool>(requiresPerson);
+    map['requires_note'] = Variable<bool>(requiresNote);
+    if (!nullToAbsent || systemCode != null) {
+      map['system_code'] = Variable<String>(systemCode);
+    }
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['is_active'] = Variable<bool>(isActive);
+    map['version'] = Variable<int>(version);
+    return map;
+  }
+
+  CashCategoriesCompanion toCompanion(bool nullToAbsent) {
+    return CashCategoriesCompanion(
+      id: Value(id),
+      nameFr: Value(nameFr),
+      nameAr: nameAr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nameAr),
+      requiresPerson: Value(requiresPerson),
+      requiresNote: Value(requiresNote),
+      systemCode: systemCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(systemCode),
+      sortOrder: Value(sortOrder),
+      isActive: Value(isActive),
+      version: Value(version),
+    );
+  }
+
+  factory CashCategoryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CashCategoryRow(
+      id: serializer.fromJson<String>(json['id']),
+      nameFr: serializer.fromJson<String>(json['nameFr']),
+      nameAr: serializer.fromJson<String?>(json['nameAr']),
+      requiresPerson: serializer.fromJson<bool>(json['requiresPerson']),
+      requiresNote: serializer.fromJson<bool>(json['requiresNote']),
+      systemCode: serializer.fromJson<String?>(json['systemCode']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      version: serializer.fromJson<int>(json['version']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'nameFr': serializer.toJson<String>(nameFr),
+      'nameAr': serializer.toJson<String?>(nameAr),
+      'requiresPerson': serializer.toJson<bool>(requiresPerson),
+      'requiresNote': serializer.toJson<bool>(requiresNote),
+      'systemCode': serializer.toJson<String?>(systemCode),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'isActive': serializer.toJson<bool>(isActive),
+      'version': serializer.toJson<int>(version),
+    };
+  }
+
+  CashCategoryRow copyWith({
+    String? id,
+    String? nameFr,
+    Value<String?> nameAr = const Value.absent(),
+    bool? requiresPerson,
+    bool? requiresNote,
+    Value<String?> systemCode = const Value.absent(),
+    int? sortOrder,
+    bool? isActive,
+    int? version,
+  }) => CashCategoryRow(
+    id: id ?? this.id,
+    nameFr: nameFr ?? this.nameFr,
+    nameAr: nameAr.present ? nameAr.value : this.nameAr,
+    requiresPerson: requiresPerson ?? this.requiresPerson,
+    requiresNote: requiresNote ?? this.requiresNote,
+    systemCode: systemCode.present ? systemCode.value : this.systemCode,
+    sortOrder: sortOrder ?? this.sortOrder,
+    isActive: isActive ?? this.isActive,
+    version: version ?? this.version,
+  );
+  CashCategoryRow copyWithCompanion(CashCategoriesCompanion data) {
+    return CashCategoryRow(
+      id: data.id.present ? data.id.value : this.id,
+      nameFr: data.nameFr.present ? data.nameFr.value : this.nameFr,
+      nameAr: data.nameAr.present ? data.nameAr.value : this.nameAr,
+      requiresPerson: data.requiresPerson.present
+          ? data.requiresPerson.value
+          : this.requiresPerson,
+      requiresNote: data.requiresNote.present
+          ? data.requiresNote.value
+          : this.requiresNote,
+      systemCode: data.systemCode.present
+          ? data.systemCode.value
+          : this.systemCode,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      version: data.version.present ? data.version.value : this.version,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashCategoryRow(')
+          ..write('id: $id, ')
+          ..write('nameFr: $nameFr, ')
+          ..write('nameAr: $nameAr, ')
+          ..write('requiresPerson: $requiresPerson, ')
+          ..write('requiresNote: $requiresNote, ')
+          ..write('systemCode: $systemCode, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isActive: $isActive, ')
+          ..write('version: $version')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    nameFr,
+    nameAr,
+    requiresPerson,
+    requiresNote,
+    systemCode,
+    sortOrder,
+    isActive,
+    version,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CashCategoryRow &&
+          other.id == this.id &&
+          other.nameFr == this.nameFr &&
+          other.nameAr == this.nameAr &&
+          other.requiresPerson == this.requiresPerson &&
+          other.requiresNote == this.requiresNote &&
+          other.systemCode == this.systemCode &&
+          other.sortOrder == this.sortOrder &&
+          other.isActive == this.isActive &&
+          other.version == this.version);
+}
+
+class CashCategoriesCompanion extends UpdateCompanion<CashCategoryRow> {
+  final Value<String> id;
+  final Value<String> nameFr;
+  final Value<String?> nameAr;
+  final Value<bool> requiresPerson;
+  final Value<bool> requiresNote;
+  final Value<String?> systemCode;
+  final Value<int> sortOrder;
+  final Value<bool> isActive;
+  final Value<int> version;
+  final Value<int> rowid;
+  const CashCategoriesCompanion({
+    this.id = const Value.absent(),
+    this.nameFr = const Value.absent(),
+    this.nameAr = const Value.absent(),
+    this.requiresPerson = const Value.absent(),
+    this.requiresNote = const Value.absent(),
+    this.systemCode = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.version = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CashCategoriesCompanion.insert({
+    required String id,
+    required String nameFr,
+    this.nameAr = const Value.absent(),
+    this.requiresPerson = const Value.absent(),
+    this.requiresNote = const Value.absent(),
+    this.systemCode = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isActive = const Value.absent(),
+    required int version,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       nameFr = Value(nameFr),
+       version = Value(version);
+  static Insertable<CashCategoryRow> custom({
+    Expression<String>? id,
+    Expression<String>? nameFr,
+    Expression<String>? nameAr,
+    Expression<bool>? requiresPerson,
+    Expression<bool>? requiresNote,
+    Expression<String>? systemCode,
+    Expression<int>? sortOrder,
+    Expression<bool>? isActive,
+    Expression<int>? version,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (nameFr != null) 'name_fr': nameFr,
+      if (nameAr != null) 'name_ar': nameAr,
+      if (requiresPerson != null) 'requires_person': requiresPerson,
+      if (requiresNote != null) 'requires_note': requiresNote,
+      if (systemCode != null) 'system_code': systemCode,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (isActive != null) 'is_active': isActive,
+      if (version != null) 'version': version,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CashCategoriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? nameFr,
+    Value<String?>? nameAr,
+    Value<bool>? requiresPerson,
+    Value<bool>? requiresNote,
+    Value<String?>? systemCode,
+    Value<int>? sortOrder,
+    Value<bool>? isActive,
+    Value<int>? version,
+    Value<int>? rowid,
+  }) {
+    return CashCategoriesCompanion(
+      id: id ?? this.id,
+      nameFr: nameFr ?? this.nameFr,
+      nameAr: nameAr ?? this.nameAr,
+      requiresPerson: requiresPerson ?? this.requiresPerson,
+      requiresNote: requiresNote ?? this.requiresNote,
+      systemCode: systemCode ?? this.systemCode,
+      sortOrder: sortOrder ?? this.sortOrder,
+      isActive: isActive ?? this.isActive,
+      version: version ?? this.version,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (nameFr.present) {
+      map['name_fr'] = Variable<String>(nameFr.value);
+    }
+    if (nameAr.present) {
+      map['name_ar'] = Variable<String>(nameAr.value);
+    }
+    if (requiresPerson.present) {
+      map['requires_person'] = Variable<bool>(requiresPerson.value);
+    }
+    if (requiresNote.present) {
+      map['requires_note'] = Variable<bool>(requiresNote.value);
+    }
+    if (systemCode.present) {
+      map['system_code'] = Variable<String>(systemCode.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashCategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('nameFr: $nameFr, ')
+          ..write('nameAr: $nameAr, ')
+          ..write('requiresPerson: $requiresPerson, ')
+          ..write('requiresNote: $requiresNote, ')
+          ..write('systemCode: $systemCode, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isActive: $isActive, ')
+          ..write('version: $version, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SitePeopleTable extends SitePeople
+    with TableInfo<$SitePeopleTable, SitePersonRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SitePeopleTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteIdMeta = const VerificationMeta('siteId');
+  @override
+  late final GeneratedColumn<String> siteId = GeneratedColumn<String>(
+    'site_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tierIdMeta = const VerificationMeta('tierId');
+  @override
+  late final GeneratedColumn<String> tierId = GeneratedColumn<String>(
+    'tier_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fullNameMeta = const VerificationMeta(
+    'fullName',
+  );
+  @override
+  late final GeneratedColumn<String> fullName = GeneratedColumn<String>(
+    'full_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tradeNamesFrMeta = const VerificationMeta(
+    'tradeNamesFr',
+  );
+  @override
+  late final GeneratedColumn<String> tradeNamesFr = GeneratedColumn<String>(
+    'trade_names_fr',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _tradeNamesArMeta = const VerificationMeta(
+    'tradeNamesAr',
+  );
+  @override
+  late final GeneratedColumn<String> tradeNamesAr = GeneratedColumn<String>(
+    'trade_names_ar',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    siteId,
+    tierId,
+    fullName,
+    tradeNamesFr,
+    tradeNamesAr,
+    isActive,
+    version,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'site_people';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SitePersonRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('site_id')) {
+      context.handle(
+        _siteIdMeta,
+        siteId.isAcceptableOrUnknown(data['site_id']!, _siteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteIdMeta);
+    }
+    if (data.containsKey('tier_id')) {
+      context.handle(
+        _tierIdMeta,
+        tierId.isAcceptableOrUnknown(data['tier_id']!, _tierIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tierIdMeta);
+    }
+    if (data.containsKey('full_name')) {
+      context.handle(
+        _fullNameMeta,
+        fullName.isAcceptableOrUnknown(data['full_name']!, _fullNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fullNameMeta);
+    }
+    if (data.containsKey('trade_names_fr')) {
+      context.handle(
+        _tradeNamesFrMeta,
+        tradeNamesFr.isAcceptableOrUnknown(
+          data['trade_names_fr']!,
+          _tradeNamesFrMeta,
+        ),
+      );
+    }
+    if (data.containsKey('trade_names_ar')) {
+      context.handle(
+        _tradeNamesArMeta,
+        tradeNamesAr.isAcceptableOrUnknown(
+          data['trade_names_ar']!,
+          _tradeNamesArMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {siteId, tierId},
+  ];
+  @override
+  SitePersonRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SitePersonRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      siteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_id'],
+      )!,
+      tierId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tier_id'],
+      )!,
+      fullName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}full_name'],
+      )!,
+      tradeNamesFr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trade_names_fr'],
+      )!,
+      tradeNamesAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trade_names_ar'],
+      ),
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+    );
+  }
+
+  @override
+  $SitePeopleTable createAlias(String alias) {
+    return $SitePeopleTable(attachedDatabase, alias);
+  }
+}
+
+class SitePersonRow extends DataClass implements Insertable<SitePersonRow> {
+  final String id;
+  final String siteId;
+  final String tierId;
+  final String fullName;
+
+  /// Metiers, francais, separes par une virgule (« Maçon, Coffreur ») : affichage seulement.
+  final String tradeNamesFr;
+  final String? tradeNamesAr;
+  final bool isActive;
+
+  /// Version serveur (`rowversion`) : comparee **numeriquement** (ADR 0009).
+  final int version;
+  const SitePersonRow({
+    required this.id,
+    required this.siteId,
+    required this.tierId,
+    required this.fullName,
+    required this.tradeNamesFr,
+    this.tradeNamesAr,
+    required this.isActive,
+    required this.version,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['site_id'] = Variable<String>(siteId);
+    map['tier_id'] = Variable<String>(tierId);
+    map['full_name'] = Variable<String>(fullName);
+    map['trade_names_fr'] = Variable<String>(tradeNamesFr);
+    if (!nullToAbsent || tradeNamesAr != null) {
+      map['trade_names_ar'] = Variable<String>(tradeNamesAr);
+    }
+    map['is_active'] = Variable<bool>(isActive);
+    map['version'] = Variable<int>(version);
+    return map;
+  }
+
+  SitePeopleCompanion toCompanion(bool nullToAbsent) {
+    return SitePeopleCompanion(
+      id: Value(id),
+      siteId: Value(siteId),
+      tierId: Value(tierId),
+      fullName: Value(fullName),
+      tradeNamesFr: Value(tradeNamesFr),
+      tradeNamesAr: tradeNamesAr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tradeNamesAr),
+      isActive: Value(isActive),
+      version: Value(version),
+    );
+  }
+
+  factory SitePersonRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SitePersonRow(
+      id: serializer.fromJson<String>(json['id']),
+      siteId: serializer.fromJson<String>(json['siteId']),
+      tierId: serializer.fromJson<String>(json['tierId']),
+      fullName: serializer.fromJson<String>(json['fullName']),
+      tradeNamesFr: serializer.fromJson<String>(json['tradeNamesFr']),
+      tradeNamesAr: serializer.fromJson<String?>(json['tradeNamesAr']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      version: serializer.fromJson<int>(json['version']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'siteId': serializer.toJson<String>(siteId),
+      'tierId': serializer.toJson<String>(tierId),
+      'fullName': serializer.toJson<String>(fullName),
+      'tradeNamesFr': serializer.toJson<String>(tradeNamesFr),
+      'tradeNamesAr': serializer.toJson<String?>(tradeNamesAr),
+      'isActive': serializer.toJson<bool>(isActive),
+      'version': serializer.toJson<int>(version),
+    };
+  }
+
+  SitePersonRow copyWith({
+    String? id,
+    String? siteId,
+    String? tierId,
+    String? fullName,
+    String? tradeNamesFr,
+    Value<String?> tradeNamesAr = const Value.absent(),
+    bool? isActive,
+    int? version,
+  }) => SitePersonRow(
+    id: id ?? this.id,
+    siteId: siteId ?? this.siteId,
+    tierId: tierId ?? this.tierId,
+    fullName: fullName ?? this.fullName,
+    tradeNamesFr: tradeNamesFr ?? this.tradeNamesFr,
+    tradeNamesAr: tradeNamesAr.present ? tradeNamesAr.value : this.tradeNamesAr,
+    isActive: isActive ?? this.isActive,
+    version: version ?? this.version,
+  );
+  SitePersonRow copyWithCompanion(SitePeopleCompanion data) {
+    return SitePersonRow(
+      id: data.id.present ? data.id.value : this.id,
+      siteId: data.siteId.present ? data.siteId.value : this.siteId,
+      tierId: data.tierId.present ? data.tierId.value : this.tierId,
+      fullName: data.fullName.present ? data.fullName.value : this.fullName,
+      tradeNamesFr: data.tradeNamesFr.present
+          ? data.tradeNamesFr.value
+          : this.tradeNamesFr,
+      tradeNamesAr: data.tradeNamesAr.present
+          ? data.tradeNamesAr.value
+          : this.tradeNamesAr,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      version: data.version.present ? data.version.value : this.version,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SitePersonRow(')
+          ..write('id: $id, ')
+          ..write('siteId: $siteId, ')
+          ..write('tierId: $tierId, ')
+          ..write('fullName: $fullName, ')
+          ..write('tradeNamesFr: $tradeNamesFr, ')
+          ..write('tradeNamesAr: $tradeNamesAr, ')
+          ..write('isActive: $isActive, ')
+          ..write('version: $version')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    siteId,
+    tierId,
+    fullName,
+    tradeNamesFr,
+    tradeNamesAr,
+    isActive,
+    version,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SitePersonRow &&
+          other.id == this.id &&
+          other.siteId == this.siteId &&
+          other.tierId == this.tierId &&
+          other.fullName == this.fullName &&
+          other.tradeNamesFr == this.tradeNamesFr &&
+          other.tradeNamesAr == this.tradeNamesAr &&
+          other.isActive == this.isActive &&
+          other.version == this.version);
+}
+
+class SitePeopleCompanion extends UpdateCompanion<SitePersonRow> {
+  final Value<String> id;
+  final Value<String> siteId;
+  final Value<String> tierId;
+  final Value<String> fullName;
+  final Value<String> tradeNamesFr;
+  final Value<String?> tradeNamesAr;
+  final Value<bool> isActive;
+  final Value<int> version;
+  final Value<int> rowid;
+  const SitePeopleCompanion({
+    this.id = const Value.absent(),
+    this.siteId = const Value.absent(),
+    this.tierId = const Value.absent(),
+    this.fullName = const Value.absent(),
+    this.tradeNamesFr = const Value.absent(),
+    this.tradeNamesAr = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.version = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SitePeopleCompanion.insert({
+    required String id,
+    required String siteId,
+    required String tierId,
+    required String fullName,
+    this.tradeNamesFr = const Value.absent(),
+    this.tradeNamesAr = const Value.absent(),
+    this.isActive = const Value.absent(),
+    required int version,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       siteId = Value(siteId),
+       tierId = Value(tierId),
+       fullName = Value(fullName),
+       version = Value(version);
+  static Insertable<SitePersonRow> custom({
+    Expression<String>? id,
+    Expression<String>? siteId,
+    Expression<String>? tierId,
+    Expression<String>? fullName,
+    Expression<String>? tradeNamesFr,
+    Expression<String>? tradeNamesAr,
+    Expression<bool>? isActive,
+    Expression<int>? version,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (siteId != null) 'site_id': siteId,
+      if (tierId != null) 'tier_id': tierId,
+      if (fullName != null) 'full_name': fullName,
+      if (tradeNamesFr != null) 'trade_names_fr': tradeNamesFr,
+      if (tradeNamesAr != null) 'trade_names_ar': tradeNamesAr,
+      if (isActive != null) 'is_active': isActive,
+      if (version != null) 'version': version,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SitePeopleCompanion copyWith({
+    Value<String>? id,
+    Value<String>? siteId,
+    Value<String>? tierId,
+    Value<String>? fullName,
+    Value<String>? tradeNamesFr,
+    Value<String?>? tradeNamesAr,
+    Value<bool>? isActive,
+    Value<int>? version,
+    Value<int>? rowid,
+  }) {
+    return SitePeopleCompanion(
+      id: id ?? this.id,
+      siteId: siteId ?? this.siteId,
+      tierId: tierId ?? this.tierId,
+      fullName: fullName ?? this.fullName,
+      tradeNamesFr: tradeNamesFr ?? this.tradeNamesFr,
+      tradeNamesAr: tradeNamesAr ?? this.tradeNamesAr,
+      isActive: isActive ?? this.isActive,
+      version: version ?? this.version,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (siteId.present) {
+      map['site_id'] = Variable<String>(siteId.value);
+    }
+    if (tierId.present) {
+      map['tier_id'] = Variable<String>(tierId.value);
+    }
+    if (fullName.present) {
+      map['full_name'] = Variable<String>(fullName.value);
+    }
+    if (tradeNamesFr.present) {
+      map['trade_names_fr'] = Variable<String>(tradeNamesFr.value);
+    }
+    if (tradeNamesAr.present) {
+      map['trade_names_ar'] = Variable<String>(tradeNamesAr.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SitePeopleCompanion(')
+          ..write('id: $id, ')
+          ..write('siteId: $siteId, ')
+          ..write('tierId: $tierId, ')
+          ..write('fullName: $fullName, ')
+          ..write('tradeNamesFr: $tradeNamesFr, ')
+          ..write('tradeNamesAr: $tradeNamesAr, ')
+          ..write('isActive: $isActive, ')
+          ..write('version: $version, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CashBoxesTable extends CashBoxes
+    with TableInfo<$CashBoxesTable, CashBoxRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CashBoxesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _numberMeta = const VerificationMeta('number');
+  @override
+  late final GeneratedColumn<String> number = GeneratedColumn<String>(
+    'number',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteIdMeta = const VerificationMeta('siteId');
+  @override
+  late final GeneratedColumn<String> siteId = GeneratedColumn<String>(
+    'site_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteCodeMeta = const VerificationMeta(
+    'siteCode',
+  );
+  @override
+  late final GeneratedColumn<String> siteCode = GeneratedColumn<String>(
+    'site_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteNameMeta = const VerificationMeta(
+    'siteName',
+  );
+  @override
+  late final GeneratedColumn<String> siteName = GeneratedColumn<String>(
+    'site_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteNameArMeta = const VerificationMeta(
+    'siteNameAr',
+  );
+  @override
+  late final GeneratedColumn<String> siteNameAr = GeneratedColumn<String>(
+    'site_name_ar',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _holderUserIdMeta = const VerificationMeta(
+    'holderUserId',
+  );
+  @override
+  late final GeneratedColumn<String> holderUserId = GeneratedColumn<String>(
+    'holder_user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _holderNameMeta = const VerificationMeta(
+    'holderName',
+  );
+  @override
+  late final GeneratedColumn<String> holderName = GeneratedColumn<String>(
+    'holder_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openedOnMeta = const VerificationMeta(
+    'openedOn',
+  );
+  @override
+  late final GeneratedColumn<String> openedOn = GeneratedColumn<String>(
+    'opened_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _closedAtMeta = const VerificationMeta(
+    'closedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> closedAt = GeneratedColumn<DateTime>(
+    'closed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _closedByNameMeta = const VerificationMeta(
+    'closedByName',
+  );
+  @override
+  late final GeneratedColumn<String> closedByName = GeneratedColumn<String>(
+    'closed_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String>
+  lowBalanceThreshold = GeneratedColumn<String>(
+    'low_balance_threshold',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Decimal?>($CashBoxesTable.$converterlowBalanceThresholdn);
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String> balance =
+      GeneratedColumn<String>(
+        'balance',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Decimal?>($CashBoxesTable.$converterbalancen);
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String> available =
+      GeneratedColumn<String>(
+        'available',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Decimal?>($CashBoxesTable.$converteravailablen);
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String>
+  pendingFundingAmount = GeneratedColumn<String>(
+    'pending_funding_amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Decimal?>($CashBoxesTable.$converterpendingFundingAmountn);
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String>
+  pendingReturnAmount = GeneratedColumn<String>(
+    'pending_return_amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Decimal?>($CashBoxesTable.$converterpendingReturnAmountn);
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String> receivedAmount =
+      GeneratedColumn<String>(
+        'received_amount',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Decimal?>($CashBoxesTable.$converterreceivedAmountn);
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String> returnedAmount =
+      GeneratedColumn<String>(
+        'returned_amount',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Decimal?>($CashBoxesTable.$converterreturnedAmountn);
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String> spentAmount =
+      GeneratedColumn<String>(
+        'spent_amount',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Decimal?>($CashBoxesTable.$converterspentAmountn);
+  static const VerificationMeta _toControlCountMeta = const VerificationMeta(
+    'toControlCount',
+  );
+  @override
+  late final GeneratedColumn<int> toControlCount = GeneratedColumn<int>(
+    'to_control_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String>
+  toControlAmount = GeneratedColumn<String>(
+    'to_control_amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Decimal?>($CashBoxesTable.$convertertoControlAmountn);
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String> rejectedAmount =
+      GeneratedColumn<String>(
+        'rejected_amount',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Decimal?>($CashBoxesTable.$converterrejectedAmountn);
+  static const VerificationMeta _lastHolderOperationAtMeta =
+      const VerificationMeta('lastHolderOperationAt');
+  @override
+  late final GeneratedColumn<DateTime> lastHolderOperationAt =
+      GeneratedColumn<DateTime>(
+        'last_holder_operation_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> marks =
+      GeneratedColumn<String>(
+        'marks',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>($CashBoxesTable.$convertermarks);
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByNameMeta = const VerificationMeta(
+    'createdByName',
+  );
+  @override
+  late final GeneratedColumn<String> createdByName = GeneratedColumn<String>(
+    'created_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    clientId,
+    number,
+    siteId,
+    siteCode,
+    siteName,
+    siteNameAr,
+    holderUserId,
+    holderName,
+    status,
+    openedOn,
+    closedAt,
+    closedByName,
+    lowBalanceThreshold,
+    balance,
+    available,
+    pendingFundingAmount,
+    pendingReturnAmount,
+    receivedAmount,
+    returnedAmount,
+    spentAmount,
+    toControlCount,
+    toControlAmount,
+    rejectedAmount,
+    lastHolderOperationAt,
+    marks,
+    version,
+    createdAt,
+    createdByName,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cash_boxes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CashBoxRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    }
+    if (data.containsKey('number')) {
+      context.handle(
+        _numberMeta,
+        number.isAcceptableOrUnknown(data['number']!, _numberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_numberMeta);
+    }
+    if (data.containsKey('site_id')) {
+      context.handle(
+        _siteIdMeta,
+        siteId.isAcceptableOrUnknown(data['site_id']!, _siteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteIdMeta);
+    }
+    if (data.containsKey('site_code')) {
+      context.handle(
+        _siteCodeMeta,
+        siteCode.isAcceptableOrUnknown(data['site_code']!, _siteCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteCodeMeta);
+    }
+    if (data.containsKey('site_name')) {
+      context.handle(
+        _siteNameMeta,
+        siteName.isAcceptableOrUnknown(data['site_name']!, _siteNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteNameMeta);
+    }
+    if (data.containsKey('site_name_ar')) {
+      context.handle(
+        _siteNameArMeta,
+        siteNameAr.isAcceptableOrUnknown(
+          data['site_name_ar']!,
+          _siteNameArMeta,
+        ),
+      );
+    }
+    if (data.containsKey('holder_user_id')) {
+      context.handle(
+        _holderUserIdMeta,
+        holderUserId.isAcceptableOrUnknown(
+          data['holder_user_id']!,
+          _holderUserIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_holderUserIdMeta);
+    }
+    if (data.containsKey('holder_name')) {
+      context.handle(
+        _holderNameMeta,
+        holderName.isAcceptableOrUnknown(data['holder_name']!, _holderNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_holderNameMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('opened_on')) {
+      context.handle(
+        _openedOnMeta,
+        openedOn.isAcceptableOrUnknown(data['opened_on']!, _openedOnMeta),
+      );
+    }
+    if (data.containsKey('closed_at')) {
+      context.handle(
+        _closedAtMeta,
+        closedAt.isAcceptableOrUnknown(data['closed_at']!, _closedAtMeta),
+      );
+    }
+    if (data.containsKey('closed_by_name')) {
+      context.handle(
+        _closedByNameMeta,
+        closedByName.isAcceptableOrUnknown(
+          data['closed_by_name']!,
+          _closedByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('to_control_count')) {
+      context.handle(
+        _toControlCountMeta,
+        toControlCount.isAcceptableOrUnknown(
+          data['to_control_count']!,
+          _toControlCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_holder_operation_at')) {
+      context.handle(
+        _lastHolderOperationAtMeta,
+        lastHolderOperationAt.isAcceptableOrUnknown(
+          data['last_holder_operation_at']!,
+          _lastHolderOperationAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('created_by_name')) {
+      context.handle(
+        _createdByNameMeta,
+        createdByName.isAcceptableOrUnknown(
+          data['created_by_name']!,
+          _createdByNameMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CashBoxRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CashBoxRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      ),
+      number: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}number'],
+      )!,
+      siteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_id'],
+      )!,
+      siteCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_code'],
+      )!,
+      siteName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_name'],
+      )!,
+      siteNameAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_name_ar'],
+      ),
+      holderUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}holder_user_id'],
+      )!,
+      holderName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}holder_name'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      openedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opened_on'],
+      ),
+      closedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}closed_at'],
+      ),
+      closedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}closed_by_name'],
+      ),
+      lowBalanceThreshold: $CashBoxesTable.$converterlowBalanceThresholdn
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}low_balance_threshold'],
+            ),
+          ),
+      balance: $CashBoxesTable.$converterbalancen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}balance'],
+        ),
+      ),
+      available: $CashBoxesTable.$converteravailablen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}available'],
+        ),
+      ),
+      pendingFundingAmount: $CashBoxesTable.$converterpendingFundingAmountn
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}pending_funding_amount'],
+            ),
+          ),
+      pendingReturnAmount: $CashBoxesTable.$converterpendingReturnAmountn
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}pending_return_amount'],
+            ),
+          ),
+      receivedAmount: $CashBoxesTable.$converterreceivedAmountn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}received_amount'],
+        ),
+      ),
+      returnedAmount: $CashBoxesTable.$converterreturnedAmountn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}returned_amount'],
+        ),
+      ),
+      spentAmount: $CashBoxesTable.$converterspentAmountn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}spent_amount'],
+        ),
+      ),
+      toControlCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}to_control_count'],
+      ),
+      toControlAmount: $CashBoxesTable.$convertertoControlAmountn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}to_control_amount'],
+        ),
+      ),
+      rejectedAmount: $CashBoxesTable.$converterrejectedAmountn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}rejected_amount'],
+        ),
+      ),
+      lastHolderOperationAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_holder_operation_at'],
+      ),
+      marks: $CashBoxesTable.$convertermarks.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}marks'],
+        )!,
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      createdByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_name'],
+      ),
+    );
+  }
+
+  @override
+  $CashBoxesTable createAlias(String alias) {
+    return $CashBoxesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Decimal, String> $converterlowBalanceThreshold =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $converterlowBalanceThresholdn =
+      NullAwareTypeConverter.wrap($converterlowBalanceThreshold);
+  static TypeConverter<Decimal, String> $converterbalance =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $converterbalancen =
+      NullAwareTypeConverter.wrap($converterbalance);
+  static TypeConverter<Decimal, String> $converteravailable =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $converteravailablen =
+      NullAwareTypeConverter.wrap($converteravailable);
+  static TypeConverter<Decimal, String> $converterpendingFundingAmount =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $converterpendingFundingAmountn =
+      NullAwareTypeConverter.wrap($converterpendingFundingAmount);
+  static TypeConverter<Decimal, String> $converterpendingReturnAmount =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $converterpendingReturnAmountn =
+      NullAwareTypeConverter.wrap($converterpendingReturnAmount);
+  static TypeConverter<Decimal, String> $converterreceivedAmount =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $converterreceivedAmountn =
+      NullAwareTypeConverter.wrap($converterreceivedAmount);
+  static TypeConverter<Decimal, String> $converterreturnedAmount =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $converterreturnedAmountn =
+      NullAwareTypeConverter.wrap($converterreturnedAmount);
+  static TypeConverter<Decimal, String> $converterspentAmount =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $converterspentAmountn =
+      NullAwareTypeConverter.wrap($converterspentAmount);
+  static TypeConverter<Decimal, String> $convertertoControlAmount =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $convertertoControlAmountn =
+      NullAwareTypeConverter.wrap($convertertoControlAmount);
+  static TypeConverter<Decimal, String> $converterrejectedAmount =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $converterrejectedAmountn =
+      NullAwareTypeConverter.wrap($converterrejectedAmount);
+  static TypeConverter<List<String>, String> $convertermarks =
+      const StringListTextConverter();
+}
+
+class CashBoxRow extends DataClass implements Insertable<CashBoxRow> {
+  final String id;
+  final String? clientId;
+  final String number;
+  final String siteId;
+  final String siteCode;
+  final String siteName;
+  final String? siteNameAr;
+  final String holderUserId;
+  final String holderName;
+
+  /// `Open`, `Closed`.
+  final String status;
+  final String? openedOn;
+  final DateTime? closedAt;
+  final String? closedByName;
+  final Decimal? lowBalanceThreshold;
+  final Decimal? balance;
+  final Decimal? available;
+  final Decimal? pendingFundingAmount;
+  final Decimal? pendingReturnAmount;
+  final Decimal? receivedAmount;
+  final Decimal? returnedAmount;
+  final Decimal? spentAmount;
+  final int? toControlCount;
+  final Decimal? toControlAmount;
+  final Decimal? rejectedAmount;
+  final DateTime? lastHolderOperationAt;
+
+  /// `Negative`, `Overdraft`, `LowBalance`, `PendingConfirmation`, `HolderDisabled` (titulaire
+  /// seulement ; vide pour la direction).
+  final List<String> marks;
+
+  /// Version serveur (`rowversion`) : comparee **numeriquement** (ADR 0009).
+  final int version;
+  final DateTime? createdAt;
+  final String? createdByName;
+  const CashBoxRow({
+    required this.id,
+    this.clientId,
+    required this.number,
+    required this.siteId,
+    required this.siteCode,
+    required this.siteName,
+    this.siteNameAr,
+    required this.holderUserId,
+    required this.holderName,
+    required this.status,
+    this.openedOn,
+    this.closedAt,
+    this.closedByName,
+    this.lowBalanceThreshold,
+    this.balance,
+    this.available,
+    this.pendingFundingAmount,
+    this.pendingReturnAmount,
+    this.receivedAmount,
+    this.returnedAmount,
+    this.spentAmount,
+    this.toControlCount,
+    this.toControlAmount,
+    this.rejectedAmount,
+    this.lastHolderOperationAt,
+    required this.marks,
+    required this.version,
+    this.createdAt,
+    this.createdByName,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || clientId != null) {
+      map['client_id'] = Variable<String>(clientId);
+    }
+    map['number'] = Variable<String>(number);
+    map['site_id'] = Variable<String>(siteId);
+    map['site_code'] = Variable<String>(siteCode);
+    map['site_name'] = Variable<String>(siteName);
+    if (!nullToAbsent || siteNameAr != null) {
+      map['site_name_ar'] = Variable<String>(siteNameAr);
+    }
+    map['holder_user_id'] = Variable<String>(holderUserId);
+    map['holder_name'] = Variable<String>(holderName);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || openedOn != null) {
+      map['opened_on'] = Variable<String>(openedOn);
+    }
+    if (!nullToAbsent || closedAt != null) {
+      map['closed_at'] = Variable<DateTime>(closedAt);
+    }
+    if (!nullToAbsent || closedByName != null) {
+      map['closed_by_name'] = Variable<String>(closedByName);
+    }
+    if (!nullToAbsent || lowBalanceThreshold != null) {
+      map['low_balance_threshold'] = Variable<String>(
+        $CashBoxesTable.$converterlowBalanceThresholdn.toSql(
+          lowBalanceThreshold,
+        ),
+      );
+    }
+    if (!nullToAbsent || balance != null) {
+      map['balance'] = Variable<String>(
+        $CashBoxesTable.$converterbalancen.toSql(balance),
+      );
+    }
+    if (!nullToAbsent || available != null) {
+      map['available'] = Variable<String>(
+        $CashBoxesTable.$converteravailablen.toSql(available),
+      );
+    }
+    if (!nullToAbsent || pendingFundingAmount != null) {
+      map['pending_funding_amount'] = Variable<String>(
+        $CashBoxesTable.$converterpendingFundingAmountn.toSql(
+          pendingFundingAmount,
+        ),
+      );
+    }
+    if (!nullToAbsent || pendingReturnAmount != null) {
+      map['pending_return_amount'] = Variable<String>(
+        $CashBoxesTable.$converterpendingReturnAmountn.toSql(
+          pendingReturnAmount,
+        ),
+      );
+    }
+    if (!nullToAbsent || receivedAmount != null) {
+      map['received_amount'] = Variable<String>(
+        $CashBoxesTable.$converterreceivedAmountn.toSql(receivedAmount),
+      );
+    }
+    if (!nullToAbsent || returnedAmount != null) {
+      map['returned_amount'] = Variable<String>(
+        $CashBoxesTable.$converterreturnedAmountn.toSql(returnedAmount),
+      );
+    }
+    if (!nullToAbsent || spentAmount != null) {
+      map['spent_amount'] = Variable<String>(
+        $CashBoxesTable.$converterspentAmountn.toSql(spentAmount),
+      );
+    }
+    if (!nullToAbsent || toControlCount != null) {
+      map['to_control_count'] = Variable<int>(toControlCount);
+    }
+    if (!nullToAbsent || toControlAmount != null) {
+      map['to_control_amount'] = Variable<String>(
+        $CashBoxesTable.$convertertoControlAmountn.toSql(toControlAmount),
+      );
+    }
+    if (!nullToAbsent || rejectedAmount != null) {
+      map['rejected_amount'] = Variable<String>(
+        $CashBoxesTable.$converterrejectedAmountn.toSql(rejectedAmount),
+      );
+    }
+    if (!nullToAbsent || lastHolderOperationAt != null) {
+      map['last_holder_operation_at'] = Variable<DateTime>(
+        lastHolderOperationAt,
+      );
+    }
+    {
+      map['marks'] = Variable<String>(
+        $CashBoxesTable.$convertermarks.toSql(marks),
+      );
+    }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || createdByName != null) {
+      map['created_by_name'] = Variable<String>(createdByName);
+    }
+    return map;
+  }
+
+  CashBoxesCompanion toCompanion(bool nullToAbsent) {
+    return CashBoxesCompanion(
+      id: Value(id),
+      clientId: clientId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientId),
+      number: Value(number),
+      siteId: Value(siteId),
+      siteCode: Value(siteCode),
+      siteName: Value(siteName),
+      siteNameAr: siteNameAr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(siteNameAr),
+      holderUserId: Value(holderUserId),
+      holderName: Value(holderName),
+      status: Value(status),
+      openedOn: openedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(openedOn),
+      closedAt: closedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closedAt),
+      closedByName: closedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closedByName),
+      lowBalanceThreshold: lowBalanceThreshold == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lowBalanceThreshold),
+      balance: balance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(balance),
+      available: available == null && nullToAbsent
+          ? const Value.absent()
+          : Value(available),
+      pendingFundingAmount: pendingFundingAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pendingFundingAmount),
+      pendingReturnAmount: pendingReturnAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pendingReturnAmount),
+      receivedAmount: receivedAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(receivedAmount),
+      returnedAmount: returnedAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(returnedAmount),
+      spentAmount: spentAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(spentAmount),
+      toControlCount: toControlCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(toControlCount),
+      toControlAmount: toControlAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(toControlAmount),
+      rejectedAmount: rejectedAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectedAmount),
+      lastHolderOperationAt: lastHolderOperationAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastHolderOperationAt),
+      marks: Value(marks),
+      version: Value(version),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      createdByName: createdByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByName),
+    );
+  }
+
+  factory CashBoxRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CashBoxRow(
+      id: serializer.fromJson<String>(json['id']),
+      clientId: serializer.fromJson<String?>(json['clientId']),
+      number: serializer.fromJson<String>(json['number']),
+      siteId: serializer.fromJson<String>(json['siteId']),
+      siteCode: serializer.fromJson<String>(json['siteCode']),
+      siteName: serializer.fromJson<String>(json['siteName']),
+      siteNameAr: serializer.fromJson<String?>(json['siteNameAr']),
+      holderUserId: serializer.fromJson<String>(json['holderUserId']),
+      holderName: serializer.fromJson<String>(json['holderName']),
+      status: serializer.fromJson<String>(json['status']),
+      openedOn: serializer.fromJson<String?>(json['openedOn']),
+      closedAt: serializer.fromJson<DateTime?>(json['closedAt']),
+      closedByName: serializer.fromJson<String?>(json['closedByName']),
+      lowBalanceThreshold: serializer.fromJson<Decimal?>(
+        json['lowBalanceThreshold'],
+      ),
+      balance: serializer.fromJson<Decimal?>(json['balance']),
+      available: serializer.fromJson<Decimal?>(json['available']),
+      pendingFundingAmount: serializer.fromJson<Decimal?>(
+        json['pendingFundingAmount'],
+      ),
+      pendingReturnAmount: serializer.fromJson<Decimal?>(
+        json['pendingReturnAmount'],
+      ),
+      receivedAmount: serializer.fromJson<Decimal?>(json['receivedAmount']),
+      returnedAmount: serializer.fromJson<Decimal?>(json['returnedAmount']),
+      spentAmount: serializer.fromJson<Decimal?>(json['spentAmount']),
+      toControlCount: serializer.fromJson<int?>(json['toControlCount']),
+      toControlAmount: serializer.fromJson<Decimal?>(json['toControlAmount']),
+      rejectedAmount: serializer.fromJson<Decimal?>(json['rejectedAmount']),
+      lastHolderOperationAt: serializer.fromJson<DateTime?>(
+        json['lastHolderOperationAt'],
+      ),
+      marks: serializer.fromJson<List<String>>(json['marks']),
+      version: serializer.fromJson<int>(json['version']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      createdByName: serializer.fromJson<String?>(json['createdByName']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'clientId': serializer.toJson<String?>(clientId),
+      'number': serializer.toJson<String>(number),
+      'siteId': serializer.toJson<String>(siteId),
+      'siteCode': serializer.toJson<String>(siteCode),
+      'siteName': serializer.toJson<String>(siteName),
+      'siteNameAr': serializer.toJson<String?>(siteNameAr),
+      'holderUserId': serializer.toJson<String>(holderUserId),
+      'holderName': serializer.toJson<String>(holderName),
+      'status': serializer.toJson<String>(status),
+      'openedOn': serializer.toJson<String?>(openedOn),
+      'closedAt': serializer.toJson<DateTime?>(closedAt),
+      'closedByName': serializer.toJson<String?>(closedByName),
+      'lowBalanceThreshold': serializer.toJson<Decimal?>(lowBalanceThreshold),
+      'balance': serializer.toJson<Decimal?>(balance),
+      'available': serializer.toJson<Decimal?>(available),
+      'pendingFundingAmount': serializer.toJson<Decimal?>(pendingFundingAmount),
+      'pendingReturnAmount': serializer.toJson<Decimal?>(pendingReturnAmount),
+      'receivedAmount': serializer.toJson<Decimal?>(receivedAmount),
+      'returnedAmount': serializer.toJson<Decimal?>(returnedAmount),
+      'spentAmount': serializer.toJson<Decimal?>(spentAmount),
+      'toControlCount': serializer.toJson<int?>(toControlCount),
+      'toControlAmount': serializer.toJson<Decimal?>(toControlAmount),
+      'rejectedAmount': serializer.toJson<Decimal?>(rejectedAmount),
+      'lastHolderOperationAt': serializer.toJson<DateTime?>(
+        lastHolderOperationAt,
+      ),
+      'marks': serializer.toJson<List<String>>(marks),
+      'version': serializer.toJson<int>(version),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'createdByName': serializer.toJson<String?>(createdByName),
+    };
+  }
+
+  CashBoxRow copyWith({
+    String? id,
+    Value<String?> clientId = const Value.absent(),
+    String? number,
+    String? siteId,
+    String? siteCode,
+    String? siteName,
+    Value<String?> siteNameAr = const Value.absent(),
+    String? holderUserId,
+    String? holderName,
+    String? status,
+    Value<String?> openedOn = const Value.absent(),
+    Value<DateTime?> closedAt = const Value.absent(),
+    Value<String?> closedByName = const Value.absent(),
+    Value<Decimal?> lowBalanceThreshold = const Value.absent(),
+    Value<Decimal?> balance = const Value.absent(),
+    Value<Decimal?> available = const Value.absent(),
+    Value<Decimal?> pendingFundingAmount = const Value.absent(),
+    Value<Decimal?> pendingReturnAmount = const Value.absent(),
+    Value<Decimal?> receivedAmount = const Value.absent(),
+    Value<Decimal?> returnedAmount = const Value.absent(),
+    Value<Decimal?> spentAmount = const Value.absent(),
+    Value<int?> toControlCount = const Value.absent(),
+    Value<Decimal?> toControlAmount = const Value.absent(),
+    Value<Decimal?> rejectedAmount = const Value.absent(),
+    Value<DateTime?> lastHolderOperationAt = const Value.absent(),
+    List<String>? marks,
+    int? version,
+    Value<DateTime?> createdAt = const Value.absent(),
+    Value<String?> createdByName = const Value.absent(),
+  }) => CashBoxRow(
+    id: id ?? this.id,
+    clientId: clientId.present ? clientId.value : this.clientId,
+    number: number ?? this.number,
+    siteId: siteId ?? this.siteId,
+    siteCode: siteCode ?? this.siteCode,
+    siteName: siteName ?? this.siteName,
+    siteNameAr: siteNameAr.present ? siteNameAr.value : this.siteNameAr,
+    holderUserId: holderUserId ?? this.holderUserId,
+    holderName: holderName ?? this.holderName,
+    status: status ?? this.status,
+    openedOn: openedOn.present ? openedOn.value : this.openedOn,
+    closedAt: closedAt.present ? closedAt.value : this.closedAt,
+    closedByName: closedByName.present ? closedByName.value : this.closedByName,
+    lowBalanceThreshold: lowBalanceThreshold.present
+        ? lowBalanceThreshold.value
+        : this.lowBalanceThreshold,
+    balance: balance.present ? balance.value : this.balance,
+    available: available.present ? available.value : this.available,
+    pendingFundingAmount: pendingFundingAmount.present
+        ? pendingFundingAmount.value
+        : this.pendingFundingAmount,
+    pendingReturnAmount: pendingReturnAmount.present
+        ? pendingReturnAmount.value
+        : this.pendingReturnAmount,
+    receivedAmount: receivedAmount.present
+        ? receivedAmount.value
+        : this.receivedAmount,
+    returnedAmount: returnedAmount.present
+        ? returnedAmount.value
+        : this.returnedAmount,
+    spentAmount: spentAmount.present ? spentAmount.value : this.spentAmount,
+    toControlCount: toControlCount.present
+        ? toControlCount.value
+        : this.toControlCount,
+    toControlAmount: toControlAmount.present
+        ? toControlAmount.value
+        : this.toControlAmount,
+    rejectedAmount: rejectedAmount.present
+        ? rejectedAmount.value
+        : this.rejectedAmount,
+    lastHolderOperationAt: lastHolderOperationAt.present
+        ? lastHolderOperationAt.value
+        : this.lastHolderOperationAt,
+    marks: marks ?? this.marks,
+    version: version ?? this.version,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    createdByName: createdByName.present
+        ? createdByName.value
+        : this.createdByName,
+  );
+  CashBoxRow copyWithCompanion(CashBoxesCompanion data) {
+    return CashBoxRow(
+      id: data.id.present ? data.id.value : this.id,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      number: data.number.present ? data.number.value : this.number,
+      siteId: data.siteId.present ? data.siteId.value : this.siteId,
+      siteCode: data.siteCode.present ? data.siteCode.value : this.siteCode,
+      siteName: data.siteName.present ? data.siteName.value : this.siteName,
+      siteNameAr: data.siteNameAr.present
+          ? data.siteNameAr.value
+          : this.siteNameAr,
+      holderUserId: data.holderUserId.present
+          ? data.holderUserId.value
+          : this.holderUserId,
+      holderName: data.holderName.present
+          ? data.holderName.value
+          : this.holderName,
+      status: data.status.present ? data.status.value : this.status,
+      openedOn: data.openedOn.present ? data.openedOn.value : this.openedOn,
+      closedAt: data.closedAt.present ? data.closedAt.value : this.closedAt,
+      closedByName: data.closedByName.present
+          ? data.closedByName.value
+          : this.closedByName,
+      lowBalanceThreshold: data.lowBalanceThreshold.present
+          ? data.lowBalanceThreshold.value
+          : this.lowBalanceThreshold,
+      balance: data.balance.present ? data.balance.value : this.balance,
+      available: data.available.present ? data.available.value : this.available,
+      pendingFundingAmount: data.pendingFundingAmount.present
+          ? data.pendingFundingAmount.value
+          : this.pendingFundingAmount,
+      pendingReturnAmount: data.pendingReturnAmount.present
+          ? data.pendingReturnAmount.value
+          : this.pendingReturnAmount,
+      receivedAmount: data.receivedAmount.present
+          ? data.receivedAmount.value
+          : this.receivedAmount,
+      returnedAmount: data.returnedAmount.present
+          ? data.returnedAmount.value
+          : this.returnedAmount,
+      spentAmount: data.spentAmount.present
+          ? data.spentAmount.value
+          : this.spentAmount,
+      toControlCount: data.toControlCount.present
+          ? data.toControlCount.value
+          : this.toControlCount,
+      toControlAmount: data.toControlAmount.present
+          ? data.toControlAmount.value
+          : this.toControlAmount,
+      rejectedAmount: data.rejectedAmount.present
+          ? data.rejectedAmount.value
+          : this.rejectedAmount,
+      lastHolderOperationAt: data.lastHolderOperationAt.present
+          ? data.lastHolderOperationAt.value
+          : this.lastHolderOperationAt,
+      marks: data.marks.present ? data.marks.value : this.marks,
+      version: data.version.present ? data.version.value : this.version,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdByName: data.createdByName.present
+          ? data.createdByName.value
+          : this.createdByName,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashBoxRow(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('number: $number, ')
+          ..write('siteId: $siteId, ')
+          ..write('siteCode: $siteCode, ')
+          ..write('siteName: $siteName, ')
+          ..write('siteNameAr: $siteNameAr, ')
+          ..write('holderUserId: $holderUserId, ')
+          ..write('holderName: $holderName, ')
+          ..write('status: $status, ')
+          ..write('openedOn: $openedOn, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('closedByName: $closedByName, ')
+          ..write('lowBalanceThreshold: $lowBalanceThreshold, ')
+          ..write('balance: $balance, ')
+          ..write('available: $available, ')
+          ..write('pendingFundingAmount: $pendingFundingAmount, ')
+          ..write('pendingReturnAmount: $pendingReturnAmount, ')
+          ..write('receivedAmount: $receivedAmount, ')
+          ..write('returnedAmount: $returnedAmount, ')
+          ..write('spentAmount: $spentAmount, ')
+          ..write('toControlCount: $toControlCount, ')
+          ..write('toControlAmount: $toControlAmount, ')
+          ..write('rejectedAmount: $rejectedAmount, ')
+          ..write('lastHolderOperationAt: $lastHolderOperationAt, ')
+          ..write('marks: $marks, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdByName: $createdByName')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    clientId,
+    number,
+    siteId,
+    siteCode,
+    siteName,
+    siteNameAr,
+    holderUserId,
+    holderName,
+    status,
+    openedOn,
+    closedAt,
+    closedByName,
+    lowBalanceThreshold,
+    balance,
+    available,
+    pendingFundingAmount,
+    pendingReturnAmount,
+    receivedAmount,
+    returnedAmount,
+    spentAmount,
+    toControlCount,
+    toControlAmount,
+    rejectedAmount,
+    lastHolderOperationAt,
+    marks,
+    version,
+    createdAt,
+    createdByName,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CashBoxRow &&
+          other.id == this.id &&
+          other.clientId == this.clientId &&
+          other.number == this.number &&
+          other.siteId == this.siteId &&
+          other.siteCode == this.siteCode &&
+          other.siteName == this.siteName &&
+          other.siteNameAr == this.siteNameAr &&
+          other.holderUserId == this.holderUserId &&
+          other.holderName == this.holderName &&
+          other.status == this.status &&
+          other.openedOn == this.openedOn &&
+          other.closedAt == this.closedAt &&
+          other.closedByName == this.closedByName &&
+          other.lowBalanceThreshold == this.lowBalanceThreshold &&
+          other.balance == this.balance &&
+          other.available == this.available &&
+          other.pendingFundingAmount == this.pendingFundingAmount &&
+          other.pendingReturnAmount == this.pendingReturnAmount &&
+          other.receivedAmount == this.receivedAmount &&
+          other.returnedAmount == this.returnedAmount &&
+          other.spentAmount == this.spentAmount &&
+          other.toControlCount == this.toControlCount &&
+          other.toControlAmount == this.toControlAmount &&
+          other.rejectedAmount == this.rejectedAmount &&
+          other.lastHolderOperationAt == this.lastHolderOperationAt &&
+          other.marks == this.marks &&
+          other.version == this.version &&
+          other.createdAt == this.createdAt &&
+          other.createdByName == this.createdByName);
+}
+
+class CashBoxesCompanion extends UpdateCompanion<CashBoxRow> {
+  final Value<String> id;
+  final Value<String?> clientId;
+  final Value<String> number;
+  final Value<String> siteId;
+  final Value<String> siteCode;
+  final Value<String> siteName;
+  final Value<String?> siteNameAr;
+  final Value<String> holderUserId;
+  final Value<String> holderName;
+  final Value<String> status;
+  final Value<String?> openedOn;
+  final Value<DateTime?> closedAt;
+  final Value<String?> closedByName;
+  final Value<Decimal?> lowBalanceThreshold;
+  final Value<Decimal?> balance;
+  final Value<Decimal?> available;
+  final Value<Decimal?> pendingFundingAmount;
+  final Value<Decimal?> pendingReturnAmount;
+  final Value<Decimal?> receivedAmount;
+  final Value<Decimal?> returnedAmount;
+  final Value<Decimal?> spentAmount;
+  final Value<int?> toControlCount;
+  final Value<Decimal?> toControlAmount;
+  final Value<Decimal?> rejectedAmount;
+  final Value<DateTime?> lastHolderOperationAt;
+  final Value<List<String>> marks;
+  final Value<int> version;
+  final Value<DateTime?> createdAt;
+  final Value<String?> createdByName;
+  final Value<int> rowid;
+  const CashBoxesCompanion({
+    this.id = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.number = const Value.absent(),
+    this.siteId = const Value.absent(),
+    this.siteCode = const Value.absent(),
+    this.siteName = const Value.absent(),
+    this.siteNameAr = const Value.absent(),
+    this.holderUserId = const Value.absent(),
+    this.holderName = const Value.absent(),
+    this.status = const Value.absent(),
+    this.openedOn = const Value.absent(),
+    this.closedAt = const Value.absent(),
+    this.closedByName = const Value.absent(),
+    this.lowBalanceThreshold = const Value.absent(),
+    this.balance = const Value.absent(),
+    this.available = const Value.absent(),
+    this.pendingFundingAmount = const Value.absent(),
+    this.pendingReturnAmount = const Value.absent(),
+    this.receivedAmount = const Value.absent(),
+    this.returnedAmount = const Value.absent(),
+    this.spentAmount = const Value.absent(),
+    this.toControlCount = const Value.absent(),
+    this.toControlAmount = const Value.absent(),
+    this.rejectedAmount = const Value.absent(),
+    this.lastHolderOperationAt = const Value.absent(),
+    this.marks = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdByName = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CashBoxesCompanion.insert({
+    required String id,
+    this.clientId = const Value.absent(),
+    required String number,
+    required String siteId,
+    required String siteCode,
+    required String siteName,
+    this.siteNameAr = const Value.absent(),
+    required String holderUserId,
+    required String holderName,
+    required String status,
+    this.openedOn = const Value.absent(),
+    this.closedAt = const Value.absent(),
+    this.closedByName = const Value.absent(),
+    this.lowBalanceThreshold = const Value.absent(),
+    this.balance = const Value.absent(),
+    this.available = const Value.absent(),
+    this.pendingFundingAmount = const Value.absent(),
+    this.pendingReturnAmount = const Value.absent(),
+    this.receivedAmount = const Value.absent(),
+    this.returnedAmount = const Value.absent(),
+    this.spentAmount = const Value.absent(),
+    this.toControlCount = const Value.absent(),
+    this.toControlAmount = const Value.absent(),
+    this.rejectedAmount = const Value.absent(),
+    this.lastHolderOperationAt = const Value.absent(),
+    this.marks = const Value.absent(),
+    required int version,
+    this.createdAt = const Value.absent(),
+    this.createdByName = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       number = Value(number),
+       siteId = Value(siteId),
+       siteCode = Value(siteCode),
+       siteName = Value(siteName),
+       holderUserId = Value(holderUserId),
+       holderName = Value(holderName),
+       status = Value(status),
+       version = Value(version);
+  static Insertable<CashBoxRow> custom({
+    Expression<String>? id,
+    Expression<String>? clientId,
+    Expression<String>? number,
+    Expression<String>? siteId,
+    Expression<String>? siteCode,
+    Expression<String>? siteName,
+    Expression<String>? siteNameAr,
+    Expression<String>? holderUserId,
+    Expression<String>? holderName,
+    Expression<String>? status,
+    Expression<String>? openedOn,
+    Expression<DateTime>? closedAt,
+    Expression<String>? closedByName,
+    Expression<String>? lowBalanceThreshold,
+    Expression<String>? balance,
+    Expression<String>? available,
+    Expression<String>? pendingFundingAmount,
+    Expression<String>? pendingReturnAmount,
+    Expression<String>? receivedAmount,
+    Expression<String>? returnedAmount,
+    Expression<String>? spentAmount,
+    Expression<int>? toControlCount,
+    Expression<String>? toControlAmount,
+    Expression<String>? rejectedAmount,
+    Expression<DateTime>? lastHolderOperationAt,
+    Expression<String>? marks,
+    Expression<int>? version,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdByName,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (clientId != null) 'client_id': clientId,
+      if (number != null) 'number': number,
+      if (siteId != null) 'site_id': siteId,
+      if (siteCode != null) 'site_code': siteCode,
+      if (siteName != null) 'site_name': siteName,
+      if (siteNameAr != null) 'site_name_ar': siteNameAr,
+      if (holderUserId != null) 'holder_user_id': holderUserId,
+      if (holderName != null) 'holder_name': holderName,
+      if (status != null) 'status': status,
+      if (openedOn != null) 'opened_on': openedOn,
+      if (closedAt != null) 'closed_at': closedAt,
+      if (closedByName != null) 'closed_by_name': closedByName,
+      if (lowBalanceThreshold != null)
+        'low_balance_threshold': lowBalanceThreshold,
+      if (balance != null) 'balance': balance,
+      if (available != null) 'available': available,
+      if (pendingFundingAmount != null)
+        'pending_funding_amount': pendingFundingAmount,
+      if (pendingReturnAmount != null)
+        'pending_return_amount': pendingReturnAmount,
+      if (receivedAmount != null) 'received_amount': receivedAmount,
+      if (returnedAmount != null) 'returned_amount': returnedAmount,
+      if (spentAmount != null) 'spent_amount': spentAmount,
+      if (toControlCount != null) 'to_control_count': toControlCount,
+      if (toControlAmount != null) 'to_control_amount': toControlAmount,
+      if (rejectedAmount != null) 'rejected_amount': rejectedAmount,
+      if (lastHolderOperationAt != null)
+        'last_holder_operation_at': lastHolderOperationAt,
+      if (marks != null) 'marks': marks,
+      if (version != null) 'version': version,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdByName != null) 'created_by_name': createdByName,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CashBoxesCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? clientId,
+    Value<String>? number,
+    Value<String>? siteId,
+    Value<String>? siteCode,
+    Value<String>? siteName,
+    Value<String?>? siteNameAr,
+    Value<String>? holderUserId,
+    Value<String>? holderName,
+    Value<String>? status,
+    Value<String?>? openedOn,
+    Value<DateTime?>? closedAt,
+    Value<String?>? closedByName,
+    Value<Decimal?>? lowBalanceThreshold,
+    Value<Decimal?>? balance,
+    Value<Decimal?>? available,
+    Value<Decimal?>? pendingFundingAmount,
+    Value<Decimal?>? pendingReturnAmount,
+    Value<Decimal?>? receivedAmount,
+    Value<Decimal?>? returnedAmount,
+    Value<Decimal?>? spentAmount,
+    Value<int?>? toControlCount,
+    Value<Decimal?>? toControlAmount,
+    Value<Decimal?>? rejectedAmount,
+    Value<DateTime?>? lastHolderOperationAt,
+    Value<List<String>>? marks,
+    Value<int>? version,
+    Value<DateTime?>? createdAt,
+    Value<String?>? createdByName,
+    Value<int>? rowid,
+  }) {
+    return CashBoxesCompanion(
+      id: id ?? this.id,
+      clientId: clientId ?? this.clientId,
+      number: number ?? this.number,
+      siteId: siteId ?? this.siteId,
+      siteCode: siteCode ?? this.siteCode,
+      siteName: siteName ?? this.siteName,
+      siteNameAr: siteNameAr ?? this.siteNameAr,
+      holderUserId: holderUserId ?? this.holderUserId,
+      holderName: holderName ?? this.holderName,
+      status: status ?? this.status,
+      openedOn: openedOn ?? this.openedOn,
+      closedAt: closedAt ?? this.closedAt,
+      closedByName: closedByName ?? this.closedByName,
+      lowBalanceThreshold: lowBalanceThreshold ?? this.lowBalanceThreshold,
+      balance: balance ?? this.balance,
+      available: available ?? this.available,
+      pendingFundingAmount: pendingFundingAmount ?? this.pendingFundingAmount,
+      pendingReturnAmount: pendingReturnAmount ?? this.pendingReturnAmount,
+      receivedAmount: receivedAmount ?? this.receivedAmount,
+      returnedAmount: returnedAmount ?? this.returnedAmount,
+      spentAmount: spentAmount ?? this.spentAmount,
+      toControlCount: toControlCount ?? this.toControlCount,
+      toControlAmount: toControlAmount ?? this.toControlAmount,
+      rejectedAmount: rejectedAmount ?? this.rejectedAmount,
+      lastHolderOperationAt:
+          lastHolderOperationAt ?? this.lastHolderOperationAt,
+      marks: marks ?? this.marks,
+      version: version ?? this.version,
+      createdAt: createdAt ?? this.createdAt,
+      createdByName: createdByName ?? this.createdByName,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (number.present) {
+      map['number'] = Variable<String>(number.value);
+    }
+    if (siteId.present) {
+      map['site_id'] = Variable<String>(siteId.value);
+    }
+    if (siteCode.present) {
+      map['site_code'] = Variable<String>(siteCode.value);
+    }
+    if (siteName.present) {
+      map['site_name'] = Variable<String>(siteName.value);
+    }
+    if (siteNameAr.present) {
+      map['site_name_ar'] = Variable<String>(siteNameAr.value);
+    }
+    if (holderUserId.present) {
+      map['holder_user_id'] = Variable<String>(holderUserId.value);
+    }
+    if (holderName.present) {
+      map['holder_name'] = Variable<String>(holderName.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (openedOn.present) {
+      map['opened_on'] = Variable<String>(openedOn.value);
+    }
+    if (closedAt.present) {
+      map['closed_at'] = Variable<DateTime>(closedAt.value);
+    }
+    if (closedByName.present) {
+      map['closed_by_name'] = Variable<String>(closedByName.value);
+    }
+    if (lowBalanceThreshold.present) {
+      map['low_balance_threshold'] = Variable<String>(
+        $CashBoxesTable.$converterlowBalanceThresholdn.toSql(
+          lowBalanceThreshold.value,
+        ),
+      );
+    }
+    if (balance.present) {
+      map['balance'] = Variable<String>(
+        $CashBoxesTable.$converterbalancen.toSql(balance.value),
+      );
+    }
+    if (available.present) {
+      map['available'] = Variable<String>(
+        $CashBoxesTable.$converteravailablen.toSql(available.value),
+      );
+    }
+    if (pendingFundingAmount.present) {
+      map['pending_funding_amount'] = Variable<String>(
+        $CashBoxesTable.$converterpendingFundingAmountn.toSql(
+          pendingFundingAmount.value,
+        ),
+      );
+    }
+    if (pendingReturnAmount.present) {
+      map['pending_return_amount'] = Variable<String>(
+        $CashBoxesTable.$converterpendingReturnAmountn.toSql(
+          pendingReturnAmount.value,
+        ),
+      );
+    }
+    if (receivedAmount.present) {
+      map['received_amount'] = Variable<String>(
+        $CashBoxesTable.$converterreceivedAmountn.toSql(receivedAmount.value),
+      );
+    }
+    if (returnedAmount.present) {
+      map['returned_amount'] = Variable<String>(
+        $CashBoxesTable.$converterreturnedAmountn.toSql(returnedAmount.value),
+      );
+    }
+    if (spentAmount.present) {
+      map['spent_amount'] = Variable<String>(
+        $CashBoxesTable.$converterspentAmountn.toSql(spentAmount.value),
+      );
+    }
+    if (toControlCount.present) {
+      map['to_control_count'] = Variable<int>(toControlCount.value);
+    }
+    if (toControlAmount.present) {
+      map['to_control_amount'] = Variable<String>(
+        $CashBoxesTable.$convertertoControlAmountn.toSql(toControlAmount.value),
+      );
+    }
+    if (rejectedAmount.present) {
+      map['rejected_amount'] = Variable<String>(
+        $CashBoxesTable.$converterrejectedAmountn.toSql(rejectedAmount.value),
+      );
+    }
+    if (lastHolderOperationAt.present) {
+      map['last_holder_operation_at'] = Variable<DateTime>(
+        lastHolderOperationAt.value,
+      );
+    }
+    if (marks.present) {
+      map['marks'] = Variable<String>(
+        $CashBoxesTable.$convertermarks.toSql(marks.value),
+      );
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdByName.present) {
+      map['created_by_name'] = Variable<String>(createdByName.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashBoxesCompanion(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('number: $number, ')
+          ..write('siteId: $siteId, ')
+          ..write('siteCode: $siteCode, ')
+          ..write('siteName: $siteName, ')
+          ..write('siteNameAr: $siteNameAr, ')
+          ..write('holderUserId: $holderUserId, ')
+          ..write('holderName: $holderName, ')
+          ..write('status: $status, ')
+          ..write('openedOn: $openedOn, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('closedByName: $closedByName, ')
+          ..write('lowBalanceThreshold: $lowBalanceThreshold, ')
+          ..write('balance: $balance, ')
+          ..write('available: $available, ')
+          ..write('pendingFundingAmount: $pendingFundingAmount, ')
+          ..write('pendingReturnAmount: $pendingReturnAmount, ')
+          ..write('receivedAmount: $receivedAmount, ')
+          ..write('returnedAmount: $returnedAmount, ')
+          ..write('spentAmount: $spentAmount, ')
+          ..write('toControlCount: $toControlCount, ')
+          ..write('toControlAmount: $toControlAmount, ')
+          ..write('rejectedAmount: $rejectedAmount, ')
+          ..write('lastHolderOperationAt: $lastHolderOperationAt, ')
+          ..write('marks: $marks, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdByName: $createdByName, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CashTransfersTable extends CashTransfers
+    with TableInfo<$CashTransfersTable, CashTransferRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CashTransfersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _clientCreatedAtMeta = const VerificationMeta(
+    'clientCreatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientCreatedAt =
+      GeneratedColumn<DateTime>(
+        'client_created_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _cashBoxIdMeta = const VerificationMeta(
+    'cashBoxId',
+  );
+  @override
+  late final GeneratedColumn<String> cashBoxId = GeneratedColumn<String>(
+    'cash_box_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteIdMeta = const VerificationMeta('siteId');
+  @override
+  late final GeneratedColumn<String> siteId = GeneratedColumn<String>(
+    'site_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteCodeMeta = const VerificationMeta(
+    'siteCode',
+  );
+  @override
+  late final GeneratedColumn<String> siteCode = GeneratedColumn<String>(
+    'site_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _numberMeta = const VerificationMeta('number');
+  @override
+  late final GeneratedColumn<String> number = GeneratedColumn<String>(
+    'number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal, String> amount =
+      GeneratedColumn<String>(
+        'amount',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Decimal>($CashTransfersTable.$converteramount);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($CashTransfersTable.$converterdate);
+  static const VerificationMeta _paymentModeMeta = const VerificationMeta(
+    'paymentMode',
+  );
+  @override
+  late final GeneratedColumn<String> paymentMode = GeneratedColumn<String>(
+    'payment_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta(
+    'reference',
+  );
+  @override
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _observedByDirectionMeta =
+      const VerificationMeta('observedByDirection');
+  @override
+  late final GeneratedColumn<bool> observedByDirection = GeneratedColumn<bool>(
+    'observed_by_direction',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("observed_by_direction" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _disputeReasonCodeMeta = const VerificationMeta(
+    'disputeReasonCode',
+  );
+  @override
+  late final GeneratedColumn<String> disputeReasonCode =
+      GeneratedColumn<String>(
+        'dispute_reason_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _disputeNoteMeta = const VerificationMeta(
+    'disputeNote',
+  );
+  @override
+  late final GeneratedColumn<String> disputeNote = GeneratedColumn<String>(
+    'dispute_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String>
+  disputeReceivedAmount =
+      GeneratedColumn<String>(
+        'dispute_received_amount',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Decimal?>(
+        $CashTransfersTable.$converterdisputeReceivedAmountn,
+      );
+  static const VerificationMeta _disputedAtMeta = const VerificationMeta(
+    'disputedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> disputedAt = GeneratedColumn<DateTime>(
+    'disputed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _disputedByNameMeta = const VerificationMeta(
+    'disputedByName',
+  );
+  @override
+  late final GeneratedColumn<String> disputedByName = GeneratedColumn<String>(
+    'disputed_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _confirmedAtMeta = const VerificationMeta(
+    'confirmedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> confirmedAt = GeneratedColumn<DateTime>(
+    'confirmed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _confirmedByNameMeta = const VerificationMeta(
+    'confirmedByName',
+  );
+  @override
+  late final GeneratedColumn<String> confirmedByName = GeneratedColumn<String>(
+    'confirmed_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cancelReasonCodeMeta = const VerificationMeta(
+    'cancelReasonCode',
+  );
+  @override
+  late final GeneratedColumn<String> cancelReasonCode = GeneratedColumn<String>(
+    'cancel_reason_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cancelNoteMeta = const VerificationMeta(
+    'cancelNote',
+  );
+  @override
+  late final GeneratedColumn<String> cancelNote = GeneratedColumn<String>(
+    'cancel_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cancelledAtMeta = const VerificationMeta(
+    'cancelledAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cancelledAt = GeneratedColumn<DateTime>(
+    'cancelled_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cancelledByNameMeta = const VerificationMeta(
+    'cancelledByName',
+  );
+  @override
+  late final GeneratedColumn<String> cancelledByName = GeneratedColumn<String>(
+    'cancelled_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> marks =
+      GeneratedColumn<String>(
+        'marks',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>($CashTransfersTable.$convertermarks);
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isPendingMeta = const VerificationMeta(
+    'isPending',
+  );
+  @override
+  late final GeneratedColumn<bool> isPending = GeneratedColumn<bool>(
+    'is_pending',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_pending" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByNameMeta = const VerificationMeta(
+    'createdByName',
+  );
+  @override
+  late final GeneratedColumn<String> createdByName = GeneratedColumn<String>(
+    'created_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    clientId,
+    clientCreatedAt,
+    cashBoxId,
+    siteId,
+    siteCode,
+    kind,
+    number,
+    amount,
+    date,
+    paymentMode,
+    reference,
+    note,
+    status,
+    observedByDirection,
+    disputeReasonCode,
+    disputeNote,
+    disputeReceivedAmount,
+    disputedAt,
+    disputedByName,
+    confirmedAt,
+    confirmedByName,
+    cancelReasonCode,
+    cancelNote,
+    cancelledAt,
+    cancelledByName,
+    marks,
+    version,
+    isPending,
+    createdAt,
+    createdByName,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cash_transfers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CashTransferRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    }
+    if (data.containsKey('client_created_at')) {
+      context.handle(
+        _clientCreatedAtMeta,
+        clientCreatedAt.isAcceptableOrUnknown(
+          data['client_created_at']!,
+          _clientCreatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cash_box_id')) {
+      context.handle(
+        _cashBoxIdMeta,
+        cashBoxId.isAcceptableOrUnknown(data['cash_box_id']!, _cashBoxIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cashBoxIdMeta);
+    }
+    if (data.containsKey('site_id')) {
+      context.handle(
+        _siteIdMeta,
+        siteId.isAcceptableOrUnknown(data['site_id']!, _siteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteIdMeta);
+    }
+    if (data.containsKey('site_code')) {
+      context.handle(
+        _siteCodeMeta,
+        siteCode.isAcceptableOrUnknown(data['site_code']!, _siteCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteCodeMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('number')) {
+      context.handle(
+        _numberMeta,
+        number.isAcceptableOrUnknown(data['number']!, _numberMeta),
+      );
+    }
+    if (data.containsKey('payment_mode')) {
+      context.handle(
+        _paymentModeMeta,
+        paymentMode.isAcceptableOrUnknown(
+          data['payment_mode']!,
+          _paymentModeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_paymentModeMeta);
+    }
+    if (data.containsKey('reference')) {
+      context.handle(
+        _referenceMeta,
+        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('observed_by_direction')) {
+      context.handle(
+        _observedByDirectionMeta,
+        observedByDirection.isAcceptableOrUnknown(
+          data['observed_by_direction']!,
+          _observedByDirectionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('dispute_reason_code')) {
+      context.handle(
+        _disputeReasonCodeMeta,
+        disputeReasonCode.isAcceptableOrUnknown(
+          data['dispute_reason_code']!,
+          _disputeReasonCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('dispute_note')) {
+      context.handle(
+        _disputeNoteMeta,
+        disputeNote.isAcceptableOrUnknown(
+          data['dispute_note']!,
+          _disputeNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('disputed_at')) {
+      context.handle(
+        _disputedAtMeta,
+        disputedAt.isAcceptableOrUnknown(data['disputed_at']!, _disputedAtMeta),
+      );
+    }
+    if (data.containsKey('disputed_by_name')) {
+      context.handle(
+        _disputedByNameMeta,
+        disputedByName.isAcceptableOrUnknown(
+          data['disputed_by_name']!,
+          _disputedByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('confirmed_at')) {
+      context.handle(
+        _confirmedAtMeta,
+        confirmedAt.isAcceptableOrUnknown(
+          data['confirmed_at']!,
+          _confirmedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('confirmed_by_name')) {
+      context.handle(
+        _confirmedByNameMeta,
+        confirmedByName.isAcceptableOrUnknown(
+          data['confirmed_by_name']!,
+          _confirmedByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cancel_reason_code')) {
+      context.handle(
+        _cancelReasonCodeMeta,
+        cancelReasonCode.isAcceptableOrUnknown(
+          data['cancel_reason_code']!,
+          _cancelReasonCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cancel_note')) {
+      context.handle(
+        _cancelNoteMeta,
+        cancelNote.isAcceptableOrUnknown(data['cancel_note']!, _cancelNoteMeta),
+      );
+    }
+    if (data.containsKey('cancelled_at')) {
+      context.handle(
+        _cancelledAtMeta,
+        cancelledAt.isAcceptableOrUnknown(
+          data['cancelled_at']!,
+          _cancelledAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cancelled_by_name')) {
+      context.handle(
+        _cancelledByNameMeta,
+        cancelledByName.isAcceptableOrUnknown(
+          data['cancelled_by_name']!,
+          _cancelledByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('is_pending')) {
+      context.handle(
+        _isPendingMeta,
+        isPending.isAcceptableOrUnknown(data['is_pending']!, _isPendingMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('created_by_name')) {
+      context.handle(
+        _createdByNameMeta,
+        createdByName.isAcceptableOrUnknown(
+          data['created_by_name']!,
+          _createdByNameMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {cashBoxId, clientId},
+  ];
+  @override
+  CashTransferRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CashTransferRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      ),
+      clientCreatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_created_at'],
+      ),
+      cashBoxId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cash_box_id'],
+      )!,
+      siteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_id'],
+      )!,
+      siteCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_code'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      number: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}number'],
+      ),
+      amount: $CashTransfersTable.$converteramount.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}amount'],
+        )!,
+      ),
+      date: $CashTransfersTable.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      paymentMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payment_mode'],
+      )!,
+      reference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      observedByDirection: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}observed_by_direction'],
+      )!,
+      disputeReasonCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dispute_reason_code'],
+      ),
+      disputeNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dispute_note'],
+      ),
+      disputeReceivedAmount: $CashTransfersTable
+          .$converterdisputeReceivedAmountn
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}dispute_received_amount'],
+            ),
+          ),
+      disputedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}disputed_at'],
+      ),
+      disputedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}disputed_by_name'],
+      ),
+      confirmedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}confirmed_at'],
+      ),
+      confirmedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}confirmed_by_name'],
+      ),
+      cancelReasonCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cancel_reason_code'],
+      ),
+      cancelNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cancel_note'],
+      ),
+      cancelledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cancelled_at'],
+      ),
+      cancelledByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cancelled_by_name'],
+      ),
+      marks: $CashTransfersTable.$convertermarks.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}marks'],
+        )!,
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      isPending: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_pending'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_name'],
+      ),
+    );
+  }
+
+  @override
+  $CashTransfersTable createAlias(String alias) {
+    return $CashTransfersTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Decimal, String> $converteramount =
+      const DecimalTextConverter();
+  static TypeConverter<DateTime, String> $converterdate =
+      const DateOnlyTextConverter();
+  static TypeConverter<Decimal, String> $converterdisputeReceivedAmount =
+      const DecimalTextConverter();
+  static TypeConverter<Decimal?, String?> $converterdisputeReceivedAmountn =
+      NullAwareTypeConverter.wrap($converterdisputeReceivedAmount);
+  static TypeConverter<List<String>, String> $convertermarks =
+      const StringListTextConverter();
+}
+
+class CashTransferRow extends DataClass implements Insertable<CashTransferRow> {
+  final String id;
+  final String? clientId;
+  final DateTime? clientCreatedAt;
+  final String cashBoxId;
+  final String siteId;
+  final String siteCode;
+
+  /// `Funding` (la direction remet) ou `Return` (le chef rend).
+  final String kind;
+
+  /// `ALM-002`... ; `null` tant que le serveur n'a pas donne le numero.
+  final String? number;
+  final Decimal amount;
+  final DateTime date;
+
+  /// `Cash`, `Cheque`, `BankTransfer`.
+  final String paymentMode;
+  final String? reference;
+  final String? note;
+
+  /// `AwaitingConfirmation`, `Confirmed`, `Disputed`, `Cancelled`.
+  final String status;
+  final bool observedByDirection;
+  final String? disputeReasonCode;
+  final String? disputeNote;
+  final Decimal? disputeReceivedAmount;
+  final DateTime? disputedAt;
+  final String? disputedByName;
+  final DateTime? confirmedAt;
+  final String? confirmedByName;
+  final String? cancelReasonCode;
+  final String? cancelNote;
+  final DateTime? cancelledAt;
+  final String? cancelledByName;
+
+  /// `PossibleDuplicate` au plus.
+  final List<String> marks;
+
+  /// Version serveur (`rowversion`) : comparee **numeriquement** (ADR 0009). `0` = locale.
+  final int version;
+  final bool isPending;
+  final DateTime createdAt;
+  final String? createdByName;
+  const CashTransferRow({
+    required this.id,
+    this.clientId,
+    this.clientCreatedAt,
+    required this.cashBoxId,
+    required this.siteId,
+    required this.siteCode,
+    required this.kind,
+    this.number,
+    required this.amount,
+    required this.date,
+    required this.paymentMode,
+    this.reference,
+    this.note,
+    required this.status,
+    required this.observedByDirection,
+    this.disputeReasonCode,
+    this.disputeNote,
+    this.disputeReceivedAmount,
+    this.disputedAt,
+    this.disputedByName,
+    this.confirmedAt,
+    this.confirmedByName,
+    this.cancelReasonCode,
+    this.cancelNote,
+    this.cancelledAt,
+    this.cancelledByName,
+    required this.marks,
+    required this.version,
+    required this.isPending,
+    required this.createdAt,
+    this.createdByName,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || clientId != null) {
+      map['client_id'] = Variable<String>(clientId);
+    }
+    if (!nullToAbsent || clientCreatedAt != null) {
+      map['client_created_at'] = Variable<DateTime>(clientCreatedAt);
+    }
+    map['cash_box_id'] = Variable<String>(cashBoxId);
+    map['site_id'] = Variable<String>(siteId);
+    map['site_code'] = Variable<String>(siteCode);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || number != null) {
+      map['number'] = Variable<String>(number);
+    }
+    {
+      map['amount'] = Variable<String>(
+        $CashTransfersTable.$converteramount.toSql(amount),
+      );
+    }
+    {
+      map['date'] = Variable<String>(
+        $CashTransfersTable.$converterdate.toSql(date),
+      );
+    }
+    map['payment_mode'] = Variable<String>(paymentMode);
+    if (!nullToAbsent || reference != null) {
+      map['reference'] = Variable<String>(reference);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['status'] = Variable<String>(status);
+    map['observed_by_direction'] = Variable<bool>(observedByDirection);
+    if (!nullToAbsent || disputeReasonCode != null) {
+      map['dispute_reason_code'] = Variable<String>(disputeReasonCode);
+    }
+    if (!nullToAbsent || disputeNote != null) {
+      map['dispute_note'] = Variable<String>(disputeNote);
+    }
+    if (!nullToAbsent || disputeReceivedAmount != null) {
+      map['dispute_received_amount'] = Variable<String>(
+        $CashTransfersTable.$converterdisputeReceivedAmountn.toSql(
+          disputeReceivedAmount,
+        ),
+      );
+    }
+    if (!nullToAbsent || disputedAt != null) {
+      map['disputed_at'] = Variable<DateTime>(disputedAt);
+    }
+    if (!nullToAbsent || disputedByName != null) {
+      map['disputed_by_name'] = Variable<String>(disputedByName);
+    }
+    if (!nullToAbsent || confirmedAt != null) {
+      map['confirmed_at'] = Variable<DateTime>(confirmedAt);
+    }
+    if (!nullToAbsent || confirmedByName != null) {
+      map['confirmed_by_name'] = Variable<String>(confirmedByName);
+    }
+    if (!nullToAbsent || cancelReasonCode != null) {
+      map['cancel_reason_code'] = Variable<String>(cancelReasonCode);
+    }
+    if (!nullToAbsent || cancelNote != null) {
+      map['cancel_note'] = Variable<String>(cancelNote);
+    }
+    if (!nullToAbsent || cancelledAt != null) {
+      map['cancelled_at'] = Variable<DateTime>(cancelledAt);
+    }
+    if (!nullToAbsent || cancelledByName != null) {
+      map['cancelled_by_name'] = Variable<String>(cancelledByName);
+    }
+    {
+      map['marks'] = Variable<String>(
+        $CashTransfersTable.$convertermarks.toSql(marks),
+      );
+    }
+    map['version'] = Variable<int>(version);
+    map['is_pending'] = Variable<bool>(isPending);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || createdByName != null) {
+      map['created_by_name'] = Variable<String>(createdByName);
+    }
+    return map;
+  }
+
+  CashTransfersCompanion toCompanion(bool nullToAbsent) {
+    return CashTransfersCompanion(
+      id: Value(id),
+      clientId: clientId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientId),
+      clientCreatedAt: clientCreatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientCreatedAt),
+      cashBoxId: Value(cashBoxId),
+      siteId: Value(siteId),
+      siteCode: Value(siteCode),
+      kind: Value(kind),
+      number: number == null && nullToAbsent
+          ? const Value.absent()
+          : Value(number),
+      amount: Value(amount),
+      date: Value(date),
+      paymentMode: Value(paymentMode),
+      reference: reference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reference),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      status: Value(status),
+      observedByDirection: Value(observedByDirection),
+      disputeReasonCode: disputeReasonCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(disputeReasonCode),
+      disputeNote: disputeNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(disputeNote),
+      disputeReceivedAmount: disputeReceivedAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(disputeReceivedAmount),
+      disputedAt: disputedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(disputedAt),
+      disputedByName: disputedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(disputedByName),
+      confirmedAt: confirmedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(confirmedAt),
+      confirmedByName: confirmedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(confirmedByName),
+      cancelReasonCode: cancelReasonCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cancelReasonCode),
+      cancelNote: cancelNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cancelNote),
+      cancelledAt: cancelledAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cancelledAt),
+      cancelledByName: cancelledByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cancelledByName),
+      marks: Value(marks),
+      version: Value(version),
+      isPending: Value(isPending),
+      createdAt: Value(createdAt),
+      createdByName: createdByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByName),
+    );
+  }
+
+  factory CashTransferRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CashTransferRow(
+      id: serializer.fromJson<String>(json['id']),
+      clientId: serializer.fromJson<String?>(json['clientId']),
+      clientCreatedAt: serializer.fromJson<DateTime?>(json['clientCreatedAt']),
+      cashBoxId: serializer.fromJson<String>(json['cashBoxId']),
+      siteId: serializer.fromJson<String>(json['siteId']),
+      siteCode: serializer.fromJson<String>(json['siteCode']),
+      kind: serializer.fromJson<String>(json['kind']),
+      number: serializer.fromJson<String?>(json['number']),
+      amount: serializer.fromJson<Decimal>(json['amount']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      paymentMode: serializer.fromJson<String>(json['paymentMode']),
+      reference: serializer.fromJson<String?>(json['reference']),
+      note: serializer.fromJson<String?>(json['note']),
+      status: serializer.fromJson<String>(json['status']),
+      observedByDirection: serializer.fromJson<bool>(
+        json['observedByDirection'],
+      ),
+      disputeReasonCode: serializer.fromJson<String?>(
+        json['disputeReasonCode'],
+      ),
+      disputeNote: serializer.fromJson<String?>(json['disputeNote']),
+      disputeReceivedAmount: serializer.fromJson<Decimal?>(
+        json['disputeReceivedAmount'],
+      ),
+      disputedAt: serializer.fromJson<DateTime?>(json['disputedAt']),
+      disputedByName: serializer.fromJson<String?>(json['disputedByName']),
+      confirmedAt: serializer.fromJson<DateTime?>(json['confirmedAt']),
+      confirmedByName: serializer.fromJson<String?>(json['confirmedByName']),
+      cancelReasonCode: serializer.fromJson<String?>(json['cancelReasonCode']),
+      cancelNote: serializer.fromJson<String?>(json['cancelNote']),
+      cancelledAt: serializer.fromJson<DateTime?>(json['cancelledAt']),
+      cancelledByName: serializer.fromJson<String?>(json['cancelledByName']),
+      marks: serializer.fromJson<List<String>>(json['marks']),
+      version: serializer.fromJson<int>(json['version']),
+      isPending: serializer.fromJson<bool>(json['isPending']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdByName: serializer.fromJson<String?>(json['createdByName']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'clientId': serializer.toJson<String?>(clientId),
+      'clientCreatedAt': serializer.toJson<DateTime?>(clientCreatedAt),
+      'cashBoxId': serializer.toJson<String>(cashBoxId),
+      'siteId': serializer.toJson<String>(siteId),
+      'siteCode': serializer.toJson<String>(siteCode),
+      'kind': serializer.toJson<String>(kind),
+      'number': serializer.toJson<String?>(number),
+      'amount': serializer.toJson<Decimal>(amount),
+      'date': serializer.toJson<DateTime>(date),
+      'paymentMode': serializer.toJson<String>(paymentMode),
+      'reference': serializer.toJson<String?>(reference),
+      'note': serializer.toJson<String?>(note),
+      'status': serializer.toJson<String>(status),
+      'observedByDirection': serializer.toJson<bool>(observedByDirection),
+      'disputeReasonCode': serializer.toJson<String?>(disputeReasonCode),
+      'disputeNote': serializer.toJson<String?>(disputeNote),
+      'disputeReceivedAmount': serializer.toJson<Decimal?>(
+        disputeReceivedAmount,
+      ),
+      'disputedAt': serializer.toJson<DateTime?>(disputedAt),
+      'disputedByName': serializer.toJson<String?>(disputedByName),
+      'confirmedAt': serializer.toJson<DateTime?>(confirmedAt),
+      'confirmedByName': serializer.toJson<String?>(confirmedByName),
+      'cancelReasonCode': serializer.toJson<String?>(cancelReasonCode),
+      'cancelNote': serializer.toJson<String?>(cancelNote),
+      'cancelledAt': serializer.toJson<DateTime?>(cancelledAt),
+      'cancelledByName': serializer.toJson<String?>(cancelledByName),
+      'marks': serializer.toJson<List<String>>(marks),
+      'version': serializer.toJson<int>(version),
+      'isPending': serializer.toJson<bool>(isPending),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdByName': serializer.toJson<String?>(createdByName),
+    };
+  }
+
+  CashTransferRow copyWith({
+    String? id,
+    Value<String?> clientId = const Value.absent(),
+    Value<DateTime?> clientCreatedAt = const Value.absent(),
+    String? cashBoxId,
+    String? siteId,
+    String? siteCode,
+    String? kind,
+    Value<String?> number = const Value.absent(),
+    Decimal? amount,
+    DateTime? date,
+    String? paymentMode,
+    Value<String?> reference = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    String? status,
+    bool? observedByDirection,
+    Value<String?> disputeReasonCode = const Value.absent(),
+    Value<String?> disputeNote = const Value.absent(),
+    Value<Decimal?> disputeReceivedAmount = const Value.absent(),
+    Value<DateTime?> disputedAt = const Value.absent(),
+    Value<String?> disputedByName = const Value.absent(),
+    Value<DateTime?> confirmedAt = const Value.absent(),
+    Value<String?> confirmedByName = const Value.absent(),
+    Value<String?> cancelReasonCode = const Value.absent(),
+    Value<String?> cancelNote = const Value.absent(),
+    Value<DateTime?> cancelledAt = const Value.absent(),
+    Value<String?> cancelledByName = const Value.absent(),
+    List<String>? marks,
+    int? version,
+    bool? isPending,
+    DateTime? createdAt,
+    Value<String?> createdByName = const Value.absent(),
+  }) => CashTransferRow(
+    id: id ?? this.id,
+    clientId: clientId.present ? clientId.value : this.clientId,
+    clientCreatedAt: clientCreatedAt.present
+        ? clientCreatedAt.value
+        : this.clientCreatedAt,
+    cashBoxId: cashBoxId ?? this.cashBoxId,
+    siteId: siteId ?? this.siteId,
+    siteCode: siteCode ?? this.siteCode,
+    kind: kind ?? this.kind,
+    number: number.present ? number.value : this.number,
+    amount: amount ?? this.amount,
+    date: date ?? this.date,
+    paymentMode: paymentMode ?? this.paymentMode,
+    reference: reference.present ? reference.value : this.reference,
+    note: note.present ? note.value : this.note,
+    status: status ?? this.status,
+    observedByDirection: observedByDirection ?? this.observedByDirection,
+    disputeReasonCode: disputeReasonCode.present
+        ? disputeReasonCode.value
+        : this.disputeReasonCode,
+    disputeNote: disputeNote.present ? disputeNote.value : this.disputeNote,
+    disputeReceivedAmount: disputeReceivedAmount.present
+        ? disputeReceivedAmount.value
+        : this.disputeReceivedAmount,
+    disputedAt: disputedAt.present ? disputedAt.value : this.disputedAt,
+    disputedByName: disputedByName.present
+        ? disputedByName.value
+        : this.disputedByName,
+    confirmedAt: confirmedAt.present ? confirmedAt.value : this.confirmedAt,
+    confirmedByName: confirmedByName.present
+        ? confirmedByName.value
+        : this.confirmedByName,
+    cancelReasonCode: cancelReasonCode.present
+        ? cancelReasonCode.value
+        : this.cancelReasonCode,
+    cancelNote: cancelNote.present ? cancelNote.value : this.cancelNote,
+    cancelledAt: cancelledAt.present ? cancelledAt.value : this.cancelledAt,
+    cancelledByName: cancelledByName.present
+        ? cancelledByName.value
+        : this.cancelledByName,
+    marks: marks ?? this.marks,
+    version: version ?? this.version,
+    isPending: isPending ?? this.isPending,
+    createdAt: createdAt ?? this.createdAt,
+    createdByName: createdByName.present
+        ? createdByName.value
+        : this.createdByName,
+  );
+  CashTransferRow copyWithCompanion(CashTransfersCompanion data) {
+    return CashTransferRow(
+      id: data.id.present ? data.id.value : this.id,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      clientCreatedAt: data.clientCreatedAt.present
+          ? data.clientCreatedAt.value
+          : this.clientCreatedAt,
+      cashBoxId: data.cashBoxId.present ? data.cashBoxId.value : this.cashBoxId,
+      siteId: data.siteId.present ? data.siteId.value : this.siteId,
+      siteCode: data.siteCode.present ? data.siteCode.value : this.siteCode,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      number: data.number.present ? data.number.value : this.number,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      date: data.date.present ? data.date.value : this.date,
+      paymentMode: data.paymentMode.present
+          ? data.paymentMode.value
+          : this.paymentMode,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      note: data.note.present ? data.note.value : this.note,
+      status: data.status.present ? data.status.value : this.status,
+      observedByDirection: data.observedByDirection.present
+          ? data.observedByDirection.value
+          : this.observedByDirection,
+      disputeReasonCode: data.disputeReasonCode.present
+          ? data.disputeReasonCode.value
+          : this.disputeReasonCode,
+      disputeNote: data.disputeNote.present
+          ? data.disputeNote.value
+          : this.disputeNote,
+      disputeReceivedAmount: data.disputeReceivedAmount.present
+          ? data.disputeReceivedAmount.value
+          : this.disputeReceivedAmount,
+      disputedAt: data.disputedAt.present
+          ? data.disputedAt.value
+          : this.disputedAt,
+      disputedByName: data.disputedByName.present
+          ? data.disputedByName.value
+          : this.disputedByName,
+      confirmedAt: data.confirmedAt.present
+          ? data.confirmedAt.value
+          : this.confirmedAt,
+      confirmedByName: data.confirmedByName.present
+          ? data.confirmedByName.value
+          : this.confirmedByName,
+      cancelReasonCode: data.cancelReasonCode.present
+          ? data.cancelReasonCode.value
+          : this.cancelReasonCode,
+      cancelNote: data.cancelNote.present
+          ? data.cancelNote.value
+          : this.cancelNote,
+      cancelledAt: data.cancelledAt.present
+          ? data.cancelledAt.value
+          : this.cancelledAt,
+      cancelledByName: data.cancelledByName.present
+          ? data.cancelledByName.value
+          : this.cancelledByName,
+      marks: data.marks.present ? data.marks.value : this.marks,
+      version: data.version.present ? data.version.value : this.version,
+      isPending: data.isPending.present ? data.isPending.value : this.isPending,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdByName: data.createdByName.present
+          ? data.createdByName.value
+          : this.createdByName,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashTransferRow(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('clientCreatedAt: $clientCreatedAt, ')
+          ..write('cashBoxId: $cashBoxId, ')
+          ..write('siteId: $siteId, ')
+          ..write('siteCode: $siteCode, ')
+          ..write('kind: $kind, ')
+          ..write('number: $number, ')
+          ..write('amount: $amount, ')
+          ..write('date: $date, ')
+          ..write('paymentMode: $paymentMode, ')
+          ..write('reference: $reference, ')
+          ..write('note: $note, ')
+          ..write('status: $status, ')
+          ..write('observedByDirection: $observedByDirection, ')
+          ..write('disputeReasonCode: $disputeReasonCode, ')
+          ..write('disputeNote: $disputeNote, ')
+          ..write('disputeReceivedAmount: $disputeReceivedAmount, ')
+          ..write('disputedAt: $disputedAt, ')
+          ..write('disputedByName: $disputedByName, ')
+          ..write('confirmedAt: $confirmedAt, ')
+          ..write('confirmedByName: $confirmedByName, ')
+          ..write('cancelReasonCode: $cancelReasonCode, ')
+          ..write('cancelNote: $cancelNote, ')
+          ..write('cancelledAt: $cancelledAt, ')
+          ..write('cancelledByName: $cancelledByName, ')
+          ..write('marks: $marks, ')
+          ..write('version: $version, ')
+          ..write('isPending: $isPending, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdByName: $createdByName')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    clientId,
+    clientCreatedAt,
+    cashBoxId,
+    siteId,
+    siteCode,
+    kind,
+    number,
+    amount,
+    date,
+    paymentMode,
+    reference,
+    note,
+    status,
+    observedByDirection,
+    disputeReasonCode,
+    disputeNote,
+    disputeReceivedAmount,
+    disputedAt,
+    disputedByName,
+    confirmedAt,
+    confirmedByName,
+    cancelReasonCode,
+    cancelNote,
+    cancelledAt,
+    cancelledByName,
+    marks,
+    version,
+    isPending,
+    createdAt,
+    createdByName,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CashTransferRow &&
+          other.id == this.id &&
+          other.clientId == this.clientId &&
+          other.clientCreatedAt == this.clientCreatedAt &&
+          other.cashBoxId == this.cashBoxId &&
+          other.siteId == this.siteId &&
+          other.siteCode == this.siteCode &&
+          other.kind == this.kind &&
+          other.number == this.number &&
+          other.amount == this.amount &&
+          other.date == this.date &&
+          other.paymentMode == this.paymentMode &&
+          other.reference == this.reference &&
+          other.note == this.note &&
+          other.status == this.status &&
+          other.observedByDirection == this.observedByDirection &&
+          other.disputeReasonCode == this.disputeReasonCode &&
+          other.disputeNote == this.disputeNote &&
+          other.disputeReceivedAmount == this.disputeReceivedAmount &&
+          other.disputedAt == this.disputedAt &&
+          other.disputedByName == this.disputedByName &&
+          other.confirmedAt == this.confirmedAt &&
+          other.confirmedByName == this.confirmedByName &&
+          other.cancelReasonCode == this.cancelReasonCode &&
+          other.cancelNote == this.cancelNote &&
+          other.cancelledAt == this.cancelledAt &&
+          other.cancelledByName == this.cancelledByName &&
+          other.marks == this.marks &&
+          other.version == this.version &&
+          other.isPending == this.isPending &&
+          other.createdAt == this.createdAt &&
+          other.createdByName == this.createdByName);
+}
+
+class CashTransfersCompanion extends UpdateCompanion<CashTransferRow> {
+  final Value<String> id;
+  final Value<String?> clientId;
+  final Value<DateTime?> clientCreatedAt;
+  final Value<String> cashBoxId;
+  final Value<String> siteId;
+  final Value<String> siteCode;
+  final Value<String> kind;
+  final Value<String?> number;
+  final Value<Decimal> amount;
+  final Value<DateTime> date;
+  final Value<String> paymentMode;
+  final Value<String?> reference;
+  final Value<String?> note;
+  final Value<String> status;
+  final Value<bool> observedByDirection;
+  final Value<String?> disputeReasonCode;
+  final Value<String?> disputeNote;
+  final Value<Decimal?> disputeReceivedAmount;
+  final Value<DateTime?> disputedAt;
+  final Value<String?> disputedByName;
+  final Value<DateTime?> confirmedAt;
+  final Value<String?> confirmedByName;
+  final Value<String?> cancelReasonCode;
+  final Value<String?> cancelNote;
+  final Value<DateTime?> cancelledAt;
+  final Value<String?> cancelledByName;
+  final Value<List<String>> marks;
+  final Value<int> version;
+  final Value<bool> isPending;
+  final Value<DateTime> createdAt;
+  final Value<String?> createdByName;
+  final Value<int> rowid;
+  const CashTransfersCompanion({
+    this.id = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.clientCreatedAt = const Value.absent(),
+    this.cashBoxId = const Value.absent(),
+    this.siteId = const Value.absent(),
+    this.siteCode = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.number = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.date = const Value.absent(),
+    this.paymentMode = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.note = const Value.absent(),
+    this.status = const Value.absent(),
+    this.observedByDirection = const Value.absent(),
+    this.disputeReasonCode = const Value.absent(),
+    this.disputeNote = const Value.absent(),
+    this.disputeReceivedAmount = const Value.absent(),
+    this.disputedAt = const Value.absent(),
+    this.disputedByName = const Value.absent(),
+    this.confirmedAt = const Value.absent(),
+    this.confirmedByName = const Value.absent(),
+    this.cancelReasonCode = const Value.absent(),
+    this.cancelNote = const Value.absent(),
+    this.cancelledAt = const Value.absent(),
+    this.cancelledByName = const Value.absent(),
+    this.marks = const Value.absent(),
+    this.version = const Value.absent(),
+    this.isPending = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdByName = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CashTransfersCompanion.insert({
+    required String id,
+    this.clientId = const Value.absent(),
+    this.clientCreatedAt = const Value.absent(),
+    required String cashBoxId,
+    required String siteId,
+    required String siteCode,
+    required String kind,
+    this.number = const Value.absent(),
+    required Decimal amount,
+    required DateTime date,
+    required String paymentMode,
+    this.reference = const Value.absent(),
+    this.note = const Value.absent(),
+    required String status,
+    this.observedByDirection = const Value.absent(),
+    this.disputeReasonCode = const Value.absent(),
+    this.disputeNote = const Value.absent(),
+    this.disputeReceivedAmount = const Value.absent(),
+    this.disputedAt = const Value.absent(),
+    this.disputedByName = const Value.absent(),
+    this.confirmedAt = const Value.absent(),
+    this.confirmedByName = const Value.absent(),
+    this.cancelReasonCode = const Value.absent(),
+    this.cancelNote = const Value.absent(),
+    this.cancelledAt = const Value.absent(),
+    this.cancelledByName = const Value.absent(),
+    this.marks = const Value.absent(),
+    required int version,
+    this.isPending = const Value.absent(),
+    required DateTime createdAt,
+    this.createdByName = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       cashBoxId = Value(cashBoxId),
+       siteId = Value(siteId),
+       siteCode = Value(siteCode),
+       kind = Value(kind),
+       amount = Value(amount),
+       date = Value(date),
+       paymentMode = Value(paymentMode),
+       status = Value(status),
+       version = Value(version),
+       createdAt = Value(createdAt);
+  static Insertable<CashTransferRow> custom({
+    Expression<String>? id,
+    Expression<String>? clientId,
+    Expression<DateTime>? clientCreatedAt,
+    Expression<String>? cashBoxId,
+    Expression<String>? siteId,
+    Expression<String>? siteCode,
+    Expression<String>? kind,
+    Expression<String>? number,
+    Expression<String>? amount,
+    Expression<String>? date,
+    Expression<String>? paymentMode,
+    Expression<String>? reference,
+    Expression<String>? note,
+    Expression<String>? status,
+    Expression<bool>? observedByDirection,
+    Expression<String>? disputeReasonCode,
+    Expression<String>? disputeNote,
+    Expression<String>? disputeReceivedAmount,
+    Expression<DateTime>? disputedAt,
+    Expression<String>? disputedByName,
+    Expression<DateTime>? confirmedAt,
+    Expression<String>? confirmedByName,
+    Expression<String>? cancelReasonCode,
+    Expression<String>? cancelNote,
+    Expression<DateTime>? cancelledAt,
+    Expression<String>? cancelledByName,
+    Expression<String>? marks,
+    Expression<int>? version,
+    Expression<bool>? isPending,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdByName,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (clientId != null) 'client_id': clientId,
+      if (clientCreatedAt != null) 'client_created_at': clientCreatedAt,
+      if (cashBoxId != null) 'cash_box_id': cashBoxId,
+      if (siteId != null) 'site_id': siteId,
+      if (siteCode != null) 'site_code': siteCode,
+      if (kind != null) 'kind': kind,
+      if (number != null) 'number': number,
+      if (amount != null) 'amount': amount,
+      if (date != null) 'date': date,
+      if (paymentMode != null) 'payment_mode': paymentMode,
+      if (reference != null) 'reference': reference,
+      if (note != null) 'note': note,
+      if (status != null) 'status': status,
+      if (observedByDirection != null)
+        'observed_by_direction': observedByDirection,
+      if (disputeReasonCode != null) 'dispute_reason_code': disputeReasonCode,
+      if (disputeNote != null) 'dispute_note': disputeNote,
+      if (disputeReceivedAmount != null)
+        'dispute_received_amount': disputeReceivedAmount,
+      if (disputedAt != null) 'disputed_at': disputedAt,
+      if (disputedByName != null) 'disputed_by_name': disputedByName,
+      if (confirmedAt != null) 'confirmed_at': confirmedAt,
+      if (confirmedByName != null) 'confirmed_by_name': confirmedByName,
+      if (cancelReasonCode != null) 'cancel_reason_code': cancelReasonCode,
+      if (cancelNote != null) 'cancel_note': cancelNote,
+      if (cancelledAt != null) 'cancelled_at': cancelledAt,
+      if (cancelledByName != null) 'cancelled_by_name': cancelledByName,
+      if (marks != null) 'marks': marks,
+      if (version != null) 'version': version,
+      if (isPending != null) 'is_pending': isPending,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdByName != null) 'created_by_name': createdByName,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CashTransfersCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? clientId,
+    Value<DateTime?>? clientCreatedAt,
+    Value<String>? cashBoxId,
+    Value<String>? siteId,
+    Value<String>? siteCode,
+    Value<String>? kind,
+    Value<String?>? number,
+    Value<Decimal>? amount,
+    Value<DateTime>? date,
+    Value<String>? paymentMode,
+    Value<String?>? reference,
+    Value<String?>? note,
+    Value<String>? status,
+    Value<bool>? observedByDirection,
+    Value<String?>? disputeReasonCode,
+    Value<String?>? disputeNote,
+    Value<Decimal?>? disputeReceivedAmount,
+    Value<DateTime?>? disputedAt,
+    Value<String?>? disputedByName,
+    Value<DateTime?>? confirmedAt,
+    Value<String?>? confirmedByName,
+    Value<String?>? cancelReasonCode,
+    Value<String?>? cancelNote,
+    Value<DateTime?>? cancelledAt,
+    Value<String?>? cancelledByName,
+    Value<List<String>>? marks,
+    Value<int>? version,
+    Value<bool>? isPending,
+    Value<DateTime>? createdAt,
+    Value<String?>? createdByName,
+    Value<int>? rowid,
+  }) {
+    return CashTransfersCompanion(
+      id: id ?? this.id,
+      clientId: clientId ?? this.clientId,
+      clientCreatedAt: clientCreatedAt ?? this.clientCreatedAt,
+      cashBoxId: cashBoxId ?? this.cashBoxId,
+      siteId: siteId ?? this.siteId,
+      siteCode: siteCode ?? this.siteCode,
+      kind: kind ?? this.kind,
+      number: number ?? this.number,
+      amount: amount ?? this.amount,
+      date: date ?? this.date,
+      paymentMode: paymentMode ?? this.paymentMode,
+      reference: reference ?? this.reference,
+      note: note ?? this.note,
+      status: status ?? this.status,
+      observedByDirection: observedByDirection ?? this.observedByDirection,
+      disputeReasonCode: disputeReasonCode ?? this.disputeReasonCode,
+      disputeNote: disputeNote ?? this.disputeNote,
+      disputeReceivedAmount:
+          disputeReceivedAmount ?? this.disputeReceivedAmount,
+      disputedAt: disputedAt ?? this.disputedAt,
+      disputedByName: disputedByName ?? this.disputedByName,
+      confirmedAt: confirmedAt ?? this.confirmedAt,
+      confirmedByName: confirmedByName ?? this.confirmedByName,
+      cancelReasonCode: cancelReasonCode ?? this.cancelReasonCode,
+      cancelNote: cancelNote ?? this.cancelNote,
+      cancelledAt: cancelledAt ?? this.cancelledAt,
+      cancelledByName: cancelledByName ?? this.cancelledByName,
+      marks: marks ?? this.marks,
+      version: version ?? this.version,
+      isPending: isPending ?? this.isPending,
+      createdAt: createdAt ?? this.createdAt,
+      createdByName: createdByName ?? this.createdByName,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (clientCreatedAt.present) {
+      map['client_created_at'] = Variable<DateTime>(clientCreatedAt.value);
+    }
+    if (cashBoxId.present) {
+      map['cash_box_id'] = Variable<String>(cashBoxId.value);
+    }
+    if (siteId.present) {
+      map['site_id'] = Variable<String>(siteId.value);
+    }
+    if (siteCode.present) {
+      map['site_code'] = Variable<String>(siteCode.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (number.present) {
+      map['number'] = Variable<String>(number.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<String>(
+        $CashTransfersTable.$converteramount.toSql(amount.value),
+      );
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        $CashTransfersTable.$converterdate.toSql(date.value),
+      );
+    }
+    if (paymentMode.present) {
+      map['payment_mode'] = Variable<String>(paymentMode.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (observedByDirection.present) {
+      map['observed_by_direction'] = Variable<bool>(observedByDirection.value);
+    }
+    if (disputeReasonCode.present) {
+      map['dispute_reason_code'] = Variable<String>(disputeReasonCode.value);
+    }
+    if (disputeNote.present) {
+      map['dispute_note'] = Variable<String>(disputeNote.value);
+    }
+    if (disputeReceivedAmount.present) {
+      map['dispute_received_amount'] = Variable<String>(
+        $CashTransfersTable.$converterdisputeReceivedAmountn.toSql(
+          disputeReceivedAmount.value,
+        ),
+      );
+    }
+    if (disputedAt.present) {
+      map['disputed_at'] = Variable<DateTime>(disputedAt.value);
+    }
+    if (disputedByName.present) {
+      map['disputed_by_name'] = Variable<String>(disputedByName.value);
+    }
+    if (confirmedAt.present) {
+      map['confirmed_at'] = Variable<DateTime>(confirmedAt.value);
+    }
+    if (confirmedByName.present) {
+      map['confirmed_by_name'] = Variable<String>(confirmedByName.value);
+    }
+    if (cancelReasonCode.present) {
+      map['cancel_reason_code'] = Variable<String>(cancelReasonCode.value);
+    }
+    if (cancelNote.present) {
+      map['cancel_note'] = Variable<String>(cancelNote.value);
+    }
+    if (cancelledAt.present) {
+      map['cancelled_at'] = Variable<DateTime>(cancelledAt.value);
+    }
+    if (cancelledByName.present) {
+      map['cancelled_by_name'] = Variable<String>(cancelledByName.value);
+    }
+    if (marks.present) {
+      map['marks'] = Variable<String>(
+        $CashTransfersTable.$convertermarks.toSql(marks.value),
+      );
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (isPending.present) {
+      map['is_pending'] = Variable<bool>(isPending.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdByName.present) {
+      map['created_by_name'] = Variable<String>(createdByName.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashTransfersCompanion(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('clientCreatedAt: $clientCreatedAt, ')
+          ..write('cashBoxId: $cashBoxId, ')
+          ..write('siteId: $siteId, ')
+          ..write('siteCode: $siteCode, ')
+          ..write('kind: $kind, ')
+          ..write('number: $number, ')
+          ..write('amount: $amount, ')
+          ..write('date: $date, ')
+          ..write('paymentMode: $paymentMode, ')
+          ..write('reference: $reference, ')
+          ..write('note: $note, ')
+          ..write('status: $status, ')
+          ..write('observedByDirection: $observedByDirection, ')
+          ..write('disputeReasonCode: $disputeReasonCode, ')
+          ..write('disputeNote: $disputeNote, ')
+          ..write('disputeReceivedAmount: $disputeReceivedAmount, ')
+          ..write('disputedAt: $disputedAt, ')
+          ..write('disputedByName: $disputedByName, ')
+          ..write('confirmedAt: $confirmedAt, ')
+          ..write('confirmedByName: $confirmedByName, ')
+          ..write('cancelReasonCode: $cancelReasonCode, ')
+          ..write('cancelNote: $cancelNote, ')
+          ..write('cancelledAt: $cancelledAt, ')
+          ..write('cancelledByName: $cancelledByName, ')
+          ..write('marks: $marks, ')
+          ..write('version: $version, ')
+          ..write('isPending: $isPending, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdByName: $createdByName, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CashExpensesTable extends CashExpenses
+    with TableInfo<$CashExpensesTable, CashExpenseRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CashExpensesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _clientCreatedAtMeta = const VerificationMeta(
+    'clientCreatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> clientCreatedAt =
+      GeneratedColumn<DateTime>(
+        'client_created_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _cashBoxIdMeta = const VerificationMeta(
+    'cashBoxId',
+  );
+  @override
+  late final GeneratedColumn<String> cashBoxId = GeneratedColumn<String>(
+    'cash_box_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteIdMeta = const VerificationMeta('siteId');
+  @override
+  late final GeneratedColumn<String> siteId = GeneratedColumn<String>(
+    'site_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteCodeMeta = const VerificationMeta(
+    'siteCode',
+  );
+  @override
+  late final GeneratedColumn<String> siteCode = GeneratedColumn<String>(
+    'site_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _holderUserIdMeta = const VerificationMeta(
+    'holderUserId',
+  );
+  @override
+  late final GeneratedColumn<String> holderUserId = GeneratedColumn<String>(
+    'holder_user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _holderNameMeta = const VerificationMeta(
+    'holderName',
+  );
+  @override
+  late final GeneratedColumn<String> holderName = GeneratedColumn<String>(
+    'holder_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _numberMeta = const VerificationMeta('number');
+  @override
+  late final GeneratedColumn<String> number = GeneratedColumn<String>(
+    'number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal, String> amount =
+      GeneratedColumn<String>(
+        'amount',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Decimal>($CashExpensesTable.$converteramount);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($CashExpensesTable.$converterdate);
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryNameFrMeta = const VerificationMeta(
+    'categoryNameFr',
+  );
+  @override
+  late final GeneratedColumn<String> categoryNameFr = GeneratedColumn<String>(
+    'category_name_fr',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryNameArMeta = const VerificationMeta(
+    'categoryNameAr',
+  );
+  @override
+  late final GeneratedColumn<String> categoryNameAr = GeneratedColumn<String>(
+    'category_name_ar',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tierIdMeta = const VerificationMeta('tierId');
+  @override
+  late final GeneratedColumn<String> tierId = GeneratedColumn<String>(
+    'tier_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _beneficiaryNameMeta = const VerificationMeta(
+    'beneficiaryName',
+  );
+  @override
+  late final GeneratedColumn<String> beneficiaryName = GeneratedColumn<String>(
+    'beneficiary_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noProofReasonCodeMeta = const VerificationMeta(
+    'noProofReasonCode',
+  );
+  @override
+  late final GeneratedColumn<String> noProofReasonCode =
+      GeneratedColumn<String>(
+        'no_proof_reason_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reviewReasonCodeMeta = const VerificationMeta(
+    'reviewReasonCode',
+  );
+  @override
+  late final GeneratedColumn<String> reviewReasonCode = GeneratedColumn<String>(
+    'review_reason_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewNoteMeta = const VerificationMeta(
+    'reviewNote',
+  );
+  @override
+  late final GeneratedColumn<String> reviewNote = GeneratedColumn<String>(
+    'review_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
+    'reviewed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewedByNameMeta = const VerificationMeta(
+    'reviewedByName',
+  );
+  @override
+  late final GeneratedColumn<String> reviewedByName = GeneratedColumn<String>(
+    'reviewed_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _holderReplyMeta = const VerificationMeta(
+    'holderReply',
+  );
+  @override
+  late final GeneratedColumn<String> holderReply = GeneratedColumn<String>(
+    'holder_reply',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cancelReasonCodeMeta = const VerificationMeta(
+    'cancelReasonCode',
+  );
+  @override
+  late final GeneratedColumn<String> cancelReasonCode = GeneratedColumn<String>(
+    'cancel_reason_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cancelNoteMeta = const VerificationMeta(
+    'cancelNote',
+  );
+  @override
+  late final GeneratedColumn<String> cancelNote = GeneratedColumn<String>(
+    'cancel_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cancelledAtMeta = const VerificationMeta(
+    'cancelledAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cancelledAt = GeneratedColumn<DateTime>(
+    'cancelled_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cancelledByNameMeta = const VerificationMeta(
+    'cancelledByName',
+  );
+  @override
+  late final GeneratedColumn<String> cancelledByName = GeneratedColumn<String>(
+    'cancelled_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _movedToExpenseIdMeta = const VerificationMeta(
+    'movedToExpenseId',
+  );
+  @override
+  late final GeneratedColumn<String> movedToExpenseId = GeneratedColumn<String>(
+    'moved_to_expense_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _movedToCashBoxIdMeta = const VerificationMeta(
+    'movedToCashBoxId',
+  );
+  @override
+  late final GeneratedColumn<String> movedToCashBoxId = GeneratedColumn<String>(
+    'moved_to_cash_box_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _movedToSiteCodeMeta = const VerificationMeta(
+    'movedToSiteCode',
+  );
+  @override
+  late final GeneratedColumn<String> movedToSiteCode = GeneratedColumn<String>(
+    'moved_to_site_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _movedToNumberMeta = const VerificationMeta(
+    'movedToNumber',
+  );
+  @override
+  late final GeneratedColumn<String> movedToNumber = GeneratedColumn<String>(
+    'moved_to_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _movedFromExpenseIdMeta =
+      const VerificationMeta('movedFromExpenseId');
+  @override
+  late final GeneratedColumn<String> movedFromExpenseId =
+      GeneratedColumn<String>(
+        'moved_from_expense_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _movedFromCashBoxIdMeta =
+      const VerificationMeta('movedFromCashBoxId');
+  @override
+  late final GeneratedColumn<String> movedFromCashBoxId =
+      GeneratedColumn<String>(
+        'moved_from_cash_box_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _movedFromSiteCodeMeta = const VerificationMeta(
+    'movedFromSiteCode',
+  );
+  @override
+  late final GeneratedColumn<String> movedFromSiteCode =
+      GeneratedColumn<String>(
+        'moved_from_site_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _movedFromNumberMeta = const VerificationMeta(
+    'movedFromNumber',
+  );
+  @override
+  late final GeneratedColumn<String> movedFromNumber = GeneratedColumn<String>(
+    'moved_from_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _photoCountMeta = const VerificationMeta(
+    'photoCount',
+  );
+  @override
+  late final GeneratedColumn<int> photoCount = GeneratedColumn<int>(
+    'photo_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _pendingPhotoCountMeta = const VerificationMeta(
+    'pendingPhotoCount',
+  );
+  @override
+  late final GeneratedColumn<int> pendingPhotoCount = GeneratedColumn<int>(
+    'pending_photo_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> marks =
+      GeneratedColumn<String>(
+        'marks',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>($CashExpensesTable.$convertermarks);
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isPendingMeta = const VerificationMeta(
+    'isPending',
+  );
+  @override
+  late final GeneratedColumn<bool> isPending = GeneratedColumn<bool>(
+    'is_pending',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_pending" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByNameMeta = const VerificationMeta(
+    'createdByName',
+  );
+  @override
+  late final GeneratedColumn<String> createdByName = GeneratedColumn<String>(
+    'created_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedByNameMeta = const VerificationMeta(
+    'updatedByName',
+  );
+  @override
+  late final GeneratedColumn<String> updatedByName = GeneratedColumn<String>(
+    'updated_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    clientId,
+    clientCreatedAt,
+    cashBoxId,
+    siteId,
+    siteCode,
+    holderUserId,
+    holderName,
+    number,
+    amount,
+    date,
+    categoryId,
+    categoryNameFr,
+    categoryNameAr,
+    tierId,
+    beneficiaryName,
+    note,
+    noProofReasonCode,
+    status,
+    reviewReasonCode,
+    reviewNote,
+    reviewedAt,
+    reviewedByName,
+    holderReply,
+    cancelReasonCode,
+    cancelNote,
+    cancelledAt,
+    cancelledByName,
+    movedToExpenseId,
+    movedToCashBoxId,
+    movedToSiteCode,
+    movedToNumber,
+    movedFromExpenseId,
+    movedFromCashBoxId,
+    movedFromSiteCode,
+    movedFromNumber,
+    photoCount,
+    pendingPhotoCount,
+    marks,
+    version,
+    isPending,
+    createdAt,
+    createdByName,
+    updatedAt,
+    updatedByName,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cash_expenses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CashExpenseRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    }
+    if (data.containsKey('client_created_at')) {
+      context.handle(
+        _clientCreatedAtMeta,
+        clientCreatedAt.isAcceptableOrUnknown(
+          data['client_created_at']!,
+          _clientCreatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cash_box_id')) {
+      context.handle(
+        _cashBoxIdMeta,
+        cashBoxId.isAcceptableOrUnknown(data['cash_box_id']!, _cashBoxIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cashBoxIdMeta);
+    }
+    if (data.containsKey('site_id')) {
+      context.handle(
+        _siteIdMeta,
+        siteId.isAcceptableOrUnknown(data['site_id']!, _siteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteIdMeta);
+    }
+    if (data.containsKey('site_code')) {
+      context.handle(
+        _siteCodeMeta,
+        siteCode.isAcceptableOrUnknown(data['site_code']!, _siteCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteCodeMeta);
+    }
+    if (data.containsKey('holder_user_id')) {
+      context.handle(
+        _holderUserIdMeta,
+        holderUserId.isAcceptableOrUnknown(
+          data['holder_user_id']!,
+          _holderUserIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_holderUserIdMeta);
+    }
+    if (data.containsKey('holder_name')) {
+      context.handle(
+        _holderNameMeta,
+        holderName.isAcceptableOrUnknown(data['holder_name']!, _holderNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_holderNameMeta);
+    }
+    if (data.containsKey('number')) {
+      context.handle(
+        _numberMeta,
+        number.isAcceptableOrUnknown(data['number']!, _numberMeta),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('category_name_fr')) {
+      context.handle(
+        _categoryNameFrMeta,
+        categoryNameFr.isAcceptableOrUnknown(
+          data['category_name_fr']!,
+          _categoryNameFrMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryNameFrMeta);
+    }
+    if (data.containsKey('category_name_ar')) {
+      context.handle(
+        _categoryNameArMeta,
+        categoryNameAr.isAcceptableOrUnknown(
+          data['category_name_ar']!,
+          _categoryNameArMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tier_id')) {
+      context.handle(
+        _tierIdMeta,
+        tierId.isAcceptableOrUnknown(data['tier_id']!, _tierIdMeta),
+      );
+    }
+    if (data.containsKey('beneficiary_name')) {
+      context.handle(
+        _beneficiaryNameMeta,
+        beneficiaryName.isAcceptableOrUnknown(
+          data['beneficiary_name']!,
+          _beneficiaryNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('no_proof_reason_code')) {
+      context.handle(
+        _noProofReasonCodeMeta,
+        noProofReasonCode.isAcceptableOrUnknown(
+          data['no_proof_reason_code']!,
+          _noProofReasonCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('review_reason_code')) {
+      context.handle(
+        _reviewReasonCodeMeta,
+        reviewReasonCode.isAcceptableOrUnknown(
+          data['review_reason_code']!,
+          _reviewReasonCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_note')) {
+      context.handle(
+        _reviewNoteMeta,
+        reviewNote.isAcceptableOrUnknown(data['review_note']!, _reviewNoteMeta),
+      );
+    }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    }
+    if (data.containsKey('reviewed_by_name')) {
+      context.handle(
+        _reviewedByNameMeta,
+        reviewedByName.isAcceptableOrUnknown(
+          data['reviewed_by_name']!,
+          _reviewedByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('holder_reply')) {
+      context.handle(
+        _holderReplyMeta,
+        holderReply.isAcceptableOrUnknown(
+          data['holder_reply']!,
+          _holderReplyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cancel_reason_code')) {
+      context.handle(
+        _cancelReasonCodeMeta,
+        cancelReasonCode.isAcceptableOrUnknown(
+          data['cancel_reason_code']!,
+          _cancelReasonCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cancel_note')) {
+      context.handle(
+        _cancelNoteMeta,
+        cancelNote.isAcceptableOrUnknown(data['cancel_note']!, _cancelNoteMeta),
+      );
+    }
+    if (data.containsKey('cancelled_at')) {
+      context.handle(
+        _cancelledAtMeta,
+        cancelledAt.isAcceptableOrUnknown(
+          data['cancelled_at']!,
+          _cancelledAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cancelled_by_name')) {
+      context.handle(
+        _cancelledByNameMeta,
+        cancelledByName.isAcceptableOrUnknown(
+          data['cancelled_by_name']!,
+          _cancelledByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('moved_to_expense_id')) {
+      context.handle(
+        _movedToExpenseIdMeta,
+        movedToExpenseId.isAcceptableOrUnknown(
+          data['moved_to_expense_id']!,
+          _movedToExpenseIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('moved_to_cash_box_id')) {
+      context.handle(
+        _movedToCashBoxIdMeta,
+        movedToCashBoxId.isAcceptableOrUnknown(
+          data['moved_to_cash_box_id']!,
+          _movedToCashBoxIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('moved_to_site_code')) {
+      context.handle(
+        _movedToSiteCodeMeta,
+        movedToSiteCode.isAcceptableOrUnknown(
+          data['moved_to_site_code']!,
+          _movedToSiteCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('moved_to_number')) {
+      context.handle(
+        _movedToNumberMeta,
+        movedToNumber.isAcceptableOrUnknown(
+          data['moved_to_number']!,
+          _movedToNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('moved_from_expense_id')) {
+      context.handle(
+        _movedFromExpenseIdMeta,
+        movedFromExpenseId.isAcceptableOrUnknown(
+          data['moved_from_expense_id']!,
+          _movedFromExpenseIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('moved_from_cash_box_id')) {
+      context.handle(
+        _movedFromCashBoxIdMeta,
+        movedFromCashBoxId.isAcceptableOrUnknown(
+          data['moved_from_cash_box_id']!,
+          _movedFromCashBoxIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('moved_from_site_code')) {
+      context.handle(
+        _movedFromSiteCodeMeta,
+        movedFromSiteCode.isAcceptableOrUnknown(
+          data['moved_from_site_code']!,
+          _movedFromSiteCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('moved_from_number')) {
+      context.handle(
+        _movedFromNumberMeta,
+        movedFromNumber.isAcceptableOrUnknown(
+          data['moved_from_number']!,
+          _movedFromNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('photo_count')) {
+      context.handle(
+        _photoCountMeta,
+        photoCount.isAcceptableOrUnknown(data['photo_count']!, _photoCountMeta),
+      );
+    }
+    if (data.containsKey('pending_photo_count')) {
+      context.handle(
+        _pendingPhotoCountMeta,
+        pendingPhotoCount.isAcceptableOrUnknown(
+          data['pending_photo_count']!,
+          _pendingPhotoCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('is_pending')) {
+      context.handle(
+        _isPendingMeta,
+        isPending.isAcceptableOrUnknown(data['is_pending']!, _isPendingMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('created_by_name')) {
+      context.handle(
+        _createdByNameMeta,
+        createdByName.isAcceptableOrUnknown(
+          data['created_by_name']!,
+          _createdByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('updated_by_name')) {
+      context.handle(
+        _updatedByNameMeta,
+        updatedByName.isAcceptableOrUnknown(
+          data['updated_by_name']!,
+          _updatedByNameMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {cashBoxId, clientId},
+  ];
+  @override
+  CashExpenseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CashExpenseRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      ),
+      clientCreatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}client_created_at'],
+      ),
+      cashBoxId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cash_box_id'],
+      )!,
+      siteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_id'],
+      )!,
+      siteCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_code'],
+      )!,
+      holderUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}holder_user_id'],
+      )!,
+      holderName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}holder_name'],
+      )!,
+      number: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}number'],
+      ),
+      amount: $CashExpensesTable.$converteramount.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}amount'],
+        )!,
+      ),
+      date: $CashExpensesTable.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      )!,
+      categoryNameFr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_name_fr'],
+      )!,
+      categoryNameAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_name_ar'],
+      ),
+      tierId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tier_id'],
+      ),
+      beneficiaryName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}beneficiary_name'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      noProofReasonCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}no_proof_reason_code'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      reviewReasonCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_reason_code'],
+      ),
+      reviewNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_note'],
+      ),
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reviewed_at'],
+      ),
+      reviewedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reviewed_by_name'],
+      ),
+      holderReply: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}holder_reply'],
+      ),
+      cancelReasonCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cancel_reason_code'],
+      ),
+      cancelNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cancel_note'],
+      ),
+      cancelledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cancelled_at'],
+      ),
+      cancelledByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cancelled_by_name'],
+      ),
+      movedToExpenseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}moved_to_expense_id'],
+      ),
+      movedToCashBoxId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}moved_to_cash_box_id'],
+      ),
+      movedToSiteCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}moved_to_site_code'],
+      ),
+      movedToNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}moved_to_number'],
+      ),
+      movedFromExpenseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}moved_from_expense_id'],
+      ),
+      movedFromCashBoxId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}moved_from_cash_box_id'],
+      ),
+      movedFromSiteCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}moved_from_site_code'],
+      ),
+      movedFromNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}moved_from_number'],
+      ),
+      photoCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}photo_count'],
+      )!,
+      pendingPhotoCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pending_photo_count'],
+      )!,
+      marks: $CashExpensesTable.$convertermarks.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}marks'],
+        )!,
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      isPending: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_pending'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_name'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      updatedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_by_name'],
+      ),
+    );
+  }
+
+  @override
+  $CashExpensesTable createAlias(String alias) {
+    return $CashExpensesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Decimal, String> $converteramount =
+      const DecimalTextConverter();
+  static TypeConverter<DateTime, String> $converterdate =
+      const DateOnlyTextConverter();
+  static TypeConverter<List<String>, String> $convertermarks =
+      const StringListTextConverter();
+}
+
+class CashExpenseRow extends DataClass implements Insertable<CashExpenseRow> {
+  final String id;
+  final String? clientId;
+  final DateTime? clientCreatedAt;
+  final String cashBoxId;
+  final String siteId;
+  final String siteCode;
+  final String holderUserId;
+  final String holderName;
+
+  /// `DEC-003`... ; `null` tant que le serveur n'a pas donne le numero.
+  final String? number;
+  final Decimal amount;
+  final DateTime date;
+  final String categoryId;
+  final String categoryNameFr;
+  final String? categoryNameAr;
+  final String? tierId;
+
+  /// Nom de la personne payee (categorie « avec personne ») ou beneficiaire saisi.
+  final String? beneficiaryName;
+  final String? note;
+  final String? noProofReasonCode;
+
+  /// `Submitted`, `NeedsInfo`, `Approved`, `Rejected`, `Cancelled`.
+  final String status;
+  final String? reviewReasonCode;
+  final String? reviewNote;
+  final DateTime? reviewedAt;
+  final String? reviewedByName;
+  final String? holderReply;
+  final String? cancelReasonCode;
+  final String? cancelNote;
+  final DateTime? cancelledAt;
+  final String? cancelledByName;
+
+  /// « Mettre sur une autre caisse » : reference a l'autre depense, chacune facultative.
+  final String? movedToExpenseId;
+  final String? movedToCashBoxId;
+  final String? movedToSiteCode;
+  final String? movedToNumber;
+  final String? movedFromExpenseId;
+  final String? movedFromCashBoxId;
+  final String? movedFromSiteCode;
+  final String? movedFromNumber;
+  final int photoCount;
+  final int pendingPhotoCount;
+
+  /// `Overdraft`, `LargeAmount`, `NoProof`, `PhotoPending`, `PossibleDuplicate`, `Old`.
+  final List<String> marks;
+
+  /// Version serveur (`rowversion`) : comparee **numeriquement** (ADR 0009). `0` = locale.
+  final int version;
+  final bool isPending;
+  final DateTime createdAt;
+  final String? createdByName;
+  final DateTime? updatedAt;
+  final String? updatedByName;
+  const CashExpenseRow({
+    required this.id,
+    this.clientId,
+    this.clientCreatedAt,
+    required this.cashBoxId,
+    required this.siteId,
+    required this.siteCode,
+    required this.holderUserId,
+    required this.holderName,
+    this.number,
+    required this.amount,
+    required this.date,
+    required this.categoryId,
+    required this.categoryNameFr,
+    this.categoryNameAr,
+    this.tierId,
+    this.beneficiaryName,
+    this.note,
+    this.noProofReasonCode,
+    required this.status,
+    this.reviewReasonCode,
+    this.reviewNote,
+    this.reviewedAt,
+    this.reviewedByName,
+    this.holderReply,
+    this.cancelReasonCode,
+    this.cancelNote,
+    this.cancelledAt,
+    this.cancelledByName,
+    this.movedToExpenseId,
+    this.movedToCashBoxId,
+    this.movedToSiteCode,
+    this.movedToNumber,
+    this.movedFromExpenseId,
+    this.movedFromCashBoxId,
+    this.movedFromSiteCode,
+    this.movedFromNumber,
+    required this.photoCount,
+    required this.pendingPhotoCount,
+    required this.marks,
+    required this.version,
+    required this.isPending,
+    required this.createdAt,
+    this.createdByName,
+    this.updatedAt,
+    this.updatedByName,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || clientId != null) {
+      map['client_id'] = Variable<String>(clientId);
+    }
+    if (!nullToAbsent || clientCreatedAt != null) {
+      map['client_created_at'] = Variable<DateTime>(clientCreatedAt);
+    }
+    map['cash_box_id'] = Variable<String>(cashBoxId);
+    map['site_id'] = Variable<String>(siteId);
+    map['site_code'] = Variable<String>(siteCode);
+    map['holder_user_id'] = Variable<String>(holderUserId);
+    map['holder_name'] = Variable<String>(holderName);
+    if (!nullToAbsent || number != null) {
+      map['number'] = Variable<String>(number);
+    }
+    {
+      map['amount'] = Variable<String>(
+        $CashExpensesTable.$converteramount.toSql(amount),
+      );
+    }
+    {
+      map['date'] = Variable<String>(
+        $CashExpensesTable.$converterdate.toSql(date),
+      );
+    }
+    map['category_id'] = Variable<String>(categoryId);
+    map['category_name_fr'] = Variable<String>(categoryNameFr);
+    if (!nullToAbsent || categoryNameAr != null) {
+      map['category_name_ar'] = Variable<String>(categoryNameAr);
+    }
+    if (!nullToAbsent || tierId != null) {
+      map['tier_id'] = Variable<String>(tierId);
+    }
+    if (!nullToAbsent || beneficiaryName != null) {
+      map['beneficiary_name'] = Variable<String>(beneficiaryName);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || noProofReasonCode != null) {
+      map['no_proof_reason_code'] = Variable<String>(noProofReasonCode);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || reviewReasonCode != null) {
+      map['review_reason_code'] = Variable<String>(reviewReasonCode);
+    }
+    if (!nullToAbsent || reviewNote != null) {
+      map['review_note'] = Variable<String>(reviewNote);
+    }
+    if (!nullToAbsent || reviewedAt != null) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt);
+    }
+    if (!nullToAbsent || reviewedByName != null) {
+      map['reviewed_by_name'] = Variable<String>(reviewedByName);
+    }
+    if (!nullToAbsent || holderReply != null) {
+      map['holder_reply'] = Variable<String>(holderReply);
+    }
+    if (!nullToAbsent || cancelReasonCode != null) {
+      map['cancel_reason_code'] = Variable<String>(cancelReasonCode);
+    }
+    if (!nullToAbsent || cancelNote != null) {
+      map['cancel_note'] = Variable<String>(cancelNote);
+    }
+    if (!nullToAbsent || cancelledAt != null) {
+      map['cancelled_at'] = Variable<DateTime>(cancelledAt);
+    }
+    if (!nullToAbsent || cancelledByName != null) {
+      map['cancelled_by_name'] = Variable<String>(cancelledByName);
+    }
+    if (!nullToAbsent || movedToExpenseId != null) {
+      map['moved_to_expense_id'] = Variable<String>(movedToExpenseId);
+    }
+    if (!nullToAbsent || movedToCashBoxId != null) {
+      map['moved_to_cash_box_id'] = Variable<String>(movedToCashBoxId);
+    }
+    if (!nullToAbsent || movedToSiteCode != null) {
+      map['moved_to_site_code'] = Variable<String>(movedToSiteCode);
+    }
+    if (!nullToAbsent || movedToNumber != null) {
+      map['moved_to_number'] = Variable<String>(movedToNumber);
+    }
+    if (!nullToAbsent || movedFromExpenseId != null) {
+      map['moved_from_expense_id'] = Variable<String>(movedFromExpenseId);
+    }
+    if (!nullToAbsent || movedFromCashBoxId != null) {
+      map['moved_from_cash_box_id'] = Variable<String>(movedFromCashBoxId);
+    }
+    if (!nullToAbsent || movedFromSiteCode != null) {
+      map['moved_from_site_code'] = Variable<String>(movedFromSiteCode);
+    }
+    if (!nullToAbsent || movedFromNumber != null) {
+      map['moved_from_number'] = Variable<String>(movedFromNumber);
+    }
+    map['photo_count'] = Variable<int>(photoCount);
+    map['pending_photo_count'] = Variable<int>(pendingPhotoCount);
+    {
+      map['marks'] = Variable<String>(
+        $CashExpensesTable.$convertermarks.toSql(marks),
+      );
+    }
+    map['version'] = Variable<int>(version);
+    map['is_pending'] = Variable<bool>(isPending);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || createdByName != null) {
+      map['created_by_name'] = Variable<String>(createdByName);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    if (!nullToAbsent || updatedByName != null) {
+      map['updated_by_name'] = Variable<String>(updatedByName);
+    }
+    return map;
+  }
+
+  CashExpensesCompanion toCompanion(bool nullToAbsent) {
+    return CashExpensesCompanion(
+      id: Value(id),
+      clientId: clientId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientId),
+      clientCreatedAt: clientCreatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientCreatedAt),
+      cashBoxId: Value(cashBoxId),
+      siteId: Value(siteId),
+      siteCode: Value(siteCode),
+      holderUserId: Value(holderUserId),
+      holderName: Value(holderName),
+      number: number == null && nullToAbsent
+          ? const Value.absent()
+          : Value(number),
+      amount: Value(amount),
+      date: Value(date),
+      categoryId: Value(categoryId),
+      categoryNameFr: Value(categoryNameFr),
+      categoryNameAr: categoryNameAr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryNameAr),
+      tierId: tierId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tierId),
+      beneficiaryName: beneficiaryName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(beneficiaryName),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      noProofReasonCode: noProofReasonCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(noProofReasonCode),
+      status: Value(status),
+      reviewReasonCode: reviewReasonCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewReasonCode),
+      reviewNote: reviewNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewNote),
+      reviewedAt: reviewedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedAt),
+      reviewedByName: reviewedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedByName),
+      holderReply: holderReply == null && nullToAbsent
+          ? const Value.absent()
+          : Value(holderReply),
+      cancelReasonCode: cancelReasonCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cancelReasonCode),
+      cancelNote: cancelNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cancelNote),
+      cancelledAt: cancelledAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cancelledAt),
+      cancelledByName: cancelledByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cancelledByName),
+      movedToExpenseId: movedToExpenseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(movedToExpenseId),
+      movedToCashBoxId: movedToCashBoxId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(movedToCashBoxId),
+      movedToSiteCode: movedToSiteCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(movedToSiteCode),
+      movedToNumber: movedToNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(movedToNumber),
+      movedFromExpenseId: movedFromExpenseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(movedFromExpenseId),
+      movedFromCashBoxId: movedFromCashBoxId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(movedFromCashBoxId),
+      movedFromSiteCode: movedFromSiteCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(movedFromSiteCode),
+      movedFromNumber: movedFromNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(movedFromNumber),
+      photoCount: Value(photoCount),
+      pendingPhotoCount: Value(pendingPhotoCount),
+      marks: Value(marks),
+      version: Value(version),
+      isPending: Value(isPending),
+      createdAt: Value(createdAt),
+      createdByName: createdByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByName),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      updatedByName: updatedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedByName),
+    );
+  }
+
+  factory CashExpenseRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CashExpenseRow(
+      id: serializer.fromJson<String>(json['id']),
+      clientId: serializer.fromJson<String?>(json['clientId']),
+      clientCreatedAt: serializer.fromJson<DateTime?>(json['clientCreatedAt']),
+      cashBoxId: serializer.fromJson<String>(json['cashBoxId']),
+      siteId: serializer.fromJson<String>(json['siteId']),
+      siteCode: serializer.fromJson<String>(json['siteCode']),
+      holderUserId: serializer.fromJson<String>(json['holderUserId']),
+      holderName: serializer.fromJson<String>(json['holderName']),
+      number: serializer.fromJson<String?>(json['number']),
+      amount: serializer.fromJson<Decimal>(json['amount']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      categoryNameFr: serializer.fromJson<String>(json['categoryNameFr']),
+      categoryNameAr: serializer.fromJson<String?>(json['categoryNameAr']),
+      tierId: serializer.fromJson<String?>(json['tierId']),
+      beneficiaryName: serializer.fromJson<String?>(json['beneficiaryName']),
+      note: serializer.fromJson<String?>(json['note']),
+      noProofReasonCode: serializer.fromJson<String?>(
+        json['noProofReasonCode'],
+      ),
+      status: serializer.fromJson<String>(json['status']),
+      reviewReasonCode: serializer.fromJson<String?>(json['reviewReasonCode']),
+      reviewNote: serializer.fromJson<String?>(json['reviewNote']),
+      reviewedAt: serializer.fromJson<DateTime?>(json['reviewedAt']),
+      reviewedByName: serializer.fromJson<String?>(json['reviewedByName']),
+      holderReply: serializer.fromJson<String?>(json['holderReply']),
+      cancelReasonCode: serializer.fromJson<String?>(json['cancelReasonCode']),
+      cancelNote: serializer.fromJson<String?>(json['cancelNote']),
+      cancelledAt: serializer.fromJson<DateTime?>(json['cancelledAt']),
+      cancelledByName: serializer.fromJson<String?>(json['cancelledByName']),
+      movedToExpenseId: serializer.fromJson<String?>(json['movedToExpenseId']),
+      movedToCashBoxId: serializer.fromJson<String?>(json['movedToCashBoxId']),
+      movedToSiteCode: serializer.fromJson<String?>(json['movedToSiteCode']),
+      movedToNumber: serializer.fromJson<String?>(json['movedToNumber']),
+      movedFromExpenseId: serializer.fromJson<String?>(
+        json['movedFromExpenseId'],
+      ),
+      movedFromCashBoxId: serializer.fromJson<String?>(
+        json['movedFromCashBoxId'],
+      ),
+      movedFromSiteCode: serializer.fromJson<String?>(
+        json['movedFromSiteCode'],
+      ),
+      movedFromNumber: serializer.fromJson<String?>(json['movedFromNumber']),
+      photoCount: serializer.fromJson<int>(json['photoCount']),
+      pendingPhotoCount: serializer.fromJson<int>(json['pendingPhotoCount']),
+      marks: serializer.fromJson<List<String>>(json['marks']),
+      version: serializer.fromJson<int>(json['version']),
+      isPending: serializer.fromJson<bool>(json['isPending']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdByName: serializer.fromJson<String?>(json['createdByName']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      updatedByName: serializer.fromJson<String?>(json['updatedByName']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'clientId': serializer.toJson<String?>(clientId),
+      'clientCreatedAt': serializer.toJson<DateTime?>(clientCreatedAt),
+      'cashBoxId': serializer.toJson<String>(cashBoxId),
+      'siteId': serializer.toJson<String>(siteId),
+      'siteCode': serializer.toJson<String>(siteCode),
+      'holderUserId': serializer.toJson<String>(holderUserId),
+      'holderName': serializer.toJson<String>(holderName),
+      'number': serializer.toJson<String?>(number),
+      'amount': serializer.toJson<Decimal>(amount),
+      'date': serializer.toJson<DateTime>(date),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'categoryNameFr': serializer.toJson<String>(categoryNameFr),
+      'categoryNameAr': serializer.toJson<String?>(categoryNameAr),
+      'tierId': serializer.toJson<String?>(tierId),
+      'beneficiaryName': serializer.toJson<String?>(beneficiaryName),
+      'note': serializer.toJson<String?>(note),
+      'noProofReasonCode': serializer.toJson<String?>(noProofReasonCode),
+      'status': serializer.toJson<String>(status),
+      'reviewReasonCode': serializer.toJson<String?>(reviewReasonCode),
+      'reviewNote': serializer.toJson<String?>(reviewNote),
+      'reviewedAt': serializer.toJson<DateTime?>(reviewedAt),
+      'reviewedByName': serializer.toJson<String?>(reviewedByName),
+      'holderReply': serializer.toJson<String?>(holderReply),
+      'cancelReasonCode': serializer.toJson<String?>(cancelReasonCode),
+      'cancelNote': serializer.toJson<String?>(cancelNote),
+      'cancelledAt': serializer.toJson<DateTime?>(cancelledAt),
+      'cancelledByName': serializer.toJson<String?>(cancelledByName),
+      'movedToExpenseId': serializer.toJson<String?>(movedToExpenseId),
+      'movedToCashBoxId': serializer.toJson<String?>(movedToCashBoxId),
+      'movedToSiteCode': serializer.toJson<String?>(movedToSiteCode),
+      'movedToNumber': serializer.toJson<String?>(movedToNumber),
+      'movedFromExpenseId': serializer.toJson<String?>(movedFromExpenseId),
+      'movedFromCashBoxId': serializer.toJson<String?>(movedFromCashBoxId),
+      'movedFromSiteCode': serializer.toJson<String?>(movedFromSiteCode),
+      'movedFromNumber': serializer.toJson<String?>(movedFromNumber),
+      'photoCount': serializer.toJson<int>(photoCount),
+      'pendingPhotoCount': serializer.toJson<int>(pendingPhotoCount),
+      'marks': serializer.toJson<List<String>>(marks),
+      'version': serializer.toJson<int>(version),
+      'isPending': serializer.toJson<bool>(isPending),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdByName': serializer.toJson<String?>(createdByName),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'updatedByName': serializer.toJson<String?>(updatedByName),
+    };
+  }
+
+  CashExpenseRow copyWith({
+    String? id,
+    Value<String?> clientId = const Value.absent(),
+    Value<DateTime?> clientCreatedAt = const Value.absent(),
+    String? cashBoxId,
+    String? siteId,
+    String? siteCode,
+    String? holderUserId,
+    String? holderName,
+    Value<String?> number = const Value.absent(),
+    Decimal? amount,
+    DateTime? date,
+    String? categoryId,
+    String? categoryNameFr,
+    Value<String?> categoryNameAr = const Value.absent(),
+    Value<String?> tierId = const Value.absent(),
+    Value<String?> beneficiaryName = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    Value<String?> noProofReasonCode = const Value.absent(),
+    String? status,
+    Value<String?> reviewReasonCode = const Value.absent(),
+    Value<String?> reviewNote = const Value.absent(),
+    Value<DateTime?> reviewedAt = const Value.absent(),
+    Value<String?> reviewedByName = const Value.absent(),
+    Value<String?> holderReply = const Value.absent(),
+    Value<String?> cancelReasonCode = const Value.absent(),
+    Value<String?> cancelNote = const Value.absent(),
+    Value<DateTime?> cancelledAt = const Value.absent(),
+    Value<String?> cancelledByName = const Value.absent(),
+    Value<String?> movedToExpenseId = const Value.absent(),
+    Value<String?> movedToCashBoxId = const Value.absent(),
+    Value<String?> movedToSiteCode = const Value.absent(),
+    Value<String?> movedToNumber = const Value.absent(),
+    Value<String?> movedFromExpenseId = const Value.absent(),
+    Value<String?> movedFromCashBoxId = const Value.absent(),
+    Value<String?> movedFromSiteCode = const Value.absent(),
+    Value<String?> movedFromNumber = const Value.absent(),
+    int? photoCount,
+    int? pendingPhotoCount,
+    List<String>? marks,
+    int? version,
+    bool? isPending,
+    DateTime? createdAt,
+    Value<String?> createdByName = const Value.absent(),
+    Value<DateTime?> updatedAt = const Value.absent(),
+    Value<String?> updatedByName = const Value.absent(),
+  }) => CashExpenseRow(
+    id: id ?? this.id,
+    clientId: clientId.present ? clientId.value : this.clientId,
+    clientCreatedAt: clientCreatedAt.present
+        ? clientCreatedAt.value
+        : this.clientCreatedAt,
+    cashBoxId: cashBoxId ?? this.cashBoxId,
+    siteId: siteId ?? this.siteId,
+    siteCode: siteCode ?? this.siteCode,
+    holderUserId: holderUserId ?? this.holderUserId,
+    holderName: holderName ?? this.holderName,
+    number: number.present ? number.value : this.number,
+    amount: amount ?? this.amount,
+    date: date ?? this.date,
+    categoryId: categoryId ?? this.categoryId,
+    categoryNameFr: categoryNameFr ?? this.categoryNameFr,
+    categoryNameAr: categoryNameAr.present
+        ? categoryNameAr.value
+        : this.categoryNameAr,
+    tierId: tierId.present ? tierId.value : this.tierId,
+    beneficiaryName: beneficiaryName.present
+        ? beneficiaryName.value
+        : this.beneficiaryName,
+    note: note.present ? note.value : this.note,
+    noProofReasonCode: noProofReasonCode.present
+        ? noProofReasonCode.value
+        : this.noProofReasonCode,
+    status: status ?? this.status,
+    reviewReasonCode: reviewReasonCode.present
+        ? reviewReasonCode.value
+        : this.reviewReasonCode,
+    reviewNote: reviewNote.present ? reviewNote.value : this.reviewNote,
+    reviewedAt: reviewedAt.present ? reviewedAt.value : this.reviewedAt,
+    reviewedByName: reviewedByName.present
+        ? reviewedByName.value
+        : this.reviewedByName,
+    holderReply: holderReply.present ? holderReply.value : this.holderReply,
+    cancelReasonCode: cancelReasonCode.present
+        ? cancelReasonCode.value
+        : this.cancelReasonCode,
+    cancelNote: cancelNote.present ? cancelNote.value : this.cancelNote,
+    cancelledAt: cancelledAt.present ? cancelledAt.value : this.cancelledAt,
+    cancelledByName: cancelledByName.present
+        ? cancelledByName.value
+        : this.cancelledByName,
+    movedToExpenseId: movedToExpenseId.present
+        ? movedToExpenseId.value
+        : this.movedToExpenseId,
+    movedToCashBoxId: movedToCashBoxId.present
+        ? movedToCashBoxId.value
+        : this.movedToCashBoxId,
+    movedToSiteCode: movedToSiteCode.present
+        ? movedToSiteCode.value
+        : this.movedToSiteCode,
+    movedToNumber: movedToNumber.present
+        ? movedToNumber.value
+        : this.movedToNumber,
+    movedFromExpenseId: movedFromExpenseId.present
+        ? movedFromExpenseId.value
+        : this.movedFromExpenseId,
+    movedFromCashBoxId: movedFromCashBoxId.present
+        ? movedFromCashBoxId.value
+        : this.movedFromCashBoxId,
+    movedFromSiteCode: movedFromSiteCode.present
+        ? movedFromSiteCode.value
+        : this.movedFromSiteCode,
+    movedFromNumber: movedFromNumber.present
+        ? movedFromNumber.value
+        : this.movedFromNumber,
+    photoCount: photoCount ?? this.photoCount,
+    pendingPhotoCount: pendingPhotoCount ?? this.pendingPhotoCount,
+    marks: marks ?? this.marks,
+    version: version ?? this.version,
+    isPending: isPending ?? this.isPending,
+    createdAt: createdAt ?? this.createdAt,
+    createdByName: createdByName.present
+        ? createdByName.value
+        : this.createdByName,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    updatedByName: updatedByName.present
+        ? updatedByName.value
+        : this.updatedByName,
+  );
+  CashExpenseRow copyWithCompanion(CashExpensesCompanion data) {
+    return CashExpenseRow(
+      id: data.id.present ? data.id.value : this.id,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      clientCreatedAt: data.clientCreatedAt.present
+          ? data.clientCreatedAt.value
+          : this.clientCreatedAt,
+      cashBoxId: data.cashBoxId.present ? data.cashBoxId.value : this.cashBoxId,
+      siteId: data.siteId.present ? data.siteId.value : this.siteId,
+      siteCode: data.siteCode.present ? data.siteCode.value : this.siteCode,
+      holderUserId: data.holderUserId.present
+          ? data.holderUserId.value
+          : this.holderUserId,
+      holderName: data.holderName.present
+          ? data.holderName.value
+          : this.holderName,
+      number: data.number.present ? data.number.value : this.number,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      date: data.date.present ? data.date.value : this.date,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      categoryNameFr: data.categoryNameFr.present
+          ? data.categoryNameFr.value
+          : this.categoryNameFr,
+      categoryNameAr: data.categoryNameAr.present
+          ? data.categoryNameAr.value
+          : this.categoryNameAr,
+      tierId: data.tierId.present ? data.tierId.value : this.tierId,
+      beneficiaryName: data.beneficiaryName.present
+          ? data.beneficiaryName.value
+          : this.beneficiaryName,
+      note: data.note.present ? data.note.value : this.note,
+      noProofReasonCode: data.noProofReasonCode.present
+          ? data.noProofReasonCode.value
+          : this.noProofReasonCode,
+      status: data.status.present ? data.status.value : this.status,
+      reviewReasonCode: data.reviewReasonCode.present
+          ? data.reviewReasonCode.value
+          : this.reviewReasonCode,
+      reviewNote: data.reviewNote.present
+          ? data.reviewNote.value
+          : this.reviewNote,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+      reviewedByName: data.reviewedByName.present
+          ? data.reviewedByName.value
+          : this.reviewedByName,
+      holderReply: data.holderReply.present
+          ? data.holderReply.value
+          : this.holderReply,
+      cancelReasonCode: data.cancelReasonCode.present
+          ? data.cancelReasonCode.value
+          : this.cancelReasonCode,
+      cancelNote: data.cancelNote.present
+          ? data.cancelNote.value
+          : this.cancelNote,
+      cancelledAt: data.cancelledAt.present
+          ? data.cancelledAt.value
+          : this.cancelledAt,
+      cancelledByName: data.cancelledByName.present
+          ? data.cancelledByName.value
+          : this.cancelledByName,
+      movedToExpenseId: data.movedToExpenseId.present
+          ? data.movedToExpenseId.value
+          : this.movedToExpenseId,
+      movedToCashBoxId: data.movedToCashBoxId.present
+          ? data.movedToCashBoxId.value
+          : this.movedToCashBoxId,
+      movedToSiteCode: data.movedToSiteCode.present
+          ? data.movedToSiteCode.value
+          : this.movedToSiteCode,
+      movedToNumber: data.movedToNumber.present
+          ? data.movedToNumber.value
+          : this.movedToNumber,
+      movedFromExpenseId: data.movedFromExpenseId.present
+          ? data.movedFromExpenseId.value
+          : this.movedFromExpenseId,
+      movedFromCashBoxId: data.movedFromCashBoxId.present
+          ? data.movedFromCashBoxId.value
+          : this.movedFromCashBoxId,
+      movedFromSiteCode: data.movedFromSiteCode.present
+          ? data.movedFromSiteCode.value
+          : this.movedFromSiteCode,
+      movedFromNumber: data.movedFromNumber.present
+          ? data.movedFromNumber.value
+          : this.movedFromNumber,
+      photoCount: data.photoCount.present
+          ? data.photoCount.value
+          : this.photoCount,
+      pendingPhotoCount: data.pendingPhotoCount.present
+          ? data.pendingPhotoCount.value
+          : this.pendingPhotoCount,
+      marks: data.marks.present ? data.marks.value : this.marks,
+      version: data.version.present ? data.version.value : this.version,
+      isPending: data.isPending.present ? data.isPending.value : this.isPending,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdByName: data.createdByName.present
+          ? data.createdByName.value
+          : this.createdByName,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      updatedByName: data.updatedByName.present
+          ? data.updatedByName.value
+          : this.updatedByName,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashExpenseRow(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('clientCreatedAt: $clientCreatedAt, ')
+          ..write('cashBoxId: $cashBoxId, ')
+          ..write('siteId: $siteId, ')
+          ..write('siteCode: $siteCode, ')
+          ..write('holderUserId: $holderUserId, ')
+          ..write('holderName: $holderName, ')
+          ..write('number: $number, ')
+          ..write('amount: $amount, ')
+          ..write('date: $date, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('categoryNameFr: $categoryNameFr, ')
+          ..write('categoryNameAr: $categoryNameAr, ')
+          ..write('tierId: $tierId, ')
+          ..write('beneficiaryName: $beneficiaryName, ')
+          ..write('note: $note, ')
+          ..write('noProofReasonCode: $noProofReasonCode, ')
+          ..write('status: $status, ')
+          ..write('reviewReasonCode: $reviewReasonCode, ')
+          ..write('reviewNote: $reviewNote, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewedByName: $reviewedByName, ')
+          ..write('holderReply: $holderReply, ')
+          ..write('cancelReasonCode: $cancelReasonCode, ')
+          ..write('cancelNote: $cancelNote, ')
+          ..write('cancelledAt: $cancelledAt, ')
+          ..write('cancelledByName: $cancelledByName, ')
+          ..write('movedToExpenseId: $movedToExpenseId, ')
+          ..write('movedToCashBoxId: $movedToCashBoxId, ')
+          ..write('movedToSiteCode: $movedToSiteCode, ')
+          ..write('movedToNumber: $movedToNumber, ')
+          ..write('movedFromExpenseId: $movedFromExpenseId, ')
+          ..write('movedFromCashBoxId: $movedFromCashBoxId, ')
+          ..write('movedFromSiteCode: $movedFromSiteCode, ')
+          ..write('movedFromNumber: $movedFromNumber, ')
+          ..write('photoCount: $photoCount, ')
+          ..write('pendingPhotoCount: $pendingPhotoCount, ')
+          ..write('marks: $marks, ')
+          ..write('version: $version, ')
+          ..write('isPending: $isPending, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdByName: $createdByName, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('updatedByName: $updatedByName')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    clientId,
+    clientCreatedAt,
+    cashBoxId,
+    siteId,
+    siteCode,
+    holderUserId,
+    holderName,
+    number,
+    amount,
+    date,
+    categoryId,
+    categoryNameFr,
+    categoryNameAr,
+    tierId,
+    beneficiaryName,
+    note,
+    noProofReasonCode,
+    status,
+    reviewReasonCode,
+    reviewNote,
+    reviewedAt,
+    reviewedByName,
+    holderReply,
+    cancelReasonCode,
+    cancelNote,
+    cancelledAt,
+    cancelledByName,
+    movedToExpenseId,
+    movedToCashBoxId,
+    movedToSiteCode,
+    movedToNumber,
+    movedFromExpenseId,
+    movedFromCashBoxId,
+    movedFromSiteCode,
+    movedFromNumber,
+    photoCount,
+    pendingPhotoCount,
+    marks,
+    version,
+    isPending,
+    createdAt,
+    createdByName,
+    updatedAt,
+    updatedByName,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CashExpenseRow &&
+          other.id == this.id &&
+          other.clientId == this.clientId &&
+          other.clientCreatedAt == this.clientCreatedAt &&
+          other.cashBoxId == this.cashBoxId &&
+          other.siteId == this.siteId &&
+          other.siteCode == this.siteCode &&
+          other.holderUserId == this.holderUserId &&
+          other.holderName == this.holderName &&
+          other.number == this.number &&
+          other.amount == this.amount &&
+          other.date == this.date &&
+          other.categoryId == this.categoryId &&
+          other.categoryNameFr == this.categoryNameFr &&
+          other.categoryNameAr == this.categoryNameAr &&
+          other.tierId == this.tierId &&
+          other.beneficiaryName == this.beneficiaryName &&
+          other.note == this.note &&
+          other.noProofReasonCode == this.noProofReasonCode &&
+          other.status == this.status &&
+          other.reviewReasonCode == this.reviewReasonCode &&
+          other.reviewNote == this.reviewNote &&
+          other.reviewedAt == this.reviewedAt &&
+          other.reviewedByName == this.reviewedByName &&
+          other.holderReply == this.holderReply &&
+          other.cancelReasonCode == this.cancelReasonCode &&
+          other.cancelNote == this.cancelNote &&
+          other.cancelledAt == this.cancelledAt &&
+          other.cancelledByName == this.cancelledByName &&
+          other.movedToExpenseId == this.movedToExpenseId &&
+          other.movedToCashBoxId == this.movedToCashBoxId &&
+          other.movedToSiteCode == this.movedToSiteCode &&
+          other.movedToNumber == this.movedToNumber &&
+          other.movedFromExpenseId == this.movedFromExpenseId &&
+          other.movedFromCashBoxId == this.movedFromCashBoxId &&
+          other.movedFromSiteCode == this.movedFromSiteCode &&
+          other.movedFromNumber == this.movedFromNumber &&
+          other.photoCount == this.photoCount &&
+          other.pendingPhotoCount == this.pendingPhotoCount &&
+          other.marks == this.marks &&
+          other.version == this.version &&
+          other.isPending == this.isPending &&
+          other.createdAt == this.createdAt &&
+          other.createdByName == this.createdByName &&
+          other.updatedAt == this.updatedAt &&
+          other.updatedByName == this.updatedByName);
+}
+
+class CashExpensesCompanion extends UpdateCompanion<CashExpenseRow> {
+  final Value<String> id;
+  final Value<String?> clientId;
+  final Value<DateTime?> clientCreatedAt;
+  final Value<String> cashBoxId;
+  final Value<String> siteId;
+  final Value<String> siteCode;
+  final Value<String> holderUserId;
+  final Value<String> holderName;
+  final Value<String?> number;
+  final Value<Decimal> amount;
+  final Value<DateTime> date;
+  final Value<String> categoryId;
+  final Value<String> categoryNameFr;
+  final Value<String?> categoryNameAr;
+  final Value<String?> tierId;
+  final Value<String?> beneficiaryName;
+  final Value<String?> note;
+  final Value<String?> noProofReasonCode;
+  final Value<String> status;
+  final Value<String?> reviewReasonCode;
+  final Value<String?> reviewNote;
+  final Value<DateTime?> reviewedAt;
+  final Value<String?> reviewedByName;
+  final Value<String?> holderReply;
+  final Value<String?> cancelReasonCode;
+  final Value<String?> cancelNote;
+  final Value<DateTime?> cancelledAt;
+  final Value<String?> cancelledByName;
+  final Value<String?> movedToExpenseId;
+  final Value<String?> movedToCashBoxId;
+  final Value<String?> movedToSiteCode;
+  final Value<String?> movedToNumber;
+  final Value<String?> movedFromExpenseId;
+  final Value<String?> movedFromCashBoxId;
+  final Value<String?> movedFromSiteCode;
+  final Value<String?> movedFromNumber;
+  final Value<int> photoCount;
+  final Value<int> pendingPhotoCount;
+  final Value<List<String>> marks;
+  final Value<int> version;
+  final Value<bool> isPending;
+  final Value<DateTime> createdAt;
+  final Value<String?> createdByName;
+  final Value<DateTime?> updatedAt;
+  final Value<String?> updatedByName;
+  final Value<int> rowid;
+  const CashExpensesCompanion({
+    this.id = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.clientCreatedAt = const Value.absent(),
+    this.cashBoxId = const Value.absent(),
+    this.siteId = const Value.absent(),
+    this.siteCode = const Value.absent(),
+    this.holderUserId = const Value.absent(),
+    this.holderName = const Value.absent(),
+    this.number = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.date = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.categoryNameFr = const Value.absent(),
+    this.categoryNameAr = const Value.absent(),
+    this.tierId = const Value.absent(),
+    this.beneficiaryName = const Value.absent(),
+    this.note = const Value.absent(),
+    this.noProofReasonCode = const Value.absent(),
+    this.status = const Value.absent(),
+    this.reviewReasonCode = const Value.absent(),
+    this.reviewNote = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.reviewedByName = const Value.absent(),
+    this.holderReply = const Value.absent(),
+    this.cancelReasonCode = const Value.absent(),
+    this.cancelNote = const Value.absent(),
+    this.cancelledAt = const Value.absent(),
+    this.cancelledByName = const Value.absent(),
+    this.movedToExpenseId = const Value.absent(),
+    this.movedToCashBoxId = const Value.absent(),
+    this.movedToSiteCode = const Value.absent(),
+    this.movedToNumber = const Value.absent(),
+    this.movedFromExpenseId = const Value.absent(),
+    this.movedFromCashBoxId = const Value.absent(),
+    this.movedFromSiteCode = const Value.absent(),
+    this.movedFromNumber = const Value.absent(),
+    this.photoCount = const Value.absent(),
+    this.pendingPhotoCount = const Value.absent(),
+    this.marks = const Value.absent(),
+    this.version = const Value.absent(),
+    this.isPending = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdByName = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.updatedByName = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CashExpensesCompanion.insert({
+    required String id,
+    this.clientId = const Value.absent(),
+    this.clientCreatedAt = const Value.absent(),
+    required String cashBoxId,
+    required String siteId,
+    required String siteCode,
+    required String holderUserId,
+    required String holderName,
+    this.number = const Value.absent(),
+    required Decimal amount,
+    required DateTime date,
+    required String categoryId,
+    required String categoryNameFr,
+    this.categoryNameAr = const Value.absent(),
+    this.tierId = const Value.absent(),
+    this.beneficiaryName = const Value.absent(),
+    this.note = const Value.absent(),
+    this.noProofReasonCode = const Value.absent(),
+    required String status,
+    this.reviewReasonCode = const Value.absent(),
+    this.reviewNote = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.reviewedByName = const Value.absent(),
+    this.holderReply = const Value.absent(),
+    this.cancelReasonCode = const Value.absent(),
+    this.cancelNote = const Value.absent(),
+    this.cancelledAt = const Value.absent(),
+    this.cancelledByName = const Value.absent(),
+    this.movedToExpenseId = const Value.absent(),
+    this.movedToCashBoxId = const Value.absent(),
+    this.movedToSiteCode = const Value.absent(),
+    this.movedToNumber = const Value.absent(),
+    this.movedFromExpenseId = const Value.absent(),
+    this.movedFromCashBoxId = const Value.absent(),
+    this.movedFromSiteCode = const Value.absent(),
+    this.movedFromNumber = const Value.absent(),
+    this.photoCount = const Value.absent(),
+    this.pendingPhotoCount = const Value.absent(),
+    this.marks = const Value.absent(),
+    required int version,
+    this.isPending = const Value.absent(),
+    required DateTime createdAt,
+    this.createdByName = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.updatedByName = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       cashBoxId = Value(cashBoxId),
+       siteId = Value(siteId),
+       siteCode = Value(siteCode),
+       holderUserId = Value(holderUserId),
+       holderName = Value(holderName),
+       amount = Value(amount),
+       date = Value(date),
+       categoryId = Value(categoryId),
+       categoryNameFr = Value(categoryNameFr),
+       status = Value(status),
+       version = Value(version),
+       createdAt = Value(createdAt);
+  static Insertable<CashExpenseRow> custom({
+    Expression<String>? id,
+    Expression<String>? clientId,
+    Expression<DateTime>? clientCreatedAt,
+    Expression<String>? cashBoxId,
+    Expression<String>? siteId,
+    Expression<String>? siteCode,
+    Expression<String>? holderUserId,
+    Expression<String>? holderName,
+    Expression<String>? number,
+    Expression<String>? amount,
+    Expression<String>? date,
+    Expression<String>? categoryId,
+    Expression<String>? categoryNameFr,
+    Expression<String>? categoryNameAr,
+    Expression<String>? tierId,
+    Expression<String>? beneficiaryName,
+    Expression<String>? note,
+    Expression<String>? noProofReasonCode,
+    Expression<String>? status,
+    Expression<String>? reviewReasonCode,
+    Expression<String>? reviewNote,
+    Expression<DateTime>? reviewedAt,
+    Expression<String>? reviewedByName,
+    Expression<String>? holderReply,
+    Expression<String>? cancelReasonCode,
+    Expression<String>? cancelNote,
+    Expression<DateTime>? cancelledAt,
+    Expression<String>? cancelledByName,
+    Expression<String>? movedToExpenseId,
+    Expression<String>? movedToCashBoxId,
+    Expression<String>? movedToSiteCode,
+    Expression<String>? movedToNumber,
+    Expression<String>? movedFromExpenseId,
+    Expression<String>? movedFromCashBoxId,
+    Expression<String>? movedFromSiteCode,
+    Expression<String>? movedFromNumber,
+    Expression<int>? photoCount,
+    Expression<int>? pendingPhotoCount,
+    Expression<String>? marks,
+    Expression<int>? version,
+    Expression<bool>? isPending,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdByName,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? updatedByName,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (clientId != null) 'client_id': clientId,
+      if (clientCreatedAt != null) 'client_created_at': clientCreatedAt,
+      if (cashBoxId != null) 'cash_box_id': cashBoxId,
+      if (siteId != null) 'site_id': siteId,
+      if (siteCode != null) 'site_code': siteCode,
+      if (holderUserId != null) 'holder_user_id': holderUserId,
+      if (holderName != null) 'holder_name': holderName,
+      if (number != null) 'number': number,
+      if (amount != null) 'amount': amount,
+      if (date != null) 'date': date,
+      if (categoryId != null) 'category_id': categoryId,
+      if (categoryNameFr != null) 'category_name_fr': categoryNameFr,
+      if (categoryNameAr != null) 'category_name_ar': categoryNameAr,
+      if (tierId != null) 'tier_id': tierId,
+      if (beneficiaryName != null) 'beneficiary_name': beneficiaryName,
+      if (note != null) 'note': note,
+      if (noProofReasonCode != null) 'no_proof_reason_code': noProofReasonCode,
+      if (status != null) 'status': status,
+      if (reviewReasonCode != null) 'review_reason_code': reviewReasonCode,
+      if (reviewNote != null) 'review_note': reviewNote,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (reviewedByName != null) 'reviewed_by_name': reviewedByName,
+      if (holderReply != null) 'holder_reply': holderReply,
+      if (cancelReasonCode != null) 'cancel_reason_code': cancelReasonCode,
+      if (cancelNote != null) 'cancel_note': cancelNote,
+      if (cancelledAt != null) 'cancelled_at': cancelledAt,
+      if (cancelledByName != null) 'cancelled_by_name': cancelledByName,
+      if (movedToExpenseId != null) 'moved_to_expense_id': movedToExpenseId,
+      if (movedToCashBoxId != null) 'moved_to_cash_box_id': movedToCashBoxId,
+      if (movedToSiteCode != null) 'moved_to_site_code': movedToSiteCode,
+      if (movedToNumber != null) 'moved_to_number': movedToNumber,
+      if (movedFromExpenseId != null)
+        'moved_from_expense_id': movedFromExpenseId,
+      if (movedFromCashBoxId != null)
+        'moved_from_cash_box_id': movedFromCashBoxId,
+      if (movedFromSiteCode != null) 'moved_from_site_code': movedFromSiteCode,
+      if (movedFromNumber != null) 'moved_from_number': movedFromNumber,
+      if (photoCount != null) 'photo_count': photoCount,
+      if (pendingPhotoCount != null) 'pending_photo_count': pendingPhotoCount,
+      if (marks != null) 'marks': marks,
+      if (version != null) 'version': version,
+      if (isPending != null) 'is_pending': isPending,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdByName != null) 'created_by_name': createdByName,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (updatedByName != null) 'updated_by_name': updatedByName,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CashExpensesCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? clientId,
+    Value<DateTime?>? clientCreatedAt,
+    Value<String>? cashBoxId,
+    Value<String>? siteId,
+    Value<String>? siteCode,
+    Value<String>? holderUserId,
+    Value<String>? holderName,
+    Value<String?>? number,
+    Value<Decimal>? amount,
+    Value<DateTime>? date,
+    Value<String>? categoryId,
+    Value<String>? categoryNameFr,
+    Value<String?>? categoryNameAr,
+    Value<String?>? tierId,
+    Value<String?>? beneficiaryName,
+    Value<String?>? note,
+    Value<String?>? noProofReasonCode,
+    Value<String>? status,
+    Value<String?>? reviewReasonCode,
+    Value<String?>? reviewNote,
+    Value<DateTime?>? reviewedAt,
+    Value<String?>? reviewedByName,
+    Value<String?>? holderReply,
+    Value<String?>? cancelReasonCode,
+    Value<String?>? cancelNote,
+    Value<DateTime?>? cancelledAt,
+    Value<String?>? cancelledByName,
+    Value<String?>? movedToExpenseId,
+    Value<String?>? movedToCashBoxId,
+    Value<String?>? movedToSiteCode,
+    Value<String?>? movedToNumber,
+    Value<String?>? movedFromExpenseId,
+    Value<String?>? movedFromCashBoxId,
+    Value<String?>? movedFromSiteCode,
+    Value<String?>? movedFromNumber,
+    Value<int>? photoCount,
+    Value<int>? pendingPhotoCount,
+    Value<List<String>>? marks,
+    Value<int>? version,
+    Value<bool>? isPending,
+    Value<DateTime>? createdAt,
+    Value<String?>? createdByName,
+    Value<DateTime?>? updatedAt,
+    Value<String?>? updatedByName,
+    Value<int>? rowid,
+  }) {
+    return CashExpensesCompanion(
+      id: id ?? this.id,
+      clientId: clientId ?? this.clientId,
+      clientCreatedAt: clientCreatedAt ?? this.clientCreatedAt,
+      cashBoxId: cashBoxId ?? this.cashBoxId,
+      siteId: siteId ?? this.siteId,
+      siteCode: siteCode ?? this.siteCode,
+      holderUserId: holderUserId ?? this.holderUserId,
+      holderName: holderName ?? this.holderName,
+      number: number ?? this.number,
+      amount: amount ?? this.amount,
+      date: date ?? this.date,
+      categoryId: categoryId ?? this.categoryId,
+      categoryNameFr: categoryNameFr ?? this.categoryNameFr,
+      categoryNameAr: categoryNameAr ?? this.categoryNameAr,
+      tierId: tierId ?? this.tierId,
+      beneficiaryName: beneficiaryName ?? this.beneficiaryName,
+      note: note ?? this.note,
+      noProofReasonCode: noProofReasonCode ?? this.noProofReasonCode,
+      status: status ?? this.status,
+      reviewReasonCode: reviewReasonCode ?? this.reviewReasonCode,
+      reviewNote: reviewNote ?? this.reviewNote,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      reviewedByName: reviewedByName ?? this.reviewedByName,
+      holderReply: holderReply ?? this.holderReply,
+      cancelReasonCode: cancelReasonCode ?? this.cancelReasonCode,
+      cancelNote: cancelNote ?? this.cancelNote,
+      cancelledAt: cancelledAt ?? this.cancelledAt,
+      cancelledByName: cancelledByName ?? this.cancelledByName,
+      movedToExpenseId: movedToExpenseId ?? this.movedToExpenseId,
+      movedToCashBoxId: movedToCashBoxId ?? this.movedToCashBoxId,
+      movedToSiteCode: movedToSiteCode ?? this.movedToSiteCode,
+      movedToNumber: movedToNumber ?? this.movedToNumber,
+      movedFromExpenseId: movedFromExpenseId ?? this.movedFromExpenseId,
+      movedFromCashBoxId: movedFromCashBoxId ?? this.movedFromCashBoxId,
+      movedFromSiteCode: movedFromSiteCode ?? this.movedFromSiteCode,
+      movedFromNumber: movedFromNumber ?? this.movedFromNumber,
+      photoCount: photoCount ?? this.photoCount,
+      pendingPhotoCount: pendingPhotoCount ?? this.pendingPhotoCount,
+      marks: marks ?? this.marks,
+      version: version ?? this.version,
+      isPending: isPending ?? this.isPending,
+      createdAt: createdAt ?? this.createdAt,
+      createdByName: createdByName ?? this.createdByName,
+      updatedAt: updatedAt ?? this.updatedAt,
+      updatedByName: updatedByName ?? this.updatedByName,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (clientCreatedAt.present) {
+      map['client_created_at'] = Variable<DateTime>(clientCreatedAt.value);
+    }
+    if (cashBoxId.present) {
+      map['cash_box_id'] = Variable<String>(cashBoxId.value);
+    }
+    if (siteId.present) {
+      map['site_id'] = Variable<String>(siteId.value);
+    }
+    if (siteCode.present) {
+      map['site_code'] = Variable<String>(siteCode.value);
+    }
+    if (holderUserId.present) {
+      map['holder_user_id'] = Variable<String>(holderUserId.value);
+    }
+    if (holderName.present) {
+      map['holder_name'] = Variable<String>(holderName.value);
+    }
+    if (number.present) {
+      map['number'] = Variable<String>(number.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<String>(
+        $CashExpensesTable.$converteramount.toSql(amount.value),
+      );
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        $CashExpensesTable.$converterdate.toSql(date.value),
+      );
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (categoryNameFr.present) {
+      map['category_name_fr'] = Variable<String>(categoryNameFr.value);
+    }
+    if (categoryNameAr.present) {
+      map['category_name_ar'] = Variable<String>(categoryNameAr.value);
+    }
+    if (tierId.present) {
+      map['tier_id'] = Variable<String>(tierId.value);
+    }
+    if (beneficiaryName.present) {
+      map['beneficiary_name'] = Variable<String>(beneficiaryName.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (noProofReasonCode.present) {
+      map['no_proof_reason_code'] = Variable<String>(noProofReasonCode.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (reviewReasonCode.present) {
+      map['review_reason_code'] = Variable<String>(reviewReasonCode.value);
+    }
+    if (reviewNote.present) {
+      map['review_note'] = Variable<String>(reviewNote.value);
+    }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
+    }
+    if (reviewedByName.present) {
+      map['reviewed_by_name'] = Variable<String>(reviewedByName.value);
+    }
+    if (holderReply.present) {
+      map['holder_reply'] = Variable<String>(holderReply.value);
+    }
+    if (cancelReasonCode.present) {
+      map['cancel_reason_code'] = Variable<String>(cancelReasonCode.value);
+    }
+    if (cancelNote.present) {
+      map['cancel_note'] = Variable<String>(cancelNote.value);
+    }
+    if (cancelledAt.present) {
+      map['cancelled_at'] = Variable<DateTime>(cancelledAt.value);
+    }
+    if (cancelledByName.present) {
+      map['cancelled_by_name'] = Variable<String>(cancelledByName.value);
+    }
+    if (movedToExpenseId.present) {
+      map['moved_to_expense_id'] = Variable<String>(movedToExpenseId.value);
+    }
+    if (movedToCashBoxId.present) {
+      map['moved_to_cash_box_id'] = Variable<String>(movedToCashBoxId.value);
+    }
+    if (movedToSiteCode.present) {
+      map['moved_to_site_code'] = Variable<String>(movedToSiteCode.value);
+    }
+    if (movedToNumber.present) {
+      map['moved_to_number'] = Variable<String>(movedToNumber.value);
+    }
+    if (movedFromExpenseId.present) {
+      map['moved_from_expense_id'] = Variable<String>(movedFromExpenseId.value);
+    }
+    if (movedFromCashBoxId.present) {
+      map['moved_from_cash_box_id'] = Variable<String>(
+        movedFromCashBoxId.value,
+      );
+    }
+    if (movedFromSiteCode.present) {
+      map['moved_from_site_code'] = Variable<String>(movedFromSiteCode.value);
+    }
+    if (movedFromNumber.present) {
+      map['moved_from_number'] = Variable<String>(movedFromNumber.value);
+    }
+    if (photoCount.present) {
+      map['photo_count'] = Variable<int>(photoCount.value);
+    }
+    if (pendingPhotoCount.present) {
+      map['pending_photo_count'] = Variable<int>(pendingPhotoCount.value);
+    }
+    if (marks.present) {
+      map['marks'] = Variable<String>(
+        $CashExpensesTable.$convertermarks.toSql(marks.value),
+      );
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (isPending.present) {
+      map['is_pending'] = Variable<bool>(isPending.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdByName.present) {
+      map['created_by_name'] = Variable<String>(createdByName.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (updatedByName.present) {
+      map['updated_by_name'] = Variable<String>(updatedByName.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashExpensesCompanion(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('clientCreatedAt: $clientCreatedAt, ')
+          ..write('cashBoxId: $cashBoxId, ')
+          ..write('siteId: $siteId, ')
+          ..write('siteCode: $siteCode, ')
+          ..write('holderUserId: $holderUserId, ')
+          ..write('holderName: $holderName, ')
+          ..write('number: $number, ')
+          ..write('amount: $amount, ')
+          ..write('date: $date, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('categoryNameFr: $categoryNameFr, ')
+          ..write('categoryNameAr: $categoryNameAr, ')
+          ..write('tierId: $tierId, ')
+          ..write('beneficiaryName: $beneficiaryName, ')
+          ..write('note: $note, ')
+          ..write('noProofReasonCode: $noProofReasonCode, ')
+          ..write('status: $status, ')
+          ..write('reviewReasonCode: $reviewReasonCode, ')
+          ..write('reviewNote: $reviewNote, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewedByName: $reviewedByName, ')
+          ..write('holderReply: $holderReply, ')
+          ..write('cancelReasonCode: $cancelReasonCode, ')
+          ..write('cancelNote: $cancelNote, ')
+          ..write('cancelledAt: $cancelledAt, ')
+          ..write('cancelledByName: $cancelledByName, ')
+          ..write('movedToExpenseId: $movedToExpenseId, ')
+          ..write('movedToCashBoxId: $movedToCashBoxId, ')
+          ..write('movedToSiteCode: $movedToSiteCode, ')
+          ..write('movedToNumber: $movedToNumber, ')
+          ..write('movedFromExpenseId: $movedFromExpenseId, ')
+          ..write('movedFromCashBoxId: $movedFromCashBoxId, ')
+          ..write('movedFromSiteCode: $movedFromSiteCode, ')
+          ..write('movedFromNumber: $movedFromNumber, ')
+          ..write('photoCount: $photoCount, ')
+          ..write('pendingPhotoCount: $pendingPhotoCount, ')
+          ..write('marks: $marks, ')
+          ..write('version: $version, ')
+          ..write('isPending: $isPending, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdByName: $createdByName, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('updatedByName: $updatedByName, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CashPhotosTable extends CashPhotos
+    with TableInfo<$CashPhotosTable, CashPhotoRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CashPhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _expenseIdMeta = const VerificationMeta(
+    'expenseId',
+  );
+  @override
+  late final GeneratedColumn<String> expenseId = GeneratedColumn<String>(
+    'expense_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cashBoxIdMeta = const VerificationMeta(
+    'cashBoxId',
+  );
+  @override
+  late final GeneratedColumn<String> cashBoxId = GeneratedColumn<String>(
+    'cash_box_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteIdMeta = const VerificationMeta('siteId');
+  @override
+  late final GeneratedColumn<String> siteId = GeneratedColumn<String>(
+    'site_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _takenAtMeta = const VerificationMeta(
+    'takenAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> takenAt = GeneratedColumn<DateTime>(
+    'taken_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentTypeMeta = const VerificationMeta(
+    'contentType',
+  );
+  @override
+  late final GeneratedColumn<String> contentType = GeneratedColumn<String>(
+    'content_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('image/jpeg'),
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contentStatusMeta = const VerificationMeta(
+    'contentStatus',
+  );
+  @override
+  late final GeneratedColumn<String> contentStatus = GeneratedColumn<String>(
+    'content_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('Pending'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isPendingMeta = const VerificationMeta(
+    'isPending',
+  );
+  @override
+  late final GeneratedColumn<bool> isPending = GeneratedColumn<bool>(
+    'is_pending',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_pending" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    clientId,
+    expenseId,
+    cashBoxId,
+    siteId,
+    takenAt,
+    contentType,
+    sizeBytes,
+    contentStatus,
+    version,
+    isPending,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cash_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CashPhotoRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    }
+    if (data.containsKey('expense_id')) {
+      context.handle(
+        _expenseIdMeta,
+        expenseId.isAcceptableOrUnknown(data['expense_id']!, _expenseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_expenseIdMeta);
+    }
+    if (data.containsKey('cash_box_id')) {
+      context.handle(
+        _cashBoxIdMeta,
+        cashBoxId.isAcceptableOrUnknown(data['cash_box_id']!, _cashBoxIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cashBoxIdMeta);
+    }
+    if (data.containsKey('site_id')) {
+      context.handle(
+        _siteIdMeta,
+        siteId.isAcceptableOrUnknown(data['site_id']!, _siteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteIdMeta);
+    }
+    if (data.containsKey('taken_at')) {
+      context.handle(
+        _takenAtMeta,
+        takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_takenAtMeta);
+    }
+    if (data.containsKey('content_type')) {
+      context.handle(
+        _contentTypeMeta,
+        contentType.isAcceptableOrUnknown(
+          data['content_type']!,
+          _contentTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    }
+    if (data.containsKey('content_status')) {
+      context.handle(
+        _contentStatusMeta,
+        contentStatus.isAcceptableOrUnknown(
+          data['content_status']!,
+          _contentStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('is_pending')) {
+      context.handle(
+        _isPendingMeta,
+        isPending.isAcceptableOrUnknown(data['is_pending']!, _isPendingMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {expenseId, clientId},
+  ];
+  @override
+  CashPhotoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CashPhotoRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      ),
+      expenseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}expense_id'],
+      )!,
+      cashBoxId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cash_box_id'],
+      )!,
+      siteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_id'],
+      )!,
+      takenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}taken_at'],
+      )!,
+      contentType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_type'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      ),
+      contentStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_status'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      isPending: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_pending'],
+      )!,
+    );
+  }
+
+  @override
+  $CashPhotosTable createAlias(String alias) {
+    return $CashPhotosTable(attachedDatabase, alias);
+  }
+}
+
+class CashPhotoRow extends DataClass implements Insertable<CashPhotoRow> {
+  final String id;
+  final String? clientId;
+  final String expenseId;
+  final String cashBoxId;
+  final String siteId;
+  final DateTime takenAt;
+  final String contentType;
+  final int? sizeBytes;
+
+  /// `Pending` (binaire pas encore recu par le serveur) ou `Uploaded`.
+  final String contentStatus;
+  final int version;
+  final bool isPending;
+  const CashPhotoRow({
+    required this.id,
+    this.clientId,
+    required this.expenseId,
+    required this.cashBoxId,
+    required this.siteId,
+    required this.takenAt,
+    required this.contentType,
+    this.sizeBytes,
+    required this.contentStatus,
+    required this.version,
+    required this.isPending,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || clientId != null) {
+      map['client_id'] = Variable<String>(clientId);
+    }
+    map['expense_id'] = Variable<String>(expenseId);
+    map['cash_box_id'] = Variable<String>(cashBoxId);
+    map['site_id'] = Variable<String>(siteId);
+    map['taken_at'] = Variable<DateTime>(takenAt);
+    map['content_type'] = Variable<String>(contentType);
+    if (!nullToAbsent || sizeBytes != null) {
+      map['size_bytes'] = Variable<int>(sizeBytes);
+    }
+    map['content_status'] = Variable<String>(contentStatus);
+    map['version'] = Variable<int>(version);
+    map['is_pending'] = Variable<bool>(isPending);
+    return map;
+  }
+
+  CashPhotosCompanion toCompanion(bool nullToAbsent) {
+    return CashPhotosCompanion(
+      id: Value(id),
+      clientId: clientId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientId),
+      expenseId: Value(expenseId),
+      cashBoxId: Value(cashBoxId),
+      siteId: Value(siteId),
+      takenAt: Value(takenAt),
+      contentType: Value(contentType),
+      sizeBytes: sizeBytes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sizeBytes),
+      contentStatus: Value(contentStatus),
+      version: Value(version),
+      isPending: Value(isPending),
+    );
+  }
+
+  factory CashPhotoRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CashPhotoRow(
+      id: serializer.fromJson<String>(json['id']),
+      clientId: serializer.fromJson<String?>(json['clientId']),
+      expenseId: serializer.fromJson<String>(json['expenseId']),
+      cashBoxId: serializer.fromJson<String>(json['cashBoxId']),
+      siteId: serializer.fromJson<String>(json['siteId']),
+      takenAt: serializer.fromJson<DateTime>(json['takenAt']),
+      contentType: serializer.fromJson<String>(json['contentType']),
+      sizeBytes: serializer.fromJson<int?>(json['sizeBytes']),
+      contentStatus: serializer.fromJson<String>(json['contentStatus']),
+      version: serializer.fromJson<int>(json['version']),
+      isPending: serializer.fromJson<bool>(json['isPending']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'clientId': serializer.toJson<String?>(clientId),
+      'expenseId': serializer.toJson<String>(expenseId),
+      'cashBoxId': serializer.toJson<String>(cashBoxId),
+      'siteId': serializer.toJson<String>(siteId),
+      'takenAt': serializer.toJson<DateTime>(takenAt),
+      'contentType': serializer.toJson<String>(contentType),
+      'sizeBytes': serializer.toJson<int?>(sizeBytes),
+      'contentStatus': serializer.toJson<String>(contentStatus),
+      'version': serializer.toJson<int>(version),
+      'isPending': serializer.toJson<bool>(isPending),
+    };
+  }
+
+  CashPhotoRow copyWith({
+    String? id,
+    Value<String?> clientId = const Value.absent(),
+    String? expenseId,
+    String? cashBoxId,
+    String? siteId,
+    DateTime? takenAt,
+    String? contentType,
+    Value<int?> sizeBytes = const Value.absent(),
+    String? contentStatus,
+    int? version,
+    bool? isPending,
+  }) => CashPhotoRow(
+    id: id ?? this.id,
+    clientId: clientId.present ? clientId.value : this.clientId,
+    expenseId: expenseId ?? this.expenseId,
+    cashBoxId: cashBoxId ?? this.cashBoxId,
+    siteId: siteId ?? this.siteId,
+    takenAt: takenAt ?? this.takenAt,
+    contentType: contentType ?? this.contentType,
+    sizeBytes: sizeBytes.present ? sizeBytes.value : this.sizeBytes,
+    contentStatus: contentStatus ?? this.contentStatus,
+    version: version ?? this.version,
+    isPending: isPending ?? this.isPending,
+  );
+  CashPhotoRow copyWithCompanion(CashPhotosCompanion data) {
+    return CashPhotoRow(
+      id: data.id.present ? data.id.value : this.id,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      expenseId: data.expenseId.present ? data.expenseId.value : this.expenseId,
+      cashBoxId: data.cashBoxId.present ? data.cashBoxId.value : this.cashBoxId,
+      siteId: data.siteId.present ? data.siteId.value : this.siteId,
+      takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
+      contentType: data.contentType.present
+          ? data.contentType.value
+          : this.contentType,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      contentStatus: data.contentStatus.present
+          ? data.contentStatus.value
+          : this.contentStatus,
+      version: data.version.present ? data.version.value : this.version,
+      isPending: data.isPending.present ? data.isPending.value : this.isPending,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashPhotoRow(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('expenseId: $expenseId, ')
+          ..write('cashBoxId: $cashBoxId, ')
+          ..write('siteId: $siteId, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('contentType: $contentType, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('contentStatus: $contentStatus, ')
+          ..write('version: $version, ')
+          ..write('isPending: $isPending')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    clientId,
+    expenseId,
+    cashBoxId,
+    siteId,
+    takenAt,
+    contentType,
+    sizeBytes,
+    contentStatus,
+    version,
+    isPending,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CashPhotoRow &&
+          other.id == this.id &&
+          other.clientId == this.clientId &&
+          other.expenseId == this.expenseId &&
+          other.cashBoxId == this.cashBoxId &&
+          other.siteId == this.siteId &&
+          other.takenAt == this.takenAt &&
+          other.contentType == this.contentType &&
+          other.sizeBytes == this.sizeBytes &&
+          other.contentStatus == this.contentStatus &&
+          other.version == this.version &&
+          other.isPending == this.isPending);
+}
+
+class CashPhotosCompanion extends UpdateCompanion<CashPhotoRow> {
+  final Value<String> id;
+  final Value<String?> clientId;
+  final Value<String> expenseId;
+  final Value<String> cashBoxId;
+  final Value<String> siteId;
+  final Value<DateTime> takenAt;
+  final Value<String> contentType;
+  final Value<int?> sizeBytes;
+  final Value<String> contentStatus;
+  final Value<int> version;
+  final Value<bool> isPending;
+  final Value<int> rowid;
+  const CashPhotosCompanion({
+    this.id = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.expenseId = const Value.absent(),
+    this.cashBoxId = const Value.absent(),
+    this.siteId = const Value.absent(),
+    this.takenAt = const Value.absent(),
+    this.contentType = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.contentStatus = const Value.absent(),
+    this.version = const Value.absent(),
+    this.isPending = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CashPhotosCompanion.insert({
+    required String id,
+    this.clientId = const Value.absent(),
+    required String expenseId,
+    required String cashBoxId,
+    required String siteId,
+    required DateTime takenAt,
+    this.contentType = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.contentStatus = const Value.absent(),
+    required int version,
+    this.isPending = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       expenseId = Value(expenseId),
+       cashBoxId = Value(cashBoxId),
+       siteId = Value(siteId),
+       takenAt = Value(takenAt),
+       version = Value(version);
+  static Insertable<CashPhotoRow> custom({
+    Expression<String>? id,
+    Expression<String>? clientId,
+    Expression<String>? expenseId,
+    Expression<String>? cashBoxId,
+    Expression<String>? siteId,
+    Expression<DateTime>? takenAt,
+    Expression<String>? contentType,
+    Expression<int>? sizeBytes,
+    Expression<String>? contentStatus,
+    Expression<int>? version,
+    Expression<bool>? isPending,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (clientId != null) 'client_id': clientId,
+      if (expenseId != null) 'expense_id': expenseId,
+      if (cashBoxId != null) 'cash_box_id': cashBoxId,
+      if (siteId != null) 'site_id': siteId,
+      if (takenAt != null) 'taken_at': takenAt,
+      if (contentType != null) 'content_type': contentType,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (contentStatus != null) 'content_status': contentStatus,
+      if (version != null) 'version': version,
+      if (isPending != null) 'is_pending': isPending,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CashPhotosCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? clientId,
+    Value<String>? expenseId,
+    Value<String>? cashBoxId,
+    Value<String>? siteId,
+    Value<DateTime>? takenAt,
+    Value<String>? contentType,
+    Value<int?>? sizeBytes,
+    Value<String>? contentStatus,
+    Value<int>? version,
+    Value<bool>? isPending,
+    Value<int>? rowid,
+  }) {
+    return CashPhotosCompanion(
+      id: id ?? this.id,
+      clientId: clientId ?? this.clientId,
+      expenseId: expenseId ?? this.expenseId,
+      cashBoxId: cashBoxId ?? this.cashBoxId,
+      siteId: siteId ?? this.siteId,
+      takenAt: takenAt ?? this.takenAt,
+      contentType: contentType ?? this.contentType,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      contentStatus: contentStatus ?? this.contentStatus,
+      version: version ?? this.version,
+      isPending: isPending ?? this.isPending,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (expenseId.present) {
+      map['expense_id'] = Variable<String>(expenseId.value);
+    }
+    if (cashBoxId.present) {
+      map['cash_box_id'] = Variable<String>(cashBoxId.value);
+    }
+    if (siteId.present) {
+      map['site_id'] = Variable<String>(siteId.value);
+    }
+    if (takenAt.present) {
+      map['taken_at'] = Variable<DateTime>(takenAt.value);
+    }
+    if (contentType.present) {
+      map['content_type'] = Variable<String>(contentType.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (contentStatus.present) {
+      map['content_status'] = Variable<String>(contentStatus.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (isPending.present) {
+      map['is_pending'] = Variable<bool>(isPending.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashPhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('expenseId: $expenseId, ')
+          ..write('cashBoxId: $cashBoxId, ')
+          ..write('siteId: $siteId, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('contentType: $contentType, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('contentStatus: $contentStatus, ')
+          ..write('version: $version, ')
+          ..write('isPending: $isPending, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PendingCashPhotoFilesTable extends PendingCashPhotoFiles
+    with TableInfo<$PendingCashPhotoFilesTable, PendingCashPhotoFileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PendingCashPhotoFilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerUserIdMeta = const VerificationMeta(
+    'ownerUserId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerUserId = GeneratedColumn<String>(
+    'owner_user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteIdMeta = const VerificationMeta('siteId');
+  @override
+  late final GeneratedColumn<String> siteId = GeneratedColumn<String>(
+    'site_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expenseIdMeta = const VerificationMeta(
+    'expenseId',
+  );
+  @override
+  late final GeneratedColumn<String> expenseId = GeneratedColumn<String>(
+    'expense_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cashBoxIdMeta = const VerificationMeta(
+    'cashBoxId',
+  );
+  @override
+  late final GeneratedColumn<String> cashBoxId = GeneratedColumn<String>(
+    'cash_box_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _relativePathMeta = const VerificationMeta(
+    'relativePath',
+  );
+  @override
+  late final GeneratedColumn<String> relativePath = GeneratedColumn<String>(
+    'relative_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
+  @override
+  late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
+    'sha256',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentTypeMeta = const VerificationMeta(
+    'contentType',
+  );
+  @override
+  late final GeneratedColumn<String> contentType = GeneratedColumn<String>(
+    'content_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('image/jpeg'),
+  );
+  static const VerificationMeta _takenAtMeta = const VerificationMeta(
+    'takenAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> takenAt = GeneratedColumn<DateTime>(
+    'taken_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
+  );
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastErrorCodeMeta = const VerificationMeta(
+    'lastErrorCode',
+  );
+  @override
+  late final GeneratedColumn<String> lastErrorCode = GeneratedColumn<String>(
+    'last_error_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    clientId,
+    ownerUserId,
+    siteId,
+    expenseId,
+    cashBoxId,
+    relativePath,
+    sha256,
+    sizeBytes,
+    contentType,
+    takenAt,
+    attempts,
+    lastErrorCode,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pending_cash_photo_files';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PendingCashPhotoFileRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clientIdMeta);
+    }
+    if (data.containsKey('owner_user_id')) {
+      context.handle(
+        _ownerUserIdMeta,
+        ownerUserId.isAcceptableOrUnknown(
+          data['owner_user_id']!,
+          _ownerUserIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerUserIdMeta);
+    }
+    if (data.containsKey('site_id')) {
+      context.handle(
+        _siteIdMeta,
+        siteId.isAcceptableOrUnknown(data['site_id']!, _siteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteIdMeta);
+    }
+    if (data.containsKey('expense_id')) {
+      context.handle(
+        _expenseIdMeta,
+        expenseId.isAcceptableOrUnknown(data['expense_id']!, _expenseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_expenseIdMeta);
+    }
+    if (data.containsKey('cash_box_id')) {
+      context.handle(
+        _cashBoxIdMeta,
+        cashBoxId.isAcceptableOrUnknown(data['cash_box_id']!, _cashBoxIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cashBoxIdMeta);
+    }
+    if (data.containsKey('relative_path')) {
+      context.handle(
+        _relativePathMeta,
+        relativePath.isAcceptableOrUnknown(
+          data['relative_path']!,
+          _relativePathMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_relativePathMeta);
+    }
+    if (data.containsKey('sha256')) {
+      context.handle(
+        _sha256Meta,
+        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
+      );
+    } else if (isInserting) {
+      context.missing(_sha256Meta);
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sizeBytesMeta);
+    }
+    if (data.containsKey('content_type')) {
+      context.handle(
+        _contentTypeMeta,
+        contentType.isAcceptableOrUnknown(
+          data['content_type']!,
+          _contentTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('taken_at')) {
+      context.handle(
+        _takenAtMeta,
+        takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_takenAtMeta);
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
+      );
+    }
+    if (data.containsKey('last_error_code')) {
+      context.handle(
+        _lastErrorCodeMeta,
+        lastErrorCode.isAcceptableOrUnknown(
+          data['last_error_code']!,
+          _lastErrorCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {clientId};
+  @override
+  PendingCashPhotoFileRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PendingCashPhotoFileRow(
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      )!,
+      ownerUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_user_id'],
+      )!,
+      siteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_id'],
+      )!,
+      expenseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}expense_id'],
+      )!,
+      cashBoxId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cash_box_id'],
+      )!,
+      relativePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}relative_path'],
+      )!,
+      sha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sha256'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      )!,
+      contentType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_type'],
+      )!,
+      takenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}taken_at'],
+      )!,
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      lastErrorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error_code'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PendingCashPhotoFilesTable createAlias(String alias) {
+    return $PendingCashPhotoFilesTable(attachedDatabase, alias);
+  }
+}
+
+class PendingCashPhotoFileRow extends DataClass
+    implements Insertable<PendingCashPhotoFileRow> {
+  /// `clientId` de la photo (cree a la prise, pas a l'envoi).
+  final String clientId;
+  final String ownerUserId;
+  final String siteId;
+
+  /// Depense portee (identifiant serveur, ou `clientId` d'une depense en attente).
+  final String expenseId;
+  final String cashBoxId;
+
+  /// Chemin **relatif** au dossier prive du proprietaire (`pending_cash_photos/<clientId>.jpg`).
+  final String relativePath;
+  final String sha256;
+  final int sizeBytes;
+  final String contentType;
+  final DateTime takenAt;
+  final int attempts;
+  final String? lastErrorCode;
+  final DateTime createdAt;
+  const PendingCashPhotoFileRow({
+    required this.clientId,
+    required this.ownerUserId,
+    required this.siteId,
+    required this.expenseId,
+    required this.cashBoxId,
+    required this.relativePath,
+    required this.sha256,
+    required this.sizeBytes,
+    required this.contentType,
+    required this.takenAt,
+    required this.attempts,
+    this.lastErrorCode,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['client_id'] = Variable<String>(clientId);
+    map['owner_user_id'] = Variable<String>(ownerUserId);
+    map['site_id'] = Variable<String>(siteId);
+    map['expense_id'] = Variable<String>(expenseId);
+    map['cash_box_id'] = Variable<String>(cashBoxId);
+    map['relative_path'] = Variable<String>(relativePath);
+    map['sha256'] = Variable<String>(sha256);
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    map['content_type'] = Variable<String>(contentType);
+    map['taken_at'] = Variable<DateTime>(takenAt);
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || lastErrorCode != null) {
+      map['last_error_code'] = Variable<String>(lastErrorCode);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PendingCashPhotoFilesCompanion toCompanion(bool nullToAbsent) {
+    return PendingCashPhotoFilesCompanion(
+      clientId: Value(clientId),
+      ownerUserId: Value(ownerUserId),
+      siteId: Value(siteId),
+      expenseId: Value(expenseId),
+      cashBoxId: Value(cashBoxId),
+      relativePath: Value(relativePath),
+      sha256: Value(sha256),
+      sizeBytes: Value(sizeBytes),
+      contentType: Value(contentType),
+      takenAt: Value(takenAt),
+      attempts: Value(attempts),
+      lastErrorCode: lastErrorCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastErrorCode),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PendingCashPhotoFileRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PendingCashPhotoFileRow(
+      clientId: serializer.fromJson<String>(json['clientId']),
+      ownerUserId: serializer.fromJson<String>(json['ownerUserId']),
+      siteId: serializer.fromJson<String>(json['siteId']),
+      expenseId: serializer.fromJson<String>(json['expenseId']),
+      cashBoxId: serializer.fromJson<String>(json['cashBoxId']),
+      relativePath: serializer.fromJson<String>(json['relativePath']),
+      sha256: serializer.fromJson<String>(json['sha256']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      contentType: serializer.fromJson<String>(json['contentType']),
+      takenAt: serializer.fromJson<DateTime>(json['takenAt']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      lastErrorCode: serializer.fromJson<String?>(json['lastErrorCode']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'clientId': serializer.toJson<String>(clientId),
+      'ownerUserId': serializer.toJson<String>(ownerUserId),
+      'siteId': serializer.toJson<String>(siteId),
+      'expenseId': serializer.toJson<String>(expenseId),
+      'cashBoxId': serializer.toJson<String>(cashBoxId),
+      'relativePath': serializer.toJson<String>(relativePath),
+      'sha256': serializer.toJson<String>(sha256),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'contentType': serializer.toJson<String>(contentType),
+      'takenAt': serializer.toJson<DateTime>(takenAt),
+      'attempts': serializer.toJson<int>(attempts),
+      'lastErrorCode': serializer.toJson<String?>(lastErrorCode),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PendingCashPhotoFileRow copyWith({
+    String? clientId,
+    String? ownerUserId,
+    String? siteId,
+    String? expenseId,
+    String? cashBoxId,
+    String? relativePath,
+    String? sha256,
+    int? sizeBytes,
+    String? contentType,
+    DateTime? takenAt,
+    int? attempts,
+    Value<String?> lastErrorCode = const Value.absent(),
+    DateTime? createdAt,
+  }) => PendingCashPhotoFileRow(
+    clientId: clientId ?? this.clientId,
+    ownerUserId: ownerUserId ?? this.ownerUserId,
+    siteId: siteId ?? this.siteId,
+    expenseId: expenseId ?? this.expenseId,
+    cashBoxId: cashBoxId ?? this.cashBoxId,
+    relativePath: relativePath ?? this.relativePath,
+    sha256: sha256 ?? this.sha256,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    contentType: contentType ?? this.contentType,
+    takenAt: takenAt ?? this.takenAt,
+    attempts: attempts ?? this.attempts,
+    lastErrorCode: lastErrorCode.present
+        ? lastErrorCode.value
+        : this.lastErrorCode,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PendingCashPhotoFileRow copyWithCompanion(
+    PendingCashPhotoFilesCompanion data,
+  ) {
+    return PendingCashPhotoFileRow(
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      ownerUserId: data.ownerUserId.present
+          ? data.ownerUserId.value
+          : this.ownerUserId,
+      siteId: data.siteId.present ? data.siteId.value : this.siteId,
+      expenseId: data.expenseId.present ? data.expenseId.value : this.expenseId,
+      cashBoxId: data.cashBoxId.present ? data.cashBoxId.value : this.cashBoxId,
+      relativePath: data.relativePath.present
+          ? data.relativePath.value
+          : this.relativePath,
+      sha256: data.sha256.present ? data.sha256.value : this.sha256,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      contentType: data.contentType.present
+          ? data.contentType.value
+          : this.contentType,
+      takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      lastErrorCode: data.lastErrorCode.present
+          ? data.lastErrorCode.value
+          : this.lastErrorCode,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingCashPhotoFileRow(')
+          ..write('clientId: $clientId, ')
+          ..write('ownerUserId: $ownerUserId, ')
+          ..write('siteId: $siteId, ')
+          ..write('expenseId: $expenseId, ')
+          ..write('cashBoxId: $cashBoxId, ')
+          ..write('relativePath: $relativePath, ')
+          ..write('sha256: $sha256, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('contentType: $contentType, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('attempts: $attempts, ')
+          ..write('lastErrorCode: $lastErrorCode, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    clientId,
+    ownerUserId,
+    siteId,
+    expenseId,
+    cashBoxId,
+    relativePath,
+    sha256,
+    sizeBytes,
+    contentType,
+    takenAt,
+    attempts,
+    lastErrorCode,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PendingCashPhotoFileRow &&
+          other.clientId == this.clientId &&
+          other.ownerUserId == this.ownerUserId &&
+          other.siteId == this.siteId &&
+          other.expenseId == this.expenseId &&
+          other.cashBoxId == this.cashBoxId &&
+          other.relativePath == this.relativePath &&
+          other.sha256 == this.sha256 &&
+          other.sizeBytes == this.sizeBytes &&
+          other.contentType == this.contentType &&
+          other.takenAt == this.takenAt &&
+          other.attempts == this.attempts &&
+          other.lastErrorCode == this.lastErrorCode &&
+          other.createdAt == this.createdAt);
+}
+
+class PendingCashPhotoFilesCompanion
+    extends UpdateCompanion<PendingCashPhotoFileRow> {
+  final Value<String> clientId;
+  final Value<String> ownerUserId;
+  final Value<String> siteId;
+  final Value<String> expenseId;
+  final Value<String> cashBoxId;
+  final Value<String> relativePath;
+  final Value<String> sha256;
+  final Value<int> sizeBytes;
+  final Value<String> contentType;
+  final Value<DateTime> takenAt;
+  final Value<int> attempts;
+  final Value<String?> lastErrorCode;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const PendingCashPhotoFilesCompanion({
+    this.clientId = const Value.absent(),
+    this.ownerUserId = const Value.absent(),
+    this.siteId = const Value.absent(),
+    this.expenseId = const Value.absent(),
+    this.cashBoxId = const Value.absent(),
+    this.relativePath = const Value.absent(),
+    this.sha256 = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.contentType = const Value.absent(),
+    this.takenAt = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.lastErrorCode = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PendingCashPhotoFilesCompanion.insert({
+    required String clientId,
+    required String ownerUserId,
+    required String siteId,
+    required String expenseId,
+    required String cashBoxId,
+    required String relativePath,
+    required String sha256,
+    required int sizeBytes,
+    this.contentType = const Value.absent(),
+    required DateTime takenAt,
+    this.attempts = const Value.absent(),
+    this.lastErrorCode = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : clientId = Value(clientId),
+       ownerUserId = Value(ownerUserId),
+       siteId = Value(siteId),
+       expenseId = Value(expenseId),
+       cashBoxId = Value(cashBoxId),
+       relativePath = Value(relativePath),
+       sha256 = Value(sha256),
+       sizeBytes = Value(sizeBytes),
+       takenAt = Value(takenAt),
+       createdAt = Value(createdAt);
+  static Insertable<PendingCashPhotoFileRow> custom({
+    Expression<String>? clientId,
+    Expression<String>? ownerUserId,
+    Expression<String>? siteId,
+    Expression<String>? expenseId,
+    Expression<String>? cashBoxId,
+    Expression<String>? relativePath,
+    Expression<String>? sha256,
+    Expression<int>? sizeBytes,
+    Expression<String>? contentType,
+    Expression<DateTime>? takenAt,
+    Expression<int>? attempts,
+    Expression<String>? lastErrorCode,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (clientId != null) 'client_id': clientId,
+      if (ownerUserId != null) 'owner_user_id': ownerUserId,
+      if (siteId != null) 'site_id': siteId,
+      if (expenseId != null) 'expense_id': expenseId,
+      if (cashBoxId != null) 'cash_box_id': cashBoxId,
+      if (relativePath != null) 'relative_path': relativePath,
+      if (sha256 != null) 'sha256': sha256,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (contentType != null) 'content_type': contentType,
+      if (takenAt != null) 'taken_at': takenAt,
+      if (attempts != null) 'attempts': attempts,
+      if (lastErrorCode != null) 'last_error_code': lastErrorCode,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PendingCashPhotoFilesCompanion copyWith({
+    Value<String>? clientId,
+    Value<String>? ownerUserId,
+    Value<String>? siteId,
+    Value<String>? expenseId,
+    Value<String>? cashBoxId,
+    Value<String>? relativePath,
+    Value<String>? sha256,
+    Value<int>? sizeBytes,
+    Value<String>? contentType,
+    Value<DateTime>? takenAt,
+    Value<int>? attempts,
+    Value<String?>? lastErrorCode,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return PendingCashPhotoFilesCompanion(
+      clientId: clientId ?? this.clientId,
+      ownerUserId: ownerUserId ?? this.ownerUserId,
+      siteId: siteId ?? this.siteId,
+      expenseId: expenseId ?? this.expenseId,
+      cashBoxId: cashBoxId ?? this.cashBoxId,
+      relativePath: relativePath ?? this.relativePath,
+      sha256: sha256 ?? this.sha256,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      contentType: contentType ?? this.contentType,
+      takenAt: takenAt ?? this.takenAt,
+      attempts: attempts ?? this.attempts,
+      lastErrorCode: lastErrorCode ?? this.lastErrorCode,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (ownerUserId.present) {
+      map['owner_user_id'] = Variable<String>(ownerUserId.value);
+    }
+    if (siteId.present) {
+      map['site_id'] = Variable<String>(siteId.value);
+    }
+    if (expenseId.present) {
+      map['expense_id'] = Variable<String>(expenseId.value);
+    }
+    if (cashBoxId.present) {
+      map['cash_box_id'] = Variable<String>(cashBoxId.value);
+    }
+    if (relativePath.present) {
+      map['relative_path'] = Variable<String>(relativePath.value);
+    }
+    if (sha256.present) {
+      map['sha256'] = Variable<String>(sha256.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (contentType.present) {
+      map['content_type'] = Variable<String>(contentType.value);
+    }
+    if (takenAt.present) {
+      map['taken_at'] = Variable<DateTime>(takenAt.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (lastErrorCode.present) {
+      map['last_error_code'] = Variable<String>(lastErrorCode.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingCashPhotoFilesCompanion(')
+          ..write('clientId: $clientId, ')
+          ..write('ownerUserId: $ownerUserId, ')
+          ..write('siteId: $siteId, ')
+          ..write('expenseId: $expenseId, ')
+          ..write('cashBoxId: $cashBoxId, ')
+          ..write('relativePath: $relativePath, ')
+          ..write('sha256: $sha256, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('contentType: $contentType, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('attempts: $attempts, ')
+          ..write('lastErrorCode: $lastErrorCode, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10910,6 +19372,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PendingPhotoFilesTable pendingPhotoFiles =
       $PendingPhotoFilesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $CashCategoriesTable cashCategories = $CashCategoriesTable(this);
+  late final $SitePeopleTable sitePeople = $SitePeopleTable(this);
+  late final $CashBoxesTable cashBoxes = $CashBoxesTable(this);
+  late final $CashTransfersTable cashTransfers = $CashTransfersTable(this);
+  late final $CashExpensesTable cashExpenses = $CashExpensesTable(this);
+  late final $CashPhotosTable cashPhotos = $CashPhotosTable(this);
+  late final $PendingCashPhotoFilesTable pendingCashPhotoFiles =
+      $PendingCashPhotoFilesTable(this);
   late final Index idxZonesSiteId = Index(
     'idx_zones_site_id',
     'CREATE INDEX idx_zones_site_id ON zones (site_id)',
@@ -10946,6 +19416,26 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_pending_photo_files_owner',
     'CREATE INDEX idx_pending_photo_files_owner ON pending_photo_files (owner_user_id)',
   );
+  late final Index idxSitePeopleSite = Index(
+    'idx_site_people_site',
+    'CREATE INDEX idx_site_people_site ON site_people (site_id)',
+  );
+  late final Index idxCashTransfersBox = Index(
+    'idx_cash_transfers_box',
+    'CREATE INDEX idx_cash_transfers_box ON cash_transfers (cash_box_id)',
+  );
+  late final Index idxCashExpensesBox = Index(
+    'idx_cash_expenses_box',
+    'CREATE INDEX idx_cash_expenses_box ON cash_expenses (cash_box_id)',
+  );
+  late final Index idxCashPhotosExpense = Index(
+    'idx_cash_photos_expense',
+    'CREATE INDEX idx_cash_photos_expense ON cash_photos (expense_id)',
+  );
+  late final Index idxPendingCashPhotoFilesOwner = Index(
+    'idx_pending_cash_photo_files_owner',
+    'CREATE INDEX idx_pending_cash_photo_files_owner ON pending_cash_photo_files (owner_user_id)',
+  );
   late final SitesDao sitesDao = SitesDao(this as AppDatabase);
   late final ZonesDao zonesDao = ZonesDao(this as AppDatabase);
   late final SiteMembersDao siteMembersDao = SiteMembersDao(
@@ -10966,6 +19456,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final AppSettingsDao appSettingsDao = AppSettingsDao(
     this as AppDatabase,
   );
+  late final CashCategoriesDao cashCategoriesDao = CashCategoriesDao(
+    this as AppDatabase,
+  );
+  late final SitePeopleDao sitePeopleDao = SitePeopleDao(this as AppDatabase);
+  late final CashBoxesDao cashBoxesDao = CashBoxesDao(this as AppDatabase);
+  late final CashTransfersDao cashTransfersDao = CashTransfersDao(
+    this as AppDatabase,
+  );
+  late final CashExpensesDao cashExpensesDao = CashExpensesDao(
+    this as AppDatabase,
+  );
+  late final CashPhotosDao cashPhotosDao = CashPhotosDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10984,6 +19486,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     deliveryPhotos,
     pendingPhotoFiles,
     appSettings,
+    cashCategories,
+    sitePeople,
+    cashBoxes,
+    cashTransfers,
+    cashExpenses,
+    cashPhotos,
+    pendingCashPhotoFiles,
     idxZonesSiteId,
     idxSiteMembersSiteId,
     idxOutboxOwnerStatus,
@@ -10993,6 +19502,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxDeliveriesSiteRequest,
     idxDeliveryPhotosDelivery,
     idxPendingPhotoFilesOwner,
+    idxSitePeopleSite,
+    idxCashTransfersBox,
+    idxCashExpensesBox,
+    idxCashPhotosExpense,
+    idxPendingCashPhotoFilesOwner,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -17070,6 +25584,3704 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSettingRow,
       PrefetchHooks Function()
     >;
+typedef $$CashCategoriesTableCreateCompanionBuilder =
+    CashCategoriesCompanion Function({
+      required String id,
+      required String nameFr,
+      Value<String?> nameAr,
+      Value<bool> requiresPerson,
+      Value<bool> requiresNote,
+      Value<String?> systemCode,
+      Value<int> sortOrder,
+      Value<bool> isActive,
+      required int version,
+      Value<int> rowid,
+    });
+typedef $$CashCategoriesTableUpdateCompanionBuilder =
+    CashCategoriesCompanion Function({
+      Value<String> id,
+      Value<String> nameFr,
+      Value<String?> nameAr,
+      Value<bool> requiresPerson,
+      Value<bool> requiresNote,
+      Value<String?> systemCode,
+      Value<int> sortOrder,
+      Value<bool> isActive,
+      Value<int> version,
+      Value<int> rowid,
+    });
+
+class $$CashCategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CashCategoriesTable> {
+  $$CashCategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameFr => $composableBuilder(
+    column: $table.nameFr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameAr => $composableBuilder(
+    column: $table.nameAr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get requiresPerson => $composableBuilder(
+    column: $table.requiresPerson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get requiresNote => $composableBuilder(
+    column: $table.requiresNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get systemCode => $composableBuilder(
+    column: $table.systemCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CashCategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CashCategoriesTable> {
+  $$CashCategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameFr => $composableBuilder(
+    column: $table.nameFr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameAr => $composableBuilder(
+    column: $table.nameAr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get requiresPerson => $composableBuilder(
+    column: $table.requiresPerson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get requiresNote => $composableBuilder(
+    column: $table.requiresNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get systemCode => $composableBuilder(
+    column: $table.systemCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CashCategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CashCategoriesTable> {
+  $$CashCategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get nameFr =>
+      $composableBuilder(column: $table.nameFr, builder: (column) => column);
+
+  GeneratedColumn<String> get nameAr =>
+      $composableBuilder(column: $table.nameAr, builder: (column) => column);
+
+  GeneratedColumn<bool> get requiresPerson => $composableBuilder(
+    column: $table.requiresPerson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get requiresNote => $composableBuilder(
+    column: $table.requiresNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get systemCode => $composableBuilder(
+    column: $table.systemCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+}
+
+class $$CashCategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CashCategoriesTable,
+          CashCategoryRow,
+          $$CashCategoriesTableFilterComposer,
+          $$CashCategoriesTableOrderingComposer,
+          $$CashCategoriesTableAnnotationComposer,
+          $$CashCategoriesTableCreateCompanionBuilder,
+          $$CashCategoriesTableUpdateCompanionBuilder,
+          (
+            CashCategoryRow,
+            BaseReferences<
+              _$AppDatabase,
+              $CashCategoriesTable,
+              CashCategoryRow
+            >,
+          ),
+          CashCategoryRow,
+          PrefetchHooks Function()
+        > {
+  $$CashCategoriesTableTableManager(
+    _$AppDatabase db,
+    $CashCategoriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CashCategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CashCategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CashCategoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> nameFr = const Value.absent(),
+                Value<String?> nameAr = const Value.absent(),
+                Value<bool> requiresPerson = const Value.absent(),
+                Value<bool> requiresNote = const Value.absent(),
+                Value<String?> systemCode = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashCategoriesCompanion(
+                id: id,
+                nameFr: nameFr,
+                nameAr: nameAr,
+                requiresPerson: requiresPerson,
+                requiresNote: requiresNote,
+                systemCode: systemCode,
+                sortOrder: sortOrder,
+                isActive: isActive,
+                version: version,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String nameFr,
+                Value<String?> nameAr = const Value.absent(),
+                Value<bool> requiresPerson = const Value.absent(),
+                Value<bool> requiresNote = const Value.absent(),
+                Value<String?> systemCode = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                required int version,
+                Value<int> rowid = const Value.absent(),
+              }) => CashCategoriesCompanion.insert(
+                id: id,
+                nameFr: nameFr,
+                nameAr: nameAr,
+                requiresPerson: requiresPerson,
+                requiresNote: requiresNote,
+                systemCode: systemCode,
+                sortOrder: sortOrder,
+                isActive: isActive,
+                version: version,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CashCategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CashCategoriesTable,
+      CashCategoryRow,
+      $$CashCategoriesTableFilterComposer,
+      $$CashCategoriesTableOrderingComposer,
+      $$CashCategoriesTableAnnotationComposer,
+      $$CashCategoriesTableCreateCompanionBuilder,
+      $$CashCategoriesTableUpdateCompanionBuilder,
+      (
+        CashCategoryRow,
+        BaseReferences<_$AppDatabase, $CashCategoriesTable, CashCategoryRow>,
+      ),
+      CashCategoryRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SitePeopleTableCreateCompanionBuilder =
+    SitePeopleCompanion Function({
+      required String id,
+      required String siteId,
+      required String tierId,
+      required String fullName,
+      Value<String> tradeNamesFr,
+      Value<String?> tradeNamesAr,
+      Value<bool> isActive,
+      required int version,
+      Value<int> rowid,
+    });
+typedef $$SitePeopleTableUpdateCompanionBuilder =
+    SitePeopleCompanion Function({
+      Value<String> id,
+      Value<String> siteId,
+      Value<String> tierId,
+      Value<String> fullName,
+      Value<String> tradeNamesFr,
+      Value<String?> tradeNamesAr,
+      Value<bool> isActive,
+      Value<int> version,
+      Value<int> rowid,
+    });
+
+class $$SitePeopleTableFilterComposer
+    extends Composer<_$AppDatabase, $SitePeopleTable> {
+  $$SitePeopleTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tierId => $composableBuilder(
+    column: $table.tierId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fullName => $composableBuilder(
+    column: $table.fullName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tradeNamesFr => $composableBuilder(
+    column: $table.tradeNamesFr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tradeNamesAr => $composableBuilder(
+    column: $table.tradeNamesAr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SitePeopleTableOrderingComposer
+    extends Composer<_$AppDatabase, $SitePeopleTable> {
+  $$SitePeopleTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tierId => $composableBuilder(
+    column: $table.tierId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fullName => $composableBuilder(
+    column: $table.fullName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tradeNamesFr => $composableBuilder(
+    column: $table.tradeNamesFr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tradeNamesAr => $composableBuilder(
+    column: $table.tradeNamesAr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SitePeopleTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SitePeopleTable> {
+  $$SitePeopleTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get siteId =>
+      $composableBuilder(column: $table.siteId, builder: (column) => column);
+
+  GeneratedColumn<String> get tierId =>
+      $composableBuilder(column: $table.tierId, builder: (column) => column);
+
+  GeneratedColumn<String> get fullName =>
+      $composableBuilder(column: $table.fullName, builder: (column) => column);
+
+  GeneratedColumn<String> get tradeNamesFr => $composableBuilder(
+    column: $table.tradeNamesFr,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tradeNamesAr => $composableBuilder(
+    column: $table.tradeNamesAr,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+}
+
+class $$SitePeopleTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SitePeopleTable,
+          SitePersonRow,
+          $$SitePeopleTableFilterComposer,
+          $$SitePeopleTableOrderingComposer,
+          $$SitePeopleTableAnnotationComposer,
+          $$SitePeopleTableCreateCompanionBuilder,
+          $$SitePeopleTableUpdateCompanionBuilder,
+          (
+            SitePersonRow,
+            BaseReferences<_$AppDatabase, $SitePeopleTable, SitePersonRow>,
+          ),
+          SitePersonRow,
+          PrefetchHooks Function()
+        > {
+  $$SitePeopleTableTableManager(_$AppDatabase db, $SitePeopleTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SitePeopleTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SitePeopleTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SitePeopleTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> siteId = const Value.absent(),
+                Value<String> tierId = const Value.absent(),
+                Value<String> fullName = const Value.absent(),
+                Value<String> tradeNamesFr = const Value.absent(),
+                Value<String?> tradeNamesAr = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SitePeopleCompanion(
+                id: id,
+                siteId: siteId,
+                tierId: tierId,
+                fullName: fullName,
+                tradeNamesFr: tradeNamesFr,
+                tradeNamesAr: tradeNamesAr,
+                isActive: isActive,
+                version: version,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String siteId,
+                required String tierId,
+                required String fullName,
+                Value<String> tradeNamesFr = const Value.absent(),
+                Value<String?> tradeNamesAr = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                required int version,
+                Value<int> rowid = const Value.absent(),
+              }) => SitePeopleCompanion.insert(
+                id: id,
+                siteId: siteId,
+                tierId: tierId,
+                fullName: fullName,
+                tradeNamesFr: tradeNamesFr,
+                tradeNamesAr: tradeNamesAr,
+                isActive: isActive,
+                version: version,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SitePeopleTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SitePeopleTable,
+      SitePersonRow,
+      $$SitePeopleTableFilterComposer,
+      $$SitePeopleTableOrderingComposer,
+      $$SitePeopleTableAnnotationComposer,
+      $$SitePeopleTableCreateCompanionBuilder,
+      $$SitePeopleTableUpdateCompanionBuilder,
+      (
+        SitePersonRow,
+        BaseReferences<_$AppDatabase, $SitePeopleTable, SitePersonRow>,
+      ),
+      SitePersonRow,
+      PrefetchHooks Function()
+    >;
+typedef $$CashBoxesTableCreateCompanionBuilder =
+    CashBoxesCompanion Function({
+      required String id,
+      Value<String?> clientId,
+      required String number,
+      required String siteId,
+      required String siteCode,
+      required String siteName,
+      Value<String?> siteNameAr,
+      required String holderUserId,
+      required String holderName,
+      required String status,
+      Value<String?> openedOn,
+      Value<DateTime?> closedAt,
+      Value<String?> closedByName,
+      Value<Decimal?> lowBalanceThreshold,
+      Value<Decimal?> balance,
+      Value<Decimal?> available,
+      Value<Decimal?> pendingFundingAmount,
+      Value<Decimal?> pendingReturnAmount,
+      Value<Decimal?> receivedAmount,
+      Value<Decimal?> returnedAmount,
+      Value<Decimal?> spentAmount,
+      Value<int?> toControlCount,
+      Value<Decimal?> toControlAmount,
+      Value<Decimal?> rejectedAmount,
+      Value<DateTime?> lastHolderOperationAt,
+      Value<List<String>> marks,
+      required int version,
+      Value<DateTime?> createdAt,
+      Value<String?> createdByName,
+      Value<int> rowid,
+    });
+typedef $$CashBoxesTableUpdateCompanionBuilder =
+    CashBoxesCompanion Function({
+      Value<String> id,
+      Value<String?> clientId,
+      Value<String> number,
+      Value<String> siteId,
+      Value<String> siteCode,
+      Value<String> siteName,
+      Value<String?> siteNameAr,
+      Value<String> holderUserId,
+      Value<String> holderName,
+      Value<String> status,
+      Value<String?> openedOn,
+      Value<DateTime?> closedAt,
+      Value<String?> closedByName,
+      Value<Decimal?> lowBalanceThreshold,
+      Value<Decimal?> balance,
+      Value<Decimal?> available,
+      Value<Decimal?> pendingFundingAmount,
+      Value<Decimal?> pendingReturnAmount,
+      Value<Decimal?> receivedAmount,
+      Value<Decimal?> returnedAmount,
+      Value<Decimal?> spentAmount,
+      Value<int?> toControlCount,
+      Value<Decimal?> toControlAmount,
+      Value<Decimal?> rejectedAmount,
+      Value<DateTime?> lastHolderOperationAt,
+      Value<List<String>> marks,
+      Value<int> version,
+      Value<DateTime?> createdAt,
+      Value<String?> createdByName,
+      Value<int> rowid,
+    });
+
+class $$CashBoxesTableFilterComposer
+    extends Composer<_$AppDatabase, $CashBoxesTable> {
+  $$CashBoxesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteCode => $composableBuilder(
+    column: $table.siteCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteName => $composableBuilder(
+    column: $table.siteName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteNameAr => $composableBuilder(
+    column: $table.siteNameAr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get holderUserId => $composableBuilder(
+    column: $table.holderUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get holderName => $composableBuilder(
+    column: $table.holderName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get openedOn => $composableBuilder(
+    column: $table.openedOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get closedByName => $composableBuilder(
+    column: $table.closedByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String>
+  get lowBalanceThreshold => $composableBuilder(
+    column: $table.lowBalanceThreshold,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String> get balance =>
+      $composableBuilder(
+        column: $table.balance,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String> get available =>
+      $composableBuilder(
+        column: $table.available,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String>
+  get pendingFundingAmount => $composableBuilder(
+    column: $table.pendingFundingAmount,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String>
+  get pendingReturnAmount => $composableBuilder(
+    column: $table.pendingReturnAmount,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String>
+  get receivedAmount => $composableBuilder(
+    column: $table.receivedAmount,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String>
+  get returnedAmount => $composableBuilder(
+    column: $table.returnedAmount,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String> get spentAmount =>
+      $composableBuilder(
+        column: $table.spentAmount,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get toControlCount => $composableBuilder(
+    column: $table.toControlCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String>
+  get toControlAmount => $composableBuilder(
+    column: $table.toControlAmount,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String>
+  get rejectedAmount => $composableBuilder(
+    column: $table.rejectedAmount,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastHolderOperationAt => $composableBuilder(
+    column: $table.lastHolderOperationAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get marks => $composableBuilder(
+    column: $table.marks,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CashBoxesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CashBoxesTable> {
+  $$CashBoxesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteCode => $composableBuilder(
+    column: $table.siteCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteName => $composableBuilder(
+    column: $table.siteName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteNameAr => $composableBuilder(
+    column: $table.siteNameAr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get holderUserId => $composableBuilder(
+    column: $table.holderUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get holderName => $composableBuilder(
+    column: $table.holderName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get openedOn => $composableBuilder(
+    column: $table.openedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get closedByName => $composableBuilder(
+    column: $table.closedByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lowBalanceThreshold => $composableBuilder(
+    column: $table.lowBalanceThreshold,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get balance => $composableBuilder(
+    column: $table.balance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get available => $composableBuilder(
+    column: $table.available,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pendingFundingAmount => $composableBuilder(
+    column: $table.pendingFundingAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pendingReturnAmount => $composableBuilder(
+    column: $table.pendingReturnAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get receivedAmount => $composableBuilder(
+    column: $table.receivedAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get returnedAmount => $composableBuilder(
+    column: $table.returnedAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get spentAmount => $composableBuilder(
+    column: $table.spentAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get toControlCount => $composableBuilder(
+    column: $table.toControlCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get toControlAmount => $composableBuilder(
+    column: $table.toControlAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rejectedAmount => $composableBuilder(
+    column: $table.rejectedAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastHolderOperationAt => $composableBuilder(
+    column: $table.lastHolderOperationAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get marks => $composableBuilder(
+    column: $table.marks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CashBoxesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CashBoxesTable> {
+  $$CashBoxesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<String> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumn<String> get siteId =>
+      $composableBuilder(column: $table.siteId, builder: (column) => column);
+
+  GeneratedColumn<String> get siteCode =>
+      $composableBuilder(column: $table.siteCode, builder: (column) => column);
+
+  GeneratedColumn<String> get siteName =>
+      $composableBuilder(column: $table.siteName, builder: (column) => column);
+
+  GeneratedColumn<String> get siteNameAr => $composableBuilder(
+    column: $table.siteNameAr,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get holderUserId => $composableBuilder(
+    column: $table.holderUserId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get holderName => $composableBuilder(
+    column: $table.holderName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get openedOn =>
+      $composableBuilder(column: $table.openedOn, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get closedAt =>
+      $composableBuilder(column: $table.closedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get closedByName => $composableBuilder(
+    column: $table.closedByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get lowBalanceThreshold =>
+      $composableBuilder(
+        column: $table.lowBalanceThreshold,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get balance =>
+      $composableBuilder(column: $table.balance, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get available =>
+      $composableBuilder(column: $table.available, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get pendingFundingAmount =>
+      $composableBuilder(
+        column: $table.pendingFundingAmount,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get pendingReturnAmount =>
+      $composableBuilder(
+        column: $table.pendingReturnAmount,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get receivedAmount =>
+      $composableBuilder(
+        column: $table.receivedAmount,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get returnedAmount =>
+      $composableBuilder(
+        column: $table.returnedAmount,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get spentAmount =>
+      $composableBuilder(
+        column: $table.spentAmount,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<int> get toControlCount => $composableBuilder(
+    column: $table.toControlCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get toControlAmount =>
+      $composableBuilder(
+        column: $table.toControlAmount,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get rejectedAmount =>
+      $composableBuilder(
+        column: $table.rejectedAmount,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<DateTime> get lastHolderOperationAt => $composableBuilder(
+    column: $table.lastHolderOperationAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get marks =>
+      $composableBuilder(column: $table.marks, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => column,
+  );
+}
+
+class $$CashBoxesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CashBoxesTable,
+          CashBoxRow,
+          $$CashBoxesTableFilterComposer,
+          $$CashBoxesTableOrderingComposer,
+          $$CashBoxesTableAnnotationComposer,
+          $$CashBoxesTableCreateCompanionBuilder,
+          $$CashBoxesTableUpdateCompanionBuilder,
+          (
+            CashBoxRow,
+            BaseReferences<_$AppDatabase, $CashBoxesTable, CashBoxRow>,
+          ),
+          CashBoxRow,
+          PrefetchHooks Function()
+        > {
+  $$CashBoxesTableTableManager(_$AppDatabase db, $CashBoxesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CashBoxesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CashBoxesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CashBoxesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> clientId = const Value.absent(),
+                Value<String> number = const Value.absent(),
+                Value<String> siteId = const Value.absent(),
+                Value<String> siteCode = const Value.absent(),
+                Value<String> siteName = const Value.absent(),
+                Value<String?> siteNameAr = const Value.absent(),
+                Value<String> holderUserId = const Value.absent(),
+                Value<String> holderName = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> openedOn = const Value.absent(),
+                Value<DateTime?> closedAt = const Value.absent(),
+                Value<String?> closedByName = const Value.absent(),
+                Value<Decimal?> lowBalanceThreshold = const Value.absent(),
+                Value<Decimal?> balance = const Value.absent(),
+                Value<Decimal?> available = const Value.absent(),
+                Value<Decimal?> pendingFundingAmount = const Value.absent(),
+                Value<Decimal?> pendingReturnAmount = const Value.absent(),
+                Value<Decimal?> receivedAmount = const Value.absent(),
+                Value<Decimal?> returnedAmount = const Value.absent(),
+                Value<Decimal?> spentAmount = const Value.absent(),
+                Value<int?> toControlCount = const Value.absent(),
+                Value<Decimal?> toControlAmount = const Value.absent(),
+                Value<Decimal?> rejectedAmount = const Value.absent(),
+                Value<DateTime?> lastHolderOperationAt = const Value.absent(),
+                Value<List<String>> marks = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashBoxesCompanion(
+                id: id,
+                clientId: clientId,
+                number: number,
+                siteId: siteId,
+                siteCode: siteCode,
+                siteName: siteName,
+                siteNameAr: siteNameAr,
+                holderUserId: holderUserId,
+                holderName: holderName,
+                status: status,
+                openedOn: openedOn,
+                closedAt: closedAt,
+                closedByName: closedByName,
+                lowBalanceThreshold: lowBalanceThreshold,
+                balance: balance,
+                available: available,
+                pendingFundingAmount: pendingFundingAmount,
+                pendingReturnAmount: pendingReturnAmount,
+                receivedAmount: receivedAmount,
+                returnedAmount: returnedAmount,
+                spentAmount: spentAmount,
+                toControlCount: toControlCount,
+                toControlAmount: toControlAmount,
+                rejectedAmount: rejectedAmount,
+                lastHolderOperationAt: lastHolderOperationAt,
+                marks: marks,
+                version: version,
+                createdAt: createdAt,
+                createdByName: createdByName,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> clientId = const Value.absent(),
+                required String number,
+                required String siteId,
+                required String siteCode,
+                required String siteName,
+                Value<String?> siteNameAr = const Value.absent(),
+                required String holderUserId,
+                required String holderName,
+                required String status,
+                Value<String?> openedOn = const Value.absent(),
+                Value<DateTime?> closedAt = const Value.absent(),
+                Value<String?> closedByName = const Value.absent(),
+                Value<Decimal?> lowBalanceThreshold = const Value.absent(),
+                Value<Decimal?> balance = const Value.absent(),
+                Value<Decimal?> available = const Value.absent(),
+                Value<Decimal?> pendingFundingAmount = const Value.absent(),
+                Value<Decimal?> pendingReturnAmount = const Value.absent(),
+                Value<Decimal?> receivedAmount = const Value.absent(),
+                Value<Decimal?> returnedAmount = const Value.absent(),
+                Value<Decimal?> spentAmount = const Value.absent(),
+                Value<int?> toControlCount = const Value.absent(),
+                Value<Decimal?> toControlAmount = const Value.absent(),
+                Value<Decimal?> rejectedAmount = const Value.absent(),
+                Value<DateTime?> lastHolderOperationAt = const Value.absent(),
+                Value<List<String>> marks = const Value.absent(),
+                required int version,
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashBoxesCompanion.insert(
+                id: id,
+                clientId: clientId,
+                number: number,
+                siteId: siteId,
+                siteCode: siteCode,
+                siteName: siteName,
+                siteNameAr: siteNameAr,
+                holderUserId: holderUserId,
+                holderName: holderName,
+                status: status,
+                openedOn: openedOn,
+                closedAt: closedAt,
+                closedByName: closedByName,
+                lowBalanceThreshold: lowBalanceThreshold,
+                balance: balance,
+                available: available,
+                pendingFundingAmount: pendingFundingAmount,
+                pendingReturnAmount: pendingReturnAmount,
+                receivedAmount: receivedAmount,
+                returnedAmount: returnedAmount,
+                spentAmount: spentAmount,
+                toControlCount: toControlCount,
+                toControlAmount: toControlAmount,
+                rejectedAmount: rejectedAmount,
+                lastHolderOperationAt: lastHolderOperationAt,
+                marks: marks,
+                version: version,
+                createdAt: createdAt,
+                createdByName: createdByName,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CashBoxesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CashBoxesTable,
+      CashBoxRow,
+      $$CashBoxesTableFilterComposer,
+      $$CashBoxesTableOrderingComposer,
+      $$CashBoxesTableAnnotationComposer,
+      $$CashBoxesTableCreateCompanionBuilder,
+      $$CashBoxesTableUpdateCompanionBuilder,
+      (CashBoxRow, BaseReferences<_$AppDatabase, $CashBoxesTable, CashBoxRow>),
+      CashBoxRow,
+      PrefetchHooks Function()
+    >;
+typedef $$CashTransfersTableCreateCompanionBuilder =
+    CashTransfersCompanion Function({
+      required String id,
+      Value<String?> clientId,
+      Value<DateTime?> clientCreatedAt,
+      required String cashBoxId,
+      required String siteId,
+      required String siteCode,
+      required String kind,
+      Value<String?> number,
+      required Decimal amount,
+      required DateTime date,
+      required String paymentMode,
+      Value<String?> reference,
+      Value<String?> note,
+      required String status,
+      Value<bool> observedByDirection,
+      Value<String?> disputeReasonCode,
+      Value<String?> disputeNote,
+      Value<Decimal?> disputeReceivedAmount,
+      Value<DateTime?> disputedAt,
+      Value<String?> disputedByName,
+      Value<DateTime?> confirmedAt,
+      Value<String?> confirmedByName,
+      Value<String?> cancelReasonCode,
+      Value<String?> cancelNote,
+      Value<DateTime?> cancelledAt,
+      Value<String?> cancelledByName,
+      Value<List<String>> marks,
+      required int version,
+      Value<bool> isPending,
+      required DateTime createdAt,
+      Value<String?> createdByName,
+      Value<int> rowid,
+    });
+typedef $$CashTransfersTableUpdateCompanionBuilder =
+    CashTransfersCompanion Function({
+      Value<String> id,
+      Value<String?> clientId,
+      Value<DateTime?> clientCreatedAt,
+      Value<String> cashBoxId,
+      Value<String> siteId,
+      Value<String> siteCode,
+      Value<String> kind,
+      Value<String?> number,
+      Value<Decimal> amount,
+      Value<DateTime> date,
+      Value<String> paymentMode,
+      Value<String?> reference,
+      Value<String?> note,
+      Value<String> status,
+      Value<bool> observedByDirection,
+      Value<String?> disputeReasonCode,
+      Value<String?> disputeNote,
+      Value<Decimal?> disputeReceivedAmount,
+      Value<DateTime?> disputedAt,
+      Value<String?> disputedByName,
+      Value<DateTime?> confirmedAt,
+      Value<String?> confirmedByName,
+      Value<String?> cancelReasonCode,
+      Value<String?> cancelNote,
+      Value<DateTime?> cancelledAt,
+      Value<String?> cancelledByName,
+      Value<List<String>> marks,
+      Value<int> version,
+      Value<bool> isPending,
+      Value<DateTime> createdAt,
+      Value<String?> createdByName,
+      Value<int> rowid,
+    });
+
+class $$CashTransfersTableFilterComposer
+    extends Composer<_$AppDatabase, $CashTransfersTable> {
+  $$CashTransfersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientCreatedAt => $composableBuilder(
+    column: $table.clientCreatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cashBoxId => $composableBuilder(
+    column: $table.cashBoxId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteCode => $composableBuilder(
+    column: $table.siteCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal, Decimal, String> get amount =>
+      $composableBuilder(
+        column: $table.amount,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get paymentMode => $composableBuilder(
+    column: $table.paymentMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get observedByDirection => $composableBuilder(
+    column: $table.observedByDirection,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get disputeReasonCode => $composableBuilder(
+    column: $table.disputeReasonCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get disputeNote => $composableBuilder(
+    column: $table.disputeNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String>
+  get disputeReceivedAmount => $composableBuilder(
+    column: $table.disputeReceivedAmount,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get disputedAt => $composableBuilder(
+    column: $table.disputedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get disputedByName => $composableBuilder(
+    column: $table.disputedByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get confirmedAt => $composableBuilder(
+    column: $table.confirmedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get confirmedByName => $composableBuilder(
+    column: $table.confirmedByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cancelReasonCode => $composableBuilder(
+    column: $table.cancelReasonCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cancelNote => $composableBuilder(
+    column: $table.cancelNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cancelledAt => $composableBuilder(
+    column: $table.cancelledAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cancelledByName => $composableBuilder(
+    column: $table.cancelledByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get marks => $composableBuilder(
+    column: $table.marks,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPending => $composableBuilder(
+    column: $table.isPending,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CashTransfersTableOrderingComposer
+    extends Composer<_$AppDatabase, $CashTransfersTable> {
+  $$CashTransfersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientCreatedAt => $composableBuilder(
+    column: $table.clientCreatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cashBoxId => $composableBuilder(
+    column: $table.cashBoxId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteCode => $composableBuilder(
+    column: $table.siteCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paymentMode => $composableBuilder(
+    column: $table.paymentMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get observedByDirection => $composableBuilder(
+    column: $table.observedByDirection,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get disputeReasonCode => $composableBuilder(
+    column: $table.disputeReasonCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get disputeNote => $composableBuilder(
+    column: $table.disputeNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get disputeReceivedAmount => $composableBuilder(
+    column: $table.disputeReceivedAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get disputedAt => $composableBuilder(
+    column: $table.disputedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get disputedByName => $composableBuilder(
+    column: $table.disputedByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get confirmedAt => $composableBuilder(
+    column: $table.confirmedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get confirmedByName => $composableBuilder(
+    column: $table.confirmedByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cancelReasonCode => $composableBuilder(
+    column: $table.cancelReasonCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cancelNote => $composableBuilder(
+    column: $table.cancelNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cancelledAt => $composableBuilder(
+    column: $table.cancelledAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cancelledByName => $composableBuilder(
+    column: $table.cancelledByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get marks => $composableBuilder(
+    column: $table.marks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPending => $composableBuilder(
+    column: $table.isPending,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CashTransfersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CashTransfersTable> {
+  $$CashTransfersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientCreatedAt => $composableBuilder(
+    column: $table.clientCreatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cashBoxId =>
+      $composableBuilder(column: $table.cashBoxId, builder: (column) => column);
+
+  GeneratedColumn<String> get siteId =>
+      $composableBuilder(column: $table.siteId, builder: (column) => column);
+
+  GeneratedColumn<String> get siteCode =>
+      $composableBuilder(column: $table.siteCode, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Decimal, String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get paymentMode => $composableBuilder(
+    column: $table.paymentMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<bool> get observedByDirection => $composableBuilder(
+    column: $table.observedByDirection,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get disputeReasonCode => $composableBuilder(
+    column: $table.disputeReasonCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get disputeNote => $composableBuilder(
+    column: $table.disputeNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<Decimal?, String>
+  get disputeReceivedAmount => $composableBuilder(
+    column: $table.disputeReceivedAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get disputedAt => $composableBuilder(
+    column: $table.disputedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get disputedByName => $composableBuilder(
+    column: $table.disputedByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get confirmedAt => $composableBuilder(
+    column: $table.confirmedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get confirmedByName => $composableBuilder(
+    column: $table.confirmedByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cancelReasonCode => $composableBuilder(
+    column: $table.cancelReasonCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cancelNote => $composableBuilder(
+    column: $table.cancelNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get cancelledAt => $composableBuilder(
+    column: $table.cancelledAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cancelledByName => $composableBuilder(
+    column: $table.cancelledByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get marks =>
+      $composableBuilder(column: $table.marks, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPending =>
+      $composableBuilder(column: $table.isPending, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => column,
+  );
+}
+
+class $$CashTransfersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CashTransfersTable,
+          CashTransferRow,
+          $$CashTransfersTableFilterComposer,
+          $$CashTransfersTableOrderingComposer,
+          $$CashTransfersTableAnnotationComposer,
+          $$CashTransfersTableCreateCompanionBuilder,
+          $$CashTransfersTableUpdateCompanionBuilder,
+          (
+            CashTransferRow,
+            BaseReferences<_$AppDatabase, $CashTransfersTable, CashTransferRow>,
+          ),
+          CashTransferRow,
+          PrefetchHooks Function()
+        > {
+  $$CashTransfersTableTableManager(_$AppDatabase db, $CashTransfersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CashTransfersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CashTransfersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CashTransfersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> clientId = const Value.absent(),
+                Value<DateTime?> clientCreatedAt = const Value.absent(),
+                Value<String> cashBoxId = const Value.absent(),
+                Value<String> siteId = const Value.absent(),
+                Value<String> siteCode = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> number = const Value.absent(),
+                Value<Decimal> amount = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<String> paymentMode = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<bool> observedByDirection = const Value.absent(),
+                Value<String?> disputeReasonCode = const Value.absent(),
+                Value<String?> disputeNote = const Value.absent(),
+                Value<Decimal?> disputeReceivedAmount = const Value.absent(),
+                Value<DateTime?> disputedAt = const Value.absent(),
+                Value<String?> disputedByName = const Value.absent(),
+                Value<DateTime?> confirmedAt = const Value.absent(),
+                Value<String?> confirmedByName = const Value.absent(),
+                Value<String?> cancelReasonCode = const Value.absent(),
+                Value<String?> cancelNote = const Value.absent(),
+                Value<DateTime?> cancelledAt = const Value.absent(),
+                Value<String?> cancelledByName = const Value.absent(),
+                Value<List<String>> marks = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> isPending = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashTransfersCompanion(
+                id: id,
+                clientId: clientId,
+                clientCreatedAt: clientCreatedAt,
+                cashBoxId: cashBoxId,
+                siteId: siteId,
+                siteCode: siteCode,
+                kind: kind,
+                number: number,
+                amount: amount,
+                date: date,
+                paymentMode: paymentMode,
+                reference: reference,
+                note: note,
+                status: status,
+                observedByDirection: observedByDirection,
+                disputeReasonCode: disputeReasonCode,
+                disputeNote: disputeNote,
+                disputeReceivedAmount: disputeReceivedAmount,
+                disputedAt: disputedAt,
+                disputedByName: disputedByName,
+                confirmedAt: confirmedAt,
+                confirmedByName: confirmedByName,
+                cancelReasonCode: cancelReasonCode,
+                cancelNote: cancelNote,
+                cancelledAt: cancelledAt,
+                cancelledByName: cancelledByName,
+                marks: marks,
+                version: version,
+                isPending: isPending,
+                createdAt: createdAt,
+                createdByName: createdByName,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> clientId = const Value.absent(),
+                Value<DateTime?> clientCreatedAt = const Value.absent(),
+                required String cashBoxId,
+                required String siteId,
+                required String siteCode,
+                required String kind,
+                Value<String?> number = const Value.absent(),
+                required Decimal amount,
+                required DateTime date,
+                required String paymentMode,
+                Value<String?> reference = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required String status,
+                Value<bool> observedByDirection = const Value.absent(),
+                Value<String?> disputeReasonCode = const Value.absent(),
+                Value<String?> disputeNote = const Value.absent(),
+                Value<Decimal?> disputeReceivedAmount = const Value.absent(),
+                Value<DateTime?> disputedAt = const Value.absent(),
+                Value<String?> disputedByName = const Value.absent(),
+                Value<DateTime?> confirmedAt = const Value.absent(),
+                Value<String?> confirmedByName = const Value.absent(),
+                Value<String?> cancelReasonCode = const Value.absent(),
+                Value<String?> cancelNote = const Value.absent(),
+                Value<DateTime?> cancelledAt = const Value.absent(),
+                Value<String?> cancelledByName = const Value.absent(),
+                Value<List<String>> marks = const Value.absent(),
+                required int version,
+                Value<bool> isPending = const Value.absent(),
+                required DateTime createdAt,
+                Value<String?> createdByName = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashTransfersCompanion.insert(
+                id: id,
+                clientId: clientId,
+                clientCreatedAt: clientCreatedAt,
+                cashBoxId: cashBoxId,
+                siteId: siteId,
+                siteCode: siteCode,
+                kind: kind,
+                number: number,
+                amount: amount,
+                date: date,
+                paymentMode: paymentMode,
+                reference: reference,
+                note: note,
+                status: status,
+                observedByDirection: observedByDirection,
+                disputeReasonCode: disputeReasonCode,
+                disputeNote: disputeNote,
+                disputeReceivedAmount: disputeReceivedAmount,
+                disputedAt: disputedAt,
+                disputedByName: disputedByName,
+                confirmedAt: confirmedAt,
+                confirmedByName: confirmedByName,
+                cancelReasonCode: cancelReasonCode,
+                cancelNote: cancelNote,
+                cancelledAt: cancelledAt,
+                cancelledByName: cancelledByName,
+                marks: marks,
+                version: version,
+                isPending: isPending,
+                createdAt: createdAt,
+                createdByName: createdByName,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CashTransfersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CashTransfersTable,
+      CashTransferRow,
+      $$CashTransfersTableFilterComposer,
+      $$CashTransfersTableOrderingComposer,
+      $$CashTransfersTableAnnotationComposer,
+      $$CashTransfersTableCreateCompanionBuilder,
+      $$CashTransfersTableUpdateCompanionBuilder,
+      (
+        CashTransferRow,
+        BaseReferences<_$AppDatabase, $CashTransfersTable, CashTransferRow>,
+      ),
+      CashTransferRow,
+      PrefetchHooks Function()
+    >;
+typedef $$CashExpensesTableCreateCompanionBuilder =
+    CashExpensesCompanion Function({
+      required String id,
+      Value<String?> clientId,
+      Value<DateTime?> clientCreatedAt,
+      required String cashBoxId,
+      required String siteId,
+      required String siteCode,
+      required String holderUserId,
+      required String holderName,
+      Value<String?> number,
+      required Decimal amount,
+      required DateTime date,
+      required String categoryId,
+      required String categoryNameFr,
+      Value<String?> categoryNameAr,
+      Value<String?> tierId,
+      Value<String?> beneficiaryName,
+      Value<String?> note,
+      Value<String?> noProofReasonCode,
+      required String status,
+      Value<String?> reviewReasonCode,
+      Value<String?> reviewNote,
+      Value<DateTime?> reviewedAt,
+      Value<String?> reviewedByName,
+      Value<String?> holderReply,
+      Value<String?> cancelReasonCode,
+      Value<String?> cancelNote,
+      Value<DateTime?> cancelledAt,
+      Value<String?> cancelledByName,
+      Value<String?> movedToExpenseId,
+      Value<String?> movedToCashBoxId,
+      Value<String?> movedToSiteCode,
+      Value<String?> movedToNumber,
+      Value<String?> movedFromExpenseId,
+      Value<String?> movedFromCashBoxId,
+      Value<String?> movedFromSiteCode,
+      Value<String?> movedFromNumber,
+      Value<int> photoCount,
+      Value<int> pendingPhotoCount,
+      Value<List<String>> marks,
+      required int version,
+      Value<bool> isPending,
+      required DateTime createdAt,
+      Value<String?> createdByName,
+      Value<DateTime?> updatedAt,
+      Value<String?> updatedByName,
+      Value<int> rowid,
+    });
+typedef $$CashExpensesTableUpdateCompanionBuilder =
+    CashExpensesCompanion Function({
+      Value<String> id,
+      Value<String?> clientId,
+      Value<DateTime?> clientCreatedAt,
+      Value<String> cashBoxId,
+      Value<String> siteId,
+      Value<String> siteCode,
+      Value<String> holderUserId,
+      Value<String> holderName,
+      Value<String?> number,
+      Value<Decimal> amount,
+      Value<DateTime> date,
+      Value<String> categoryId,
+      Value<String> categoryNameFr,
+      Value<String?> categoryNameAr,
+      Value<String?> tierId,
+      Value<String?> beneficiaryName,
+      Value<String?> note,
+      Value<String?> noProofReasonCode,
+      Value<String> status,
+      Value<String?> reviewReasonCode,
+      Value<String?> reviewNote,
+      Value<DateTime?> reviewedAt,
+      Value<String?> reviewedByName,
+      Value<String?> holderReply,
+      Value<String?> cancelReasonCode,
+      Value<String?> cancelNote,
+      Value<DateTime?> cancelledAt,
+      Value<String?> cancelledByName,
+      Value<String?> movedToExpenseId,
+      Value<String?> movedToCashBoxId,
+      Value<String?> movedToSiteCode,
+      Value<String?> movedToNumber,
+      Value<String?> movedFromExpenseId,
+      Value<String?> movedFromCashBoxId,
+      Value<String?> movedFromSiteCode,
+      Value<String?> movedFromNumber,
+      Value<int> photoCount,
+      Value<int> pendingPhotoCount,
+      Value<List<String>> marks,
+      Value<int> version,
+      Value<bool> isPending,
+      Value<DateTime> createdAt,
+      Value<String?> createdByName,
+      Value<DateTime?> updatedAt,
+      Value<String?> updatedByName,
+      Value<int> rowid,
+    });
+
+class $$CashExpensesTableFilterComposer
+    extends Composer<_$AppDatabase, $CashExpensesTable> {
+  $$CashExpensesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get clientCreatedAt => $composableBuilder(
+    column: $table.clientCreatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cashBoxId => $composableBuilder(
+    column: $table.cashBoxId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteCode => $composableBuilder(
+    column: $table.siteCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get holderUserId => $composableBuilder(
+    column: $table.holderUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get holderName => $composableBuilder(
+    column: $table.holderName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal, Decimal, String> get amount =>
+      $composableBuilder(
+        column: $table.amount,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryNameFr => $composableBuilder(
+    column: $table.categoryNameFr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryNameAr => $composableBuilder(
+    column: $table.categoryNameAr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tierId => $composableBuilder(
+    column: $table.tierId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get beneficiaryName => $composableBuilder(
+    column: $table.beneficiaryName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get noProofReasonCode => $composableBuilder(
+    column: $table.noProofReasonCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewReasonCode => $composableBuilder(
+    column: $table.reviewReasonCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get holderReply => $composableBuilder(
+    column: $table.holderReply,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cancelReasonCode => $composableBuilder(
+    column: $table.cancelReasonCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cancelNote => $composableBuilder(
+    column: $table.cancelNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cancelledAt => $composableBuilder(
+    column: $table.cancelledAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cancelledByName => $composableBuilder(
+    column: $table.cancelledByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movedToExpenseId => $composableBuilder(
+    column: $table.movedToExpenseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movedToCashBoxId => $composableBuilder(
+    column: $table.movedToCashBoxId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movedToSiteCode => $composableBuilder(
+    column: $table.movedToSiteCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movedToNumber => $composableBuilder(
+    column: $table.movedToNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movedFromExpenseId => $composableBuilder(
+    column: $table.movedFromExpenseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movedFromCashBoxId => $composableBuilder(
+    column: $table.movedFromCashBoxId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movedFromSiteCode => $composableBuilder(
+    column: $table.movedFromSiteCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movedFromNumber => $composableBuilder(
+    column: $table.movedFromNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get photoCount => $composableBuilder(
+    column: $table.photoCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pendingPhotoCount => $composableBuilder(
+    column: $table.pendingPhotoCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get marks => $composableBuilder(
+    column: $table.marks,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPending => $composableBuilder(
+    column: $table.isPending,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedByName => $composableBuilder(
+    column: $table.updatedByName,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CashExpensesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CashExpensesTable> {
+  $$CashExpensesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get clientCreatedAt => $composableBuilder(
+    column: $table.clientCreatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cashBoxId => $composableBuilder(
+    column: $table.cashBoxId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteCode => $composableBuilder(
+    column: $table.siteCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get holderUserId => $composableBuilder(
+    column: $table.holderUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get holderName => $composableBuilder(
+    column: $table.holderName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryNameFr => $composableBuilder(
+    column: $table.categoryNameFr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryNameAr => $composableBuilder(
+    column: $table.categoryNameAr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tierId => $composableBuilder(
+    column: $table.tierId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get beneficiaryName => $composableBuilder(
+    column: $table.beneficiaryName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get noProofReasonCode => $composableBuilder(
+    column: $table.noProofReasonCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewReasonCode => $composableBuilder(
+    column: $table.reviewReasonCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get holderReply => $composableBuilder(
+    column: $table.holderReply,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cancelReasonCode => $composableBuilder(
+    column: $table.cancelReasonCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cancelNote => $composableBuilder(
+    column: $table.cancelNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cancelledAt => $composableBuilder(
+    column: $table.cancelledAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cancelledByName => $composableBuilder(
+    column: $table.cancelledByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movedToExpenseId => $composableBuilder(
+    column: $table.movedToExpenseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movedToCashBoxId => $composableBuilder(
+    column: $table.movedToCashBoxId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movedToSiteCode => $composableBuilder(
+    column: $table.movedToSiteCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movedToNumber => $composableBuilder(
+    column: $table.movedToNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movedFromExpenseId => $composableBuilder(
+    column: $table.movedFromExpenseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movedFromCashBoxId => $composableBuilder(
+    column: $table.movedFromCashBoxId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movedFromSiteCode => $composableBuilder(
+    column: $table.movedFromSiteCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movedFromNumber => $composableBuilder(
+    column: $table.movedFromNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get photoCount => $composableBuilder(
+    column: $table.photoCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pendingPhotoCount => $composableBuilder(
+    column: $table.pendingPhotoCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get marks => $composableBuilder(
+    column: $table.marks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPending => $composableBuilder(
+    column: $table.isPending,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedByName => $composableBuilder(
+    column: $table.updatedByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CashExpensesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CashExpensesTable> {
+  $$CashExpensesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get clientCreatedAt => $composableBuilder(
+    column: $table.clientCreatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cashBoxId =>
+      $composableBuilder(column: $table.cashBoxId, builder: (column) => column);
+
+  GeneratedColumn<String> get siteId =>
+      $composableBuilder(column: $table.siteId, builder: (column) => column);
+
+  GeneratedColumn<String> get siteCode =>
+      $composableBuilder(column: $table.siteCode, builder: (column) => column);
+
+  GeneratedColumn<String> get holderUserId => $composableBuilder(
+    column: $table.holderUserId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get holderName => $composableBuilder(
+    column: $table.holderName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Decimal, String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryNameFr => $composableBuilder(
+    column: $table.categoryNameFr,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryNameAr => $composableBuilder(
+    column: $table.categoryNameAr,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tierId =>
+      $composableBuilder(column: $table.tierId, builder: (column) => column);
+
+  GeneratedColumn<String> get beneficiaryName => $composableBuilder(
+    column: $table.beneficiaryName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get noProofReasonCode => $composableBuilder(
+    column: $table.noProofReasonCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get reviewReasonCode => $composableBuilder(
+    column: $table.reviewReasonCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get holderReply => $composableBuilder(
+    column: $table.holderReply,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cancelReasonCode => $composableBuilder(
+    column: $table.cancelReasonCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cancelNote => $composableBuilder(
+    column: $table.cancelNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get cancelledAt => $composableBuilder(
+    column: $table.cancelledAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cancelledByName => $composableBuilder(
+    column: $table.cancelledByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get movedToExpenseId => $composableBuilder(
+    column: $table.movedToExpenseId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get movedToCashBoxId => $composableBuilder(
+    column: $table.movedToCashBoxId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get movedToSiteCode => $composableBuilder(
+    column: $table.movedToSiteCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get movedToNumber => $composableBuilder(
+    column: $table.movedToNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get movedFromExpenseId => $composableBuilder(
+    column: $table.movedFromExpenseId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get movedFromCashBoxId => $composableBuilder(
+    column: $table.movedFromCashBoxId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get movedFromSiteCode => $composableBuilder(
+    column: $table.movedFromSiteCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get movedFromNumber => $composableBuilder(
+    column: $table.movedFromNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get photoCount => $composableBuilder(
+    column: $table.photoCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pendingPhotoCount => $composableBuilder(
+    column: $table.pendingPhotoCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get marks =>
+      $composableBuilder(column: $table.marks, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPending =>
+      $composableBuilder(column: $table.isPending, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedByName => $composableBuilder(
+    column: $table.updatedByName,
+    builder: (column) => column,
+  );
+}
+
+class $$CashExpensesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CashExpensesTable,
+          CashExpenseRow,
+          $$CashExpensesTableFilterComposer,
+          $$CashExpensesTableOrderingComposer,
+          $$CashExpensesTableAnnotationComposer,
+          $$CashExpensesTableCreateCompanionBuilder,
+          $$CashExpensesTableUpdateCompanionBuilder,
+          (
+            CashExpenseRow,
+            BaseReferences<_$AppDatabase, $CashExpensesTable, CashExpenseRow>,
+          ),
+          CashExpenseRow,
+          PrefetchHooks Function()
+        > {
+  $$CashExpensesTableTableManager(_$AppDatabase db, $CashExpensesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CashExpensesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CashExpensesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CashExpensesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> clientId = const Value.absent(),
+                Value<DateTime?> clientCreatedAt = const Value.absent(),
+                Value<String> cashBoxId = const Value.absent(),
+                Value<String> siteId = const Value.absent(),
+                Value<String> siteCode = const Value.absent(),
+                Value<String> holderUserId = const Value.absent(),
+                Value<String> holderName = const Value.absent(),
+                Value<String?> number = const Value.absent(),
+                Value<Decimal> amount = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<String> categoryId = const Value.absent(),
+                Value<String> categoryNameFr = const Value.absent(),
+                Value<String?> categoryNameAr = const Value.absent(),
+                Value<String?> tierId = const Value.absent(),
+                Value<String?> beneficiaryName = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> noProofReasonCode = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> reviewReasonCode = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> reviewedByName = const Value.absent(),
+                Value<String?> holderReply = const Value.absent(),
+                Value<String?> cancelReasonCode = const Value.absent(),
+                Value<String?> cancelNote = const Value.absent(),
+                Value<DateTime?> cancelledAt = const Value.absent(),
+                Value<String?> cancelledByName = const Value.absent(),
+                Value<String?> movedToExpenseId = const Value.absent(),
+                Value<String?> movedToCashBoxId = const Value.absent(),
+                Value<String?> movedToSiteCode = const Value.absent(),
+                Value<String?> movedToNumber = const Value.absent(),
+                Value<String?> movedFromExpenseId = const Value.absent(),
+                Value<String?> movedFromCashBoxId = const Value.absent(),
+                Value<String?> movedFromSiteCode = const Value.absent(),
+                Value<String?> movedFromNumber = const Value.absent(),
+                Value<int> photoCount = const Value.absent(),
+                Value<int> pendingPhotoCount = const Value.absent(),
+                Value<List<String>> marks = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> isPending = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String?> updatedByName = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashExpensesCompanion(
+                id: id,
+                clientId: clientId,
+                clientCreatedAt: clientCreatedAt,
+                cashBoxId: cashBoxId,
+                siteId: siteId,
+                siteCode: siteCode,
+                holderUserId: holderUserId,
+                holderName: holderName,
+                number: number,
+                amount: amount,
+                date: date,
+                categoryId: categoryId,
+                categoryNameFr: categoryNameFr,
+                categoryNameAr: categoryNameAr,
+                tierId: tierId,
+                beneficiaryName: beneficiaryName,
+                note: note,
+                noProofReasonCode: noProofReasonCode,
+                status: status,
+                reviewReasonCode: reviewReasonCode,
+                reviewNote: reviewNote,
+                reviewedAt: reviewedAt,
+                reviewedByName: reviewedByName,
+                holderReply: holderReply,
+                cancelReasonCode: cancelReasonCode,
+                cancelNote: cancelNote,
+                cancelledAt: cancelledAt,
+                cancelledByName: cancelledByName,
+                movedToExpenseId: movedToExpenseId,
+                movedToCashBoxId: movedToCashBoxId,
+                movedToSiteCode: movedToSiteCode,
+                movedToNumber: movedToNumber,
+                movedFromExpenseId: movedFromExpenseId,
+                movedFromCashBoxId: movedFromCashBoxId,
+                movedFromSiteCode: movedFromSiteCode,
+                movedFromNumber: movedFromNumber,
+                photoCount: photoCount,
+                pendingPhotoCount: pendingPhotoCount,
+                marks: marks,
+                version: version,
+                isPending: isPending,
+                createdAt: createdAt,
+                createdByName: createdByName,
+                updatedAt: updatedAt,
+                updatedByName: updatedByName,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> clientId = const Value.absent(),
+                Value<DateTime?> clientCreatedAt = const Value.absent(),
+                required String cashBoxId,
+                required String siteId,
+                required String siteCode,
+                required String holderUserId,
+                required String holderName,
+                Value<String?> number = const Value.absent(),
+                required Decimal amount,
+                required DateTime date,
+                required String categoryId,
+                required String categoryNameFr,
+                Value<String?> categoryNameAr = const Value.absent(),
+                Value<String?> tierId = const Value.absent(),
+                Value<String?> beneficiaryName = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> noProofReasonCode = const Value.absent(),
+                required String status,
+                Value<String?> reviewReasonCode = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> reviewedByName = const Value.absent(),
+                Value<String?> holderReply = const Value.absent(),
+                Value<String?> cancelReasonCode = const Value.absent(),
+                Value<String?> cancelNote = const Value.absent(),
+                Value<DateTime?> cancelledAt = const Value.absent(),
+                Value<String?> cancelledByName = const Value.absent(),
+                Value<String?> movedToExpenseId = const Value.absent(),
+                Value<String?> movedToCashBoxId = const Value.absent(),
+                Value<String?> movedToSiteCode = const Value.absent(),
+                Value<String?> movedToNumber = const Value.absent(),
+                Value<String?> movedFromExpenseId = const Value.absent(),
+                Value<String?> movedFromCashBoxId = const Value.absent(),
+                Value<String?> movedFromSiteCode = const Value.absent(),
+                Value<String?> movedFromNumber = const Value.absent(),
+                Value<int> photoCount = const Value.absent(),
+                Value<int> pendingPhotoCount = const Value.absent(),
+                Value<List<String>> marks = const Value.absent(),
+                required int version,
+                Value<bool> isPending = const Value.absent(),
+                required DateTime createdAt,
+                Value<String?> createdByName = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String?> updatedByName = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashExpensesCompanion.insert(
+                id: id,
+                clientId: clientId,
+                clientCreatedAt: clientCreatedAt,
+                cashBoxId: cashBoxId,
+                siteId: siteId,
+                siteCode: siteCode,
+                holderUserId: holderUserId,
+                holderName: holderName,
+                number: number,
+                amount: amount,
+                date: date,
+                categoryId: categoryId,
+                categoryNameFr: categoryNameFr,
+                categoryNameAr: categoryNameAr,
+                tierId: tierId,
+                beneficiaryName: beneficiaryName,
+                note: note,
+                noProofReasonCode: noProofReasonCode,
+                status: status,
+                reviewReasonCode: reviewReasonCode,
+                reviewNote: reviewNote,
+                reviewedAt: reviewedAt,
+                reviewedByName: reviewedByName,
+                holderReply: holderReply,
+                cancelReasonCode: cancelReasonCode,
+                cancelNote: cancelNote,
+                cancelledAt: cancelledAt,
+                cancelledByName: cancelledByName,
+                movedToExpenseId: movedToExpenseId,
+                movedToCashBoxId: movedToCashBoxId,
+                movedToSiteCode: movedToSiteCode,
+                movedToNumber: movedToNumber,
+                movedFromExpenseId: movedFromExpenseId,
+                movedFromCashBoxId: movedFromCashBoxId,
+                movedFromSiteCode: movedFromSiteCode,
+                movedFromNumber: movedFromNumber,
+                photoCount: photoCount,
+                pendingPhotoCount: pendingPhotoCount,
+                marks: marks,
+                version: version,
+                isPending: isPending,
+                createdAt: createdAt,
+                createdByName: createdByName,
+                updatedAt: updatedAt,
+                updatedByName: updatedByName,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CashExpensesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CashExpensesTable,
+      CashExpenseRow,
+      $$CashExpensesTableFilterComposer,
+      $$CashExpensesTableOrderingComposer,
+      $$CashExpensesTableAnnotationComposer,
+      $$CashExpensesTableCreateCompanionBuilder,
+      $$CashExpensesTableUpdateCompanionBuilder,
+      (
+        CashExpenseRow,
+        BaseReferences<_$AppDatabase, $CashExpensesTable, CashExpenseRow>,
+      ),
+      CashExpenseRow,
+      PrefetchHooks Function()
+    >;
+typedef $$CashPhotosTableCreateCompanionBuilder =
+    CashPhotosCompanion Function({
+      required String id,
+      Value<String?> clientId,
+      required String expenseId,
+      required String cashBoxId,
+      required String siteId,
+      required DateTime takenAt,
+      Value<String> contentType,
+      Value<int?> sizeBytes,
+      Value<String> contentStatus,
+      required int version,
+      Value<bool> isPending,
+      Value<int> rowid,
+    });
+typedef $$CashPhotosTableUpdateCompanionBuilder =
+    CashPhotosCompanion Function({
+      Value<String> id,
+      Value<String?> clientId,
+      Value<String> expenseId,
+      Value<String> cashBoxId,
+      Value<String> siteId,
+      Value<DateTime> takenAt,
+      Value<String> contentType,
+      Value<int?> sizeBytes,
+      Value<String> contentStatus,
+      Value<int> version,
+      Value<bool> isPending,
+      Value<int> rowid,
+    });
+
+class $$CashPhotosTableFilterComposer
+    extends Composer<_$AppDatabase, $CashPhotosTable> {
+  $$CashPhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get expenseId => $composableBuilder(
+    column: $table.expenseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cashBoxId => $composableBuilder(
+    column: $table.cashBoxId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentStatus => $composableBuilder(
+    column: $table.contentStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPending => $composableBuilder(
+    column: $table.isPending,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CashPhotosTableOrderingComposer
+    extends Composer<_$AppDatabase, $CashPhotosTable> {
+  $$CashPhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get expenseId => $composableBuilder(
+    column: $table.expenseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cashBoxId => $composableBuilder(
+    column: $table.cashBoxId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentStatus => $composableBuilder(
+    column: $table.contentStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPending => $composableBuilder(
+    column: $table.isPending,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CashPhotosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CashPhotosTable> {
+  $$CashPhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<String> get expenseId =>
+      $composableBuilder(column: $table.expenseId, builder: (column) => column);
+
+  GeneratedColumn<String> get cashBoxId =>
+      $composableBuilder(column: $table.cashBoxId, builder: (column) => column);
+
+  GeneratedColumn<String> get siteId =>
+      $composableBuilder(column: $table.siteId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get takenAt =>
+      $composableBuilder(column: $table.takenAt, builder: (column) => column);
+
+  GeneratedColumn<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<String> get contentStatus => $composableBuilder(
+    column: $table.contentStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPending =>
+      $composableBuilder(column: $table.isPending, builder: (column) => column);
+}
+
+class $$CashPhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CashPhotosTable,
+          CashPhotoRow,
+          $$CashPhotosTableFilterComposer,
+          $$CashPhotosTableOrderingComposer,
+          $$CashPhotosTableAnnotationComposer,
+          $$CashPhotosTableCreateCompanionBuilder,
+          $$CashPhotosTableUpdateCompanionBuilder,
+          (
+            CashPhotoRow,
+            BaseReferences<_$AppDatabase, $CashPhotosTable, CashPhotoRow>,
+          ),
+          CashPhotoRow,
+          PrefetchHooks Function()
+        > {
+  $$CashPhotosTableTableManager(_$AppDatabase db, $CashPhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CashPhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CashPhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CashPhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> clientId = const Value.absent(),
+                Value<String> expenseId = const Value.absent(),
+                Value<String> cashBoxId = const Value.absent(),
+                Value<String> siteId = const Value.absent(),
+                Value<DateTime> takenAt = const Value.absent(),
+                Value<String> contentType = const Value.absent(),
+                Value<int?> sizeBytes = const Value.absent(),
+                Value<String> contentStatus = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> isPending = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashPhotosCompanion(
+                id: id,
+                clientId: clientId,
+                expenseId: expenseId,
+                cashBoxId: cashBoxId,
+                siteId: siteId,
+                takenAt: takenAt,
+                contentType: contentType,
+                sizeBytes: sizeBytes,
+                contentStatus: contentStatus,
+                version: version,
+                isPending: isPending,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> clientId = const Value.absent(),
+                required String expenseId,
+                required String cashBoxId,
+                required String siteId,
+                required DateTime takenAt,
+                Value<String> contentType = const Value.absent(),
+                Value<int?> sizeBytes = const Value.absent(),
+                Value<String> contentStatus = const Value.absent(),
+                required int version,
+                Value<bool> isPending = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashPhotosCompanion.insert(
+                id: id,
+                clientId: clientId,
+                expenseId: expenseId,
+                cashBoxId: cashBoxId,
+                siteId: siteId,
+                takenAt: takenAt,
+                contentType: contentType,
+                sizeBytes: sizeBytes,
+                contentStatus: contentStatus,
+                version: version,
+                isPending: isPending,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CashPhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CashPhotosTable,
+      CashPhotoRow,
+      $$CashPhotosTableFilterComposer,
+      $$CashPhotosTableOrderingComposer,
+      $$CashPhotosTableAnnotationComposer,
+      $$CashPhotosTableCreateCompanionBuilder,
+      $$CashPhotosTableUpdateCompanionBuilder,
+      (
+        CashPhotoRow,
+        BaseReferences<_$AppDatabase, $CashPhotosTable, CashPhotoRow>,
+      ),
+      CashPhotoRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PendingCashPhotoFilesTableCreateCompanionBuilder =
+    PendingCashPhotoFilesCompanion Function({
+      required String clientId,
+      required String ownerUserId,
+      required String siteId,
+      required String expenseId,
+      required String cashBoxId,
+      required String relativePath,
+      required String sha256,
+      required int sizeBytes,
+      Value<String> contentType,
+      required DateTime takenAt,
+      Value<int> attempts,
+      Value<String?> lastErrorCode,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$PendingCashPhotoFilesTableUpdateCompanionBuilder =
+    PendingCashPhotoFilesCompanion Function({
+      Value<String> clientId,
+      Value<String> ownerUserId,
+      Value<String> siteId,
+      Value<String> expenseId,
+      Value<String> cashBoxId,
+      Value<String> relativePath,
+      Value<String> sha256,
+      Value<int> sizeBytes,
+      Value<String> contentType,
+      Value<DateTime> takenAt,
+      Value<int> attempts,
+      Value<String?> lastErrorCode,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$PendingCashPhotoFilesTableFilterComposer
+    extends Composer<_$AppDatabase, $PendingCashPhotoFilesTable> {
+  $$PendingCashPhotoFilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerUserId => $composableBuilder(
+    column: $table.ownerUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get expenseId => $composableBuilder(
+    column: $table.expenseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cashBoxId => $composableBuilder(
+    column: $table.cashBoxId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relativePath => $composableBuilder(
+    column: $table.relativePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PendingCashPhotoFilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PendingCashPhotoFilesTable> {
+  $$PendingCashPhotoFilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerUserId => $composableBuilder(
+    column: $table.ownerUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteId => $composableBuilder(
+    column: $table.siteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get expenseId => $composableBuilder(
+    column: $table.expenseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cashBoxId => $composableBuilder(
+    column: $table.cashBoxId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relativePath => $composableBuilder(
+    column: $table.relativePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PendingCashPhotoFilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PendingCashPhotoFilesTable> {
+  $$PendingCashPhotoFilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerUserId => $composableBuilder(
+    column: $table.ownerUserId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get siteId =>
+      $composableBuilder(column: $table.siteId, builder: (column) => column);
+
+  GeneratedColumn<String> get expenseId =>
+      $composableBuilder(column: $table.expenseId, builder: (column) => column);
+
+  GeneratedColumn<String> get cashBoxId =>
+      $composableBuilder(column: $table.cashBoxId, builder: (column) => column);
+
+  GeneratedColumn<String> get relativePath => $composableBuilder(
+    column: $table.relativePath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sha256 =>
+      $composableBuilder(column: $table.sha256, builder: (column) => column);
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get takenAt =>
+      $composableBuilder(column: $table.takenAt, builder: (column) => column);
+
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<String> get lastErrorCode => $composableBuilder(
+    column: $table.lastErrorCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PendingCashPhotoFilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PendingCashPhotoFilesTable,
+          PendingCashPhotoFileRow,
+          $$PendingCashPhotoFilesTableFilterComposer,
+          $$PendingCashPhotoFilesTableOrderingComposer,
+          $$PendingCashPhotoFilesTableAnnotationComposer,
+          $$PendingCashPhotoFilesTableCreateCompanionBuilder,
+          $$PendingCashPhotoFilesTableUpdateCompanionBuilder,
+          (
+            PendingCashPhotoFileRow,
+            BaseReferences<
+              _$AppDatabase,
+              $PendingCashPhotoFilesTable,
+              PendingCashPhotoFileRow
+            >,
+          ),
+          PendingCashPhotoFileRow,
+          PrefetchHooks Function()
+        > {
+  $$PendingCashPhotoFilesTableTableManager(
+    _$AppDatabase db,
+    $PendingCashPhotoFilesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PendingCashPhotoFilesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$PendingCashPhotoFilesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PendingCashPhotoFilesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> clientId = const Value.absent(),
+                Value<String> ownerUserId = const Value.absent(),
+                Value<String> siteId = const Value.absent(),
+                Value<String> expenseId = const Value.absent(),
+                Value<String> cashBoxId = const Value.absent(),
+                Value<String> relativePath = const Value.absent(),
+                Value<String> sha256 = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<String> contentType = const Value.absent(),
+                Value<DateTime> takenAt = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<String?> lastErrorCode = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingCashPhotoFilesCompanion(
+                clientId: clientId,
+                ownerUserId: ownerUserId,
+                siteId: siteId,
+                expenseId: expenseId,
+                cashBoxId: cashBoxId,
+                relativePath: relativePath,
+                sha256: sha256,
+                sizeBytes: sizeBytes,
+                contentType: contentType,
+                takenAt: takenAt,
+                attempts: attempts,
+                lastErrorCode: lastErrorCode,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String clientId,
+                required String ownerUserId,
+                required String siteId,
+                required String expenseId,
+                required String cashBoxId,
+                required String relativePath,
+                required String sha256,
+                required int sizeBytes,
+                Value<String> contentType = const Value.absent(),
+                required DateTime takenAt,
+                Value<int> attempts = const Value.absent(),
+                Value<String?> lastErrorCode = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PendingCashPhotoFilesCompanion.insert(
+                clientId: clientId,
+                ownerUserId: ownerUserId,
+                siteId: siteId,
+                expenseId: expenseId,
+                cashBoxId: cashBoxId,
+                relativePath: relativePath,
+                sha256: sha256,
+                sizeBytes: sizeBytes,
+                contentType: contentType,
+                takenAt: takenAt,
+                attempts: attempts,
+                lastErrorCode: lastErrorCode,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PendingCashPhotoFilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PendingCashPhotoFilesTable,
+      PendingCashPhotoFileRow,
+      $$PendingCashPhotoFilesTableFilterComposer,
+      $$PendingCashPhotoFilesTableOrderingComposer,
+      $$PendingCashPhotoFilesTableAnnotationComposer,
+      $$PendingCashPhotoFilesTableCreateCompanionBuilder,
+      $$PendingCashPhotoFilesTableUpdateCompanionBuilder,
+      (
+        PendingCashPhotoFileRow,
+        BaseReferences<
+          _$AppDatabase,
+          $PendingCashPhotoFilesTable,
+          PendingCashPhotoFileRow
+        >,
+      ),
+      PendingCashPhotoFileRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -17100,4 +29312,18 @@ class $AppDatabaseManager {
       $$PendingPhotoFilesTableTableManager(_db, _db.pendingPhotoFiles);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$CashCategoriesTableTableManager get cashCategories =>
+      $$CashCategoriesTableTableManager(_db, _db.cashCategories);
+  $$SitePeopleTableTableManager get sitePeople =>
+      $$SitePeopleTableTableManager(_db, _db.sitePeople);
+  $$CashBoxesTableTableManager get cashBoxes =>
+      $$CashBoxesTableTableManager(_db, _db.cashBoxes);
+  $$CashTransfersTableTableManager get cashTransfers =>
+      $$CashTransfersTableTableManager(_db, _db.cashTransfers);
+  $$CashExpensesTableTableManager get cashExpenses =>
+      $$CashExpensesTableTableManager(_db, _db.cashExpenses);
+  $$CashPhotosTableTableManager get cashPhotos =>
+      $$CashPhotosTableTableManager(_db, _db.cashPhotos);
+  $$PendingCashPhotoFilesTableTableManager get pendingCashPhotoFiles =>
+      $$PendingCashPhotoFilesTableTableManager(_db, _db.pendingCashPhotoFiles);
 }

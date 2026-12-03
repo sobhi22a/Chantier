@@ -29524,6 +29524,7 @@
           "pendingTaskCount",
           "pendingAmount",
           "missingRateCount",
+          "cashAdvanceAmount",
           "payslip"
         ],
         "type": "object",
@@ -29572,6 +29573,11 @@
             "type": "integer",
             "description": "Tâches en attente sans prix unitaire.",
             "format": "int32"
+          },
+          "cashAdvanceAmount": {
+            "type": "number",
+            "description": "Avances payées par les caisses ce mois-ci (date de la dépense ; ni rejetées ni annulées). Lecture seule : rien n'est retenu sur la fiche.",
+            "format": "double"
           },
           "payslip": {
             "oneOf": [

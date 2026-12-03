@@ -16,6 +16,11 @@
   Connexion SQL : authentification Windows (aucun mot de passe). La chaine est passee a l'API par variable
   d'environnement et enregistree dans les user-secrets (pour `dotnet run`, l'IDE et `dotnet ef`).
   Cle JWT de developpement : creee dans les user-secrets si absente (jamais affichee). Journaux et PID : .dev/.
+.PARAMETER ApiUrl
+  URL de l'API vue par l'application mobile (--dart-define=API_BASE_URL), par exemple http://192.168.1.6:8195/api/v1
+  pour un telephone en Wi-Fi. Si l'hote n'est ni localhost ni 10.0.2.2, l'API ecoute sur toutes les interfaces
+  (0.0.0.0) quand ce script la demarre : autoriser le port 8195 dans le pare-feu Windows. Sans cette option : emulateur
+  (10.0.2.2), ou telephone USB detecte automatiquement (adb reverse + localhost).
 .PARAMETER SqlServer
   Instance SQL Server. Defaut : variable CHANTIER_SQL_SERVER, sinon localhost.
   Exemples : localhost, .\SQLEXPRESS, (localdb)\MSSQLLocalDB
@@ -41,7 +46,8 @@ param(
     [string]$SqlServer = $(if ($env:CHANTIER_SQL_SERVER) { $env:CHANTIER_SQL_SERVER } else { 'localhost' }),
     [ValidatePattern('^[A-Za-z0-9_]+$')]
     [string]$Database = 'ChantierDev',
-    [string]$DeviceId
+    [string]$DeviceId,
+    [string]$ApiUrl
 )
 
 $ErrorActionPreference = 'Stop'
@@ -114,6 +120,14 @@ function Get-Adb {
         }
     }
     return $null
+}
+
+# Vrai telephone branche (adb liste "device" et pas "emulator-...") : l'emulateur garde 10.0.2.2.
+function Test-RealDevice {
+    $adb = Get-Adb
+    if (-not $adb) { return $false }
+    $lines = & $adb devices 2>$null | Select-Object -Skip 1
+    return [bool]($lines | Where-Object { $_ -match '\sdevice$' -and $_ -notmatch '^emulator-' })
 }
 
 # --- Arret, remise a zero, etat -----------------------------------------------------------------------------
@@ -206,10 +220,17 @@ if (Test-Url "http://localhost:$apiPort/health/live") {
     $env:Seed__Demo = 'true'
     $env:ConnectionStrings__ChantierDb = $connectionString
 
+    # Ecoute sur toutes les interfaces seulement si le mobile vise une adresse du reseau local (-ApiUrl).
+    $listenHost = 'localhost'
+    if ($ApiUrl -and (([uri]$ApiUrl).Host -notin @('localhost', '127.0.0.1', '10.0.2.2'))) {
+        $listenHost = '0.0.0.0'
+        Write-Host "API a l'ecoute sur toutes les interfaces ($ApiUrl) : autoriser le port $apiPort dans le pare-feu Windows."
+    }
+
     Write-Host 'Compilation et demarrage de l API...'
     $apiLog = Join-Path $devDir 'api.log'
     $apiProc = Start-Process -FilePath 'dotnet' -PassThru -WindowStyle Hidden `
-        -ArgumentList @('run', '--project', "`"$apiProject`"", '--no-launch-profile', '--urls', "http://localhost:$apiPort") `
+        -ArgumentList @('run', '--project', "`"$apiProject`"", '--no-launch-profile', '--urls', "http://${listenHost}:$apiPort") `
         -RedirectStandardOutput $apiLog -RedirectStandardError (Join-Path $devDir 'api.err.log')
     Set-Content -Path (Join-Path $devDir 'api.pid') -Value $apiProc.Id
 
@@ -246,7 +267,9 @@ if ($startWeb) {
 
 if ($Mobile) {
     $baseUrl = 'http://10.0.2.2:8195/api/v1'
-    if ($Phone) {
+    if ($ApiUrl) {
+        $baseUrl = $ApiUrl
+    } elseif ($Phone -or (-not $DeviceId -and (Test-RealDevice))) {
         $adb = Get-Adb
         if (-not $adb) { throw 'adb introuvable (installer les outils de plateforme Android ou definir ANDROID_HOME).' }
         & $adb reverse "tcp:$apiPort" "tcp:$apiPort"

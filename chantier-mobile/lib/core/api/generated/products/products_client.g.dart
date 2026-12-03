@@ -25,6 +25,7 @@ class _ProductsClient implements ProductsClient {
     ProductCategory? category,
     bool? isActive,
     String? sort,
+    bool? missingPrice,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
@@ -34,6 +35,7 @@ class _ProductsClient implements ProductsClient {
       r'category': category?.toJson(),
       r'isActive': isActive,
       r'sort': sort,
+      r'missingPrice': missingPrice,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};

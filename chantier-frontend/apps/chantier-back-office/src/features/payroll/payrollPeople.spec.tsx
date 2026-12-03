@@ -52,6 +52,7 @@ const MONTH = {
       pendingTaskCount: 0,
       pendingAmount: 0,
       missingRateCount: 0,
+      cashAdvanceAmount: 8500,
       payslip: SLIP,
     },
   ],
@@ -89,6 +90,16 @@ describe("paie : utilisateurs, fichiers et prix par unité", () => {
     await waitFor(() => expect(click).toHaveBeenCalled());
     expect(exported).toBe("?month=2026-10&kind=User");
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:paie");
+  });
+
+  it("montre les avances payées par les caisses dans la liste de paie", async () => {
+    mockSession("Admin");
+    server.use(http.get(apiUrl("/payroll"), () => HttpResponse.json(MONTH)));
+    renderApp("/team/payroll?month=2026-10");
+
+    expect(await screen.findByRole("columnheader", { name: "Avances caisse" })).toBeTruthy();
+    const row = (await screen.findByText("Compte Fictif")).closest("tr")!;
+    expect(within(row).getByText(/8\s?500/)).toBeTruthy();
   });
 
   it("imprime la fiche en PDF avec son détail", async () => {

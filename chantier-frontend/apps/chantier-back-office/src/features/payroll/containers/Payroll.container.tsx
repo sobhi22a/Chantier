@@ -232,6 +232,7 @@ export const PayrollContainer = () => {
                     <Table.Th>{t("team:payroll.columns.worker")}</Table.Th>
                     <Table.Th>{t("team:payroll.columns.mode")}</Table.Th>
                     <Table.Th>{t("team:payroll.columns.pending")}</Table.Th>
+                    <Table.Th title={t("team:payroll.columns.cashAdvanceHelp")}>{t("team:payroll.columns.cashAdvance")}</Table.Th>
                     <Table.Th>{t("team:payroll.columns.net")}</Table.Th>
                     <Table.Th>{t("team:payroll.columns.state")}</Table.Th>
                     <Table.Th>{t("team:payroll.columns.actions")}</Table.Th>
@@ -291,6 +292,7 @@ export const PayrollContainer = () => {
                             "—"
                           )}
                         </Table.Td>
+                        <Table.Td>{row.cashAdvanceAmount > 0 ? <Ltr>{formatAmount(row.cashAdvanceAmount)}</Ltr> : "—"}</Table.Td>
                         <Table.Td fw={700}>{slip ? <Ltr>{formatAmount(slip.netAmount)}</Ltr> : "—"}</Table.Td>
                         <Table.Td>
                           {!slip ? (

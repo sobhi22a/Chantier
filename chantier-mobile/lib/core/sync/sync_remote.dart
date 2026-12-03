@@ -12,6 +12,9 @@ abstract interface class SyncRemote {
   /// `GET /settings/materials` : reglages et listes de motifs des demandes de materiaux.
   Future<MaterialSettingsResponse> materialSettings();
 
+  /// `GET /settings/cash` : reglages et listes de motifs de la caisse.
+  Future<CashSettingsResponse> cashSettings();
+
   /// `GET /sync/changes` : une page de changements depuis le curseur serveur.
   Future<SyncPullResponse> pull({String? since, int? limit});
 

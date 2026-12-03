@@ -246,6 +246,15 @@ Chaque passe se livre et se vérifie seule. **Seule la 1A est lancée** ; 1B, 2 
 
 ### Passe 2 : le mobile, hors ligne (11 tâches)
 L'alimentation par la direction sur mobile est la story US-CAI-015 (D-CAI-05, H-CAI-26 à H-CAI-30).
+
+**Avancement (2026-12-02) :** 2.1 et 2.2 faites (sans agent, décision de l'utilisateur, QA non lancée) : sources de synchro
+`cashCategory`, `sitePerson`, `cashBox` (forme réduite pour la direction, pierre tombale à la clôture), `cashTransfer`
+(alimentations seules pour la direction), `cashExpense` (sans `PossibleDuplicate`), `cashPhoto` ; `ParentRank`, `SyncDependencies` ;
+handlers de push `cashExpense` (create, update à trois valeurs ADR 0011, transitions cancel/resubmit/move), `cashTransfer`
+(create Funding/Return, transitions confirm/dispute/cancel), `cashPhoto` (create, remove) ; `TierSyncTouch` (un renommage ou un
+changement de métier touche les affectations du tiers). 10 nouveaux tests d'intégration (`CashSyncTests`), build et suite complète
+vérifiés. Écart non prévu dans le contrat initial : la réponse de `move` porte aussi `previousExpense` (l'originale, annulée) en
+plus de `expense` (la nouvelle), conformément à la forme `{ expense?, previousExpense?, ... }` déjà annoncée au §7.
 | # | Agent | Tâche | Dépend de | Critères couverts |
 |---|---|---|---|---|
 | 2.1 | backend-dotnet | Pull : `SyncEntities`, sources `cashCategory`, `sitePerson`, `cashBox`, `cashTransfer`, `cashExpense`, `cashPhoto` (portée titulaire et direction), `ParentRank`, toucher les `SiteTier` quand un tiers change, test d'architecture des sources | 1B | 007.4, 007.6, 011.9, 005.6, 005.8, 015.12, 015.13 |

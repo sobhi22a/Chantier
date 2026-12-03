@@ -184,6 +184,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorTypeFichierRefuse => 'Seules les images JPEG sont acceptées.';
 
   @override
+  String get errorCaisseDejaOuverte =>
+      'Ce chef a déjà une caisse ouverte sur ce chantier.';
+
+  @override
+  String get errorChefNonAffecte => 'Ce chef n\'est pas affecté à ce chantier.';
+
+  @override
+  String get errorCaisseOuverteSurChantier =>
+      'Clôturez d\'abord la caisse ouverte sur ce chantier.';
+
+  @override
+  String get errorCaisseCloturee => 'Cette caisse est clôturée.';
+
+  @override
+  String get errorTitulaireDesactive =>
+      'Le compte de ce chef est désactivé : il ne peut pas recevoir d\'argent.';
+
+  @override
+  String get errorJustificatifOuMotifObligatoire =>
+      'Ajoutez une photo ou un motif.';
+
+  @override
+  String get errorAutoControleInterdit =>
+      'Vous ne pouvez pas contrôler ou confirmer votre propre opération.';
+
+  @override
+  String get errorClotureImpossible =>
+      'Clôture impossible : solde non nul, remise à confirmer ou dépense à contrôler.';
+
+  @override
+  String get errorMontantSuperieurAuDisponible =>
+      'Le montant dépasse le disponible de cette caisse.';
+
+  @override
   String get errorNetwork =>
       'Pas de réseau. Vos saisies sont conservées et partiront au retour du réseau.';
 
@@ -548,6 +582,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsAccount => 'Compte';
+
+  @override
+  String get siteNewZone => 'Nouvelle zone';
 
   @override
   String get zoneAddButton => '+ Zone';
@@ -1210,6 +1247,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get conflictActionReceive => 'réceptionner';
 
   @override
+  String get cashConflictActionResubmit => 'renvoyer';
+
+  @override
+  String get cashConflictActionMove => 'mettre sur une autre caisse';
+
+  @override
+  String get cashConflictActionConfirm => 'confirmer';
+
+  @override
+  String get cashConflictActionDispute => 'contester';
+
+  @override
+  String get cashConflictActionRemovePhoto => 'retirer un justificatif';
+
+  @override
   String conflictServerStatus(String status) {
     return 'Statut sur le serveur : $status';
   }
@@ -1739,4 +1791,461 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get requestActionDuplicate => 'Dupliquer';
+
+  @override
+  String get cashBoxesTitle => 'Mes caisses';
+
+  @override
+  String get cashBoxesEmpty => 'Aucune caisse pour le moment.';
+
+  @override
+  String get cashBoxStatusOpen => 'Ouverte';
+
+  @override
+  String get cashBoxStatusClosed => 'Fermée';
+
+  @override
+  String get cashBoxBalanceLabel => 'Solde';
+
+  @override
+  String get cashBoxAvailableLabel => 'Disponible';
+
+  @override
+  String get cashMarkNegative => 'Solde négatif';
+
+  @override
+  String get cashMarkOverdraft => 'Découvert';
+
+  @override
+  String get cashMarkLowBalance => 'Solde faible';
+
+  @override
+  String get cashMarkPendingConfirmation => 'Remise à confirmer';
+
+  @override
+  String get cashMarkHolderDisabled => 'Compte désactivé';
+
+  @override
+  String get cashNewExpense => 'Nouvelle dépense';
+
+  @override
+  String get cashExpenseStatusSubmitted => 'Envoyée';
+
+  @override
+  String get cashExpenseStatusNeedsInfo => 'À corriger';
+
+  @override
+  String get cashExpenseStatusApproved => 'Validée';
+
+  @override
+  String get cashExpenseStatusRejected => 'Refusée';
+
+  @override
+  String get cashExpenseStatusCancelled => 'Annulée';
+
+  @override
+  String get cashTransferKindFunding => 'Remise reçue';
+
+  @override
+  String get cashTransferKindReturn => 'Restitution';
+
+  @override
+  String get cashTransferStatusAwaitingConfirmation => 'À confirmer';
+
+  @override
+  String get cashTransferStatusConfirmed => 'Confirmée';
+
+  @override
+  String get cashTransferStatusDisputed => 'Contestée';
+
+  @override
+  String get cashTransferStatusCancelled => 'Annulée';
+
+  @override
+  String get cashReasonVendorWithoutReceipt => 'Fournisseur sans facture';
+
+  @override
+  String get cashReasonPrivateTransporter => 'Transporteur privé';
+
+  @override
+  String get cashReasonReceiptLost => 'Justificatif perdu';
+
+  @override
+  String get cashReasonPaidInHand => 'Payé en main';
+
+  @override
+  String get cashReasonEntryError => 'Erreur de saisie';
+
+  @override
+  String get cashReasonDuplicate => 'Doublon';
+
+  @override
+  String get cashReasonGoodsReturned => 'Marchandise rendue';
+
+  @override
+  String get cashReasonWrongBox => 'Mauvaise caisse';
+
+  @override
+  String get cashReasonWrongAmount => 'Montant erroné';
+
+  @override
+  String get cashReasonNothingReceived => 'Rien reçu';
+
+  @override
+  String get cashReasonOther => 'Autre';
+
+  @override
+  String get cashBoxDetailExpensesTitle => 'Dépenses';
+
+  @override
+  String get cashBoxDetailTransfersTitle => 'Remises et restitutions';
+
+  @override
+  String get cashExpensesEmpty => 'Aucune dépense.';
+
+  @override
+  String get cashTransfersEmpty => 'Aucune remise.';
+
+  @override
+  String get cashExpenseFormTitle => 'Nouvelle dépense';
+
+  @override
+  String get cashExpenseFormAmount => 'Montant';
+
+  @override
+  String get cashExpenseFormAmountInvalid =>
+      'Entrez un montant valide, en DZD.';
+
+  @override
+  String get cashExpenseFormDate => 'Date';
+
+  @override
+  String get cashExpenseFormCategory => 'Catégorie';
+
+  @override
+  String get cashExpenseFormCategoryRequired => 'Choisissez une catégorie.';
+
+  @override
+  String get cashExpenseFormBeneficiary => 'Bénéficiaire';
+
+  @override
+  String get cashExpenseFormBeneficiaryRequired =>
+      'Indiquez la personne payée.';
+
+  @override
+  String get cashExpenseFormNote => 'Remarque';
+
+  @override
+  String get cashExpenseFormNoteRequired =>
+      'Une remarque est obligatoire pour cette catégorie.';
+
+  @override
+  String get cashExpenseFormPhotos => 'Justificatif';
+
+  @override
+  String get cashExpenseFormTakePhoto => 'Photographier le justificatif';
+
+  @override
+  String get cashExpenseFormNoPhoto => 'Sans justificatif';
+
+  @override
+  String get cashExpenseFormNoProofReason =>
+      'Motif de l\'absence de justificatif';
+
+  @override
+  String get cashExpenseFormNoProofReasonRequired =>
+      'Ajoutez une photo ou choisissez un motif.';
+
+  @override
+  String get cashExpenseFormSave => 'Enregistrer';
+
+  @override
+  String get cashExpenseSavedPending =>
+      'Dépense enregistrée. En attente d\'envoi.';
+
+  @override
+  String get cashExpensePhotoLabel => 'Justificatif de dépense';
+
+  @override
+  String cashExpenseTooManyPhotos(int max) {
+    return 'Trop de justificatifs ($max au maximum).';
+  }
+
+  @override
+  String get cashExpenseFormEditTitle => 'Corriger la dépense';
+
+  @override
+  String get cashExpenseActionCorrect => 'Corriger';
+
+  @override
+  String get cashExpenseActionCancel => 'Annuler';
+
+  @override
+  String get cashExpenseActionResubmit => 'Renvoyer';
+
+  @override
+  String get cashExpenseActionAddPhoto => 'Ajouter un justificatif';
+
+  @override
+  String get cashExpenseCancelReasonTitle => 'Motif de l\'annulation';
+
+  @override
+  String get cashExpenseCancelConfirm => 'Annuler la dépense';
+
+  @override
+  String get cashExpenseCancelled => 'Dépense annulée. En attente d\'envoi.';
+
+  @override
+  String get cashExpenseResubmitTitle => 'Renvoyer la dépense';
+
+  @override
+  String get cashExpenseResubmitHint => 'Expliquez la correction apportée';
+
+  @override
+  String get cashExpenseResubmitRequired => 'Expliquez la correction apportée.';
+
+  @override
+  String get cashExpenseResubmitted => 'Dépense renvoyée. En attente d\'envoi.';
+
+  @override
+  String get cashExpenseReviewNoteLabel => 'Motif du conducteur de travaux';
+
+  @override
+  String get cashExpenseHolderReplyLabel => 'Votre réponse';
+
+  @override
+  String get cashExpensePhotosTitle => 'Justificatifs';
+
+  @override
+  String get cashExpenseNoPhotos => 'Aucun justificatif.';
+
+  @override
+  String get cashExpenseAlreadyQueued => 'Déjà en attente d\'envoi.';
+
+  @override
+  String get cashExpensePhotoAdded =>
+      'Justificatif ajouté. En attente d\'envoi.';
+
+  @override
+  String get cashNewReturn => 'Nouvelle restitution';
+
+  @override
+  String get cashPaymentModeCash => 'Espèces';
+
+  @override
+  String get cashPaymentModeCheque => 'Chèque';
+
+  @override
+  String get cashPaymentModeBankTransfer => 'Virement bancaire';
+
+  @override
+  String get cashTransferPaymentModeLabel => 'Mode de paiement';
+
+  @override
+  String get cashTransferReferenceLabel => 'Référence';
+
+  @override
+  String get cashTransferActionConfirm => 'Confirmer';
+
+  @override
+  String get cashTransferActionDispute => 'Contester';
+
+  @override
+  String get cashTransferActionCancel => 'Annuler';
+
+  @override
+  String get cashTransferConfirmed => 'Alimentation confirmée.';
+
+  @override
+  String get cashTransferDisputeTitle => 'Motif de la contestation';
+
+  @override
+  String get cashTransferDisputeConfirm => 'Contester';
+
+  @override
+  String get cashTransferDisputed =>
+      'Contestation enregistrée. En attente d\'envoi.';
+
+  @override
+  String get cashTransferCancelTitle => 'Annuler la restitution';
+
+  @override
+  String get cashTransferCancelHint => 'Expliquez le motif de l\'annulation';
+
+  @override
+  String get cashTransferCancelRequired =>
+      'Expliquez le motif de l\'annulation.';
+
+  @override
+  String get cashTransferCancelled =>
+      'Restitution annulée. En attente d\'envoi.';
+
+  @override
+  String get cashReturnFormTitle => 'Nouvelle restitution';
+
+  @override
+  String get cashReturnFormPaymentModeRequired =>
+      'Choisissez un mode de paiement.';
+
+  @override
+  String get cashReturnSavedPending =>
+      'Restitution enregistrée. En attente d\'envoi.';
+
+  @override
+  String get teamOnlineOnly =>
+      'Surfaces et ouvriers : connexion requise. Les zones affichées viennent du téléphone.';
+
+  @override
+  String get zoneWholeBlock => 'Tout le bloc';
+
+  @override
+  String zoneBlockCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zones',
+      one: '1 zone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get zoneArchivedBadge => 'Archivée';
+
+  @override
+  String get zoneShowMore => 'Afficher plus';
+
+  @override
+  String get zoneAssignWorker => 'Ajouter un ouvrier';
+
+  @override
+  String get zoneNoWorker => 'Aucun ouvrier sur cette zone.';
+
+  @override
+  String get taskStatusPlanned => 'À venir';
+
+  @override
+  String get taskStatusInProgress => 'En cours';
+
+  @override
+  String get taskStatusDone => 'Terminé';
+
+  @override
+  String get taskStatusAccepted => 'Réceptionné';
+
+  @override
+  String get taskStatusCancelled => 'Annulé';
+
+  @override
+  String get taskProgressAction => 'Avancement';
+
+  @override
+  String get taskCompleteAction => 'Terminer';
+
+  @override
+  String get taskProgressTitle => 'Avancement du travail';
+
+  @override
+  String get taskProgressSaved => 'Avancement enregistré.';
+
+  @override
+  String get taskCompleteTitle => 'Terminer ce travail ?';
+
+  @override
+  String get taskCompleteBody =>
+      'Il sera marqué terminé à la date d\'aujourd\'hui.';
+
+  @override
+  String get taskCompleted => 'Travail terminé.';
+
+  @override
+  String get taskAssignTitle => 'Confier un travail';
+
+  @override
+  String get taskWorker => 'Ouvrier';
+
+  @override
+  String get taskTrade => 'Métier';
+
+  @override
+  String get taskUnit => 'Unité';
+
+  @override
+  String get taskQuantity => 'Quantité';
+
+  @override
+  String get taskPlannedDate => 'Date prévue';
+
+  @override
+  String get taskWorkerRequired => 'Choisissez un ouvrier.';
+
+  @override
+  String get taskTradeRequired => 'Choisissez un métier.';
+
+  @override
+  String get taskQuantityInvalid => 'Saisissez une quantité supérieure à 0.';
+
+  @override
+  String get taskCreated => 'Travail confié.';
+
+  @override
+  String get taskNoWorkerYet =>
+      'Aucun ouvrier sur ce chantier : recrutez-en un.';
+
+  @override
+  String get workersTitle => 'Ouvriers';
+
+  @override
+  String get workersOnSite => 'Sur ce chantier';
+
+  @override
+  String get workersNone => 'Aucun ouvrier affecté à ce chantier.';
+
+  @override
+  String get workersToRecruit => 'Ouvriers à recruter';
+
+  @override
+  String get workersNoneToRecruit => 'Aucun autre ouvrier disponible.';
+
+  @override
+  String get workersSearchHint => 'Rechercher un ouvrier';
+
+  @override
+  String get workerRecruit => 'Recruter';
+
+  @override
+  String get workerRecruited => 'Ouvrier affecté au chantier.';
+
+  @override
+  String get workerNew => 'Nouvel ouvrier';
+
+  @override
+  String get workerFullName => 'Nom complet';
+
+  @override
+  String get workerPhone => 'Téléphone (facultatif)';
+
+  @override
+  String get workerTrades => 'Métiers';
+
+  @override
+  String get workerNameRequired => 'Saisissez le nom.';
+
+  @override
+  String get workerTradesRequired => 'Choisissez au moins un métier.';
+
+  @override
+  String get workerCreated => 'Ouvrier créé et affecté au chantier.';
+
+  @override
+  String get workerRemove => 'Retirer';
+
+  @override
+  String get workerRemoved => 'Ouvrier retiré du chantier.';
+
+  @override
+  String get teamSave => 'Enregistrer';
+
+  @override
+  String get teamNeedsNetwork => 'Connexion requise pour cette action.';
 }

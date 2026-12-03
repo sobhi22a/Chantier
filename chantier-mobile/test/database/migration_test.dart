@@ -164,4 +164,56 @@ void main() {
       expect(values['initial_sync_done'], 'true');
     },
   );
+
+  test(
+    'v4 -> v5 : les tables de la caisse sont creees, rien d existant n est touche',
+    () async {
+      final schema = await verifier.schemaAt(4);
+      schema.rawDatabase.execute("""
+        INSERT INTO sites
+          (id, code, name, type, wilaya, commune, owner, version, created_at, created_by_name)
+        VALUES
+          ('site-uv18', 'UV18', 'Ecole UV18', 'School', 'Alger', 'Alger Centre', 'Wilaya', 3,
+           1795600000, 'Admin')
+      """);
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 5);
+
+      final kept = await db.customSelect('SELECT * FROM sites').getSingle();
+      expect(kept.read<String>('code'), 'UV18');
+
+      for (final table in [
+        'cash_categories',
+        'site_people',
+        'cash_boxes',
+        'cash_transfers',
+        'cash_expenses',
+        'cash_photos',
+        'pending_cash_photo_files',
+      ]) {
+        final rows = await db
+            .customSelect('SELECT COUNT(*) AS n FROM $table')
+            .getSingle();
+        expect(rows.read<int>('n'), 0, reason: table);
+      }
+      // Les index de la caisse existent aussi (migrateAndValidate compare au schema attendu).
+      final indexes = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%'",
+          )
+          .get();
+      expect(
+        indexes.map((r) => r.read<String>('name')),
+        containsAll([
+          'idx_site_people_site',
+          'idx_cash_transfers_box',
+          'idx_cash_expenses_box',
+          'idx_cash_photos_expense',
+          'idx_pending_cash_photo_files_owner',
+        ]),
+      );
+    },
+  );
 }

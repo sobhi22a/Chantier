@@ -171,6 +171,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorTypeFichierRefuse => 'تُقبل صور JPEG فقط.';
 
   @override
+  String get errorCaisseDejaOuverte =>
+      'لدى هذا المسؤول صندوق مفتوح في هذه الورشة.';
+
+  @override
+  String get errorChefNonAffecte => 'رئيس الورشة غير معيَّن في هذه الورشة.';
+
+  @override
+  String get errorCaisseOuverteSurChantier =>
+      'أغلق أولاً الصندوق المفتوح في هذه الورشة.';
+
+  @override
+  String get errorCaisseCloturee => 'هذا الصندوق مغلق.';
+
+  @override
+  String get errorTitulaireDesactive =>
+      'حساب رئيس الورشة معطَّل: لا يمكنه استلام المبلغ.';
+
+  @override
+  String get errorJustificatifOuMotifObligatoire => 'أضف صورة أو سبباً.';
+
+  @override
+  String get errorAutoControleInterdit =>
+      'لا يمكنك مراقبة عمليتك أو تأكيدها بنفسك.';
+
+  @override
+  String get errorClotureImpossible =>
+      'تعذّر الإغلاق: الرصيد غير صفري أو توجد عملية بانتظار التأكيد أو مصروف بانتظار المراقبة.';
+
+  @override
+  String get errorMontantSuperieurAuDisponible =>
+      'المبلغ يتجاوز المتاح في هذا الصندوق.';
+
+  @override
   String get errorNetwork =>
       'لا يوجد اتصال. إدخالاتك محفوظة وسيتم إرسالها عند عودة الاتصال.';
 
@@ -551,6 +584,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsAccount => 'الحساب';
+
+  @override
+  String get siteNewZone => 'منطقة جديدة';
 
   @override
   String get zoneAddButton => '+ منطقة';
@@ -1206,6 +1242,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get conflictActionReceive => 'استلام';
 
   @override
+  String get cashConflictActionResubmit => 'إعادة الإرسال';
+
+  @override
+  String get cashConflictActionMove => 'النقل إلى صندوق آخر';
+
+  @override
+  String get cashConflictActionConfirm => 'تأكيد';
+
+  @override
+  String get cashConflictActionDispute => 'الاعتراض';
+
+  @override
+  String get cashConflictActionRemovePhoto => 'إزالة مستند';
+
+  @override
   String conflictServerStatus(String status) {
     return 'الحالة على الخادم: $status';
   }
@@ -1734,4 +1785,453 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get requestActionDuplicate => 'نسخ الطلب';
+
+  @override
+  String get cashBoxesTitle => 'صناديقي';
+
+  @override
+  String get cashBoxesEmpty => 'لا يوجد صندوق في الوقت الحالي.';
+
+  @override
+  String get cashBoxStatusOpen => 'مفتوح';
+
+  @override
+  String get cashBoxStatusClosed => 'مغلق';
+
+  @override
+  String get cashBoxBalanceLabel => 'الرصيد';
+
+  @override
+  String get cashBoxAvailableLabel => 'المتاح';
+
+  @override
+  String get cashMarkNegative => 'رصيد سالب';
+
+  @override
+  String get cashMarkOverdraft => 'تجاوز السحب';
+
+  @override
+  String get cashMarkLowBalance => 'رصيد منخفض';
+
+  @override
+  String get cashMarkPendingConfirmation => 'تسليم بانتظار التأكيد';
+
+  @override
+  String get cashMarkHolderDisabled => 'حساب معطَّل';
+
+  @override
+  String get cashNewExpense => 'مصروف جديد';
+
+  @override
+  String get cashExpenseStatusSubmitted => 'مرسلة';
+
+  @override
+  String get cashExpenseStatusNeedsInfo => 'بانتظار التصحيح';
+
+  @override
+  String get cashExpenseStatusApproved => 'مقبولة';
+
+  @override
+  String get cashExpenseStatusRejected => 'مرفوضة';
+
+  @override
+  String get cashExpenseStatusCancelled => 'ملغاة';
+
+  @override
+  String get cashTransferKindFunding => 'تسليم مستلم';
+
+  @override
+  String get cashTransferKindReturn => 'استرجاع';
+
+  @override
+  String get cashTransferStatusAwaitingConfirmation => 'بانتظار التأكيد';
+
+  @override
+  String get cashTransferStatusConfirmed => 'مؤكدة';
+
+  @override
+  String get cashTransferStatusDisputed => 'متنازع عليها';
+
+  @override
+  String get cashTransferStatusCancelled => 'ملغاة';
+
+  @override
+  String get cashReasonVendorWithoutReceipt => 'مورد بدون فاتورة';
+
+  @override
+  String get cashReasonPrivateTransporter => 'ناقل خاص';
+
+  @override
+  String get cashReasonReceiptLost => 'فقدان الإيصال';
+
+  @override
+  String get cashReasonPaidInHand => 'دفع يداً بيد';
+
+  @override
+  String get cashReasonEntryError => 'خطأ في الإدخال';
+
+  @override
+  String get cashReasonDuplicate => 'تكرار';
+
+  @override
+  String get cashReasonGoodsReturned => 'إرجاع البضاعة';
+
+  @override
+  String get cashReasonWrongBox => 'صندوق خاطئ';
+
+  @override
+  String get cashReasonWrongAmount => 'مبلغ خاطئ';
+
+  @override
+  String get cashReasonNothingReceived => 'لم يتم استلام أي شيء';
+
+  @override
+  String get cashReasonOther => 'أخرى';
+
+  @override
+  String get cashBoxDetailExpensesTitle => 'المصاريف';
+
+  @override
+  String get cashBoxDetailTransfersTitle => 'التسليمات والاسترجاعات';
+
+  @override
+  String get cashExpensesEmpty => 'لا توجد مصاريف.';
+
+  @override
+  String get cashTransfersEmpty => 'لا يوجد تسليم.';
+
+  @override
+  String get cashExpenseFormTitle => 'مصروف جديد';
+
+  @override
+  String get cashExpenseFormAmount => 'المبلغ';
+
+  @override
+  String get cashExpenseFormAmountInvalid =>
+      'أدخل مبلغاً صحيحاً بالدينار الجزائري.';
+
+  @override
+  String get cashExpenseFormDate => 'التاريخ';
+
+  @override
+  String get cashExpenseFormCategory => 'الفئة';
+
+  @override
+  String get cashExpenseFormCategoryRequired => 'اختر فئة.';
+
+  @override
+  String get cashExpenseFormBeneficiary => 'المستفيد';
+
+  @override
+  String get cashExpenseFormBeneficiaryRequired =>
+      'أدخل الشخص الذي تم الدفع له.';
+
+  @override
+  String get cashExpenseFormNote => 'ملاحظة';
+
+  @override
+  String get cashExpenseFormNoteRequired => 'الملاحظة إلزامية لهذه الفئة.';
+
+  @override
+  String get cashExpenseFormPhotos => 'الإثبات';
+
+  @override
+  String get cashExpenseFormTakePhoto => 'تصوير الإثبات';
+
+  @override
+  String get cashExpenseFormNoPhoto => 'بدون إثبات';
+
+  @override
+  String get cashExpenseFormNoProofReason => 'سبب عدم وجود إثبات';
+
+  @override
+  String get cashExpenseFormNoProofReasonRequired => 'أضف صورة أو اختر سبباً.';
+
+  @override
+  String get cashExpenseFormSave => 'حفظ';
+
+  @override
+  String get cashExpenseSavedPending => 'تم حفظ المصروف. في انتظار الإرسال.';
+
+  @override
+  String get cashExpensePhotoLabel => 'إثبات المصروف';
+
+  @override
+  String cashExpenseTooManyPhotos(int max) {
+    return 'عدد كبير جداً من الصور (الحد الأقصى $max).';
+  }
+
+  @override
+  String get cashExpenseFormEditTitle => 'تصحيح المصروف';
+
+  @override
+  String get cashExpenseActionCorrect => 'تصحيح';
+
+  @override
+  String get cashExpenseActionCancel => 'إلغاء';
+
+  @override
+  String get cashExpenseActionResubmit => 'إعادة الإرسال';
+
+  @override
+  String get cashExpenseActionAddPhoto => 'إضافة إثبات';
+
+  @override
+  String get cashExpenseCancelReasonTitle => 'سبب الإلغاء';
+
+  @override
+  String get cashExpenseCancelConfirm => 'إلغاء المصروف';
+
+  @override
+  String get cashExpenseCancelled => 'تم إلغاء المصروف. في انتظار الإرسال.';
+
+  @override
+  String get cashExpenseResubmitTitle => 'إعادة إرسال المصروف';
+
+  @override
+  String get cashExpenseResubmitHint => 'اشرح التصحيح الذي قمت به';
+
+  @override
+  String get cashExpenseResubmitRequired => 'اشرح التصحيح الذي قمت به.';
+
+  @override
+  String get cashExpenseResubmitted =>
+      'تم إعادة إرسال المصروف. في انتظار الإرسال.';
+
+  @override
+  String get cashExpenseReviewNoteLabel => 'سبب مدير الأعمال';
+
+  @override
+  String get cashExpenseHolderReplyLabel => 'ردك';
+
+  @override
+  String get cashExpensePhotosTitle => 'الإثباتات';
+
+  @override
+  String get cashExpenseNoPhotos => 'لا يوجد إثبات.';
+
+  @override
+  String get cashExpenseAlreadyQueued => 'بانتظار الإرسال فعلاً.';
+
+  @override
+  String get cashExpensePhotoAdded => 'تمت إضافة الإثبات. في انتظار الإرسال.';
+
+  @override
+  String get cashNewReturn => 'استرجاع جديد';
+
+  @override
+  String get cashPaymentModeCash => 'نقدًا';
+
+  @override
+  String get cashPaymentModeCheque => 'شيك';
+
+  @override
+  String get cashPaymentModeBankTransfer => 'حوالة بنكية';
+
+  @override
+  String get cashTransferPaymentModeLabel => 'طريقة الدفع';
+
+  @override
+  String get cashTransferReferenceLabel => 'المرجع';
+
+  @override
+  String get cashTransferActionConfirm => 'تأكيد';
+
+  @override
+  String get cashTransferActionDispute => 'الطعن';
+
+  @override
+  String get cashTransferActionCancel => 'إلغاء';
+
+  @override
+  String get cashTransferConfirmed => 'تم تأكيد التغذية.';
+
+  @override
+  String get cashTransferDisputeTitle => 'سبب الطعن';
+
+  @override
+  String get cashTransferDisputeConfirm => 'الطعن';
+
+  @override
+  String get cashTransferDisputed => 'تم تسجيل الطعن. في انتظار الإرسال.';
+
+  @override
+  String get cashTransferCancelTitle => 'إلغاء الاسترجاع';
+
+  @override
+  String get cashTransferCancelHint => 'اشرح سبب الإلغاء';
+
+  @override
+  String get cashTransferCancelRequired => 'اشرح سبب الإلغاء.';
+
+  @override
+  String get cashTransferCancelled => 'تم إلغاء الاسترجاع. في انتظار الإرسال.';
+
+  @override
+  String get cashReturnFormTitle => 'استرجاع جديد';
+
+  @override
+  String get cashReturnFormPaymentModeRequired => 'اختر طريقة الدفع.';
+
+  @override
+  String get cashReturnSavedPending => 'تم تسجيل الاسترجاع. في انتظار الإرسال.';
+
+  @override
+  String get teamOnlineOnly =>
+      'المساحات والعمال: يلزم اتصال بالشبكة. المناطق المعروضة محفوظة على الهاتف.';
+
+  @override
+  String get zoneWholeBlock => 'الكتلة كاملة';
+
+  @override
+  String zoneBlockCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منطقة',
+      many: '$count منطقة',
+      few: '$count مناطق',
+      two: 'منطقتان',
+      one: 'منطقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get zoneArchivedBadge => 'مؤرشفة';
+
+  @override
+  String get zoneShowMore => 'عرض المزيد';
+
+  @override
+  String get zoneAssignWorker => 'إضافة عامل';
+
+  @override
+  String get zoneNoWorker => 'لا يوجد عامل في هذه المنطقة.';
+
+  @override
+  String get taskStatusPlanned => 'قادم';
+
+  @override
+  String get taskStatusInProgress => 'قيد التنفيذ';
+
+  @override
+  String get taskStatusDone => 'منتهٍ';
+
+  @override
+  String get taskStatusAccepted => 'مُستلَم';
+
+  @override
+  String get taskStatusCancelled => 'ملغى';
+
+  @override
+  String get taskProgressAction => 'التقدّم';
+
+  @override
+  String get taskCompleteAction => 'إنهاء';
+
+  @override
+  String get taskProgressTitle => 'تقدّم العمل';
+
+  @override
+  String get taskProgressSaved => 'تم حفظ التقدّم.';
+
+  @override
+  String get taskCompleteTitle => 'إنهاء هذا العمل؟';
+
+  @override
+  String get taskCompleteBody => 'سيُسجَّل منتهياً بتاريخ اليوم.';
+
+  @override
+  String get taskCompleted => 'تم إنهاء العمل.';
+
+  @override
+  String get taskAssignTitle => 'إسناد عمل';
+
+  @override
+  String get taskWorker => 'العامل';
+
+  @override
+  String get taskTrade => 'المهنة';
+
+  @override
+  String get taskUnit => 'الوحدة';
+
+  @override
+  String get taskQuantity => 'الكمية';
+
+  @override
+  String get taskPlannedDate => 'التاريخ المقرّر';
+
+  @override
+  String get taskWorkerRequired => 'اختر عاملاً.';
+
+  @override
+  String get taskTradeRequired => 'اختر مهنة.';
+
+  @override
+  String get taskQuantityInvalid => 'أدخل كمية أكبر من 0.';
+
+  @override
+  String get taskCreated => 'تم إسناد العمل.';
+
+  @override
+  String get taskNoWorkerYet => 'لا يوجد عامل في هذا الورشة: قم بتوظيف عامل.';
+
+  @override
+  String get workersTitle => 'العمال';
+
+  @override
+  String get workersOnSite => 'في هذا الورشة';
+
+  @override
+  String get workersNone => 'لا يوجد عامل معيَّن في هذا الورشة.';
+
+  @override
+  String get workersToRecruit => 'عمال للتوظيف';
+
+  @override
+  String get workersNoneToRecruit => 'لا يوجد عامل آخر متاح.';
+
+  @override
+  String get workersSearchHint => 'بحث عن عامل';
+
+  @override
+  String get workerRecruit => 'توظيف';
+
+  @override
+  String get workerRecruited => 'تم تعيين العامل في الورشة.';
+
+  @override
+  String get workerNew => 'عامل جديد';
+
+  @override
+  String get workerFullName => 'الاسم الكامل';
+
+  @override
+  String get workerPhone => 'الهاتف (اختياري)';
+
+  @override
+  String get workerTrades => 'المهن';
+
+  @override
+  String get workerNameRequired => 'أدخل الاسم.';
+
+  @override
+  String get workerTradesRequired => 'اختر مهنة واحدة على الأقل.';
+
+  @override
+  String get workerCreated => 'تم إنشاء العامل وتعيينه في الورشة.';
+
+  @override
+  String get workerRemove => 'إزالة';
+
+  @override
+  String get workerRemoved => 'تمت إزالة العامل من الورشة.';
+
+  @override
+  String get teamSave => 'حفظ';
+
+  @override
+  String get teamNeedsNetwork => 'هذا الإجراء يتطلب اتصالاً بالشبكة.';
 }

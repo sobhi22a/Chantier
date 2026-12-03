@@ -6,6 +6,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'measure_unit.dart';
 import 'product_category.dart';
+import 'product_unit_price_request.dart';
 
 part 'update_product_request.freezed.dart';
 part 'update_product_request.g.dart';
@@ -27,6 +28,10 @@ abstract class UpdateProductRequest with _$UpdateProductRequest {
 
     /// Unité proposée par défaut ; doit faire partie des unités autorisées (422 `UNITE_NON_AUTORISEE` sinon).
     required MeasureUnit? defaultUnit,
+
+    /// Prix par unité en DZD hors taxes : obligatoire pour l'unité par défaut et pour chaque unité qui ne se convertit pas avec elle.
+    /// (sac, kg et T se convertissent). Demande aussi le droit `Prices.View`.
+    required List<ProductUnitPriceRequest> unitPrices,
 
     /// Nom en arabe (facultatif : le nom français est affiché à défaut).
     String? nameAr,

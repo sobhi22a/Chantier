@@ -2371,6 +2371,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get zoneOpen => 'فتح';
 
   @override
+  String get roomTypeNew => 'نوع جديد';
+
+  @override
+  String get roomTypeNewTitle => 'نوع محل جديد';
+
+  @override
+  String get roomTypeNameFr => 'الاسم بالفرنسية';
+
+  @override
+  String get roomTypeNameAr => 'الاسم بالعربية (اختياري)';
+
+  @override
+  String get roomTypeNameRequired => 'الاسم بالفرنسية إلزامي.';
+
+  @override
+  String get roomTypeCreate => 'إنشاء النوع';
+
+  @override
+  String get roomTypeNeedsNetwork => 'إنشاء نوع محل يتطلب اتصالاً بالشبكة.';
+
+  @override
+  String get errorTypeLocalExistant => 'يوجد نوع محل بهذا الاسم مسبقا.';
+
+  @override
   String get zoneArea => 'المساحة';
 
   @override

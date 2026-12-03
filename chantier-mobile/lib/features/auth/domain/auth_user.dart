@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 abstract final class Permissions {
   static const String zonesCreate = 'Zones.Create';
   static const String zonesDelete = 'Zones.Delete';
+  static const String roomTypesCreate = 'RoomTypes.Create';
   static const String contractAmountView = 'ContractAmount.View';
 
   // Equipe : ouvriers du chantier et travaux par zone (en ligne).

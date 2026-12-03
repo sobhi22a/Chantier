@@ -1,5 +1,6 @@
 import 'package:chantier_mobile/core/api/api_clients.dart';
 import 'package:chantier_mobile/core/api/generated/export.dart';
+import 'package:chantier_mobile/core/l10n/labels.dart';
 import 'package:chantier_mobile/core/network/dio_client.dart';
 import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/features/sites/data/sync_decoder.dart';
@@ -40,6 +41,12 @@ abstract interface class TeamRemote {
   /// Supprime une zone et son contenu avant que le travail commence (422 `ZONE_UTILISEE` sinon :
   /// on archive).
   Future<void> deleteZone(String siteId, String zoneId);
+
+  /// Types de local du serveur (actifs et inactifs : les zones gardent un type desactive).
+  Future<List<RoomTypeName>> roomTypes();
+
+  /// Cree un type de local (422 `TYPE_LOCAL_EXISTANT` si le nom existe deja).
+  Future<RoomTypeName> createRoomType({required String nameFr, String? nameAr});
 
   /// Qui travaille sur chaque zone (travaux non annules).
   Future<List<ZoneWorkerResponse>> zoneWorkers(String siteId);
@@ -179,6 +186,39 @@ class TeamRemoteSource implements TeamRemote {
   Future<void> deleteZone(String siteId, String zoneId) => ApiClients.guard(
     () => _clients.zones.zonesDelete(siteId: siteId, zoneId: zoneId),
   );
+
+  static RoomTypeName _roomType(RoomTypeResponse type) => RoomTypeName(
+    code: type.code,
+    nameFr: type.nameFr,
+    nameAr: type.nameAr,
+    isActive: type.isActive,
+  );
+
+  @override
+  Future<List<RoomTypeName>> roomTypes() async => [
+    for (final type in (await ApiClients.guard(
+      () => _clients.roomTypes.roomTypesList(includeInactive: true),
+    )).items)
+      _roomType(type),
+  ];
+
+  @override
+  Future<RoomTypeName> createRoomType({
+    required String nameFr,
+    String? nameAr,
+  }) async {
+    final ar = nameAr?.trim();
+    return _roomType(
+      await ApiClients.guard(
+        () => _clients.roomTypes.roomTypesCreate(
+          body: CreateRoomTypeRequest(
+            nameFr: nameFr.trim(),
+            nameAr: ar == null || ar.isEmpty ? null : ar,
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Future<List<ZoneWorkerResponse>> zoneWorkers(String siteId) async =>

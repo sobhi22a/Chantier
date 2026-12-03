@@ -1,5 +1,6 @@
 import 'package:chantier_mobile/core/api/api_clients.dart';
 import 'package:chantier_mobile/core/config/app_config.dart';
+import 'package:chantier_mobile/core/l10n/labels.dart';
 import 'package:chantier_mobile/core/l10n/locale_cubit.dart';
 import 'package:chantier_mobile/core/network/connectivity_monitor.dart';
 import 'package:chantier_mobile/core/network/dio_client.dart';
@@ -47,6 +48,7 @@ Future<void> initializeDependencies({
   TokenStore? tokenStore,
 }) async {
   final preferences = await SharedPreferences.getInstance();
+  RoomTypeNames.attach(preferences);
 
   sl
     ..registerSingleton<AppConfig>(config)

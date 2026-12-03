@@ -2376,6 +2376,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get zoneOpen => 'Ouvrir';
 
   @override
+  String get roomTypeNew => 'Nouveau type';
+
+  @override
+  String get roomTypeNewTitle => 'Nouveau type de local';
+
+  @override
+  String get roomTypeNameFr => 'Nom en français';
+
+  @override
+  String get roomTypeNameAr => 'Nom en arabe (facultatif)';
+
+  @override
+  String get roomTypeNameRequired => 'Le nom en français est obligatoire.';
+
+  @override
+  String get roomTypeCreate => 'Créer le type';
+
+  @override
+  String get roomTypeNeedsNetwork =>
+      'Connexion requise pour créer un type de local.';
+
+  @override
+  String get errorTypeLocalExistant => 'Un type de local porte déjà ce nom.';
+
+  @override
   String get zoneArea => 'Superficie';
 
   @override

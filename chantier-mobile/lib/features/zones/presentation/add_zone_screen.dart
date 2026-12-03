@@ -5,11 +5,14 @@ import 'package:chantier_mobile/core/l10n/labels.dart';
 import 'package:chantier_mobile/core/theme/app_sizes.dart';
 import 'package:chantier_mobile/core/utils/client_id.dart';
 import 'package:chantier_mobile/core/widgets/ltr_text.dart';
+import 'package:chantier_mobile/core/network/api_exception.dart';
 import 'package:chantier_mobile/database/app_database.dart';
+import 'package:chantier_mobile/features/team/data/team_remote.dart';
 import 'package:chantier_mobile/features/zones/data/zones_repository.dart';
 import 'package:chantier_mobile/features/zones/domain/zone_format.dart';
 import 'package:chantier_mobile/features/zones/domain/zone_rules.dart';
 import 'package:chantier_mobile/features/zones/presentation/widgets/option_chips.dart';
+import 'package:chantier_mobile/features/zones/presentation/widgets/room_type_sheet.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +32,8 @@ class AddZoneScreen extends StatefulWidget {
     required this.userId,
     required this.repository,
     this.replacing,
+    this.remote,
+    this.canCreateRoomType = false,
     super.key,
   });
 
@@ -38,6 +43,13 @@ class AddZoneScreen extends StatefulWidget {
 
   /// « Corriger » : l'operation refusee a remplacer ; le formulaire reprend ses valeurs.
   final OutboxRow? replacing;
+
+  /// Types de local du serveur (en ligne) : mise a jour de la liste a l'ouverture et creation
+  /// d'un nouveau type. Absent : liste memorisee seulement.
+  final TeamRemote? remote;
+
+  /// Droit `RoomTypes.Create` : « Nouveau type de local » n'est propose qu'avec ce droit.
+  final bool canCreateRoomType;
 
   @override
   State<AddZoneScreen> createState() => _AddZoneScreenState();
@@ -70,6 +82,12 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
   final _areaController = TextEditingController();
   String? _areaError;
 
+  // Ancres des sections, pour faire defiler jusqu'a la premiere erreur.
+  final _blockKey = GlobalKey();
+  final _elevationKey = GlobalKey();
+  final _roomKey = GlobalKey();
+  final _areaKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -85,7 +103,33 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
     super.dispose();
   }
 
+  /// Met a jour la liste des types de local depuis le serveur ; hors ligne, la liste memorisee
+  /// reste proposee.
+  Future<void> _refreshRoomTypes() async {
+    final remote = widget.remote;
+    if (remote == null) return;
+    try {
+      RoomTypeNames.replace(await remote.roomTypes());
+      if (mounted) setState(() {});
+    } on ApiException {
+      // Hors ligne ou droit manquant : la liste memorisee suffit.
+    }
+  }
+
+  Future<void> _newRoomType() async {
+    final remote = widget.remote;
+    if (remote == null) return;
+    final created = await showRoomTypeSheet(context, remote: remote);
+    if (created == null || !mounted) return;
+    setState(() {
+      _roomType = created.code;
+      _numberTouched = false;
+      _roomNumber = _nextRoomNumber();
+    });
+  }
+
   Future<void> _load() async {
+    unawaited(_refreshRoomTypes());
     final zones = await widget.repository.watchZones(widget.siteId).first;
     final replacing = widget.replacing;
     final last = replacing == null
@@ -247,6 +291,26 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
         _areaError = areaError;
       });
       unawaited(HapticFeedback.heavyImpact());
+      // Fait defiler jusqu'a la premiere section en erreur (sinon elle peut rester hors ecran).
+      final firstError = blockError != null
+          ? _blockKey
+          : elevationError != null
+          ? _elevationKey
+          : labelError != null
+          ? _roomKey
+          : _areaKey;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = firstError.currentContext;
+        if (target != null) {
+          unawaited(
+            Scrollable.ensureVisible(
+              target,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+            ),
+          );
+        }
+      });
       return;
     }
 
@@ -312,12 +376,16 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    Widget section(String title, Widget child) => Padding(
+    Widget section(String title, Widget child, {Key? key}) => Padding(
+      key: key,
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: theme.textTheme.titleSmall),
+          Semantics(
+            header: true,
+            child: Text(title, style: theme.textTheme.titleSmall),
+          ),
           const SizedBox(height: 8),
           child,
         ],
@@ -333,16 +401,34 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
                 children: [
                   Expanded(
                     child: SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsets.all(AppSizes.screenPadding),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          section(l10n.zoneBlock, _blockSection(l10n)),
-                          section(l10n.zoneElevation, _elevationSection(l10n)),
-                          section(l10n.zoneRoomType, _roomSection(l10n)),
+                          section(
+                            l10n.zoneBlock,
+                            _blockSection(l10n),
+                            key: _blockKey,
+                          ),
+                          section(
+                            l10n.zoneElevation,
+                            _elevationSection(l10n),
+                            key: _elevationKey,
+                          ),
+                          section(
+                            l10n.zoneRoomType,
+                            _roomSection(l10n),
+                            key: _roomKey,
+                          ),
                           if (_roomType != null && _roomType != 'Other')
                             section(l10n.zoneRoomNumber, _numberStepper(l10n)),
-                          section(l10n.zoneArea, _areaSection(l10n)),
+                          section(
+                            l10n.zoneArea,
+                            _areaSection(l10n),
+                            key: _areaKey,
+                          ),
                           _previewCard(l10n),
                         ],
                       ),
@@ -354,7 +440,15 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
                       width: double.infinity,
                       child: FilledButton(
                         onPressed: _saving ? null : _save,
-                        child: Text(l10n.zoneSave),
+                        child: _saving
+                            ? const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3,
+                                ),
+                              )
+                            : Text(l10n.zoneSave),
                       ),
                     ),
                   ),
@@ -562,7 +656,7 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       OptionChips<String>(
-        options: roomTypeValues,
+        options: roomTypeChoices(),
         selected: _roomType,
         searchThreshold: 99,
         searchText: (t) => t,
@@ -579,6 +673,19 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
             onSelected: () => setState(() => _roomType = null),
             child: (style) => Text(l10n.zoneRoomNone, style: style),
           ),
+          if (widget.canCreateRoomType && widget.remote != null)
+            OptionChip(
+              selected: false,
+              onSelected: _newRoomType,
+              child: (style) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.add, size: 20),
+                  const SizedBox(width: 4),
+                  Text(l10n.roomTypeNew, style: style),
+                ],
+              ),
+            ),
         ],
       ),
       if (_roomType == 'Other') ...[

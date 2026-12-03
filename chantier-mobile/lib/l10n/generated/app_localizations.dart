@@ -4322,6 +4322,54 @@ abstract class AppLocalizations {
   /// **'Ouvrir'**
   String get zoneOpen;
 
+  /// No description provided for @roomTypeNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau type'**
+  String get roomTypeNew;
+
+  /// No description provided for @roomTypeNewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau type de local'**
+  String get roomTypeNewTitle;
+
+  /// No description provided for @roomTypeNameFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en français'**
+  String get roomTypeNameFr;
+
+  /// No description provided for @roomTypeNameAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en arabe (facultatif)'**
+  String get roomTypeNameAr;
+
+  /// No description provided for @roomTypeNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom en français est obligatoire.'**
+  String get roomTypeNameRequired;
+
+  /// No description provided for @roomTypeCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer le type'**
+  String get roomTypeCreate;
+
+  /// No description provided for @roomTypeNeedsNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion requise pour créer un type de local.'**
+  String get roomTypeNeedsNetwork;
+
+  /// No description provided for @errorTypeLocalExistant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un type de local porte déjà ce nom.'**
+  String get errorTypeLocalExistant;
+
   /// No description provided for @zoneArea.
   ///
   /// In fr, this message translates to:

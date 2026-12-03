@@ -334,6 +334,10 @@ abstract final class AppRouter {
                       siteId: state.pathParameters['siteId']!,
                       userId: authBloc.state.user!.id,
                       repository: sl<ZonesRepository>(),
+                      remote: sl<TeamRemote>(),
+                      canCreateRoomType: authBloc.state.user!.can(
+                        Permissions.roomTypesCreate,
+                      ),
                       replacing: state.extra is OutboxRow
                           ? state.extra! as OutboxRow
                           : null,

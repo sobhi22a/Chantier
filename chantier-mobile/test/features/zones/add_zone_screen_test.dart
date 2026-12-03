@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/database/tables/outbox_operations.dart';
+import 'package:chantier_mobile/core/l10n/labels.dart';
+import 'package:chantier_mobile/features/team/data/team_remote.dart';
 import 'package:chantier_mobile/features/zones/data/zones_repository.dart';
 import 'package:chantier_mobile/features/zones/presentation/add_zone_screen.dart';
 import 'package:decimal/decimal.dart';
@@ -13,6 +15,8 @@ import '../../support/fixtures.dart';
 import '../../support/pump_app.dart';
 
 class _MockZonesRepository extends Mock implements ZonesRepository {}
+
+class _MockTeamRemote extends Mock implements TeamRemote {}
 
 const _site = 'site-uv18';
 const _user = 'user-a';
@@ -36,6 +40,7 @@ void main() {
   });
 
   setUp(() {
+    RoomTypeNames.replace(const []);
     repository = _MockZonesRepository();
     saved = [];
     popped = false;
@@ -66,6 +71,8 @@ void main() {
     OutboxRow? replacing,
     ZoneSaveResult Function(NewZone)? onSave,
     Future<ZoneSaveResult> Function(NewZone)? onSaveAsync,
+    TeamRemote? remote,
+    bool canCreateRoomType = false,
   }) async {
     tester.view.physicalSize = const Size(800, 3000);
     tester.view.devicePixelRatio = 1;
@@ -105,6 +112,8 @@ void main() {
                         siteId: _site,
                         userId: _user,
                         repository: repository,
+                        remote: remote,
+                        canCreateRoomType: canCreateRoomType,
                         replacing: replacing,
                       ),
                     ),
@@ -481,6 +490,35 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(saved.single.elevation, Decimal.parse('-1.90'));
+    });
+  });
+
+  group('Nouveau type de local', () {
+    Future<void> openWithRemote(
+      WidgetTester tester, {
+      required bool canCreate,
+    }) async {
+      final remote = _MockTeamRemote();
+      when(() => remote.roomTypes()).thenAnswer(
+        (_) async => const [
+          RoomTypeName(code: 'Garage', nameFr: 'Garage', nameAr: 'مرآب'),
+        ],
+      );
+      await openForm(tester, remote: remote, canCreateRoomType: canCreate);
+    }
+
+    testWidgets('le bouton n\'apparait qu\'avec le droit', (tester) async {
+      await openWithRemote(tester, canCreate: false);
+      expect(find.text('Nouveau type'), findsNothing);
+    });
+
+    testWidgets('avec le droit : bouton, et types du serveur proposes', (
+      tester,
+    ) async {
+      await openWithRemote(tester, canCreate: true);
+
+      expect(find.text('Nouveau type'), findsOneWidget);
+      expect(find.text('Garage'), findsOneWidget);
     });
   });
 

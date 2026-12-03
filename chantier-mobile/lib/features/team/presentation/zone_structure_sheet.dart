@@ -348,7 +348,10 @@ class _LevelCard extends StatelessWidget {
             initialValue: level.roomType,
             decoration: InputDecoration(labelText: l10n.structureType),
             items: [
-              for (final type in structureRoomTypes)
+              for (final type in {
+                ...structureRoomTypes,
+                ...RoomTypeNames.customCodes,
+              })
                 DropdownMenuItem(
                   value: type,
                   child: Text(roomTypeLabel(l10n, type)),

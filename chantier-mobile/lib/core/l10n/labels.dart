@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Libelles traduits des valeurs stables du contrat (roles, types de local, types d'ouvrage).
 /// Une valeur inconnue (ajoutee cote serveur apres cette version) est affichee **telle que recue**
@@ -21,6 +25,94 @@ const List<String> roomTypeValues = [
   'Other',
 ];
 
+/// Type de local cree par un utilisateur (liste tenue par le serveur, memorisee sur le telephone).
+class RoomTypeName {
+  const RoomTypeName({
+    required this.code,
+    required this.nameFr,
+    this.nameAr,
+    this.isActive = true,
+  });
+
+  factory RoomTypeName.fromJson(Map<String, Object?> json) => RoomTypeName(
+    code: json['code']! as String,
+    nameFr: json['nameFr']! as String,
+    nameAr: json['nameAr'] as String?,
+    isActive: json['isActive'] as bool? ?? true,
+  );
+
+  final String code;
+  final String nameFr;
+  final String? nameAr;
+  final bool isActive;
+
+  Map<String, Object?> toJson() => {
+    'code': code,
+    'nameFr': nameFr,
+    'nameAr': nameAr,
+    'isActive': isActive,
+  };
+}
+
+/// Noms des types de local ajoutes apres cette version de l'application : le serveur donne le
+/// code (`roomType` d'une zone) et les noms ; les ecrans les affichent comme les types de depart.
+abstract final class RoomTypeNames {
+  static const String _prefsKey = 'room_types';
+
+  static Map<String, RoomTypeName> _all = const {};
+  static SharedPreferences? _prefs;
+
+  /// Reprend la liste memorisee (noms et types disponibles hors ligne) et la memorise ensuite.
+  static void attach(SharedPreferences prefs) {
+    _prefs = prefs;
+    final json = prefs.getString(_prefsKey);
+    if (json == null) return;
+    try {
+      _all = {
+        for (final item in jsonDecode(json) as List<Object?>)
+          (item! as Map<String, Object?>)['code']! as String:
+              RoomTypeName.fromJson(item as Map<String, Object?>),
+      };
+    } on Object {
+      _all = const {};
+    }
+  }
+
+  static void replace(Iterable<RoomTypeName> types) {
+    _all = {for (final type in types) type.code: type};
+    unawaited(
+      _prefs?.setString(
+        _prefsKey,
+        jsonEncode([for (final type in _all.values) type.toJson()]),
+      ),
+    );
+  }
+
+  /// Ajoute (ou remplace) un type, sans toucher aux autres.
+  static void add(RoomTypeName type) => replace([..._all.values, type]);
+
+  /// Types ajoutes (hors types de depart) encore proposes a la saisie.
+  static List<String> get customCodes => [
+    for (final type in _all.values)
+      if (type.isActive && !roomTypeValues.contains(type.code)) type.code,
+  ];
+
+  static String? label(String languageCode, String code) {
+    final type = _all[code];
+    if (type == null) return null;
+    final ar = type.nameAr;
+    return languageCode == 'ar' && ar != null && ar.isNotEmpty
+        ? ar
+        : type.nameFr;
+  }
+}
+
+/// Types proposes a la saisie : ceux de depart, puis ceux ajoutes, « Autre » en dernier.
+List<String> roomTypeChoices() {
+  final base = roomTypeValues.where((type) => type != 'Other');
+  return [...base, ...RoomTypeNames.customCodes, 'Other'];
+}
+
 String roomTypeLabel(AppLocalizations l10n, String value) => switch (value) {
   'Classroom' => l10n.roomTypeClassroom,
   'Corridor' => l10n.roomTypeCorridor,
@@ -35,7 +127,7 @@ String roomTypeLabel(AppLocalizations l10n, String value) => switch (value) {
   'Apartment' => l10n.roomTypeApartment,
   'Bedroom' => l10n.roomTypeBedroom,
   'Other' => l10n.roomTypeOther,
-  _ => value,
+  _ => RoomTypeNames.label(l10n.localeName, value) ?? value,
 };
 
 String roleLabel(AppLocalizations l10n, String value) => switch (value) {

@@ -393,6 +393,8 @@
       "worker": "Nom",
       "mode": "Paie",
       "pending": "Tâches à payer",
+      "cashAdvance": "Avances caisse",
+      "cashAdvanceHelp": "Avances payées par les caisses ce mois-ci. À reporter à la main dans la retenue de la fiche : rien n'est retenu automatiquement.",
       "net": "Net",
       "state": "Statut",
       "actions": "Actions"

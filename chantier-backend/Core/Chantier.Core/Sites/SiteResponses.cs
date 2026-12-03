@@ -60,6 +60,7 @@ public sealed record SiteResponse(
 /// <summary>Zone d'un chantier : bloc, cote (en mètres) et local. Identique à la ligne <c>zone</c> de la synchronisation.</summary>
 /// <param name="ClientId">Identifiant généré par le téléphone qui a créé la zone (création hors ligne), sinon <c>null</c>.</param>
 /// <param name="ClientCreatedAt">« Saisi le » du téléphone : information seulement, jamais utilisée pour trier ou décider.</param>
+/// <param name="ParentId">Zone qui contient celle-ci (bloc, étage, appartement...) ; absent pour une zone de premier niveau.</param>
 /// <param name="Block">Bloc, par exemple <c>Bloc 01</c>.</param>
 /// <param name="Elevation">Cote en mètres, 2 décimales (affichage signé côté client : −1,90 ; ±0,00 ; +3,40).</param>
 /// <param name="RoomType">Type de local.</param>
@@ -78,6 +79,7 @@ public sealed record ZoneResponse(
     Guid SiteId,
     Guid? ClientId,
     DateTimeOffset? ClientCreatedAt,
+    Guid? ParentId,
     string Block,
     decimal? Elevation,
     string? RoomType,
@@ -93,7 +95,7 @@ public sealed record ZoneResponse(
     string? UpdatedByName)
 {
     public static ZoneResponse From(Zone zone, IReadOnlyDictionary<Guid, string> names) => new(
-        zone.Id, zone.SiteId, zone.ClientId, zone.ClientCreatedAt, zone.Block, zone.Elevation, zone.RoomType, zone.RoomNumber,
+        zone.Id, zone.SiteId, zone.ClientId, zone.ClientCreatedAt, zone.ParentId, zone.Block, zone.Elevation, zone.RoomType, zone.RoomNumber,
         zone.RoomLabel, zone.Area is { } area ? DecimalScale.Normalize(area) : null, zone.ArchivedAt, NameOf(names, zone.ArchivedBy), zone.Version, zone.CreatedAt, NameOf(names, zone.CreatedBy),
         zone.UpdatedAt, NameOf(names, zone.UpdatedBy));
 
@@ -112,6 +114,9 @@ public sealed record AssignmentResult(SiteMemberResponse Member, bool Created);
 
 /// <summary>Resultat d'une creation idempotente : <c>Created = false</c> si le meme <c>clientId</c> avait deja ete recu.</summary>
 public sealed record ZoneCreationResult(ZoneResponse Zone, bool Created);
+
+/// <summary>Zones créées par une structure ; <c>Created = false</c> et aucune zone si le même <c>clientId</c> avait déjà été reçu.</summary>
+public sealed record ZoneStructureResult(IReadOnlyList<ZoneResponse> Zones, bool Created);
 
 public sealed record WilayaResponse(string Code, string NameFr, string NameAr);
 

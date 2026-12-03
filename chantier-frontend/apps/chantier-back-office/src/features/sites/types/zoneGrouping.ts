@@ -3,6 +3,7 @@ import { ROOM_TYPES } from "@chantier-frontend/i18n";
 
 export interface ZoneBlockGroup {
   block: string;
+  /** Dans l'ordre de lecture d'un arbre : une zone, puis son contenu, puis la suivante. */
   zones: ZoneResponse[];
 }
 
@@ -26,7 +27,40 @@ export const compareZones = (a: ZoneResponse, b: ZoneResponse): number => {
   );
 };
 
-/** Regroupe les zones par bloc (ordre naturel : « Bloc 2 » avant « Bloc 10 »), chaque bloc trié par `compareZones`. */
+/**
+ * Ordre de lecture d'un arbre de zones : chaque zone suit son parent (une zone sans parent présent reste au premier niveau),
+ * frères triés par `compareZones`. Sans hiérarchie, c'est le tri à plat.
+ */
+export const orderZonesAsTree = (zones: readonly ZoneResponse[]): ZoneResponse[] => {
+  const ids = new Set(zones.map((zone) => zone.id));
+  const children = new Map<string | null, ZoneResponse[]>();
+  for (const zone of zones) {
+    const key = zone.parentId && ids.has(zone.parentId) ? zone.parentId : null;
+    children.set(key, [...(children.get(key) ?? []), zone]);
+  }
+  const ordered: ZoneResponse[] = [];
+  const visit = (parent: string | null) => {
+    for (const zone of [...(children.get(parent) ?? [])].sort(compareZones)) {
+      ordered.push(zone);
+      visit(zone.id);
+    }
+  };
+  visit(null);
+  return ordered;
+};
+
+/** Zones qui contiennent `zone`, de la plus haute à la plus proche (le bloc lui-même compris s'il est dans la liste). */
+export const ancestorsOf = (zone: ZoneResponse, byId: ReadonlyMap<string, ZoneResponse>): ZoneResponse[] => {
+  const path: ZoneResponse[] = [];
+  let current = zone.parentId ? byId.get(zone.parentId) : undefined;
+  while (current && path.length < 16) {
+    path.unshift(current);
+    current = current.parentId ? byId.get(current.parentId) : undefined;
+  }
+  return path;
+};
+
+/** Regroupe les zones par bloc (ordre naturel : « Bloc 2 » avant « Bloc 10 »), chaque bloc en ordre d'arbre (`orderZonesAsTree`). */
 export const groupZonesByBlock = (zones: readonly ZoneResponse[]): ZoneBlockGroup[] => {
   const byBlock = new Map<string, ZoneResponse[]>();
   for (const zone of zones) {
@@ -34,5 +68,5 @@ export const groupZonesByBlock = (zones: readonly ZoneResponse[]): ZoneBlockGrou
   }
   return [...byBlock.entries()]
     .sort(([a], [b]) => a.localeCompare(b, "fr", { numeric: true }))
-    .map(([block, items]) => ({ block, zones: [...items].sort(compareZones) }));
+    .map(([block, items]) => ({ block, zones: orderZonesAsTree(items) }));
 };

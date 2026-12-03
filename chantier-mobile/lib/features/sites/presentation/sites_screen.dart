@@ -19,12 +19,16 @@ class SitesScreen extends StatelessWidget {
   const SitesScreen({
     required this.onOpenSite,
     required this.onOpenSettings,
+    this.onOpenCash,
     super.key,
   });
 
   /// Ouvre la fiche (le chantier devient courant avant, CA-010.1).
   final void Function(SiteRow site) onOpenSite;
   final VoidCallback onOpenSettings;
+
+  /// « Mes caisses » : absent sans la permission `CashBoxes.Use`.
+  final VoidCallback? onOpenCash;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +37,12 @@ class SitesScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.sitesTitle),
         actions: [
+          if (onOpenCash != null)
+            IconButton(
+              tooltip: l10n.cashBoxesTitle,
+              icon: const Icon(Icons.payments_outlined),
+              onPressed: onOpenCash,
+            ),
           IconButton(
             tooltip: l10n.settingsTitle,
             icon: const Icon(Icons.settings),

@@ -26,7 +26,15 @@ class ApiClients {
         dioClient.dio,
         baseUrl: config.serverRootUrl,
       ),
-      suppliers = SuppliersClient(dioClient.dio, baseUrl: config.serverRootUrl);
+      cashSettings = CashSettingsClient(
+        dioClient.dio,
+        baseUrl: config.serverRootUrl,
+      ),
+      suppliers = SuppliersClient(dioClient.dio, baseUrl: config.serverRootUrl),
+      workTasks = WorkTasksClient(dioClient.dio, baseUrl: config.serverRootUrl),
+      tiers = TiersClient(dioClient.dio, baseUrl: config.serverRootUrl),
+      siteTiers = SiteTiersClient(dioClient.dio, baseUrl: config.serverRootUrl),
+      trades = TradesClient(dioClient.dio, baseUrl: config.serverRootUrl);
 
   /// Routes authentifiees : `me`, `logout`, `change-password`, langue.
   final AuthClient auth;
@@ -42,9 +50,18 @@ class ApiClients {
   /// Reglages des demandes de materiaux (`GET /settings/materials`).
   final MaterialSettingsClient materialSettings;
 
+  /// Reglages de la caisse (`GET /settings/cash`).
+  final CashSettingsClient cashSettings;
+
   /// Fournisseurs : seule la lecture d'un fournisseur sert au telephone (numero a l'appel,
   /// en ligne, jamais stocke).
   final SuppliersClient suppliers;
+
+  /// Equipe (en ligne seulement) : travaux par zone, ouvriers, metiers.
+  final WorkTasksClient workTasks;
+  final TiersClient tiers;
+  final SiteTiersClient siteTiers;
+  final TradesClient trades;
 
   /// Execute un appel genere et convertit toute erreur en [ApiException].
   static Future<T> guard<T>(Future<T> Function() call) => DioClient.guard(call);

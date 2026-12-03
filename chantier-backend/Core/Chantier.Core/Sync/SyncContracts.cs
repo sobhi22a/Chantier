@@ -14,6 +14,14 @@ public static class SyncEntities
     public const string Request = "request";
     public const string Delivery = "delivery";
     public const string Photo = "photo";
+
+    // Passe 2 (ADR 0026).
+    public const string CashCategory = "cashCategory";
+    public const string SitePerson = "sitePerson";
+    public const string CashBox = "cashBox";
+    public const string CashTransfer = "cashTransfer";
+    public const string CashExpense = "cashExpense";
+    public const string CashPhoto = "cashPhoto";
 }
 
 /// <summary>Limites du protocole (ADR 0009) : lot de 100 operations et 1 Mo, pages de 200 lignes (500 au maximum).</summary>

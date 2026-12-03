@@ -4,10 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fixtures.dart';
 import '../support/test_database.dart';
 
-/// CT-MAT-22 : inspection de la base du telephone. **Aucun prix, aucun montant, aucun n° de bon de
-/// commande, aucun telephone de fournisseur**, pour aucun role (ADR 0012, hypotheses H-ARCH-02 et
-/// H-ARCH-03). Si ce test echoue, une colonne sensible est entree dans le schema : il faut
-/// d'abord chiffrer la base (SQLCipher, ADR 0008) et ecrire un ADR.
+/// CT-MAT-22 : inspection de la base du telephone, **hors caisse**. Aucun prix, aucun montant,
+/// aucun n° de bon de commande, aucun telephone de fournisseur, pour aucun role (ADR 0012,
+/// hypotheses H-ARCH-02 et H-ARCH-03). Si ce test echoue, une colonne sensible est entree dans le
+/// schema : il faut d'abord chiffrer la base (SQLCipher, ADR 0008) et ecrire un ADR.
+///
+/// Les tables `cash_*` portent legitimement des montants en DZD (ADR 0023, 0026) : elles ne sont
+/// pas des donnees commerciales de materiaux et sont exclues de ce controle.
 void main() {
   late AppDatabase db;
 
@@ -29,7 +32,8 @@ void main() {
     () async {
       final tables = await db
           .customSelect(
-            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+            "SELECT name FROM sqlite_master WHERE type = 'table' "
+            "AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'cash_%'",
           )
           .get();
       expect(tables.length, greaterThanOrEqualTo(13));

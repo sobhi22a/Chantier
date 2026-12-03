@@ -26,6 +26,8 @@ class SiteDetailScreen extends StatelessWidget {
     this.onOpenToReceive,
     this.onOpenToReception,
     this.onOpenDeliveries,
+    this.onOpenZones,
+    this.onOpenWorkers,
     super.key,
   });
 
@@ -43,6 +45,10 @@ class SiteDetailScreen extends StatelessWidget {
   final void Function(SiteRow site)? onOpenToReceive;
   final void Function(SiteRow site)? onOpenToReception;
   final void Function(SiteRow site)? onOpenDeliveries;
+
+  /// Zones (avec leurs ouvriers) et ouvriers du chantier : ecrans propres, en ligne.
+  final void Function(SiteRow site)? onOpenZones;
+  final void Function(SiteRow site)? onOpenWorkers;
 
   @override
   Widget build(BuildContext context) {
@@ -103,13 +109,70 @@ class SiteDetailScreen extends StatelessWidget {
       onOpenDeliveries != null &&
       (user?.can(Permissions.deliveriesView) ?? false);
 
-  bool _hasMaterialActions(SiteRow site, AuthUser? user) =>
-      _canCreateRequest(site, user) ||
-      _canViewRequests(user) ||
-      _canApprove(user) ||
-      _canToReceive(user) ||
-      _canToReception(user) ||
-      _canDeliveries(user);
+  List<_ActionCardData> _actions(
+    AppLocalizations l10n,
+    SiteRow site,
+    AuthUser? user,
+    bool canAddZone,
+  ) => [
+    if (_canCreateRequest(site, user))
+      _ActionCardData(
+        icon: Icons.add_circle,
+        label: l10n.requestNew,
+        primary: true,
+        onTap: () => onNewRequest!(site),
+      ),
+    if (canAddZone)
+      _ActionCardData(
+        icon: Icons.add_location_alt,
+        label: l10n.siteNewZone,
+        primary: true,
+        onTap: () => onAddZone(site),
+      ),
+    if (onOpenZones != null)
+      _ActionCardData(
+        icon: Icons.grid_view,
+        label: l10n.siteZonesTitle,
+        onTap: () => onOpenZones!(site),
+      ),
+    if (onOpenWorkers != null &&
+        (user?.can(Permissions.siteTiersView) ?? false))
+      _ActionCardData(
+        icon: Icons.engineering,
+        label: l10n.workersTitle,
+        onTap: () => onOpenWorkers!(site),
+      ),
+    if (_canViewRequests(user))
+      _ActionCardData(
+        icon: Icons.list_alt,
+        label: l10n.requestsOpen,
+        onTap: () => onOpenRequests!(site),
+      ),
+    if (_canApprove(user))
+      _ActionCardData(
+        icon: Icons.fact_check,
+        label: l10n.approvalsTitle,
+        onTap: () => onOpenApprovals!(site),
+      ),
+    if (_canToReceive(user))
+      _ActionCardData(
+        icon: Icons.local_shipping,
+        label: l10n.toReceiveTitle,
+        onTap: () => onOpenToReceive!(site),
+      ),
+    if (_canToReception(user))
+      _ActionCardData(
+        icon: Icons.inventory,
+        label: l10n.toReceptionTitle,
+        onTap: () => onOpenToReception!(site),
+      ),
+    if (_canDeliveries(user))
+      _ActionCardData(
+        icon: Icons.receipt_long,
+        label: l10n.deliveriesTitle,
+        onTap: () => onOpenDeliveries!(site),
+      ),
+  ];
 
   /// Fiche **paresseuse** (R1-15) : blocs, zones et personnes sont aplatis en une seule liste
   /// d'elements construits a la demande par `ListView.builder`. Une centaine de zones (ecoles,
@@ -127,48 +190,41 @@ class SiteDetailScreen extends StatelessWidget {
     final theme = Theme.of(context);
     const gap = SizedBox(height: 24);
     final items = <Widget Function(BuildContext)>[
-      (_) => _InfoCard(site: site, languageCode: languageCode),
+      (_) => _InfoCard(
+        site: site,
+        languageCode: languageCode,
+        showAmount: user?.canViewContractAmount ?? false,
+      ),
       (_) => gap,
-      if (_hasMaterialActions(site, user))
-        (_) => _MaterialActions(
-          onNew: _canCreateRequest(site, user)
-              ? () => onNewRequest!(site)
-              : null,
-          onOpen: _canViewRequests(user) ? () => onOpenRequests!(site) : null,
-          onApprove: _canApprove(user) ? () => onOpenApprovals!(site) : null,
-          onToReceive: _canToReceive(user)
-              ? () => onOpenToReceive!(site)
-              : null,
-          onToReception: _canToReception(user)
-              ? () => onOpenToReception!(site)
-              : null,
-          onDeliveries: _canDeliveries(user)
-              ? () => onOpenDeliveries!(site)
-              : null,
-        ),
-      if (_hasMaterialActions(site, user)) (_) => gap,
-      (_) => _ZonesHeader(canAdd: canAdd, onAdd: () => onAddZone(site)),
-      (_) => const SizedBox(height: 8),
+      (_) => _ActionCards(actions: _actions(l10n, site, user, canAdd)),
+      (_) => gap,
     ];
 
-    if (state.zones.isEmpty) {
-      items.add(
-        (_) => Text(l10n.siteNoZones, style: theme.textTheme.bodyLarge),
-      );
-    } else {
-      String? currentBlock;
-      for (final zone in state.zones) {
-        if (zone.block != currentBlock) {
-          currentBlock = zone.block;
-          final block = zone.block;
-          items.add(
-            (context) => Padding(
-              padding: const EdgeInsets.only(top: 12, bottom: 4),
-              child: LtrText(block, style: context.keyValueStyle),
-            ),
-          );
+    // Avec l'ecran « Zones » (production), la fiche ne montre plus la liste des zones : elle
+    // reste ici seulement quand l'ecran n'est pas branche (tests de la fiche).
+    if (onOpenZones == null) {
+      items
+        ..add((_) => const _ZonesHeader())
+        ..add((_) => const SizedBox(height: 8));
+      if (state.zones.isEmpty) {
+        items.add(
+          (_) => Text(l10n.siteNoZones, style: theme.textTheme.bodyLarge),
+        );
+      } else {
+        String? currentBlock;
+        for (final zone in state.zones) {
+          if (zone.block != currentBlock) {
+            currentBlock = zone.block;
+            final block = zone.block;
+            items.add(
+              (context) => Padding(
+                padding: const EdgeInsets.only(top: 12, bottom: 4),
+                child: LtrText(block, style: context.keyValueStyle),
+              ),
+            );
+          }
+          items.add((_) => ZoneTile(key: ValueKey(zone.id), zone: zone));
         }
-        items.add((_) => ZoneTile(key: ValueKey(zone.id), zone: zone));
       }
     }
 
@@ -195,90 +251,107 @@ class SiteDetailScreen extends StatelessWidget {
   }
 }
 
-/// Actions rapides des demandes de materiaux : « + Demande » (56 dp), « Demandes », « A valider ».
-class _MaterialActions extends StatelessWidget {
-  const _MaterialActions({
-    this.onNew,
-    this.onOpen,
-    this.onApprove,
-    this.onToReceive,
-    this.onToReception,
-    this.onDeliveries,
-  });
+/// Cartes d'action du chantier (hub) : chacune n'apparait **que** si l'utilisateur en a la
+/// permission (jamais grisee). Deux cartes par ligne, 112 dp de haut : gants et plein soleil.
+class _ActionCards extends StatelessWidget {
+  const _ActionCards({required this.actions});
 
-  final VoidCallback? onNew;
-  final VoidCallback? onOpen;
-  final VoidCallback? onApprove;
-  final VoidCallback? onToReceive;
-  final VoidCallback? onToReception;
-  final VoidCallback? onDeliveries;
+  final List<_ActionCardData> actions;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.requestsTitle, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
-        if (onNew != null)
-          FilledButton.icon(
-            onPressed: onNew,
-            icon: const Icon(Icons.add),
-            label: Text(l10n.requestNew),
-          ),
-        if (onOpen != null) ...[
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: onOpen,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(AppSizes.primaryButtonHeight),
-            ),
-            child: Text(l10n.requestsOpen),
-          ),
-        ],
-        if (onApprove != null) ...[
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: onApprove,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(AppSizes.primaryButtonHeight),
-            ),
-            child: Text(l10n.approvalsTitle),
-          ),
-        ],
-        for (final (action, label) in [
-          (onToReceive, l10n.toReceiveTitle),
-          (onToReception, l10n.toReceptionTitle),
-          (onDeliveries, l10n.deliveriesTitle),
-        ])
-          if (action != null) ...[
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: action,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(
-                  AppSizes.primaryButtonHeight,
-                ),
+    const spacing = 12.0;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = (constraints.maxWidth - spacing) / 2;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final action in actions)
+              SizedBox(
+                width: width,
+                child: _ActionCard(data: action),
               ),
-              child: Text(label),
-            ),
           ],
-      ],
+        );
+      },
+    );
+  }
+}
+
+class _ActionCardData {
+  const _ActionCardData({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.primary = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// Carte mise en avant (creation) : fond plein.
+  final bool primary;
+}
+
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({required this.data});
+
+  final _ActionCardData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final foreground = data.primary ? Colors.white : AppColors.primary;
+    return Card(
+      color: data.primary ? AppColors.primary : null,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: data.onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 112),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(data.icon, size: 36, color: foreground),
+                const SizedBox(height: 8),
+                Text(
+                  data.label,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: data.primary ? Colors.white : null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
 
 class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.site, required this.languageCode});
+  const _InfoCard({
+    required this.site,
+    required this.languageCode,
+    required this.showAmount,
+  });
 
   final SiteRow site;
   final String languageCode;
 
+  /// Montant global du marche : reserve a la Direction (directeur general).
+  final bool showAmount;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final amount = site.contractAmount;
+    final amount = showAmount ? site.contractAmount : null;
     final coordinates = coordinatesText(site);
     final end = site.contractualEndDate;
     final ods = site.odsDate;
@@ -375,29 +448,15 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// Titre « Zones » et bouton « + Zone » (absent, jamais grise, sans la permission).
+/// Titre « Zones » (la creation se fait par la carte « Nouvelle zone »).
 class _ZonesHeader extends StatelessWidget {
-  const _ZonesHeader({required this.canAdd, required this.onAdd});
-
-  final bool canAdd;
-  final VoidCallback onAdd;
+  const _ZonesHeader();
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            l10n.siteZonesTitle,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-        ),
-        if (canAdd)
-          FilledButton.tonal(onPressed: onAdd, child: Text(l10n.zoneAddButton)),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Text(
+    AppLocalizations.of(context).siteZonesTitle,
+    style: Theme.of(context).textTheme.titleLarge,
+  );
 }
 
 /// Une zone : cote signee et local ; marque « En attente d'envoi » si creee hors ligne.

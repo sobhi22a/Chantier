@@ -421,7 +421,11 @@ public class QaEdgeCaseTests
             Assert.That(result.Code(), Is.EqualTo("INTROUVABLE"));
             Assert.That(unknown.Code(), Is.EqualTo(result.Code()), "Meme motif qu'un chantier inexistant.");
             Assert.That(visible.Changes.Of("zone"), Is.Empty);
-            Assert.That(outsiderPull.Changes, Is.Empty);
+            // outsider n'a aucun chantier affecte : seules les categories de caisse (globales,
+            // accessibles a tout ChefChantier, ADR 0023) peuvent apparaitre dans son pull.
+            Assert.That(outsiderPull.Changes.Of("zone"), Is.Empty);
+            Assert.That(outsiderPull.Changes.Of("site"), Is.Empty);
+            Assert.That(outsiderPull.Changes.Of("member"), Is.Empty);
             Assert.That(outsiderPull.Deleted, Is.Empty);
         });
     }

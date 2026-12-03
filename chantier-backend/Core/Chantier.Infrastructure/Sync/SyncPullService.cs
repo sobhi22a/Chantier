@@ -80,10 +80,10 @@ public sealed class SyncPullService(
     private static int ParentRank(string entity) => entity switch
     {
         SyncEntities.Site or SyncEntities.Product or SyncEntities.Supplier => 0,
-        SyncEntities.Zone or SyncEntities.Member => 1,
-        SyncEntities.Request => 2,
-        SyncEntities.Delivery => 3,
-        SyncEntities.Photo => 4,
+        SyncEntities.Zone or SyncEntities.Member or SyncEntities.CashCategory or SyncEntities.SitePerson => 1,
+        SyncEntities.Request or SyncEntities.CashBox => 2,
+        SyncEntities.Delivery or SyncEntities.CashTransfer or SyncEntities.CashExpense => 3,
+        SyncEntities.Photo or SyncEntities.CashPhoto => 4,
         _ => 5,
     };
 

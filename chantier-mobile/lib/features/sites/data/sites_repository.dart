@@ -115,6 +115,27 @@ class SitesRepository {
             row,
             overwrite: overwrite,
           ),
+          CashCategoryChange(:final row) =>
+            await _db.cashCategoriesDao.upsertIfNewer(
+              row,
+              overwrite: overwrite,
+            ),
+          SitePersonChange(:final row) => await _db.sitePeopleDao.upsertIfNewer(
+            row,
+            overwrite: overwrite,
+          ),
+          CashBoxChange(:final row) => await _db.cashBoxesDao.upsertIfNewer(
+            row,
+            overwrite: overwrite,
+          ),
+          CashTransferChange(:final row) =>
+            await _db.cashTransfersDao.upsertIfNewer(row, overwrite: overwrite),
+          CashExpenseChange(:final row) =>
+            await _db.cashExpensesDao.upsertIfNewer(row, overwrite: overwrite),
+          CashPhotoChange(:final row) => await _db.cashPhotosDao.upsertIfNewer(
+            row,
+            overwrite: overwrite,
+          ),
           UnknownEntityChange() => false,
         };
         written ? applied++ : ignored++;
@@ -126,6 +147,11 @@ class SitesRepository {
           'site' => await _db.deleteSiteCascade(deletion.id),
           'zone' => await _db.zonesDao.deleteZone(deletion.id),
           'member' => await _db.siteMembersDao.deleteMember(deletion.id),
+          // Caisse cloturee, retiree de l'apercu de la direction (contrat §7) : ses remises et
+          // depenses confirmees disparaissent avec elle, celles encore en attente d'envoi
+          // restent (jamais la direction n'en a, gardees par coherence avec les autres DAO).
+          'cashBox' => await _deleteCashBoxCascade(deletion.id),
+          'cashPhoto' => await _db.cashPhotosDao.deletePhoto(deletion.id),
           _ => 0,
         };
         removed > 0 ? applied++ : ignored++;
@@ -191,5 +217,14 @@ class SitesRepository {
     if (local != null && local.isPending) {
       await _db.zonesDao.deleteZone(clientId);
     }
+  }
+
+  /// Pierre tombale `cashBox` (cloture, pour la direction seulement, contrat §7) : enfants
+  /// d'abord, aucune cle etrangere a suspendre (la caisse n'en a pas).
+  Future<int> _deleteCashBoxCascade(String cashBoxId) async {
+    await _db.cashPhotosDao.deleteByBox(cashBoxId, keepPending: true);
+    await _db.cashExpensesDao.deleteByBox(cashBoxId, keepPending: true);
+    await _db.cashTransfersDao.deleteByBox(cashBoxId, keepPending: true);
+    return _db.cashBoxesDao.deleteBox(cashBoxId);
   }
 }

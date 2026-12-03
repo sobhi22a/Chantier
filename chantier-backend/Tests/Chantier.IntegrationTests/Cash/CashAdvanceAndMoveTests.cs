@@ -39,6 +39,8 @@ public class CashAdvanceAndMoveTests : CashFixtureBase
         var forChef = await chef.GetAsync($"{Advances}?month={Month}").ExpectAsync(HttpStatusCode.OK);
         var forColleague = await (await NewChefAsync()).GetAsync($"{Advances}?month={Month}").ExpectAsync(HttpStatusCode.OK);
         var lastMonth = await Direction.GetAsync($"{Advances}?month={Today.AddMonths(-1):yyyy-MM}&tierId={person}").ExpectAsync(HttpStatusCode.OK);
+        var payrollMonth = await Admin.GetAsync($"/api/v1/payroll?month={Month}").ExpectAsync(HttpStatusCode.OK);
+        var payrollLastMonth = await Admin.GetAsync($"/api/v1/payroll?month={Today.AddMonths(-1):yyyy-MM}").ExpectAsync(HttpStatusCode.OK);
 
         await Direction.GetAsync(Advances).RefusedAsync(HttpStatusCode.BadRequest, "VALIDATION");
         await Direction.GetAsync($"{Advances}?month=2026-13").RefusedAsync(HttpStatusCode.BadRequest, "VALIDATION");
@@ -55,6 +57,13 @@ public class CashAdvanceAndMoveTests : CashFixtureBase
             Assert.That(forChef.Array("items").Single().Amount("total"), Is.EqualTo(5_000m));
             Assert.That(forColleague.Array("items"), Is.Empty, "un titulaire ne voit que ses caisses");
             Assert.That(lastMonth.Array("items"), Is.Empty, "le mois est celui de la date de la dépense");
+
+            // La liste de paie du mois montre l'avance (sans la rejetée ni l'annulée), en lecture seule.
+            var payrollRow = payrollMonth.Array("rows").Single(row => row.Text("fullName") == "Rachid Fictif");
+            Assert.That(payrollRow.Amount("cashAdvanceAmount"), Is.EqualTo(5_000m));
+            Assert.That(
+                payrollLastMonth.Array("rows").Where(row => row.Text("fullName") == "Rachid Fictif").Select(row => row.Amount("cashAdvanceAmount")),
+                Is.All.Zero);
         });
     }
 

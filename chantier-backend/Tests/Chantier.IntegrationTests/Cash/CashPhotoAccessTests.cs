@@ -226,18 +226,28 @@ public class CashPhotoAccessTests : CashFixtureBase
         {
             var (changes, deleted, _) = await session.PullAllAsync();
             var entities = changes.Concat(deleted).Select(row => row.GetProperty("entity").GetString()).Distinct().ToList();
-            Assert.Multiple(() =>
+            Assert.That(changes.Of("photo"), Is.Empty, $"{session.Account.Role} : RQ-03 et RQ-10, aucune ligne nouvelle sous « photo »");
+
+            // Le conducteur n'a aucun droit sur la caisse (ni Use, ni Manage) : jamais la moindre entite de caisse.
+            if (session == conducteur)
             {
-                Assert.That(changes.Of("photo"), Is.Empty, "RQ-03 et RQ-10 : aucune ligne nouvelle sous « photo »");
-                Assert.That(entities.Where(entity => entity!.StartsWith("cash", StringComparison.OrdinalIgnoreCase)), Is.Empty, "la caisse ne se synchronise qu'au lot 2");
-            });
+                Assert.That(entities.Where(entity => entity!.StartsWith("cash", StringComparison.OrdinalIgnoreCase)), Is.Empty,
+                    "le conducteur n'a pas de droit sur la caisse");
+            }
         }
 
-        // Retrait d'un justificatif : aucune pierre tombale « photo » non plus.
+        // Retrait d'un justificatif : une pierre tombale « cashPhoto » (ADR 0025), jamais sous « photo » (RQ-03, RQ-10).
         var cursor = (await box.Holder.PullAllAsync()).Cursor;
         Assert.That((await box.Holder.DeleteAsync($"{ExpensePhotosUrl(box.Id, expense)}/{pending.Id()}")).StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
         var after = await box.Holder.PullAllAsync(cursor);
-        Assert.That(after.Deleted.Concat(after.Changes).Where(row => row.GetRawText().Contains(pending.Id().ToString(), StringComparison.OrdinalIgnoreCase)), Is.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(after.Changes.Of("photo"), Is.Empty);
+            Assert.That(after.Deleted.Where(row => row.GetProperty("entity").GetString() == "photo"), Is.Empty);
+            Assert.That(
+                after.Deleted.Where(row => row.GetProperty("entity").GetString() == "cashPhoto").Select(row => row.GetProperty("id").GetGuid()),
+                Is.EqualTo(new[] { pending.Id() }));
+        });
     }
 
     [Test]

@@ -1,4 +1,5 @@
 using Chantier.Core.Abstractions;
+using Chantier.Core.Entities.Cash;
 using Chantier.Core.Entities.Sites;
 using Chantier.Core.Entities.Payroll;
 using Chantier.Core.Entities.Tiers;
@@ -56,10 +57,18 @@ public sealed class PayrollService(
         var defaults = await DefaultRatesAsync(cancellationToken);
         var responses = (await ToResponsesAsync(slips, cancellationToken)).ToDictionary(slip => slip.TierId);
 
+        // Avances des caisses (US-CAI-005) : meme regle que la liste des avances, sans les rejetees ni les annulees.
+        var advances = await db.CashExpenses.AsNoTracking()
+            .Where(expense => expense.TierId != null && expense.Date >= period.From && expense.Date <= period.To
+                && expense.Status != CashExpenseStatus.Cancelled && expense.Status != CashExpenseStatus.Rejected)
+            .GroupBy(expense => expense.TierId!.Value)
+            .Select(group => new { TierId = group.Key, Amount = group.Sum(expense => expense.Amount) })
+            .ToDictionaryAsync(item => item.TierId, item => item.Amount, cancellationToken);
+
         // Les personnes actives, et celles qui ne le sont plus mais ont une fiche ce mois-ci ou du travail a payer.
         var relevant = responses.Keys.Concat(pending.Keys).ToHashSet();
         var people = (await PeopleAsync(cancellationToken))
-            .Where(person => person.IsActive || relevant.Contains(person.Id))
+            .Where(person => person.IsActive || relevant.Contains(person.Id) || advances.ContainsKey(person.Id))
             .Where(person => kind is null || person.Kind == kind)
             .OrderBy(person => NameNormalizer.Normalize(person.FullName), StringComparer.Ordinal)
             .ThenBy(person => person.Id)
@@ -81,6 +90,7 @@ public sealed class PayrollService(
                 priced.Where(item => item.Price is not null).Sum(item => PayrollRules.TaskAmount(
                     item.Task.Quantity, item.Price!.Value, item.Task.PercentBefore, 100 - item.Task.PercentBefore)),
                 priced.Count(item => item.Price is null),
+                advances.GetValueOrDefault(person.Id),
                 responses.GetValueOrDefault(person.Id));
         }).ToList();
 

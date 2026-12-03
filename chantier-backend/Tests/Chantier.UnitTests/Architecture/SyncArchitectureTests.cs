@@ -33,6 +33,9 @@ public class SyncArchitectureTests
         {
             nameof(SiteSyncSource), nameof(ZoneSyncSource), nameof(MemberSyncSource),
             nameof(ProductSyncSource), nameof(SupplierSyncSource), nameof(RequestSyncSource), nameof(DeliverySyncSource), nameof(PhotoSyncSource),
+            // Passe 2 (caisse, ADR 0026).
+            nameof(CashCategorySyncSource), nameof(SitePersonSyncSource), nameof(CashBoxSyncSource), nameof(CashTransferSyncSource),
+            nameof(CashExpenseSyncSource), nameof(CashPhotoSyncSource),
         }));
     }
 }

@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$UpdateOrderRequest {
 
 /// Version de la commande, lue dans `order.version`.
- String get version; String? get supplierId; DateTime? get expectedDeliveryDate;/// Nouveau prix : recalcule le montant de la commande et de chaque livraison (événement sensible `OrderCommercialEdited`).
+ String get version; String? get supplierId; DateTime? get expectedDeliveryDate;/// Nouveau prix de cette commande : recalcule son montant et celui de ses livraisons (historique sensible). Demande `Prices.View`.
  double? get unitPrice; String? get purchaseOrderNumber; String? get note;
 /// Create a copy of UpdateOrderRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -93,7 +93,7 @@ class _UpdateOrderRequest implements UpdateOrderRequest {
 @override final  String version;
 @override final  String? supplierId;
 @override final  DateTime? expectedDeliveryDate;
-/// Nouveau prix : recalcule le montant de la commande et de chaque livraison (événement sensible `OrderCommercialEdited`).
+/// Nouveau prix de cette commande : recalcule son montant et celui de ses livraisons (historique sensible). Demande `Prices.View`.
 @override final  double? unitPrice;
 @override final  String? purchaseOrderNumber;
 @override final  String? note;

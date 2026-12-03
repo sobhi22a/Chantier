@@ -15,6 +15,7 @@ Future<ChosenReason?> showReasonSheet(
   required List<String> reasons,
   required String confirmLabel,
   required int noteMaxLength,
+  String Function(AppLocalizations l10n, String code)? labelFor,
 }) => showModalBottomSheet<ChosenReason>(
   context: context,
   isScrollControlled: true,
@@ -24,6 +25,7 @@ Future<ChosenReason?> showReasonSheet(
     reasons: reasons,
     confirmLabel: confirmLabel,
     noteMaxLength: noteMaxLength,
+    labelFor: labelFor ?? reasonLabel,
   ),
 );
 
@@ -33,12 +35,14 @@ class _ReasonSheet extends StatefulWidget {
     required this.reasons,
     required this.confirmLabel,
     required this.noteMaxLength,
+    required this.labelFor,
   });
 
   final String title;
   final List<String> reasons;
   final String confirmLabel;
   final int noteMaxLength;
+  final String Function(AppLocalizations l10n, String code) labelFor;
 
   @override
   State<_ReasonSheet> createState() => _ReasonSheetState();
@@ -93,7 +97,7 @@ class _ReasonSheetState extends State<_ReasonSheet> {
               searchThreshold: 99,
               searchText: (code) => code,
               labelBuilder: (context, code, style) =>
-                  Text(reasonLabel(l10n, code), style: style),
+                  Text(widget.labelFor(l10n, code), style: style),
               onSelected: (code) => setState(() {
                 _code = code;
                 _error = null;

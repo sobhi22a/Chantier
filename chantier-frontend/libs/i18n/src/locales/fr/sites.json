@@ -137,7 +137,56 @@
     "conflictMessage": "Cette zone a été modifiée entre-temps par {{name}}. Les valeurs actuelles sont affichées.",
     "blockCount_one": "{{count}} zone",
     "blockCount_other": "{{count}} zones",
-    "shownOf": "{{shown}} sur {{total}} affichées"
+    "shownOf": "{{shown}} sur {{total}} affichées",
+    "structure": {
+      "createBlock": "Créer un bloc (étages, appartements…)",
+      "addChildren": "Ajouter des sous-zones",
+      "addAria": "Ajouter des sous-zones à {{zone}}",
+      "titleBlock": "Nouveau bloc",
+      "titleChildren": "Ajouter des sous-zones",
+      "inside": "Dans : {{zone}}",
+      "block": "Nom du bloc",
+      "blockHint": "Ex. Bloc A",
+      "blockRequired": "Le nom du bloc est obligatoire.",
+      "level": "Niveau {{n}}",
+      "type": "Type de zone",
+      "count": "Nombre",
+      "countInvalid": "Un nombre de 1 à 200.",
+      "startNumber": "Premier numéro",
+      "area": "Superficie de chacune (m²)",
+      "elevationStart": "Cote de la première (m)",
+      "elevationStep": "Écart entre deux (m)",
+      "moreOptions": "Numéros et cotes",
+      "addLevel": "Ajouter un niveau",
+      "removeLevel": "Retirer ce niveau",
+      "total_one": "{{count}} zone sera créée",
+      "total_other": "{{count}} zones seront créées",
+      "tooMany": "Trop de zones : 1 000 au maximum à la fois.",
+      "invalid": "Vérifiez les nombres, les superficies et les cotes.",
+      "save": "Créer les zones",
+      "created_one": "{{count}} zone créée.",
+      "created_other": "{{count}} zones créées.",
+      "alreadyDone": "Ces zones sont déjà créées."
+    },
+    "duplicate": {
+      "aria": "Dupliquer la zone {{zone}}",
+      "titleBlock": "Dupliquer le bloc",
+      "titleZone": "Dupliquer la zone",
+      "help": "La copie reprend toutes les sous-zones et leurs superficies.",
+      "block": "Nom du nouveau bloc",
+      "count": "Nombre de copies",
+      "elevation": "Cote de la copie (m)",
+      "elevationHelp": "Facultative : sans elle, la copie garde la cote de l'original.",
+      "save": "Dupliquer",
+      "done_one": "{{count}} zone créée par la copie.",
+      "done_other": "{{count}} zones créées par la copie."
+    },
+    "delete": {
+      "aria": "Supprimer la zone {{zone}}",
+      "title": "Supprimer cette zone ?",
+      "message": "La zone et tout ce qu'elle contient sont supprimés. C'est possible tant que rien ne s'y rapporte ; une fois le travail commencé, on l'archive.",
+      "done": "Zone supprimée."
+    }
   },
   "roomTypes": {
     "Classroom": "Classe",
@@ -149,6 +198,9 @@
     "Sanitary": "Sanitaires",
     "TechnicalRoom": "Local technique",
     "Facade": "Façade",
+    "Floor": "Étage",
+    "Apartment": "Appartement",
+    "Bedroom": "Chambre",
     "Other": "Autre"
   },
   "roomTypesAdmin": {

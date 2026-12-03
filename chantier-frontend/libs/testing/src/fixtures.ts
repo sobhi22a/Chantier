@@ -208,6 +208,7 @@ export const makeZone = (overrides: Partial<ZoneResponse> = {}): ZoneResponse =>
   siteId: SITE_UV18_ID,
   clientId: null,
   clientCreatedAt: null,
+  parentId: null,
   block: "Bloc 01",
   elevation: 3.4,
   roomType: "Classroom",

@@ -12,6 +12,7 @@ _PermissionResponse _$PermissionResponseFromJson(Map<String, dynamic> json) =>
       resource: json['resource'] as String,
       action: json['action'] as String,
       reservedToAdmin: json['reservedToAdmin'] as bool,
+      reservedToDirection: json['reservedToDirection'] as bool,
     );
 
 Map<String, dynamic> _$PermissionResponseToJson(_PermissionResponse instance) =>
@@ -20,4 +21,5 @@ Map<String, dynamic> _$PermissionResponseToJson(_PermissionResponse instance) =>
       'resource': instance.resource,
       'action': instance.action,
       'reservedToAdmin': instance.reservedToAdmin,
+      'reservedToDirection': instance.reservedToDirection,
     };

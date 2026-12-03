@@ -52,6 +52,15 @@ public interface IZoneService
     /// <summary>Creation idempotente par (<c>siteId</c>, <c>clientId</c>) ; <c>ZONE_EXISTANTE</c> si la meme position existe deja.</summary>
     Task<ZoneCreationResult> CreateAsync(Guid siteId, CreateZoneDto dto, CancellationToken cancellationToken = default);
 
+    /// <summary>Cree d'un coup une structure de zones (etages, appartements, chambres...) avec leurs superficies ; idempotent par <c>clientId</c>.</summary>
+    Task<ZoneStructureResult> CreateStructureAsync(Guid siteId, ZoneStructureDto dto, CancellationToken cancellationToken = default);
+
+    /// <summary>Copie une zone (bloc, etage, appartement...) avec tout son contenu ; idempotent par <c>clientId</c>.</summary>
+    Task<ZoneStructureResult> DuplicateAsync(Guid siteId, Guid zoneId, ZoneDuplicateDto dto, CancellationToken cancellationToken = default);
+
+    /// <summary>Supprime une zone et son contenu tant que rien ne s'y rapporte (aucune tache, aucune demande) ; sinon <c>ZONE_UTILISEE</c> : on archive.</summary>
+    Task DeleteAsync(Guid siteId, Guid zoneId, CancellationToken cancellationToken = default);
+
     Task<ZoneResponse> UpdateAsync(Guid siteId, Guid zoneId, UpdateZoneDto dto, CancellationToken cancellationToken = default);
 
     Task<ZoneResponse> ArchiveAsync(Guid siteId, Guid zoneId, CancellationToken cancellationToken = default);

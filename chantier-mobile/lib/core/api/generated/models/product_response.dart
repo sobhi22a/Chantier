@@ -7,6 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'product_response_allowed_units.dart';
 import 'product_response_category.dart';
 import 'product_response_default_unit.dart';
+import 'unit_prices.dart';
 
 part 'product_response.freezed.dart';
 part 'product_response.g.dart';
@@ -44,6 +45,9 @@ abstract class ProductResponse with _$ProductResponse {
     required String? createdByName,
     required DateTime? updatedAt,
     required String? updatedByName,
+
+    /// Prix par unité en DZD hors taxes, unité par défaut en tête. <b>Absent sans `Prices.View`</b> et de toute synchronisation (ADR 0022).
+    List<UnitPrices>? unitPrices,
   }) = _ProductResponse;
 
   factory ProductResponse.fromJson(Map<String, Object?> json) =>

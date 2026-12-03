@@ -207,9 +207,7 @@ public sealed class CashExpenseService(
             original.EnsureEditable();
 
             // La personne payee doit etre affectee au chantier de la nouvelle caisse (OUVRIER_NON_AFFECTE) ; une autre peut la remplacer.
-            var input = new CashExpenseFields(
-                original.Amount, original.Date, original.CategoryId, dto.TierId ?? original.TierId, original.BeneficiaryName, original.Note,
-                original.NoProofReasonCode, original.PhotoCount + original.PendingPhotoCount > 0);
+            var input = original.CurrentFields() with { TierId = dto.TierId ?? original.TierId };
             var fields = await ResolveAsync(target, input, context, original, cancellationToken);
 
             var created = CashExpense.CreateMoved(

@@ -145,11 +145,20 @@ public static class DependencyInjection
         services.AddTransient<ISyncSource, RequestSyncSource>();
         services.AddTransient<ISyncSource, DeliverySyncSource>();
         services.AddTransient<ISyncSource, PhotoSyncSource>();
+        services.AddTransient<ISyncSource, CashCategorySyncSource>();
+        services.AddTransient<ISyncSource, SitePersonSyncSource>();
+        services.AddTransient<ISyncSource, CashBoxSyncSource>();
+        services.AddTransient<ISyncSource, CashTransferSyncSource>();
+        services.AddTransient<ISyncSource, CashExpenseSyncSource>();
+        services.AddTransient<ISyncSource, CashPhotoSyncSource>();
         services.AddTransient<SyncOperationLogService>();
         services.AddTransient<ISyncPushHandler, ZoneSyncPushHandler>();
         services.AddTransient<ISyncPushHandler, RequestSyncPushHandler>();
         services.AddTransient<ISyncPushHandler, DeliverySyncPushHandler>();
         services.AddTransient<ISyncPushHandler, PhotoSyncPushHandler>();
+        services.AddTransient<ISyncPushHandler, CashExpenseSyncPushHandler>();
+        services.AddTransient<ISyncPushHandler, CashTransferSyncPushHandler>();
+        services.AddTransient<ISyncPushHandler, CashPhotoSyncPushHandler>();
         services.AddTransient<ISyncPullService, SyncPullService>();
         services.AddTransient<ISyncPushService, SyncPushService>();
 

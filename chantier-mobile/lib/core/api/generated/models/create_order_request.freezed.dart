@@ -20,7 +20,7 @@ mixin _$CreateOrderRequest {
  String get supplierId;/// Identifiant généré par le client : un renvoi donne 200 et la même commande, sans nouvel effet.
  String? get clientId;/// Date de commande complète, pas dans le futur (heure d'Algérie).
  DateTime? get orderDate;/// Livraison prévue, complète et pas avant la date de commande. Au-delà de la date de besoin : avertissement (`plannedAfterNeedDays`), jamais un blocage.
- DateTime? get expectedDeliveryDate;/// Prix unitaire hors taxes par unité de commande, en DZD, supérieur à 0, 2 décimales au plus. Facultatif (« à renseigner »).
+ DateTime? get expectedDeliveryDate;/// Prix propre à cette commande, par unité du prix de la fiche, supérieur à 0 ; absent : celui de la fiche. Demande `Prices.View`.
  double? get unitPrice;/// N° du bon de commande (50 caractères au plus).
  String? get purchaseOrderNumber;/// Remarque (200 caractères au plus).
  String? get note;
@@ -103,7 +103,7 @@ class _CreateOrderRequest implements CreateOrderRequest {
 @override final  DateTime? orderDate;
 /// Livraison prévue, complète et pas avant la date de commande. Au-delà de la date de besoin : avertissement (`plannedAfterNeedDays`), jamais un blocage.
 @override final  DateTime? expectedDeliveryDate;
-/// Prix unitaire hors taxes par unité de commande, en DZD, supérieur à 0, 2 décimales au plus. Facultatif (« à renseigner »).
+/// Prix propre à cette commande, par unité du prix de la fiche, supérieur à 0 ; absent : celui de la fiche. Demande `Prices.View`.
 @override final  double? unitPrice;
 /// N° du bon de commande (50 caractères au plus).
 @override final  String? purchaseOrderNumber;

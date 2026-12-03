@@ -17,7 +17,7 @@ abstract class UpdateOrderRequest with _$UpdateOrderRequest {
     String? supplierId,
     DateTime? expectedDeliveryDate,
 
-    /// Nouveau prix : recalcule le montant de la commande et de chaque livraison (événement sensible `OrderCommercialEdited`).
+    /// Nouveau prix de cette commande : recalcule son montant et celui de ses livraisons (historique sensible). Demande `Prices.View`.
     double? unitPrice,
     String? purchaseOrderNumber,
     String? note,

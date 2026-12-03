@@ -73,8 +73,19 @@ class PhotoTestBed {
     batchSize: 3,
   );
 
+  /// Supprime le dossier temporaire ; quelques tentatives (Windows peut garder un fichier
+  /// verrouille apres le decodage d'une image juste affichee). Un echec persistant n'est pas
+  /// fatal au test : le dossier reste dans le repertoire temporaire du systeme, qui le nettoie.
   void dispose() {
-    if (root.existsSync()) root.deleteSync(recursive: true);
+    for (var attempt = 0; attempt < 10; attempt++) {
+      try {
+        if (root.existsSync()) root.deleteSync(recursive: true);
+        return;
+      } on FileSystemException {
+        if (attempt == 9) return;
+        sleep(const Duration(milliseconds: 200));
+      }
+    }
   }
 }
 

@@ -4,7 +4,17 @@ import 'package:equatable/equatable.dart';
 /// que ce que le serveur autorise ; le serveur refuse de toute facon (CA-003).
 abstract final class Permissions {
   static const String zonesCreate = 'Zones.Create';
+  static const String zonesDelete = 'Zones.Delete';
   static const String contractAmountView = 'ContractAmount.View';
+
+  // Equipe : ouvriers du chantier et travaux par zone (en ligne).
+  static const String tasksView = 'Tasks.View';
+  static const String tasksCreate = 'Tasks.Create';
+  static const String tasksUpdate = 'Tasks.Update';
+  static const String siteTiersView = 'SiteTiers.View';
+  static const String siteTiersUpdate = 'SiteTiers.Update';
+  static const String tiersView = 'Tiers.View';
+  static const String tiersCreate = 'Tiers.Create';
 
   // Demandes de materiaux (ADR 0012) : le serveur refuse de toute facon, l'interface masque.
   static const String requestsView = 'Requests.View';
@@ -24,6 +34,9 @@ abstract final class Permissions {
   static const String deliveryPhotosCreate = 'DeliveryPhotos.Create';
   static const String deliveryPhotosView = 'DeliveryPhotos.View';
   static const String supplierPhoneView = 'SupplierPhone.View';
+
+  // Caisse du chef de chantier (ADR 0023, 0026) : le mobile n'agit que pour le titulaire.
+  static const String cashBoxesUse = 'CashBoxes.Use';
 }
 
 /// Utilisateur connecte, tel que memorise sur le telephone pour la session hors ligne.
@@ -67,6 +80,11 @@ class AuthUser extends Equatable {
   final String permissionsVersion;
 
   bool can(String permission) => permissions.contains(permission);
+
+  /// Montant global du chantier : visible **seulement** du directeur general (role Direction),
+  /// meme si le serveur l'envoie a d'autres roles.
+  bool get canViewContractAmount =>
+      role == 'Direction' && can(Permissions.contractAmountView);
 
   AuthUser copyWith({bool? mustChangePassword}) => AuthUser(
     id: id,

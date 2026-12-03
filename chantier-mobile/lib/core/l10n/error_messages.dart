@@ -23,6 +23,7 @@ String? errorMessageForCode(AppLocalizations l10n, String? code) =>
       'LOT_TROP_GRAND' => l10n.errorLotTropGrand,
       'CODE_CHANTIER_EXISTANT' => l10n.errorCodeChantierExistant,
       'ZONE_EXISTANTE' => l10n.errorZoneExistante,
+      'ZONE_UTILISEE' => l10n.errorZoneUtilisee,
       'CHANTIER_ARCHIVE' => l10n.errorChantierArchive,
       'COMPTE_DESACTIVE' => l10n.errorCompteDesactive,
       'MOT_DE_PASSE_FAIBLE' => l10n.errorMotDePasseFaible,
@@ -59,6 +60,18 @@ String? errorMessageForCode(AppLocalizations l10n, String? code) =>
       'PHOTO_DEJA_ENVOYEE' => l10n.errorPhotoDejaEnvoyee,
       'FICHIER_TROP_GROS' => l10n.errorFichierTropGros,
       'TYPE_FICHIER_REFUSE' => l10n.errorTypeFichierRefuse,
+      // Caisse par chef de chantier (passe 2, ADR 0026).
+      'CAISSE_DEJA_OUVERTE' => l10n.errorCaisseDejaOuverte,
+      'CHEF_NON_AFFECTE' => l10n.errorChefNonAffecte,
+      'CAISSE_OUVERTE_SUR_CHANTIER' => l10n.errorCaisseOuverteSurChantier,
+      'CAISSE_CLOTUREE' => l10n.errorCaisseCloturee,
+      'TITULAIRE_DESACTIVE' => l10n.errorTitulaireDesactive,
+      'JUSTIFICATIF_OU_MOTIF_OBLIGATOIRE' =>
+        l10n.errorJustificatifOuMotifObligatoire,
+      'AUTO_CONTROLE_INTERDIT' => l10n.errorAutoControleInterdit,
+      'CLOTURE_IMPOSSIBLE' => l10n.errorClotureImpossible,
+      'MONTANT_SUPERIEUR_AU_DISPONIBLE' =>
+        l10n.errorMontantSuperieurAuDisponible,
       _ => null,
     };
 

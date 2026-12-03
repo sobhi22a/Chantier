@@ -19,6 +19,7 @@
     "create": "Créer",
     "edit": "Modifier",
     "archive": "Archiver",
+    "delete": "Supprimer",
     "restore": "Restaurer",
     "retry": "Réessayer",
     "refresh": "Actualiser",

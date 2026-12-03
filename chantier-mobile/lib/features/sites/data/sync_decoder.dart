@@ -1,5 +1,6 @@
 import 'package:chantier_mobile/core/api/generated/export.dart';
 import 'package:chantier_mobile/database/app_database.dart';
+import 'package:chantier_mobile/features/cash/data/cash_sync_decoder.dart';
 import 'package:chantier_mobile/features/materials/data/materials_sync_decoder.dart';
 import 'package:decimal/decimal.dart';
 
@@ -117,6 +118,85 @@ final class PhotoChange extends DecodedChange {
   int get version => row.version;
 }
 
+/// Categorie de depense de caisse (entite **globale**, ADR 0026).
+final class CashCategoryChange extends DecodedChange {
+  const CashCategoryChange(this.row);
+
+  final CashCategoryRow row;
+
+  @override
+  String get id => row.id;
+
+  @override
+  int get version => row.version;
+}
+
+/// Personne affectee a un chantier du titulaire (nom et metiers seulement, ADR 0026).
+final class SitePersonChange extends DecodedChange {
+  const SitePersonChange(this.row);
+
+  final SitePersonRow row;
+
+  @override
+  String get id => row.id;
+
+  @override
+  int get version => row.version;
+}
+
+/// Caisse d'un chef (forme complete pour le titulaire, reduite sans montant pour la direction,
+/// ADR 0023, 0026).
+final class CashBoxChange extends DecodedChange {
+  const CashBoxChange(this.row);
+
+  final CashBoxRow row;
+
+  @override
+  String get id => row.id;
+
+  @override
+  int get version => row.version;
+}
+
+/// Remise entre la direction et un chef (ADR 0023, 0026).
+final class CashTransferChange extends DecodedChange {
+  const CashTransferChange(this.row);
+
+  final CashTransferRow row;
+
+  @override
+  String get id => row.id;
+
+  @override
+  int get version => row.version;
+}
+
+/// Depense d'une caisse (ADR 0023, 0026).
+final class CashExpenseChange extends DecodedChange {
+  const CashExpenseChange(this.row);
+
+  final CashExpenseRow row;
+
+  @override
+  String get id => row.id;
+
+  @override
+  int get version => row.version;
+}
+
+/// Justificatif de depense (ADR 0025, 0026).
+final class CashPhotoChange extends DecodedChange {
+  const CashPhotoChange(this.row);
+
+  final CashPhotoRow row;
+
+  @override
+  String get id => row.id;
+
+  @override
+  int get version => row.version;
+}
+
 /// Entite que cette version de l'application ne connait pas (`wilaya`...) : ignoree, comme le
 /// demande le contrat (« un client ignore une entite qu'il ne connait pas »).
 final class UnknownEntityChange extends DecodedChange {
@@ -175,6 +255,30 @@ DecodedChange decodeChange(SyncChange change) {
       );
     case 'photo':
       return PhotoChange(photoRowFromJson(_asMap(data, 'photo'), version));
+    case 'cashCategory':
+      return CashCategoryChange(
+        cashCategoryRowFromJson(_asMap(data, 'cashCategory'), version),
+      );
+    case 'sitePerson':
+      return SitePersonChange(
+        sitePersonRowFromJson(_asMap(data, 'sitePerson'), version),
+      );
+    case 'cashBox':
+      return CashBoxChange(
+        cashBoxRowFromJson(_asMap(data, 'cashBox'), version),
+      );
+    case 'cashTransfer':
+      return CashTransferChange(
+        cashTransferRowFromJson(_asMap(data, 'cashTransfer'), version),
+      );
+    case 'cashExpense':
+      return CashExpenseChange(
+        cashExpenseRowFromJson(_asMap(data, 'cashExpense'), version),
+      );
+    case 'cashPhoto':
+      return CashPhotoChange(
+        cashPhotoRowFromJson(_asMap(data, 'cashPhoto'), version),
+      );
     default:
       return UnknownEntityChange(
         entity: change.entity,
@@ -232,8 +336,10 @@ ZoneRow zoneRowFromJson(Map<String, Object?> json, int version) {
       id: zone.id,
       siteId: zone.siteId,
       clientId: zone.clientId,
+      parentId: zone.parentId,
       block: zone.block,
       elevation: _decimal(zone.elevation, 2),
+      area: _decimal(zone.area, 2),
       // Chaine du contrat conservee telle quelle (un type inconnu ne devient pas `$unknown`).
       roomType: json['roomType'] as String?,
       roomNumber: zone.roomNumber,

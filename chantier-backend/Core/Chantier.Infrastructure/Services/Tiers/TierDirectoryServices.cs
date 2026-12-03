@@ -8,6 +8,7 @@ using Chantier.Core.Paging;
 using Chantier.Core.Sites;
 using Chantier.Core.Specifications.Tiers;
 using Chantier.Core.Tiers;
+using Chantier.Infrastructure.Sync;
 using Chantier.Infrastructure.Persistence;
 using Chantier.Infrastructure.Services.Materials;
 using Microsoft.EntityFrameworkCore;
@@ -193,6 +194,9 @@ public sealed class TierService(
             throw new ConflictException(await GetAsync(tierId, cancellationToken));
         }
 
+        // Caisse (ADR 0026) : le nom ou les metiers affiches au titulaire doivent etre repris a la prochaine synchronisation.
+        await TierSyncTouch.TouchAsync(db, tierId, cancellationToken);
+
         return await ToResponseAsync(tier, cancellationToken);
     }
 
@@ -211,6 +215,7 @@ public sealed class TierService(
             }
 
             await db.SaveChangesAsync(cancellationToken);
+            await TierSyncTouch.TouchAsync(db, tierId, cancellationToken);
         }
 
         return await ToResponseAsync(tier, cancellationToken);

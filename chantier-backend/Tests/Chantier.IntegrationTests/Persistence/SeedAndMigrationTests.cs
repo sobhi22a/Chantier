@@ -42,7 +42,7 @@ public class SeedAndMigrationTests
     /// Migrations deja appliquees dont le seul retrait est un index remplace dans la meme migration (aucune donnee perdue). Une migration ne
     /// s'ajoute ici qu'apres relecture ; les tables, colonnes et lignes restent interdites partout.
     /// </summary>
-    private static readonly string[] ReviewedIndexReplacements = ["20261126145105_AddPartialTaskPayments.cs"];
+    private static readonly string[] ReviewedIndexReplacements = ["20261126145105_AddPartialTaskPayments.cs", "20261203115110_AddZoneHierarchy.cs"];
 
     [Test]
     public void The_migration_up_method_never_drops_anything()

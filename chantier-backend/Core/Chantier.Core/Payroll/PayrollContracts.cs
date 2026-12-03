@@ -141,6 +141,7 @@ public enum PayrollPersonKind
 /// <param name="PendingTaskCount">Tâches terminées jusqu'à la fin du mois et sur aucune fiche (paiement à la tâche).</param>
 /// <param name="PendingAmount">Leur montant, pour celles qui ont un prix.</param>
 /// <param name="MissingRateCount">Tâches en attente sans prix unitaire.</param>
+/// <param name="CashAdvanceAmount">Avances payées par les caisses ce mois-ci (date de la dépense ; ni rejetées ni annulées). Lecture seule : rien n'est retenu sur la fiche.</param>
 public sealed record PayrollRow(
     Guid TierId,
     PayrollPersonKind Kind,
@@ -151,6 +152,7 @@ public sealed record PayrollRow(
     int PendingTaskCount,
     decimal PendingAmount,
     int MissingRateCount,
+    decimal CashAdvanceAmount,
     PayslipResponse? Payslip);
 
 /// <summary>Paie d'un mois : totaux des fiches des personnes listées, en DZD.</summary>

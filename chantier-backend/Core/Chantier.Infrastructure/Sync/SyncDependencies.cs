@@ -11,7 +11,11 @@ namespace Chantier.Infrastructure.Sync;
 public static class SyncDependencies
 {
     private static readonly string[] ReferenceFields =
-        ["requestId", "requestClientId", "deliveryId", "deliveryClientId", "zoneId", "zoneClientId"];
+        [
+            "requestId", "requestClientId", "deliveryId", "deliveryClientId", "zoneId", "zoneClientId",
+            // Passe 2 (caisse, ADR 0026) : une operation reste dans l'ordre de ce qui la designe ou qu'elle designe.
+            "cashBoxId", "targetCashBoxId", "expenseId", "expenseClientId", "newExpenseClientId", "transferId", "transferClientId", "photoId", "photoClientId",
+        ];
 
     public static HashSet<string> KeysOf(SyncOperation operation)
     {

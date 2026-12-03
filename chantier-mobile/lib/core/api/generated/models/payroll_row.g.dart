@@ -16,6 +16,7 @@ _PayrollRow _$PayrollRowFromJson(Map<String, dynamic> json) => _PayrollRow(
   pendingTaskCount: (json['pendingTaskCount'] as num).toInt(),
   pendingAmount: (json['pendingAmount'] as num).toDouble(),
   missingRateCount: (json['missingRateCount'] as num).toInt(),
+  cashAdvanceAmount: (json['cashAdvanceAmount'] as num).toDouble(),
   payslip: json['payslip'] == null
       ? null
       : PayslipResponse.fromJson(json['payslip'] as Map<String, dynamic>),
@@ -32,5 +33,6 @@ Map<String, dynamic> _$PayrollRowToJson(_PayrollRow instance) =>
       'pendingTaskCount': instance.pendingTaskCount,
       'pendingAmount': instance.pendingAmount,
       'missingRateCount': instance.missingRateCount,
+      'cashAdvanceAmount': instance.cashAdvanceAmount,
       'payslip': instance.payslip,
     };

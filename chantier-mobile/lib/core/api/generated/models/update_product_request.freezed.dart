@@ -21,7 +21,9 @@ mixin _$UpdateProductRequest {
  String get nameFr;/// Catégorie du catalogue.
  ProductCategory? get category;/// Unités autorisées (au moins une), parmi le référentiel : jamais de texte libre.
  List<MeasureUnit> get allowedUnits;/// Unité proposée par défaut ; doit faire partie des unités autorisées (422 `UNITE_NON_AUTORISEE` sinon).
- MeasureUnit? get defaultUnit;/// Nom en arabe (facultatif : le nom français est affiché à défaut).
+ MeasureUnit? get defaultUnit;/// Prix par unité en DZD hors taxes : obligatoire pour l'unité par défaut et pour chaque unité qui ne se convertit pas avec elle.
+/// (sac, kg et T se convertissent). Demande aussi le droit `Prices.View`.
+ List<ProductUnitPriceRequest> get unitPrices;/// Nom en arabe (facultatif : le nom français est affiché à défaut).
  String? get nameAr;/// Masse d'un sac en kg ; obligatoire si l'unité `sac` est autorisée (422 `MASSE_SAC_OBLIGATOIRE`).
  double? get bagMassKg;
 /// Create a copy of UpdateProductRequest
@@ -36,16 +38,16 @@ $UpdateProductRequestCopyWith<UpdateProductRequest> get copyWith => _$UpdateProd
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateProductRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.nameFr, nameFr) || other.nameFr == nameFr)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other.allowedUnits, allowedUnits)&&(identical(other.defaultUnit, defaultUnit) || other.defaultUnit == defaultUnit)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.bagMassKg, bagMassKg) || other.bagMassKg == bagMassKg));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateProductRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.nameFr, nameFr) || other.nameFr == nameFr)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other.allowedUnits, allowedUnits)&&(identical(other.defaultUnit, defaultUnit) || other.defaultUnit == defaultUnit)&&const DeepCollectionEquality().equals(other.unitPrices, unitPrices)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.bagMassKg, bagMassKg) || other.bagMassKg == bagMassKg));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,nameFr,category,const DeepCollectionEquality().hash(allowedUnits),defaultUnit,nameAr,bagMassKg);
+int get hashCode => Object.hash(runtimeType,version,nameFr,category,const DeepCollectionEquality().hash(allowedUnits),defaultUnit,const DeepCollectionEquality().hash(unitPrices),nameAr,bagMassKg);
 
 @override
 String toString() {
-  return 'UpdateProductRequest(version: $version, nameFr: $nameFr, category: $category, allowedUnits: $allowedUnits, defaultUnit: $defaultUnit, nameAr: $nameAr, bagMassKg: $bagMassKg)';
+  return 'UpdateProductRequest(version: $version, nameFr: $nameFr, category: $category, allowedUnits: $allowedUnits, defaultUnit: $defaultUnit, unitPrices: $unitPrices, nameAr: $nameAr, bagMassKg: $bagMassKg)';
 }
 
 
@@ -56,7 +58,7 @@ abstract mixin class $UpdateProductRequestCopyWith<$Res>  {
   factory $UpdateProductRequestCopyWith(UpdateProductRequest value, $Res Function(UpdateProductRequest) _then) = _$UpdateProductRequestCopyWithImpl;
 @useResult
 $Res call({
- String version, String nameFr, ProductCategory? category, List<MeasureUnit> allowedUnits, MeasureUnit? defaultUnit, String? nameAr, double? bagMassKg
+ String version, String nameFr, ProductCategory? category, List<MeasureUnit> allowedUnits, MeasureUnit? defaultUnit, List<ProductUnitPriceRequest> unitPrices, String? nameAr, double? bagMassKg
 });
 
 
@@ -72,14 +74,15 @@ class _$UpdateProductRequestCopyWithImpl<$Res>
 
 /// Create a copy of UpdateProductRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? nameFr = null,Object? category = freezed,Object? allowedUnits = null,Object? defaultUnit = freezed,Object? nameAr = freezed,Object? bagMassKg = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? nameFr = null,Object? category = freezed,Object? allowedUnits = null,Object? defaultUnit = freezed,Object? unitPrices = null,Object? nameAr = freezed,Object? bagMassKg = freezed,}) {
   return _then(_self.copyWith(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,nameFr: null == nameFr ? _self.nameFr : nameFr // ignore: cast_nullable_to_non_nullable
 as String,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as ProductCategory?,allowedUnits: null == allowedUnits ? _self.allowedUnits : allowedUnits // ignore: cast_nullable_to_non_nullable
 as List<MeasureUnit>,defaultUnit: freezed == defaultUnit ? _self.defaultUnit : defaultUnit // ignore: cast_nullable_to_non_nullable
-as MeasureUnit?,nameAr: freezed == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable
+as MeasureUnit?,unitPrices: null == unitPrices ? _self.unitPrices : unitPrices // ignore: cast_nullable_to_non_nullable
+as List<ProductUnitPriceRequest>,nameAr: freezed == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable
 as String?,bagMassKg: freezed == bagMassKg ? _self.bagMassKg : bagMassKg // ignore: cast_nullable_to_non_nullable
 as double?,
   ));
@@ -92,7 +95,7 @@ as double?,
 @JsonSerializable()
 
 class _UpdateProductRequest implements UpdateProductRequest {
-  const _UpdateProductRequest({required this.version, required this.nameFr, required this.category, required final  List<MeasureUnit> allowedUnits, required this.defaultUnit, this.nameAr, this.bagMassKg}): _allowedUnits = allowedUnits;
+  const _UpdateProductRequest({required this.version, required this.nameFr, required this.category, required final  List<MeasureUnit> allowedUnits, required this.defaultUnit, required final  List<ProductUnitPriceRequest> unitPrices, this.nameAr, this.bagMassKg}): _allowedUnits = allowedUnits,_unitPrices = unitPrices;
   factory _UpdateProductRequest.fromJson(Map<String, dynamic> json) => _$UpdateProductRequestFromJson(json);
 
 /// Version lue avec le produit ; une version périmée donne 409 `CONFLIT_VERSION`.
@@ -112,6 +115,17 @@ class _UpdateProductRequest implements UpdateProductRequest {
 
 /// Unité proposée par défaut ; doit faire partie des unités autorisées (422 `UNITE_NON_AUTORISEE` sinon).
 @override final  MeasureUnit? defaultUnit;
+/// Prix par unité en DZD hors taxes : obligatoire pour l'unité par défaut et pour chaque unité qui ne se convertit pas avec elle.
+/// (sac, kg et T se convertissent). Demande aussi le droit `Prices.View`.
+ final  List<ProductUnitPriceRequest> _unitPrices;
+/// Prix par unité en DZD hors taxes : obligatoire pour l'unité par défaut et pour chaque unité qui ne se convertit pas avec elle.
+/// (sac, kg et T se convertissent). Demande aussi le droit `Prices.View`.
+@override List<ProductUnitPriceRequest> get unitPrices {
+  if (_unitPrices is EqualUnmodifiableListView) return _unitPrices;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_unitPrices);
+}
+
 /// Nom en arabe (facultatif : le nom français est affiché à défaut).
 @override final  String? nameAr;
 /// Masse d'un sac en kg ; obligatoire si l'unité `sac` est autorisée (422 `MASSE_SAC_OBLIGATOIRE`).
@@ -130,16 +144,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateProductRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.nameFr, nameFr) || other.nameFr == nameFr)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other._allowedUnits, _allowedUnits)&&(identical(other.defaultUnit, defaultUnit) || other.defaultUnit == defaultUnit)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.bagMassKg, bagMassKg) || other.bagMassKg == bagMassKg));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateProductRequest&&(identical(other.version, version) || other.version == version)&&(identical(other.nameFr, nameFr) || other.nameFr == nameFr)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other._allowedUnits, _allowedUnits)&&(identical(other.defaultUnit, defaultUnit) || other.defaultUnit == defaultUnit)&&const DeepCollectionEquality().equals(other._unitPrices, _unitPrices)&&(identical(other.nameAr, nameAr) || other.nameAr == nameAr)&&(identical(other.bagMassKg, bagMassKg) || other.bagMassKg == bagMassKg));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,nameFr,category,const DeepCollectionEquality().hash(_allowedUnits),defaultUnit,nameAr,bagMassKg);
+int get hashCode => Object.hash(runtimeType,version,nameFr,category,const DeepCollectionEquality().hash(_allowedUnits),defaultUnit,const DeepCollectionEquality().hash(_unitPrices),nameAr,bagMassKg);
 
 @override
 String toString() {
-  return 'UpdateProductRequest(version: $version, nameFr: $nameFr, category: $category, allowedUnits: $allowedUnits, defaultUnit: $defaultUnit, nameAr: $nameAr, bagMassKg: $bagMassKg)';
+  return 'UpdateProductRequest(version: $version, nameFr: $nameFr, category: $category, allowedUnits: $allowedUnits, defaultUnit: $defaultUnit, unitPrices: $unitPrices, nameAr: $nameAr, bagMassKg: $bagMassKg)';
 }
 
 
@@ -150,7 +164,7 @@ abstract mixin class _$UpdateProductRequestCopyWith<$Res> implements $UpdateProd
   factory _$UpdateProductRequestCopyWith(_UpdateProductRequest value, $Res Function(_UpdateProductRequest) _then) = __$UpdateProductRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String version, String nameFr, ProductCategory? category, List<MeasureUnit> allowedUnits, MeasureUnit? defaultUnit, String? nameAr, double? bagMassKg
+ String version, String nameFr, ProductCategory? category, List<MeasureUnit> allowedUnits, MeasureUnit? defaultUnit, List<ProductUnitPriceRequest> unitPrices, String? nameAr, double? bagMassKg
 });
 
 
@@ -166,14 +180,15 @@ class __$UpdateProductRequestCopyWithImpl<$Res>
 
 /// Create a copy of UpdateProductRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? nameFr = null,Object? category = freezed,Object? allowedUnits = null,Object? defaultUnit = freezed,Object? nameAr = freezed,Object? bagMassKg = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? nameFr = null,Object? category = freezed,Object? allowedUnits = null,Object? defaultUnit = freezed,Object? unitPrices = null,Object? nameAr = freezed,Object? bagMassKg = freezed,}) {
   return _then(_UpdateProductRequest(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,nameFr: null == nameFr ? _self.nameFr : nameFr // ignore: cast_nullable_to_non_nullable
 as String,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as ProductCategory?,allowedUnits: null == allowedUnits ? _self._allowedUnits : allowedUnits // ignore: cast_nullable_to_non_nullable
 as List<MeasureUnit>,defaultUnit: freezed == defaultUnit ? _self.defaultUnit : defaultUnit // ignore: cast_nullable_to_non_nullable
-as MeasureUnit?,nameAr: freezed == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable
+as MeasureUnit?,unitPrices: null == unitPrices ? _self._unitPrices : unitPrices // ignore: cast_nullable_to_non_nullable
+as List<ProductUnitPriceRequest>,nameAr: freezed == nameAr ? _self.nameAr : nameAr // ignore: cast_nullable_to_non_nullable
 as String?,bagMassKg: freezed == bagMassKg ? _self.bagMassKg : bagMassKg // ignore: cast_nullable_to_non_nullable
 as double?,
   ));

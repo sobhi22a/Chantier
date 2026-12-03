@@ -1,6 +1,7 @@
 import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/database/daos/outbox_dao.dart';
 import 'package:chantier_mobile/database/tables/outbox_operations.dart';
+import 'package:chantier_mobile/features/cash/domain/cash_operations.dart';
 import 'package:chantier_mobile/features/materials/domain/delivery_operations.dart';
 import 'package:chantier_mobile/features/materials/domain/request_operations.dart';
 
@@ -102,7 +103,33 @@ class OutboxRepository {
         }
       }
     }
+    if (row.isCashExpenseOperation && row.operation == CashExpenseEntity.create) {
+      final local = await _db.cashExpensesDao.getById(row.clientId);
+      if (local != null && local.isPending) {
+        await _db.cashExpensesDao.deleteExpense(row.clientId);
+      }
+      // Les corrections, annulations et justificatifs de cette depense n'ont plus d'objet.
+      for (final dependent in await _db.outboxDao.allFor(row.ownerUserId)) {
+        if (dependent.id != row.id &&
+            dependent.status != OutboxStatus.sending &&
+            (dependent.cashExpenseRef?.expenseClientId == row.clientId ||
+                dependent.cashPhotoExpenseRef?.expenseClientId ==
+                    row.clientId)) {
+          if (dependent.isCashPhotoOperation) {
+            await _discardCashPhotoOf(dependent);
+          }
+          await _db.outboxDao.deleteOperation(dependent.id);
+        }
+      }
+    }
+    if (row.isCashTransferOperation && row.operation == CashTransferEntity.create) {
+      final local = await _db.cashTransfersDao.getById(row.clientId);
+      if (local != null && local.isPending) {
+        await _db.cashTransfersDao.deleteTransfer(row.clientId);
+      }
+    }
     await _discardPhotoOf(row);
+    await _discardCashPhotoOf(row);
     await _db.outboxDao.deleteOperation(row.id);
   });
 
@@ -114,5 +141,17 @@ class OutboxRepository {
       await _db.deliveryPhotosDao.deletePhoto(row.clientId);
     }
     await _db.deliveryPhotosDao.deleteFile(row.clientId);
+  }
+
+  /// Comme [_discardPhotoOf], pour un justificatif de depense (ADR 0025).
+  Future<void> _discardCashPhotoOf(OutboxRow row) async {
+    if (!row.isCashPhotoOperation || row.operation != CashPhotoEntity.create) {
+      return;
+    }
+    final local = await _db.cashPhotosDao.getById(row.clientId);
+    if (local != null && local.isPending) {
+      await _db.cashPhotosDao.deletePhoto(row.clientId);
+    }
+    await _db.cashPhotosDao.deleteFile(row.clientId);
   }
 }

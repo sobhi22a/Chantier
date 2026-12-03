@@ -16,6 +16,10 @@ class SitesRemoteSource implements SyncRemote {
       ApiClients.guard(_clients.materialSettings.materialSettingsGet);
 
   @override
+  Future<CashSettingsResponse> cashSettings() =>
+      ApiClients.guard(_clients.cashSettings.cashSettingsGet);
+
+  @override
   Future<SyncPullResponse> pull({String? since, int? limit}) =>
       ApiClients.guard(
         () => _clients.sync.syncChanges(since: since, limit: limit ?? 200),

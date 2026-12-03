@@ -46,6 +46,13 @@ class FakeSyncRemote implements SyncRemote {
   ApiException? settingsError;
   int settingsCalls = 0;
 
+  /// Reponse de `GET /settings/cash` (ou [cashSettingsError]).
+  CashSettingsResponse cashSettingsResponse = CashSettingsResponse.fromJson(
+    cashSettingsJson(),
+  );
+  ApiException? cashSettingsError;
+  int cashSettingsCalls = 0;
+
   /// Version attribuee aux zones creees par le faux serveur.
   int nextVersion = 50000;
 
@@ -76,6 +83,14 @@ class FakeSyncRemote implements SyncRemote {
     final error = settingsError;
     if (error != null) throw error;
     return settingsResponse;
+  }
+
+  @override
+  Future<CashSettingsResponse> cashSettings() async {
+    cashSettingsCalls++;
+    final error = cashSettingsError;
+    if (error != null) throw error;
+    return cashSettingsResponse;
   }
 
   @override

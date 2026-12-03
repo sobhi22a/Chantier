@@ -3,6 +3,7 @@ import 'package:chantier_mobile/core/sync/backoff.dart';
 import 'package:chantier_mobile/core/sync/sync_engine.dart';
 import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/database/tables/outbox_operations.dart';
+import 'package:chantier_mobile/features/cash/data/cash_repository.dart';
 import 'package:chantier_mobile/features/materials/domain/request_operations.dart';
 import 'package:chantier_mobile/features/materials/domain/request_overlay.dart';
 import 'package:chantier_mobile/features/sites/data/sites_repository.dart';
@@ -47,6 +48,7 @@ void main() {
       remote: remote,
       sites: SitesRepository(h.db),
       materials: h.materials,
+      cash: CashRepository(database: h.db, outbox: h.outbox),
       currentUserId: () => _user,
       connectivity: monitor,
       backoff: Backoff(),

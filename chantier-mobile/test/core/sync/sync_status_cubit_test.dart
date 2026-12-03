@@ -8,6 +8,7 @@ import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/database/tables/outbox_operations.dart';
 import 'package:chantier_mobile/database/tables/sync_state.dart';
 import 'package:chantier_mobile/core/sync/outbox_repository.dart';
+import 'package:chantier_mobile/features/cash/data/cash_repository.dart';
 import 'package:chantier_mobile/features/materials/data/materials_repository.dart';
 import 'package:chantier_mobile/features/sites/data/sites_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,7 @@ void main() {
         database: db,
         outbox: OutboxRepository(db),
       ),
+      cash: CashRepository(database: db, outbox: OutboxRepository(db)),
       currentUserId: () => 'user-a',
       connectivity: monitor,
       backoff: Backoff(),

@@ -1,6 +1,6 @@
 import { makeZone } from "@chantier-frontend/testing";
 
-import { groupZonesByBlock } from "./zoneGrouping";
+import { ancestorsOf, groupZonesByBlock, orderZonesAsTree } from "./zoneGrouping";
 
 describe("regroupement des zones (CA-009.2)", () => {
   it("groupe par bloc et trie les cotes du plus bas au plus haut, une zone sans cote en premier", () => {
@@ -34,5 +34,32 @@ describe("regroupement des zones (CA-009.2)", () => {
     const zones = [makeZone({ id: "x", elevation: 5 }), makeZone({ id: "y", elevation: 1 })];
     groupZonesByBlock(zones);
     expect(zones.map((zone) => zone.id)).toEqual(["x", "y"]);
+  });
+});
+
+describe("orderZonesAsTree", () => {
+  const zone = (id: string, parentId: string | null, over: Partial<ReturnType<typeof makeZone>> = {}) =>
+    makeZone({ id, parentId, block: "Bloc A", elevation: null, roomType: null, roomNumber: null, ...over });
+
+  it("chaque zone suit son parent, frères triés", () => {
+    const root = zone("bloc", null);
+    const floor2 = zone("etage-2", "bloc", { roomType: "Floor", roomNumber: 2, elevation: 6.4 });
+    const floor1 = zone("etage-1", "bloc", { roomType: "Floor", roomNumber: 1, elevation: 3.2 });
+    const apartment = zone("appt-1", "etage-1", { roomType: "Apartment", roomNumber: 1, elevation: 3.2 });
+
+    expect(orderZonesAsTree([apartment, floor2, root, floor1]).map((item) => item.id)).toEqual(["bloc", "etage-1", "appt-1", "etage-2"]);
+  });
+
+  it("un parent absent laisse la zone au premier niveau", () => {
+    expect(orderZonesAsTree([zone("etage-1", "inconnu", { roomType: "Floor", roomNumber: 1 })]).map((item) => item.id)).toEqual(["etage-1"]);
+  });
+
+  it("le chemin des ancêtres, du plus haut au plus proche", () => {
+    const root = zone("bloc", null);
+    const floor = zone("etage-1", "bloc", { roomType: "Floor", roomNumber: 1 });
+    const room = zone("ch-1", "etage-1", { roomType: "Bedroom", roomNumber: 1 });
+    const byId = new Map([root, floor, room].map((item) => [item.id, item] as const));
+
+    expect(ancestorsOf(room, byId).map((item) => item.id)).toEqual(["bloc", "etage-1"]);
   });
 });

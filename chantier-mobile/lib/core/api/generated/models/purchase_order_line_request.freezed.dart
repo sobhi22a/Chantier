@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PurchaseOrderLineRequest {
 
- String get requestId;/// Prix unitaire hors taxes en DZD, supérieur à 0, 2 décimales au plus. Facultatif.
+ String get requestId;/// Montant affiché à l'aperçu. S'il ne correspond plus au montant calculé, la ligne est refusée (`PRIX_MODIFIE`).
+ double? get expectedAmount;/// Prix propre à cette commande, par unité du prix de la fiche ; absent : celui de la fiche. Demande `Prices.View`.
  double? get unitPrice;
 /// Create a copy of PurchaseOrderLineRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -30,16 +31,16 @@ $PurchaseOrderLineRequestCopyWith<PurchaseOrderLineRequest> get copyWith => _$Pu
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseOrderLineRequest&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseOrderLineRequest&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.expectedAmount, expectedAmount) || other.expectedAmount == expectedAmount)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,requestId,unitPrice);
+int get hashCode => Object.hash(runtimeType,requestId,expectedAmount,unitPrice);
 
 @override
 String toString() {
-  return 'PurchaseOrderLineRequest(requestId: $requestId, unitPrice: $unitPrice)';
+  return 'PurchaseOrderLineRequest(requestId: $requestId, expectedAmount: $expectedAmount, unitPrice: $unitPrice)';
 }
 
 
@@ -50,7 +51,7 @@ abstract mixin class $PurchaseOrderLineRequestCopyWith<$Res>  {
   factory $PurchaseOrderLineRequestCopyWith(PurchaseOrderLineRequest value, $Res Function(PurchaseOrderLineRequest) _then) = _$PurchaseOrderLineRequestCopyWithImpl;
 @useResult
 $Res call({
- String requestId, double? unitPrice
+ String requestId, double? expectedAmount, double? unitPrice
 });
 
 
@@ -66,10 +67,11 @@ class _$PurchaseOrderLineRequestCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseOrderLineRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? requestId = null,Object? unitPrice = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? requestId = null,Object? expectedAmount = freezed,Object? unitPrice = freezed,}) {
   return _then(_self.copyWith(
 requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
-as String,unitPrice: freezed == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
+as String,expectedAmount: freezed == expectedAmount ? _self.expectedAmount : expectedAmount // ignore: cast_nullable_to_non_nullable
+as double?,unitPrice: freezed == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
 as double?,
   ));
 }
@@ -81,11 +83,13 @@ as double?,
 @JsonSerializable()
 
 class _PurchaseOrderLineRequest implements PurchaseOrderLineRequest {
-  const _PurchaseOrderLineRequest({required this.requestId, this.unitPrice});
+  const _PurchaseOrderLineRequest({required this.requestId, this.expectedAmount, this.unitPrice});
   factory _PurchaseOrderLineRequest.fromJson(Map<String, dynamic> json) => _$PurchaseOrderLineRequestFromJson(json);
 
 @override final  String requestId;
-/// Prix unitaire hors taxes en DZD, supérieur à 0, 2 décimales au plus. Facultatif.
+/// Montant affiché à l'aperçu. S'il ne correspond plus au montant calculé, la ligne est refusée (`PRIX_MODIFIE`).
+@override final  double? expectedAmount;
+/// Prix propre à cette commande, par unité du prix de la fiche ; absent : celui de la fiche. Demande `Prices.View`.
 @override final  double? unitPrice;
 
 /// Create a copy of PurchaseOrderLineRequest
@@ -101,16 +105,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseOrderLineRequest&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PurchaseOrderLineRequest&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.expectedAmount, expectedAmount) || other.expectedAmount == expectedAmount)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,requestId,unitPrice);
+int get hashCode => Object.hash(runtimeType,requestId,expectedAmount,unitPrice);
 
 @override
 String toString() {
-  return 'PurchaseOrderLineRequest(requestId: $requestId, unitPrice: $unitPrice)';
+  return 'PurchaseOrderLineRequest(requestId: $requestId, expectedAmount: $expectedAmount, unitPrice: $unitPrice)';
 }
 
 
@@ -121,7 +125,7 @@ abstract mixin class _$PurchaseOrderLineRequestCopyWith<$Res> implements $Purcha
   factory _$PurchaseOrderLineRequestCopyWith(_PurchaseOrderLineRequest value, $Res Function(_PurchaseOrderLineRequest) _then) = __$PurchaseOrderLineRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String requestId, double? unitPrice
+ String requestId, double? expectedAmount, double? unitPrice
 });
 
 
@@ -137,10 +141,11 @@ class __$PurchaseOrderLineRequestCopyWithImpl<$Res>
 
 /// Create a copy of PurchaseOrderLineRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? requestId = null,Object? unitPrice = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? requestId = null,Object? expectedAmount = freezed,Object? unitPrice = freezed,}) {
   return _then(_PurchaseOrderLineRequest(
 requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
-as String,unitPrice: freezed == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
+as String,expectedAmount: freezed == expectedAmount ? _self.expectedAmount : expectedAmount // ignore: cast_nullable_to_non_nullable
+as double?,unitPrice: freezed == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
 as double?,
   ));
 }

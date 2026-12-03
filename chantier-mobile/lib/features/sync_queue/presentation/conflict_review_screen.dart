@@ -210,7 +210,9 @@ class _ReviewState extends State<_Review> {
         return priorityLabel(l10n, '$value');
       case RequestFieldKeys.zoneId:
         final zone = zones['$value'];
-        return zone == null ? '—' : zoneLabelForDisplay(l10n, zone);
+        return zone == null
+            ? '—'
+            : zoneLabelForDisplay(l10n, zone, byId: zones);
       default:
         return '$value';
     }

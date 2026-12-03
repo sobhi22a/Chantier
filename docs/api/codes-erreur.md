@@ -82,6 +82,7 @@ Aucun message d'erreur ne contient de nom, d'identifiant de connexion ni de tél
 | `OUVRIER_NON_AFFECTE` | 422 | Tâche confiée à une personne non affectée au chantier, par un utilisateur sans le droit d'affecter (sinon elle est affectée d'office) ; dépense payée à une personne qui n'est pas sur le chantier de la caisse à la date de la dépense | tâches, caisse |
 | `METIER_NON_ATTRIBUE` | 422 | Tâche dans un métier que la personne n'a pas | tâches |
 | `ZONE_ARCHIVEE` | 422 | Nouvelle tâche sur une zone archivée | tâches |
+| `ZONE_UTILISEE` | 422 | Suppression d'une zone (ou d'une de ses sous-zones) déjà utilisée par une tâche ou une demande : l'archiver à la place | zones |
 | `TACHE_VERROUILLEE` | 422 | Modifier une tâche réceptionnée ou annulée | tâches |
 | `TACHE_DEJA_PAYEE` | 422 | Modification ou annulation d'une tâche qui est sur une fiche de paie | tâches |
 | `PAIE_NON_CONFIGUREE` | 422 | Fiche demandée pour une personne dont la paie n'est pas réglée | paie |

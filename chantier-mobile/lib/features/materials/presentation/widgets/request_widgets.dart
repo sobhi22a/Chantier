@@ -142,76 +142,152 @@ class RequestTile extends StatelessWidget {
     );
     final priority = row.priorityValue;
 
+    final stripe = requestStatusColor(row.statusValue);
     return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Bande de couleur du statut (le texte du statut reste affiche : jamais la couleur seule).
+            Container(width: 8, color: stripe),
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: row.hasNumber
-                            ? LtrText(row.number!, style: context.keyValueStyle)
-                            : Text(
-                                l10n.materialNumberPending,
-                                style: theme.textTheme.titleSmall,
+                  InkWell(
+                    onTap: onTap,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: row.hasNumber
+                                    ? LtrText(
+                                        row.number!,
+                                        style: theme.textTheme.titleSmall
+                                            ?.copyWith(
+                                              color: AppColors.onSurfaceVariant,
+                                            ),
+                                      )
+                                    : Text(
+                                        l10n.materialNumberPending,
+                                        style: theme.textTheme.titleSmall,
+                                      ),
                               ),
+                              if (priority != null &&
+                                  priority != RequestPriority.normal)
+                                StateBadge(
+                                  icon: priority == RequestPriority.blocking
+                                      ? Icons.block
+                                      : Icons.priority_high,
+                                  text: priorityLabel(l10n, row.priority),
+                                  color: AppColors.error,
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            Formatters.isolateName(
+                              requestProductName(row, languageCode),
+                            ),
+                            style: theme.textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 8),
+                          // Jamais une quantite sans unite.
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              quantity == null
+                                  ? '${row.quantityValue} ${row.quantityUnit}'
+                                  : quantityDisplay(l10n, quantity),
+                              style: context.keyValueStyle.copyWith(
+                                color: AppColors.onAccent,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          if (zone != null)
+                            _InfoRow(
+                              icon: Icons.place_outlined,
+                              text: zoneLabelForDisplay(
+                                l10n,
+                                zone,
+                                byId: zones,
+                              ),
+                            ),
+                          _InfoRow(
+                            icon: Icons.event,
+                            text: l10n.requestNeededBy(
+                              Formatters.isolateLtr(
+                                Formatters.date(row.neededBy),
+                              ),
+                            ),
+                          ),
+                          if (overdue > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: StateBadge(
+                                icon: Icons.warning_amber,
+                                text: l10n.materialOverdueDays(
+                                  overdue.toString(),
+                                ),
+                                color: AppColors.error,
+                              ),
+                            ),
+                          const SizedBox(height: 10),
+                          RequestStatusLine(view: view),
+                        ],
                       ),
-                      if (priority != null &&
-                          priority != RequestPriority.normal)
-                        StateBadge(
-                          icon: priority == RequestPriority.blocking
-                              ? Icons.block
-                              : Icons.priority_high,
-                          text: priorityLabel(l10n, row.priority),
-                          color: AppColors.error,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    Formatters.isolateName(
-                      requestProductName(row, languageCode),
                     ),
-                    style: theme.textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 4),
-                  // Jamais une quantite sans unite.
-                  Text(
-                    quantity == null
-                        ? '${row.quantityValue} ${row.quantityUnit}'
-                        : quantityDisplay(l10n, quantity),
-                    style: context.keyValueStyle,
-                  ),
-                  if (zone != null) Text(zoneLabelForDisplay(l10n, zone)),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.requestNeededBy(
-                      Formatters.isolateLtr(Formatters.date(row.neededBy)),
-                    ),
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                  if (overdue > 0)
-                    StateBadge(
-                      icon: Icons.warning_amber,
-                      text: l10n.materialOverdueDays(overdue.toString()),
-                      color: AppColors.error,
-                    ),
-                  const SizedBox(height: 8),
-                  RequestStatusLine(view: view),
+                  ?footer,
                 ],
               ),
             ),
-          ),
-          ?footer,
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+/// Couleur du statut d'une demande (bande de la carte).
+Color requestStatusColor(RequestStatus? status) => switch (status) {
+  RequestStatus.requested => AppColors.warning,
+  RequestStatus.validated || RequestStatus.received => AppColors.success,
+  RequestStatus.rejected || RequestStatus.cancelled => AppColors.error,
+  _ => AppColors.primary,
+};
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 2),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: AppColors.onSurfaceVariant),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
+        ),
+      ],
+    ),
+  );
 }

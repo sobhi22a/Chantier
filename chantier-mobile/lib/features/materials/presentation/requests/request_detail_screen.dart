@@ -254,7 +254,9 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
       (_) => line(
         l10n.requestDetailZone,
         Text(
-          zone == null ? l10n.requestZoneNone : zoneLabelForDisplay(l10n, zone),
+          zone == null
+              ? l10n.requestZoneNone
+              : zoneLabelForDisplay(l10n, zone, byId: zones),
         ),
       ),
       if ((row.note ?? '').isNotEmpty)

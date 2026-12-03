@@ -60,3 +60,82 @@ public sealed class UpdateZoneRequest : ZoneRequestBase
 
     public UpdateZoneDto ToDto() => new(Version!, ToInput());
 }
+
+/// <summary>Un niveau d'une structure : plusieurs zones du même type, numérotées à la suite.</summary>
+public sealed class ZoneLevelRequest
+{
+    /// <summary>Type de local de ce niveau (Floor, Apartment, Bedroom, ou un type du catalogue).</summary>
+    /// <example>Apartment</example>
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    public string? RoomType { get; set; }
+
+    /// <summary>Nombre de zones créées dans chaque zone du niveau précédent (1 à 200).</summary>
+    /// <example>4</example>
+    [Range(1, 200, ErrorMessage = "Le nombre doit être compris entre 1 et 200.")]
+    public int Count { get; set; }
+
+    /// <summary>Numéro de la première zone (1 par défaut).</summary>
+    /// <example>1</example>
+    public int? StartNumber { get; set; }
+
+    /// <summary>Superficie en m² de chaque zone du niveau (facultative), 2 décimales au maximum.</summary>
+    /// <example>85.5</example>
+    public decimal? Area { get; set; }
+
+    /// <summary>Cote en mètres de la première zone ; sans elle, les zones reprennent la cote de leur parent.</summary>
+    /// <example>0</example>
+    public decimal? ElevationStart { get; set; }
+
+    /// <summary>Écart de cote entre deux zones successives (hauteur d'étage), en mètres. Le serveur fait le calcul.</summary>
+    /// <example>3</example>
+    public decimal? ElevationStep { get; set; }
+
+    public ZoneLevelDto ToDto() => new(RoomType, Count, StartNumber, Area, ElevationStart, ElevationStep);
+}
+
+/// <summary>
+/// Structure de zones à créer d'un coup : par exemple un bloc de 6 étages, de 4 appartements par étage et de 4 chambres par appartement.
+/// Chaque niveau de <c>levels</c> est répété dans chaque zone du niveau précédent.
+/// </summary>
+public sealed class CreateZoneStructureRequest
+{
+    /// <summary>Identifiant généré par le téléphone : un renvoi avec le même <c>clientId</c> ne recrée rien.</summary>
+    public Guid? ClientId { get; set; }
+
+    /// <summary>Zone qui reçoit la structure ; sans elle, le bloc <c>block</c> la reçoit (il est créé s'il n'existe pas).</summary>
+    public Guid? ParentId { get; set; }
+
+    /// <summary>Bloc, obligatoire sans <c>parentId</c>.</summary>
+    /// <example>Bloc A</example>
+    [StringLength(50, ErrorMessage = "Trop long (50 caractères au maximum).")]
+    public string? Block { get; set; }
+
+    /// <summary>Niveaux à créer, du plus haut au plus bas (1 à 4).</summary>
+    [Required(ErrorMessage = "Le champ est obligatoire.")]
+    public List<ZoneLevelRequest>? Levels { get; set; }
+
+    public ZoneStructureDto ToDto() => new(ClientId, ParentId, Block, (Levels ?? []).Select(level => level.ToDto()).ToList());
+}
+
+/// <summary>Copie d'une zone avec tout son contenu : un bloc exige le nom de la copie, une sous-zone est copiée à la suite.</summary>
+public sealed class DuplicateZoneRequest
+{
+    /// <summary>Identifiant généré par le téléphone : un renvoi avec le même <c>clientId</c> ne recopie rien.</summary>
+    public Guid? ClientId { get; set; }
+
+    /// <summary>Nom de la copie d'un bloc (zone de premier niveau) ; ignoré pour une sous-zone, qui reste dans son bloc.</summary>
+    /// <example>Bloc B</example>
+    [StringLength(50, ErrorMessage = "Trop long (50 caractères au maximum).")]
+    public string? Block { get; set; }
+
+    /// <summary>Nombre de copies d'une sous-zone, numérotées à la suite (1 par défaut, 50 au plus).</summary>
+    /// <example>1</example>
+    [Range(1, 50, ErrorMessage = "Le nombre doit être compris entre 1 et 50.")]
+    public int? Count { get; set; }
+
+    /// <summary>Cote en mètres de la copie (et de ses sous-zones qui avaient la même cote que l'original).</summary>
+    /// <example>12.8</example>
+    public decimal? Elevation { get; set; }
+
+    public ZoneDuplicateDto ToDto() => new(ClientId, Block, Count, Elevation);
+}

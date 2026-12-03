@@ -9,6 +9,7 @@ import 'package:chantier_mobile/core/sync/sync_engine.dart';
 import 'package:chantier_mobile/core/sync/sync_status.dart';
 import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/database/tables/outbox_operations.dart';
+import 'package:chantier_mobile/features/cash/data/cash_repository.dart';
 import 'package:chantier_mobile/features/materials/data/deliveries_repository.dart';
 import 'package:chantier_mobile/features/materials/data/materials_repository.dart';
 import 'package:chantier_mobile/features/materials/data/photo_files.dart';
@@ -61,6 +62,7 @@ class _Harness {
       remote: remote,
       sites: SitesRepository(db),
       materials: materials,
+      cash: CashRepository(database: db, outbox: outbox),
       photoUploads: bed.uploads(db, photoRemote),
       currentUserId: () => _user,
       connectivity: monitor,
@@ -563,6 +565,7 @@ void main() {
           remote: h.remote,
           sites: SitesRepository(h.db),
           materials: h.materials,
+          cash: CashRepository(database: h.db, outbox: h.outbox),
           currentUserId: () => _user,
           connectivity: h.monitor,
           backoff: Backoff(),
@@ -624,6 +627,7 @@ void main() {
       remote: h.remote,
       sites: SitesRepository(h.db),
       materials: h.materials,
+      cash: CashRepository(database: h.db, outbox: h.outbox),
       photoUploads: h.bed.uploads(h.db, h.photoRemote),
       currentUserId: () => _user,
       connectivity: h.monitor,

@@ -14,6 +14,7 @@ _ZoneResponse _$ZoneResponseFromJson(Map<String, dynamic> json) =>
       clientCreatedAt: json['clientCreatedAt'] == null
           ? null
           : DateTime.parse(json['clientCreatedAt'] as String),
+      parentId: json['parentId'] as String?,
       block: json['block'] as String,
       elevation: (json['elevation'] as num?)?.toDouble(),
       roomType: json['roomType'] as String?,
@@ -39,6 +40,7 @@ Map<String, dynamic> _$ZoneResponseToJson(_ZoneResponse instance) =>
       'siteId': instance.siteId,
       'clientId': instance.clientId,
       'clientCreatedAt': instance.clientCreatedAt?.toIso8601String(),
+      'parentId': instance.parentId,
       'block': instance.block,
       'elevation': instance.elevation,
       'roomType': instance.roomType,

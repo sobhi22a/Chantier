@@ -19,6 +19,9 @@ _CreateProductRequest _$CreateProductRequestFromJson(
   defaultUnit: json['defaultUnit'] == null
       ? null
       : MeasureUnit.fromJson(json['defaultUnit'] as String),
+  unitPrices: (json['unitPrices'] as List<dynamic>)
+      .map((e) => ProductUnitPriceRequest.fromJson(e as Map<String, dynamic>))
+      .toList(),
   nameAr: json['nameAr'] as String?,
   bagMassKg: (json['bagMassKg'] as num?)?.toDouble(),
 );
@@ -30,6 +33,7 @@ Map<String, dynamic> _$CreateProductRequestToJson(
   'category': instance.category,
   'allowedUnits': instance.allowedUnits,
   'defaultUnit': instance.defaultUnit,
+  'unitPrices': instance.unitPrices,
   'nameAr': instance.nameAr,
   'bagMassKg': instance.bagMassKg,
 };

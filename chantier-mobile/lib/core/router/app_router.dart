@@ -16,6 +16,22 @@ import 'package:chantier_mobile/features/auth/presentation/screens/change_passwo
 import 'package:chantier_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:chantier_mobile/features/auth/presentation/screens/logout_screen.dart';
 import 'package:chantier_mobile/features/auth/presentation/screens/splash_screen.dart';
+import 'package:chantier_mobile/features/cash/data/cash_photo_viewer.dart';
+import 'package:chantier_mobile/features/cash/data/cash_repository.dart';
+import 'package:chantier_mobile/features/cash/domain/cash_expense_overlay.dart';
+import 'package:chantier_mobile/features/cash/domain/cash_operations.dart';
+import 'package:chantier_mobile/features/cash/domain/cash_transfer_overlay.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_box_detail_cubit.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_box_detail_screen.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_boxes_cubit.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_boxes_screen.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_expense_detail_cubit.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_expense_detail_screen.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_expense_form_screen.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_return_form_screen.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_review_screen.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_transfer_detail_cubit.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_transfer_detail_screen.dart';
 import 'package:chantier_mobile/features/materials/data/deliveries_repository.dart';
 import 'package:chantier_mobile/features/materials/data/history_remote.dart';
 import 'package:chantier_mobile/features/materials/data/materials_repository.dart';
@@ -51,6 +67,12 @@ import 'package:chantier_mobile/features/sites/presentation/sites_screen.dart';
 import 'package:chantier_mobile/features/sync_queue/presentation/conflict_review_screen.dart';
 import 'package:chantier_mobile/features/sync_queue/presentation/delivery_review_screen.dart';
 import 'package:chantier_mobile/features/sync_queue/presentation/pending_operations_screen.dart';
+import 'package:chantier_mobile/features/team/data/team_remote.dart';
+import 'package:chantier_mobile/features/team/presentation/workers_cubit.dart';
+import 'package:chantier_mobile/features/team/presentation/workers_screen.dart';
+import 'package:chantier_mobile/features/team/presentation/zone_team_cubit.dart';
+import 'package:chantier_mobile/features/team/presentation/zone_node_screen.dart';
+import 'package:chantier_mobile/features/team/presentation/zones_screen.dart';
 import 'package:chantier_mobile/features/zones/data/zones_repository.dart';
 import 'package:chantier_mobile/features/zones/presentation/add_zone_screen.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
@@ -77,6 +99,7 @@ abstract final class AppRouter {
   static const String changePassword = '/change-password';
   static const String sites = '/';
   static const String pending = '/pending';
+  static const String cash = '/cash';
   static const String settings = '/settings';
   static const String logout = '/logout';
 
@@ -84,11 +107,33 @@ abstract final class AppRouter {
 
   static String newZone(String siteId) => '/sites/$siteId/zones/new';
 
+  static String zones(String siteId) => '/sites/$siteId/zones';
+  static String zoneNode(String siteId, String zoneId) =>
+      '/sites/$siteId/zone/$zoneId';
+
+  static String workers(String siteId) => '/sites/$siteId/workers';
+
   static String requests(String siteId) => '/sites/$siteId/requests';
 
   static String newRequest(String siteId) => '/sites/$siteId/requests/new';
 
   static String approvals(String siteId) => '/sites/$siteId/requests/approvals';
+
+  static String cashBoxDetail(String cashBoxId) => '/cash/$cashBoxId';
+
+  static String newCashExpense(String cashBoxId) => '/cash/$cashBoxId/new';
+
+  static String cashExpenseDetail(String cashBoxId, String expenseId) =>
+      '/cash/$cashBoxId/$expenseId';
+
+  static String editCashExpense(String cashBoxId, String expenseId) =>
+      '/cash/$cashBoxId/$expenseId/edit';
+
+  static String newCashReturn(String cashBoxId) =>
+      '/cash/$cashBoxId/new-return';
+
+  static String cashTransferDetail(String cashBoxId, String transferId) =>
+      '/cash/$cashBoxId/transfer/$transferId';
 
   static String requestDetail(String siteId, String requestId) =>
       '/sites/$siteId/requests/$requestId';
@@ -169,6 +214,9 @@ abstract final class AppRouter {
                   await current.select(site.id);
                   if (context.mounted) await context.push(siteDetail(site.id));
                 },
+                onOpenCash: authBloc.state.user!.can(Permissions.cashBoxesUse)
+                    ? () => context.push(cash)
+                    : null,
                 onOpenSettings: () => context.push(settings),
               ),
             ),
@@ -190,9 +238,96 @@ abstract final class AppRouter {
                         context.push(toReception(site.id)),
                     onOpenDeliveries: (site) =>
                         context.push(deliveries(site.id)),
+                    onOpenZones: (site) => context.push(zones(site.id)),
+                    onOpenWorkers: (site) => context.push(workers(site.id)),
                   ),
                 ),
                 routes: [
+                  GoRoute(
+                    path: 'zones',
+                    builder: (context, state) {
+                      final siteId = state.pathParameters['siteId']!;
+                      final user = authBloc.state.user!;
+                      return MultiBlocProvider(
+                        providers: [
+                          BlocProvider(
+                            create: (_) => SiteDetailCubit(
+                              repository: sl<SitesRepository>(),
+                              siteId: siteId,
+                            ),
+                          ),
+                          BlocProvider(
+                            create: (_) => ZoneTeamCubit(
+                              remote: sl<TeamRemote>(),
+                              siteId: siteId,
+                              withWorkers: user.can(Permissions.tasksView),
+                            ),
+                          ),
+                        ],
+                        child: ZonesScreen(
+                          user: user,
+                          remote: sl<TeamRemote>(),
+                          zonesRepository: sl<ZonesRepository>(),
+                          siteId: siteId,
+                          onAddZone: (site) => context.push(newZone(site.id)),
+                          onOpenZone: (zone) =>
+                              context.push(zoneNode(siteId, zone.id)),
+                        ),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'zone/:zoneId',
+                    builder: (context, state) {
+                      final siteId = state.pathParameters['siteId']!;
+                      final user = authBloc.state.user!;
+                      return MultiBlocProvider(
+                        providers: [
+                          BlocProvider(
+                            create: (_) => SiteDetailCubit(
+                              repository: sl<SitesRepository>(),
+                              siteId: siteId,
+                            ),
+                          ),
+                          BlocProvider(
+                            create: (_) => ZoneTeamCubit(
+                              remote: sl<TeamRemote>(),
+                              siteId: siteId,
+                              withWorkers: user.can(Permissions.tasksView),
+                            ),
+                          ),
+                        ],
+                        child: ZoneNodeScreen(
+                          user: user,
+                          remote: sl<TeamRemote>(),
+                          zonesRepository: sl<ZonesRepository>(),
+                          siteId: siteId,
+                          zoneId: state.pathParameters['zoneId']!,
+                          onOpenZone: (zone) =>
+                              context.push(zoneNode(siteId, zone.id)),
+                        ),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'workers',
+                    builder: (context, state) {
+                      final siteId = state.pathParameters['siteId']!;
+                      final user = authBloc.state.user!;
+                      return BlocProvider(
+                        create: (_) => WorkersCubit(
+                          remote: sl<TeamRemote>(),
+                          siteId: siteId,
+                          canBrowseDirectory: user.can(Permissions.tiersView),
+                        ),
+                        child: WorkersScreen(
+                          user: user,
+                          remote: sl<TeamRemote>(),
+                          siteId: siteId,
+                        ),
+                      );
+                    },
+                  ),
                   GoRoute(
                     path: 'zones/new',
                     builder: (context, state) => AddZoneScreen(
@@ -548,6 +683,215 @@ abstract final class AppRouter {
             ],
           ),
           GoRoute(
+            path: cash,
+            builder: (context, state) => BlocProvider(
+              create: (_) => CashBoxesCubit(
+                repository: sl<CashRepository>(),
+                userId: authBloc.state.user!.id,
+              ),
+              child: CashBoxesScreen(
+                onOpen: (box) => context.push(cashBoxDetail(box.id)),
+              ),
+            ),
+            routes: [
+              GoRoute(
+                path: ':cashBoxId',
+                builder: (context, state) {
+                  final cashBoxId = state.pathParameters['cashBoxId']!;
+                  final user = authBloc.state.user!;
+                  return BlocProvider(
+                    create: (_) => CashBoxDetailCubit(
+                      repository: sl<CashRepository>(),
+                      cashBoxId: cashBoxId,
+                      userId: user.id,
+                    ),
+                    child: CashBoxDetailScreen(
+                      onNewExpense: () =>
+                          context.push(newCashExpense(cashBoxId)),
+                      onOpenExpense: (view) =>
+                          context.push(cashExpenseDetail(cashBoxId, view.id)),
+                      onNewReturn: () => context.push(newCashReturn(cashBoxId)),
+                      onOpenTransfer: (view) =>
+                          context.push(cashTransferDetail(cashBoxId, view.id)),
+                    ),
+                  );
+                },
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (context, state) {
+                      final cashBoxId = state.pathParameters['cashBoxId']!;
+                      final user = authBloc.state.user!;
+                      final args = state.extra is CashExpenseFormArgs
+                          ? state.extra! as CashExpenseFormArgs
+                          : null;
+                      return FutureBuilder<CashBoxRow?>(
+                        future: sl<AppDatabase>().cashBoxesDao.getById(
+                          cashBoxId,
+                        ),
+                        builder: (context, snapshot) {
+                          final box = snapshot.data;
+                          if (snapshot.connectionState !=
+                              ConnectionState.done) {
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          }
+                          if (box == null) {
+                            return const SizedBox.shrink();
+                          }
+                          return CashExpenseFormScreen(
+                            cashBoxId: cashBoxId,
+                            siteId: box.siteId,
+                            userId: user.id,
+                            holderName: user.fullName,
+                            repository: sl<CashRepository>(),
+                            capture: sl<PhotoCapture>(),
+                            files: sl<PhotoFiles>(
+                              instanceName: 'cashPhotoFiles',
+                            ),
+                            initial: args?.initial,
+                            replacing: args?.replacing,
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: ':expenseId',
+                    builder: (context, state) {
+                      final cashBoxId = state.pathParameters['cashBoxId']!;
+                      final expenseId = state.pathParameters['expenseId']!;
+                      final user = authBloc.state.user!;
+                      return BlocProvider(
+                        create: (_) => CashExpenseDetailCubit(
+                          repository: sl<CashRepository>(),
+                          expenseId: expenseId,
+                          userId: user.id,
+                        ),
+                        child: CashExpenseDetailScreen(
+                          userId: user.id,
+                          repository: sl<CashRepository>(),
+                          capture: sl<PhotoCapture>(),
+                          files: sl<PhotoFiles>(instanceName: 'cashPhotoFiles'),
+                          viewer: sl<CashPhotoViewer>(),
+                          onEdit: (view) => context.push(
+                            editCashExpense(cashBoxId, expenseId),
+                            extra: CashExpenseFormArgs(existing: view),
+                          ),
+                          onReview: (view) async {
+                            final operation = await _firstCashExpenseToCheck(
+                              user.id,
+                              view,
+                            );
+                            if (operation != null && context.mounted) {
+                              await context.push(review(operation.id));
+                            }
+                          },
+                        ),
+                      );
+                    },
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        // Sans la depense (lien direct) : retour au detail.
+                        redirect: (context, state) =>
+                            state.extra is CashExpenseFormArgs
+                            ? null
+                            : cashExpenseDetail(
+                                state.pathParameters['cashBoxId']!,
+                                state.pathParameters['expenseId']!,
+                              ),
+                        builder: (context, state) {
+                          final cashBoxId = state.pathParameters['cashBoxId']!;
+                          final args = state.extra! as CashExpenseFormArgs;
+                          final existing = args.existing!;
+                          final user = authBloc.state.user!;
+                          return CashExpenseFormScreen(
+                            cashBoxId: cashBoxId,
+                            siteId: existing.row.siteId,
+                            userId: user.id,
+                            holderName: user.fullName,
+                            repository: sl<CashRepository>(),
+                            capture: sl<PhotoCapture>(),
+                            files: sl<PhotoFiles>(
+                              instanceName: 'cashPhotoFiles',
+                            ),
+                            existing: existing,
+                            initial: args.initial,
+                            replacing: args.replacing,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'new-return',
+                    builder: (context, state) {
+                      final cashBoxId = state.pathParameters['cashBoxId']!;
+                      final user = authBloc.state.user!;
+                      final args = state.extra is CashReturnFormArgs
+                          ? state.extra! as CashReturnFormArgs
+                          : null;
+                      return FutureBuilder<CashBoxRow?>(
+                        future: sl<AppDatabase>().cashBoxesDao.getById(
+                          cashBoxId,
+                        ),
+                        builder: (context, snapshot) {
+                          final box = snapshot.data;
+                          if (snapshot.connectionState !=
+                              ConnectionState.done) {
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          }
+                          if (box == null) {
+                            return const SizedBox.shrink();
+                          }
+                          return CashReturnFormScreen(
+                            cashBoxId: cashBoxId,
+                            siteId: box.siteId,
+                            userId: user.id,
+                            repository: sl<CashRepository>(),
+                            initial: args?.initial,
+                            replacing: args?.replacing,
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'transfer/:transferId',
+                    builder: (context, state) {
+                      final transferId = state.pathParameters['transferId']!;
+                      final user = authBloc.state.user!;
+                      return BlocProvider(
+                        create: (_) => CashTransferDetailCubit(
+                          repository: sl<CashRepository>(),
+                          transferId: transferId,
+                          userId: user.id,
+                        ),
+                        child: CashTransferDetailScreen(
+                          userId: user.id,
+                          repository: sl<CashRepository>(),
+                          onReview: (view) async {
+                            final operation = await _firstCashTransferToCheck(
+                              user.id,
+                              view,
+                            );
+                            if (operation != null && context.mounted) {
+                              await context.push(review(operation.id));
+                            }
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
             path: pending,
             builder: (context, state) => PendingOperationsScreen(
               userId: authBloc.state.user!.id,
@@ -575,6 +919,12 @@ abstract final class AppRouter {
                   final operation = snapshot.data;
                   if (snapshot.connectionState != ConnectionState.done) {
                     return const Center(child: CircularProgressIndicator());
+                  }
+                  if (operation != null &&
+                      (operation.isCashExpenseOperation ||
+                          operation.isCashTransferOperation ||
+                          operation.isCashPhotoOperation)) {
+                    return _cashReviewScreen(context, userId, operationId);
                   }
                   return operation != null &&
                           (operation.isDeliveryOperation ||
@@ -709,6 +1059,36 @@ abstract final class AppRouter {
     return null;
   }
 
+  /// Premiere saisie de la depense [view] a verifier (refusee ou en conflit).
+  static Future<OutboxRow?> _firstCashExpenseToCheck(
+    String userId,
+    CashExpenseView view,
+  ) async {
+    final operations = await sl<AppDatabase>().outboxDao.allFor(userId);
+    for (final operation in operations) {
+      final toCheck =
+          operation.status == OutboxStatus.conflict ||
+          operation.status == OutboxStatus.rejected;
+      if (toCheck && operation.targetsExpense(view.stored)) return operation;
+    }
+    return null;
+  }
+
+  /// Premiere saisie de la remise [view] a verifier (refusee ou en conflit).
+  static Future<OutboxRow?> _firstCashTransferToCheck(
+    String userId,
+    CashTransferView view,
+  ) async {
+    final operations = await sl<AppDatabase>().outboxDao.allFor(userId);
+    for (final operation in operations) {
+      final toCheck =
+          operation.status == OutboxStatus.conflict ||
+          operation.status == OutboxStatus.rejected;
+      if (toCheck && operation.targetsTransfer(view.stored)) return operation;
+    }
+    return null;
+  }
+
   /// Zones du chantier d'une saisie de la file d'envoi (vide si elle a disparu).
   static Stream<List<ZoneRow>> _zonesOf(int operationId) async* {
     final operation = await sl<AppDatabase>().outboxDao.getById(operationId);
@@ -748,6 +1128,41 @@ abstract final class AppRouter {
       onCorrectCreate: (draft, operation) => openForm(
         DeliveryFormArgs(initial: draft, replacing: operation),
         newDelivery(operation.siteId ?? ''),
+      ),
+    );
+  }
+
+  /// « A verifier » (caisse) : les choix ouvrent le formulaire, qui remplace la saisie refusee.
+  static Widget _cashReviewScreen(
+    BuildContext context,
+    String userId,
+    int operationId,
+  ) {
+    Future<void> openForm(Object args, String path) async {
+      final done = await context.push<bool>(path, extra: args);
+      if (done == true && context.mounted) context.pop();
+    }
+
+    return CashReviewScreen(
+      userId: userId,
+      operationId: operationId,
+      outbox: sl<OutboxRepository>(),
+      repository: sl<CashRepository>(),
+      onRedoExpense: (expense, draft, operation) => openForm(
+        CashExpenseFormArgs(
+          existing: CashExpenseView.plain(expense),
+          initial: draft,
+          replacing: operation,
+        ),
+        editCashExpense(expense.cashBoxId, expense.id),
+      ),
+      onCorrectExpenseCreate: (draft, operation) => openForm(
+        CashExpenseFormArgs(initial: draft, replacing: operation),
+        newCashExpense(operation.cashBoxId ?? ''),
+      ),
+      onCorrectReturnCreate: (draft, operation) => openForm(
+        CashReturnFormArgs(initial: draft, replacing: operation),
+        newCashReturn(operation.cashBoxId ?? ''),
       ),
     );
   }

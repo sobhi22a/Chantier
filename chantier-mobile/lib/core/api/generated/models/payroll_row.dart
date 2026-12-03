@@ -30,6 +30,9 @@ abstract class PayrollRow with _$PayrollRow {
 
     /// Tâches en attente sans prix unitaire.
     required int missingRateCount,
+
+    /// Avances payées par les caisses ce mois-ci (date de la dépense ; ni rejetées ni annulées). Lecture seule : rien n'est retenu sur la fiche.
+    required double cashAdvanceAmount,
     required PayslipResponse? payslip,
   }) = _PayrollRow;
 

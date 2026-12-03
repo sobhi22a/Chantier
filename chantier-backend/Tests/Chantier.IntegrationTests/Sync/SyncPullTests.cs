@@ -55,7 +55,13 @@ public class SyncPullTests
             Assert.That(changes.Of("site").Select(row => row.GetProperty("id").GetGuid()), Is.EqualTo(new[] { site.Id }));
             Assert.That(changes.Of("zone"), Has.Exactly(2).Items);
             Assert.That(changes.Of("member"), Has.Exactly(1).Items);
-            Assert.That(changes.Select(row => row.GetProperty("siteId").GetGuid()), Is.All.EqualTo(site.Id), "Aucune ligne d'un chantier non affecté.");
+            // Les categories de caisse sont globales (siteId nul, ADR 0023) : exclues de ce controle par chantier.
+            Assert.That(
+                changes
+                    .Where(row => row.GetProperty("siteId").ValueKind != System.Text.Json.JsonValueKind.Null)
+                    .Select(row => row.GetProperty("siteId").GetGuid()),
+                Is.All.EqualTo(site.Id),
+                "Aucune ligne d'un chantier non affecté.");
             Assert.That(deleted, Is.Empty);
             Assert.That(ulong.TryParse(cursor, NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number > 0, Is.True);
         });
@@ -99,7 +105,9 @@ public class SyncPullTests
     [Test]
     public async Task Pages_follow_limit_and_cursor_without_gap_or_duplicate()
     {
-        var (chef, _) = await ChefWithSiteAsync(zones: 7); // 1 chantier + 1 affectation + 7 zones = 9 lignes
+        // 1 chantier + 1 affectation + 7 zones + les categories de caisse (entite globale, CashBoxes.Use, ADR 0026).
+        var expected = 9 + CashCategorySeeder.Defaults.Count;
+        var (chef, _) = await ChefWithSiteAsync(zones: 7);
 
         var ids = new List<Guid>();
         var hasMoreFlags = new List<bool>();
@@ -116,11 +124,14 @@ public class SyncPullTests
             }
         }
 
+        var fullPages = expected / 3;
+        var expectedFlags = Enumerable.Repeat(true, fullPages + (expected % 3 == 0 ? -1 : 0)).Append(false).ToList();
+
         Assert.Multiple(() =>
         {
-            Assert.That(ids, Has.Count.EqualTo(9));
+            Assert.That(ids, Has.Count.EqualTo(expected));
             Assert.That(ids, Is.Unique);
-            Assert.That(hasMoreFlags, Is.EqualTo(new[] { true, true, false }));
+            Assert.That(hasMoreFlags, Is.EqualTo(expectedFlags));
         });
     }
 
@@ -427,7 +438,9 @@ public class SyncPullTests
         var missing = await chef.PullAsync();
         var zero = await chef.PullAsync("0");
 
-        Assert.That(zero.GetProperty("changes").GetArrayLength(), Is.EqualTo(missing.GetProperty("changes").GetArrayLength()).And.EqualTo(3));
+        // 1 chantier + 1 affectation + 1 zone + les categories de caisse (entite globale, CashBoxes.Use, ADR 0026).
+        var expected = 3 + CashCategorySeeder.Defaults.Count;
+        Assert.That(zero.GetProperty("changes").GetArrayLength(), Is.EqualTo(missing.GetProperty("changes").GetArrayLength()).And.EqualTo(expected));
     }
 
     [Test]

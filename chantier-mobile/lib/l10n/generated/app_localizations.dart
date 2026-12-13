@@ -488,6 +488,12 @@ abstract class AppLocalizations {
   /// **'Actualiser'**
   String get actionRefresh;
 
+  /// No description provided for @loginMotto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui n\'est pas écrit n\'existe pas.'**
+  String get loginMotto;
+
   /// No description provided for @loginTitle.
   ///
   /// In fr, this message translates to:

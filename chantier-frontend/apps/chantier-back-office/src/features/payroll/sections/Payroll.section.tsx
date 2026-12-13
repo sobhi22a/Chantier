@@ -1,6 +1,6 @@
-import { Stack, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
+import { PageShell } from "../../../shared/components/PageShell";
 import { PayrollContainer } from "../containers/Payroll.container";
 
 /** Paie des ouvriers (route `/team/payroll`). */
@@ -8,11 +8,9 @@ const PayrollSection = () => {
   const { t } = useTranslation("team");
 
   return (
-    <Stack gap="md">
-      <title>{t("payroll.title")}</title>
-      <Title order={1}>{t("payroll.title")}</Title>
+    <PageShell title={t("payroll.title")}>
       <PayrollContainer />
-    </Stack>
+    </PageShell>
   );
 };
 

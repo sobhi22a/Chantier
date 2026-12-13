@@ -1,5 +1,5 @@
 import type { ZoneResponse } from "@chantier-frontend/api-core";
-import { ROOM_TYPES } from "@chantier-frontend/i18n";
+import { buildZoneLabelParts, ROOM_TYPES, ZONE_LABEL_SEPARATOR, type ZoneLabelTexts } from "@chantier-frontend/i18n";
 
 export interface ZoneBlockGroup {
   block: string;
@@ -69,4 +69,20 @@ export const groupZonesByBlock = (zones: readonly ZoneResponse[]): ZoneBlockGrou
   return [...byBlock.entries()]
     .sort(([a], [b]) => a.localeCompare(b, "fr", { numeric: true }))
     .map(([block, items]) => ({ block, zones: orderZonesAsTree(items) }));
+};
+
+/** Séparateur entre les niveaux d'un chemin de zone : `Étage 04 › Appartement 02 › Chambre 01`. */
+export const ZONE_PATH_SEPARATOR = " › ";
+
+/**
+ * Libellé complet d'une zone dans un arbre : `Bloc A · +9,60 m · Étage 04 › Appartement 02 › Chambre 01` (les étages et
+ * appartements qui la contiennent y figurent, sinon deux chambres de même numéro ne se distinguent pas).
+ */
+export const formatZonePath = (zone: ZoneResponse, byId: ReadonlyMap<string, ZoneResponse>, texts: ZoneLabelTexts): string => {
+  const { block, elevation } = buildZoneLabelParts(zone, texts);
+  const path = [...ancestorsOf(zone, byId), zone]
+    .map((item) => buildZoneLabelParts(item, texts).room)
+    .filter((room): room is string => Boolean(room))
+    .join(ZONE_PATH_SEPARATOR);
+  return [block, elevation, path].filter((part): part is string => Boolean(part)).join(ZONE_LABEL_SEPARATOR);
 };

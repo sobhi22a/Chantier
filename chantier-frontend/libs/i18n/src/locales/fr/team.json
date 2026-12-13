@@ -325,7 +325,9 @@
       "complete": "Terminer",
       "accept": "Réceptionner",
       "cancel": "Annuler",
-      "progress": "Avancement"
+      "progress": "Avancement",
+      "remove": "Retirer l'ouvrier",
+      "stop": "Arrêter"
     },
     "actionLabel": "{{action}} {{number}}",
     "completeTitle": "Terminer la tâche {{number}}",
@@ -351,7 +353,12 @@
     "percent": "{{value}} %",
     "inPayslip": "Sur une fiche de paie",
     "paid": "Payée",
-    "paidPartial": "Payée à {{value}} %"
+    "paidPartial": "Payée à {{value}} %",
+    "removeTitle": "Retirer {{name}} de la tâche ?",
+    "removeMessage": "La tâche {{number}} n'a pas commencé : l'ouvrier est retiré de la zone. Elle reste visible comme annulée.",
+    "removeReason": "Ouvrier retiré avant le début",
+    "removed": "Ouvrier retiré de la tâche.",
+    "stopTitle": "Arrêter la tâche {{number}}"
   },
   "report": {
     "period": "Période",

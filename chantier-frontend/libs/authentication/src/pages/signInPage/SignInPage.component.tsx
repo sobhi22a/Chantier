@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, Button, Center, Group, Paper, PasswordInput, Stack, TextInput, Title } from "@mantine/core";
+import { Alert, Button, PasswordInput, Stack, TextInput, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconAlertOctagon } from "@tabler/icons-react";
 import { useForm } from "react-hook-form";
@@ -10,6 +10,11 @@ import { LanguageSwitcher } from "@chantier-frontend/i18n";
 import { useFieldError } from "@chantier-frontend/user-interface";
 
 import { signInSchema, type SignInFormValues } from "../../types/signIn.zod";
+
+import "./signInPage.style.scss";
+
+// Graduations du mètre ruban (décor) : assez pour couvrir un très grand écran ; le surplus est coupé.
+const TAPE_MARKS = Array.from({ length: 60 }, (_, index) => index * 10);
 
 /**
  * Connexion. Choix de la langue avant de se connecter (CA-001.8), mot de passe masquable (CA-001.9),
@@ -41,16 +46,34 @@ const SignInPageComponent = () => {
   };
 
   return (
-    <Center mih="100dvh" p="md" bg="var(--mantine-color-black)">
+    <main className="sign-in">
       <title>{t("signIn.title")}</title>
-      <Paper withBorder shadow="sm" p="xl" maw={440} w="100%">
-        <Stack gap="md">
-          <Group justify="space-between" wrap="nowrap" align="flex-start">
-            <Title order={1} size="h2">
-              {t("signIn.title")}
-            </Title>
-            <LanguageSwitcher />
-          </Group>
+
+      <div className="sign-in__brand">
+        <div className="sign-in__identity">
+          <span className="sign-in__mark">
+            <img src="/logo-256.png" alt="" />
+          </span>
+          <p className="sign-in__name">{t("app.title", { ns: "common" })}</p>
+        </div>
+        <p className="sign-in__motto">{t("signIn.motto")}</p>
+      </div>
+
+      <div className="sign-in__tape" aria-hidden="true">
+        {TAPE_MARKS.map((mark) => (
+          <span key={mark}>{mark}</span>
+        ))}
+      </div>
+
+      <div className="sign-in__panel">
+        <div className="sign-in__language">
+          <LanguageSwitcher />
+        </div>
+
+        <Stack gap="md" className="sign-in__form">
+          <Title order={1} size="h2">
+            {t("signIn.title")}
+          </Title>
 
           {error ? (
             <Alert color="red" variant="light" icon={<IconAlertOctagon aria-hidden />} role="alert">
@@ -62,6 +85,7 @@ const SignInPageComponent = () => {
           <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} noValidate>
             <Stack gap="md">
               <TextInput
+                size="lg"
                 label={t("signIn.username")}
                 autoComplete="username"
                 autoCapitalize="none"
@@ -70,6 +94,7 @@ const SignInPageComponent = () => {
                 {...register("userName")}
               />
               <PasswordInput
+                size="lg"
                 label={t("signIn.password")}
                 autoComplete="current-password"
                 visible={passwordVisible}
@@ -80,14 +105,14 @@ const SignInPageComponent = () => {
                 error={fieldError(errors.password)}
                 {...register("password")}
               />
-              <Button type="submit" size="md" fullWidth loading={isLoading}>
+              <Button type="submit" size="lg" mt="xs" fullWidth loading={isLoading}>
                 {isLoading ? t("signIn.submitting") : t("signIn.submit")}
               </Button>
             </Stack>
           </form>
         </Stack>
-      </Paper>
-    </Center>
+      </div>
+    </main>
   );
 };
 

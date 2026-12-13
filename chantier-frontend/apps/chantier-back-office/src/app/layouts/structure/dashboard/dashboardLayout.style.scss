@@ -1,22 +1,11 @@
 // Propriétés logiques uniquement : la mise en page s'inverse seule en arabe.
-// Menu latéral : défile seul quand les entrées dépassent la hauteur de l'écran, sans entraîner la page.
-.sidebar-scroll {
-  min-block-size: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  // Barre masquée : le défilement reste possible à la molette, au doigt et au clavier.
-  scrollbar-width: none;
+// Palette : noir #111111, gris acier #8a939b, jaune #ffc300 en accent seulement.
 
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-// Barres noires de l'application (palette industrielle).
-// Double classe : passe devant le fond par défaut de l'AppShell, quel que soit l’ordre des feuilles.
-.app-header.app-header,
+// ── Menu latéral : colonne noire sur toute la hauteur ────────────────────────────────────────────
 .app-navbar.app-navbar {
   --app-shell-border-color: #111111;
+  --mantine-color-text: #ffffff;
+  --mantine-color-dimmed: #8a939b;
 
   background-color: #111111;
   color: #ffffff;
@@ -27,21 +16,159 @@
   }
 }
 
-.app-header.app-header {
-  border-block-end: 4px solid #ffc300;
+// Logo, à la hauteur de l'en-tête (64 px) : les deux barres se prolongent.
+.sidebar-brand-slot {
+  flex: 0 0 auto;
+  border-block-end: 1px solid rgb(255 255 255 / 14%);
 }
 
-.app-navbar {
-  --mantine-color-text: #ffffff;
-  --mantine-color-dimmed: #8a939b;
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  block-size: 100%;
+  padding-inline: var(--mantine-spacing-md);
+  color: #ffffff;
+  text-decoration: none;
+}
 
-  .mantine-NavLink-root:not([data-active]):hover {
-    background-color: rgb(255 255 255 / 12%);
+.sidebar-brand__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--mantine-radius-md);
+  background-color: #ffffff;
+
+  img {
+    inline-size: 90%;
+    block-size: 90%;
+    object-fit: contain;
+  }
+}
+
+.sidebar-brand__name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+// Entrées du menu : défilent seules quand elles dépassent la hauteur de l'écran, sans entraîner la page.
+.sidebar-scroll {
+  min-block-size: 0;
+  padding: var(--mantine-spacing-md);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  // Barre masquée : le défilement reste possible à la molette, au doigt et au clavier.
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  // Titre de rubrique : petit capital gris acier, suivi d'un filet.
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 0.25rem;
+    letter-spacing: 0.08em;
+
+    &::after {
+      content: "";
+      flex: 1;
+      border-block-start: 1px solid rgb(255 255 255 / 14%);
+    }
   }
 
   .mantine-NavLink-root {
+    min-block-size: 2.75rem;
     border-radius: var(--mantine-radius-md);
+    color: #d5d9dd;
+    font-weight: 600;
+    transition: background-color 120ms ease;
+
+    &:not([data-active]):hover {
+      background-color: rgb(255 255 255 / 10%);
+      color: #ffffff;
+    }
+
+    // Entrée active : fond jaune, texte noir.
+    &[data-active] {
+      background-color: #ffc300;
+      color: #111111;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+    }
   }
+}
+
+// ── En-tête : barre claire à droite du menu ─────────────────────────────────────────────────────
+.app-header.app-header {
+  --app-shell-border-color: #dde0e3;
+
+  background-color: #ffffff;
+  color: #111111;
+  box-shadow: 0 1px 4px rgb(17 17 17 / 8%);
+
+  .mantine-focus-auto:focus-visible {
+    outline-color: #111111;
+  }
+}
+
+// Titre de la page, précédé d'un petit repère jaune.
+.app-header__page {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  color: #111111;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.2;
+
+  &::before {
+    content: "";
+    flex: none;
+    inline-size: 6px;
+    block-size: 1.75rem;
+    border-radius: 3px;
+    background-color: #ffc300;
+  }
+}
+
+// Choix de langue sur fond clair : repère noir, libellé actif blanc.
+.app-header .mantine-SegmentedControl-root {
+  background-color: #eaecee;
+}
+
+.app-header .mantine-SegmentedControl-indicator {
+  background-color: #111111;
+}
+
+.app-header .mantine-SegmentedControl-label {
+  font-weight: 700;
+
+  &[data-active] {
+    color: #ffffff;
+  }
+}
+
+// Menu du compte : pastille d'initiales jaune, nom, flèche.
+.user-chip__initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background-color: #111111;
+  color: #ffc300;
+  font-size: 0.75rem;
+  font-weight: 800;
 }
 
 // Lien d'évitement (WCAG 2.4.1) : invisible jusqu'au focus clavier.

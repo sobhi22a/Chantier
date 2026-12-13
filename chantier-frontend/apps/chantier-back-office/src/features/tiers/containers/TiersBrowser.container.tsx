@@ -1,6 +1,6 @@
-import { Button, Group, Select, Stack, Table, TextInput } from "@mantine/core";
+import { Button, Group, Paper, Select, Stack, Table, Text, TextInput } from "@mantine/core";
 import { useDebouncedCallback } from "@mantine/hooks";
-import { IconPlus, IconSearch } from "@tabler/icons-react";
+import { IconMapPin, IconPhone, IconPlus, IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -27,9 +27,19 @@ import { useUrlFilters } from "../../../shared/hooks/useUrlFilters";
 import { ActiveStateBadge } from "../../catalog/components/ActiveStateBadge.component";
 import { TradeBadges } from "../components/TradeBadges.component";
 import { TierFormModalContainer } from "./TierFormModal.container";
+import "../components/tiers.style.scss";
 
 export const TIERS_PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 300;
+
+/** Initiales (deux lettres au plus) pour la pastille de la personne. */
+const initialsOf = (fullName: string) =>
+  fullName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0]?.toUpperCase() ?? "")
+    .join("");
 
 /** Ouvriers et intervenants : recherche, métier et état dans l'URL, pagination côté serveur. */
 export const TiersBrowserContainer = () => {
@@ -81,6 +91,7 @@ export const TiersBrowserContainer = () => {
 
   return (
     <Stack gap="md">
+      <Paper withBorder radius="lg" p="md" className="tiers-toolbar">
       <Group justify="space-between" align="flex-end" wrap="wrap">
         <Group align="flex-end" wrap="wrap">
           <TextInput
@@ -123,6 +134,7 @@ export const TiersBrowserContainer = () => {
           </Button>
         ) : null}
       </Group>
+      </Paper>
 
       {isLoading ? <GenericLoaderComponent /> : null}
       {isError ? <GenericErrorComponent {...describe(error)} onRetry={() => void refetch()} /> : null}
@@ -148,56 +160,77 @@ export const TiersBrowserContainer = () => {
 
       {data && data.items.length > 0 ? (
         <>
-          <Table.ScrollContainer minWidth={900}>
-            <Table>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t("team:tiers.columns.name")}</Table.Th>
-                  <Table.Th>{t("team:tiers.columns.trades")}</Table.Th>
-                  <Table.Th>{t("team:tiers.columns.address")}</Table.Th>
-                  {showPhone ? <Table.Th>{t("team:tiers.columns.phone")}</Table.Th> : null}
-                  <Table.Th>{t("team:tiers.columns.state")}</Table.Th>
-                  {canUpdate ? <Table.Th>{t("team:tiers.columns.actions")}</Table.Th> : null}
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {data.items.map((tier) => (
-                  <Table.Tr key={tier.id}>
-                    <Table.Td fw={700}>
-                      <bdi>{tier.fullName}</bdi>
-                    </Table.Td>
-                    <Table.Td>
-                      <TradeBadges trades={tier.trades} />
-                    </Table.Td>
-                    <Table.Td>
-                      <bdi>{[tier.address, tier.commune, tier.wilaya].filter(Boolean).join(", ") || t("team:tiers.noAddress")}</bdi>
-                    </Table.Td>
-                    {showPhone ? <Table.Td>{tier.phone ? <Ltr>{tier.phone}</Ltr> : t("team:tiers.noPhone")}</Table.Td> : null}
-                    <Table.Td>
-                      <ActiveStateBadge isActive={tier.isActive} />
-                    </Table.Td>
-                    {canUpdate ? (
-                      <Table.Td>
-                        <Group gap="xs" wrap="nowrap">
-                          <Button variant="default" size="compact-md" aria-label={t("team:tiers.edit", { name: tier.fullName })} onClick={() => setEditing(tier)}>
-                            {t("common:actions.edit")}
-                          </Button>
-                          <Button
-                            variant="default"
-                            size="compact-md"
-                            aria-label={t(tier.isActive ? "team:tiers.deactivate" : "team:tiers.activate", { name: tier.fullName })}
-                            onClick={() => setToggling(tier)}
-                          >
-                            {t(tier.isActive ? "common:actions.deactivate" : "common:actions.activate")}
-                          </Button>
-                        </Group>
-                      </Table.Td>
-                    ) : null}
+            <Table.ScrollContainer minWidth={900}>
+              <Table className="tiers-table" verticalSpacing="sm">
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>{t("team:tiers.columns.name")}</Table.Th>
+                    <Table.Th>{t("team:tiers.columns.trades")}</Table.Th>
+                    <Table.Th>{t("team:tiers.columns.address")}</Table.Th>
+                    {showPhone ? <Table.Th>{t("team:tiers.columns.phone")}</Table.Th> : null}
+                    <Table.Th>{t("team:tiers.columns.state")}</Table.Th>
+                    {canUpdate ? <Table.Th>{t("team:tiers.columns.actions")}</Table.Th> : null}
                   </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
+                </Table.Thead>
+                <Table.Tbody>
+                  {data.items.map((tier) => {
+                    const address = [tier.address, tier.commune, tier.wilaya].filter(Boolean).join(", ");
+                    return (
+                      <Table.Tr key={tier.id} data-inactive={tier.isActive ? undefined : ""}>
+                        <Table.Td>
+                          <div className="tier-person">
+                            <span className="tier-avatar" aria-hidden>
+                              {initialsOf(tier.fullName)}
+                            </span>
+                            <Text className="tier-person__name">
+                              <bdi>{tier.fullName}</bdi>
+                            </Text>
+                          </div>
+                        </Table.Td>
+                        <Table.Td>
+                          <TradeBadges trades={tier.trades} />
+                        </Table.Td>
+                        <Table.Td>
+                          <div className={address ? "tier-line" : "tier-line tier-line--empty"}>
+                            <IconMapPin size={16} aria-hidden />
+                            <bdi>{address || t("team:tiers.noAddress")}</bdi>
+                          </div>
+                        </Table.Td>
+                        {showPhone ? (
+                          <Table.Td>
+                            <div className={tier.phone ? "tier-line" : "tier-line tier-line--empty"}>
+                              <IconPhone size={16} aria-hidden />
+                              {tier.phone ? <Ltr>{tier.phone}</Ltr> : t("team:tiers.noPhone")}
+                            </div>
+                          </Table.Td>
+                        ) : null}
+                        <Table.Td>
+                          <ActiveStateBadge isActive={tier.isActive} />
+                        </Table.Td>
+                        {canUpdate ? (
+                          <Table.Td>
+                            <Group gap="xs" wrap="nowrap">
+                              <Button variant="default" size="compact-md" aria-label={t("team:tiers.edit", { name: tier.fullName })} onClick={() => setEditing(tier)}>
+                                {t("common:actions.edit")}
+                              </Button>
+                              <Button
+                                variant="subtle"
+                                color={tier.isActive ? "red" : "green"}
+                                size="compact-md"
+                                aria-label={t(tier.isActive ? "team:tiers.deactivate" : "team:tiers.activate", { name: tier.fullName })}
+                                onClick={() => setToggling(tier)}
+                              >
+                                {t(tier.isActive ? "common:actions.deactivate" : "common:actions.activate")}
+                              </Button>
+                            </Group>
+                          </Table.Td>
+                        ) : null}
+                      </Table.Tr>
+                    );
+                  })}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
           <PagedFooter
             totalCount={data.totalCount}
             pageSize={data.pageSize}

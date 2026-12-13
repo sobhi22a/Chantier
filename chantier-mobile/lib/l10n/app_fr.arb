@@ -71,6 +71,7 @@
   "actionCancel": "Annuler",
   "actionConfirm": "Confirmer",
   "actionRefresh": "Actualiser",
+  "loginMotto": "Ce qui n'est pas écrit n'existe pas.",
   "loginTitle": "Connexion",
   "loginUserName": "Identifiant",
   "loginPassword": "Mot de passe",

@@ -1,4 +1,4 @@
-import { Select, Stack, Title } from "@mantine/core";
+import { Select } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
@@ -6,6 +6,7 @@ import { useApiErrorMessage, useSitesListQuery } from "@chantier-frontend/api-co
 import { pickLocalizedName, useLanguage } from "@chantier-frontend/i18n";
 import { GenericEmptyComponent, GenericErrorComponent, GenericLoaderComponent } from "@chantier-frontend/user-interface";
 
+import { PageShell } from "../../../shared/components/PageShell";
 import { SiteWorkTabs } from "../components/SiteWorkTabs.component";
 
 /** « Tâches et travail » (route `/team/work`) : choisir un chantier (dans l'adresse), puis ses tâches et leur récapitulatif. */
@@ -21,9 +22,7 @@ const WorkSection = () => {
   const site = sites.find((candidate) => candidate.id === requested) ?? sites.find((candidate) => candidate.archivedAt === null) ?? sites[0];
 
   return (
-    <Stack gap="md">
-      <title>{t("work.title")}</title>
-      <Title order={1}>{t("work.title")}</Title>
+    <PageShell title={t("work.title")}>
       {isLoading ? <GenericLoaderComponent /> : null}
       {isError ? <GenericErrorComponent {...describe(error)} onRetry={() => void refetch()} /> : null}
       {data && sites.length === 0 ? <GenericEmptyComponent message={t("work.noSite")} /> : null}
@@ -41,7 +40,7 @@ const WorkSection = () => {
           <SiteWorkTabs key={site.id} siteId={site.id} archived={site.archivedAt !== null} kept={{ siteId: site.id }} />
         </>
       ) : null}
-    </Stack>
+    </PageShell>
   );
 };
 

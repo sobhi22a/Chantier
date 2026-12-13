@@ -1,6 +1,6 @@
 import { makeZone } from "@chantier-frontend/testing";
 
-import { ancestorsOf, groupZonesByBlock, orderZonesAsTree } from "./zoneGrouping";
+import { ancestorsOf, formatZonePath, groupZonesByBlock, orderZonesAsTree } from "./zoneGrouping";
 
 describe("regroupement des zones (CA-009.2)", () => {
   it("groupe par bloc et trie les cotes du plus bas au plus haut, une zone sans cote en premier", () => {
@@ -61,5 +61,26 @@ describe("orderZonesAsTree", () => {
     const byId = new Map([root, floor, room].map((item) => [item.id, item] as const));
 
     expect(ancestorsOf(room, byId).map((item) => item.id)).toEqual(["bloc", "etage-1"]);
+  });
+});
+
+describe("libellé complet d'une zone dans l'arbre", () => {
+  const names: Record<string, string> = { Floor: "Étage", Apartment: "Appartement", Bedroom: "Chambre" };
+  const texts = { roomTypeName: (type: string) => names[type] ?? type, meter: "m" };
+  const zones = [
+    makeZone({ id: "b", block: "Bloc A", elevation: null, roomType: null, roomNumber: null, parentId: null }),
+    makeZone({ id: "f", block: "Bloc A", elevation: 9.6, roomType: "Floor", roomNumber: 4, parentId: "b" }),
+    makeZone({ id: "a", block: "Bloc A", elevation: 9.6, roomType: "Apartment", roomNumber: 2, parentId: "f" }),
+    makeZone({ id: "c", block: "Bloc A", elevation: 9.6, roomType: "Bedroom", roomNumber: 1, parentId: "a" }),
+  ];
+  const byId = new Map(zones.map((zone) => [zone.id, zone] as const));
+
+  it("liste l'étage et l'appartement qui contiennent la chambre", () => {
+    expect(formatZonePath(byId.get("c")!, byId, texts)).toBe("Bloc A · +9,60 m · Étage 04 › Appartement 02 › Chambre 01");
+  });
+
+  it("le bloc seul garde son nom, un étage n'a pas de chemin au-dessus", () => {
+    expect(formatZonePath(byId.get("b")!, byId, texts)).toBe("Bloc A");
+    expect(formatZonePath(byId.get("f")!, byId, texts)).toBe("Bloc A · +9,60 m · Étage 04");
   });
 });

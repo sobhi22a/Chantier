@@ -65,6 +65,7 @@
   "actionCancel": "إلغاء",
   "actionConfirm": "تأكيد",
   "actionRefresh": "تحديث",
+  "loginMotto": "ما لم يُكتب لا وجود له.",
   "loginTitle": "تسجيل الدخول",
   "loginUserName": "اسم المستخدم",
   "loginPassword": "كلمة المرور",

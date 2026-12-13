@@ -92,7 +92,9 @@ const authSlice = createSlice({
         state.isAuthLoading = false;
         state.isClaimsLoading = false;
       })
-      .addMatcher(enhancedApi.endpoints.authMe.matchRejected, (state) => {
+      .addMatcher(enhancedApi.endpoints.authMe.matchRejected, (state, action) => {
+        // Une relecture ignorée (déjà en cours) ou annulée n'est pas une perte de session : seule une vraie réponse d'erreur l'est.
+        if (action.meta.condition || action.meta.aborted) return;
         // Pas de session valide (401) ou profil illisible : l'utilisateur n'est pas considéré connecté.
         state.isAuthenticated = false;
         state.userId = null;

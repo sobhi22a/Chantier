@@ -20,6 +20,8 @@ public sealed record UpdateZoneDto(string Version, ZoneInput Data);
 /// Un niveau d'une structure : <see cref="Count"/> zones du meme type, numerotees a partir de <see cref="StartNumber"/>.
 /// La cote de la zone <c>i</c> vaut <see cref="ElevationStart"/> + <c>i</c> x <see cref="ElevationStep"/> (calcul du serveur) ;
 /// sans cote propre, une zone reprend celle de son parent.
+/// <see cref="SameLevelAsPrevious"/> : le niveau est cree dans les memes parents que le niveau precedent (3 chambres, 1 couloir,
+/// 1 douche, 1 toilette dans chaque appartement) au lieu d'etre place dedans.
 /// </summary>
 public sealed record ZoneLevelDto(
     string? RoomType,
@@ -27,7 +29,8 @@ public sealed record ZoneLevelDto(
     int? StartNumber,
     decimal? Area,
     decimal? ElevationStart,
-    decimal? ElevationStep);
+    decimal? ElevationStep,
+    bool SameLevelAsPrevious = false);
 
 /// <summary>
 /// Structure a creer d'un coup sous <see cref="ParentId"/> (ou, sans parent, sous le bloc <see cref="Block"/>) : chaque niveau de

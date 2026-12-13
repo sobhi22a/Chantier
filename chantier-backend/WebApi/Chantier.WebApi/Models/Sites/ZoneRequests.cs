@@ -90,12 +90,19 @@ public sealed class ZoneLevelRequest
     /// <example>3</example>
     public decimal? ElevationStep { get; set; }
 
-    public ZoneLevelDto ToDto() => new(RoomType, Count, StartNumber, Area, ElevationStart, ElevationStep);
+    /// <summary>
+    /// Vrai : ce niveau est créé au même niveau que le précédent, dans les mêmes zones parentes (par exemple un couloir à côté des
+    /// chambres d'un appartement). Faux (défaut) : il est créé à l'intérieur de chaque zone du niveau précédent. Interdit sur le premier niveau.
+    /// </summary>
+    /// <example>false</example>
+    public bool SameLevelAsPrevious { get; set; }
+
+    public ZoneLevelDto ToDto() => new(RoomType, Count, StartNumber, Area, ElevationStart, ElevationStep, SameLevelAsPrevious);
 }
 
 /// <summary>
 /// Structure de zones à créer d'un coup : par exemple un bloc de 6 étages, de 4 appartements par étage et de 4 chambres par appartement.
-/// Chaque niveau de <c>levels</c> est répété dans chaque zone du niveau précédent.
+/// Chaque niveau de <c>levels</c> est répété dans chaque zone du niveau précédent, sauf s'il porte <c>sameLevelAsPrevious</c>.
 /// </summary>
 public sealed class CreateZoneStructureRequest
 {
@@ -110,7 +117,7 @@ public sealed class CreateZoneStructureRequest
     [StringLength(50, ErrorMessage = "Trop long (50 caractères au maximum).")]
     public string? Block { get; set; }
 
-    /// <summary>Niveaux à créer, du plus haut au plus bas (1 à 4).</summary>
+    /// <summary>Niveaux à créer, du plus haut au plus bas (1 à 4 profondeurs ; des niveaux voisins peuvent partager une profondeur).</summary>
     [Required(ErrorMessage = "Le champ est obligatoire.")]
     public List<ZoneLevelRequest>? Levels { get; set; }
 

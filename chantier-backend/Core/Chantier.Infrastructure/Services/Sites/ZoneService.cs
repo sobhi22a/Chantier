@@ -116,30 +116,34 @@ public sealed class ZoneService(
         var siblings = await SiblingsAsync(siteId, parent, cancellationToken);
 
         var parents = new List<Zone> { parent };
-        for (var depth = 0; depth < dto.Levels.Count; depth++)
+        var depth = 0;
+        foreach (var group in LevelGroups(dto.Levels))
         {
-            var level = dto.Levels[depth];
-            var roomType = await RoomTypeCatalog.ResolveAsync(db, level.RoomType, null, cancellationToken);
-            var next = new List<Zone>(parents.Count * level.Count);
-            foreach (var container in parents)
+            var next = new List<Zone>();
+            foreach (var level in group)
             {
-                for (var index = 0; index < level.Count; index++)
+                var roomType = await RoomTypeCatalog.ResolveAsync(db, level.RoomType, null, cancellationToken);
+                foreach (var container in parents)
                 {
-                    // Cote calculee ici, par le serveur (decimal) ; sans cote propre, la zone reprend celle de son parent.
-                    var elevation = level.ElevationStart is { } start ? start + ((level.ElevationStep ?? 0m) * index) : container.Elevation;
-                    var input = new ZoneInput(container.Block, elevation, roomType, (level.StartNumber ?? 1) + index, null, level.Area);
-                    var zone = Zone.Create(siteId, new CreateZoneDto(NextClientId(), null, input), Rules, container);
-                    if (depth == 0 && siblings.Any(existing => Same(existing, zone)))
+                    for (var index = 0; index < level.Count; index++)
                     {
-                        throw ZoneAlreadyExists();
-                    }
+                        // Cote calculee ici, par le serveur (decimal) ; sans cote propre, la zone reprend celle de son parent.
+                        var elevation = level.ElevationStart is { } start ? start + ((level.ElevationStep ?? 0m) * index) : container.Elevation;
+                        var input = new ZoneInput(container.Block, elevation, roomType, (level.StartNumber ?? 1) + index, null, level.Area);
+                        var zone = Zone.Create(siteId, new CreateZoneDto(NextClientId(), null, input), Rules, container);
+                        if (depth == 0 && siblings.Any(existing => Same(existing, zone)))
+                        {
+                            throw ZoneAlreadyExists();
+                        }
 
-                    next.Add(zone);
+                        next.Add(zone);
+                    }
                 }
             }
 
             all.AddRange(next);
             parents = next;
+            depth++;
         }
 
         try
@@ -182,7 +186,7 @@ public sealed class ZoneService(
                 depth++;
             }
 
-            if (depth + dto.Levels.Count > Zone.MaxDepth)
+            if (depth + LevelGroups(dto.Levels).Count > Zone.MaxDepth)
             {
                 throw new Core.Exceptions.ValidationException("levels", $"La hiérarchie compte {Zone.MaxDepth} niveaux au maximum.");
             }
@@ -216,28 +220,58 @@ public sealed class ZoneService(
     private static bool Same(Zone left, Zone right)
         => left.Elevation == right.Elevation && left.RoomType == right.RoomType && left.RoomNumber == right.RoomNumber && left.RoomLabel == right.RoomLabel;
 
+    /// <summary>Niveaux regroupes par profondeur : un niveau « au meme niveau que le precedent » rejoint le groupe du precedent.</summary>
+    private static List<List<ZoneLevelDto>> LevelGroups(IReadOnlyList<ZoneLevelDto> levels)
+    {
+        var groups = new List<List<ZoneLevelDto>>();
+        foreach (var level in levels)
+        {
+            if (level.SameLevelAsPrevious && groups.Count > 0)
+            {
+                groups[^1].Add(level);
+            }
+            else
+            {
+                groups.Add([level]);
+            }
+        }
+
+        return groups;
+    }
+
     private static void ValidateLevels(ZoneStructureDto dto)
     {
-        if (dto.Levels.Count is < 1 or > 4)
+        var groups = LevelGroups(dto.Levels);
+        if (dto.Levels.Count < 1 || groups.Count > 4 || dto.Levels.Count > 12)
         {
-            throw new Core.Exceptions.ValidationException("levels", "Une structure compte de 1 à 4 niveaux.");
+            throw new Core.Exceptions.ValidationException("levels", "Une structure compte de 1 à 4 niveaux (12 types de zones au plus).");
+        }
+
+        if (dto.Levels[0].SameLevelAsPrevious)
+        {
+            throw new Core.Exceptions.ValidationException("levels", "Le premier niveau ne peut pas être au même niveau que le précédent.");
         }
 
         long total = 0;
         long perParent = 1;
-        foreach (var level in dto.Levels)
+        foreach (var group in groups)
         {
-            if (level.Count is < 1 or > 200)
+            foreach (var level in group)
             {
-                throw new Core.Exceptions.ValidationException("levels", "Chaque niveau compte de 1 à 200 zones.");
+                if (level.Count is < 1 or > 200)
+                {
+                    throw new Core.Exceptions.ValidationException("levels", "Chaque niveau compte de 1 à 200 zones.");
+                }
+
+                if (string.IsNullOrWhiteSpace(level.RoomType))
+                {
+                    throw new Core.Exceptions.ValidationException("levels", "Le type de local de chaque niveau est obligatoire.");
+                }
             }
 
-            if (string.IsNullOrWhiteSpace(level.RoomType))
-            {
-                throw new Core.Exceptions.ValidationException("levels", "Le type de local de chaque niveau est obligatoire.");
-            }
-
-            perParent *= level.Count;
+            // Zones creees dans chaque parent : la somme des zones des niveaux voisins ; la suite se place dans chacune d'elles.
+            var perContainer = group.Sum(level => (long)level.Count);
+            perParent *= perContainer;
             total += perParent;
             if (total > MaxStructureZones)
             {

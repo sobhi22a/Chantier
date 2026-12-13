@@ -1,4 +1,4 @@
-import { Button, Group, Paper, SegmentedControl, Stack, Title } from "@mantine/core";
+import { Button, Group, Paper, SegmentedControl, Stack, Title, VisuallyHidden } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -87,10 +87,10 @@ export const RequestsHeaderContainer = ({ active, filters, onCreate }: RequestsH
   return (
     <Paper radius="lg" p="xl" className="page-hero">
       <Stack gap="lg">
-        <Group justify="space-between" wrap="wrap">
-          <Title order={1} c="white">
-            {t("materials:list.title")}
-          </Title>
+        <Group justify="flex-end" wrap="wrap">
+          <VisuallyHidden>
+            <Title order={1}>{t("materials:list.title")}</Title>
+          </VisuallyHidden>
           {onCreate && can("Requests.Create") ? (
             <Button leftSection={<IconPlus size={18} aria-hidden />} onClick={onCreate}>
               {t("materials:list.create")}

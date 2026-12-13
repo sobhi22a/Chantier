@@ -1,4 +1,4 @@
-import { Anchor, Group, Stack, Title } from "@mantine/core";
+import { Anchor, Group } from "@mantine/core";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { CASH_OVERVIEW_PERMISSIONS, usePermissions } from "@chantier-frontend/authentication";
 
 import { BACK_OFFICE_ROUTES, cashBoxPath } from "../../../app/providers/router/navigationRoutes";
+import { PageShell } from "../../../shared/components/PageShell";
 import { BoxPanelContainer } from "../containers/BoxPanel.container";
 
 /**
@@ -23,17 +24,17 @@ const BoxDetailSection = () => {
   if (!boxId) return null;
 
   return (
-    <Stack gap="md">
-      <title>{t("detail.boxTitle")}</title>
-      <Group justify="space-between" align="center" wrap="wrap">
-        <Title order={1}>{t("detail.boxTitle")}</Title>
+    <PageShell
+      title={t("detail.boxTitle")}
+      back={
         <Anchor component={Link} to={overview ? BACK_OFFICE_ROUTES.CASH_BOXES : BACK_OFFICE_ROUTES.CASH_MINE}>
           <Group gap={4} component="span">
             <IconArrowLeft size={16} className="rtl-flip" aria-hidden />
             {overview ? t("detail.backToBoxes") : t("detail.backToMine")}
           </Group>
         </Anchor>
-      </Group>
+      }
+    >
       <BoxPanelContainer
         key={boxId}
         boxId={boxId}
@@ -41,7 +42,7 @@ const BoxDetailSection = () => {
         openExpenseId={expenseId}
         onCloseExpense={() => void navigate({ pathname: cashBoxPath(boxId), search })}
       />
-    </Stack>
+    </PageShell>
   );
 };
 

@@ -1,0 +1,279 @@
+// Connexion : panneau de marque noir, mètre ruban, formulaire sur blanc.
+// Propriétés logiques uniquement : la mise en page s'inverse seule en arabe.
+// Palette : noir #111111, gris acier #8a939b, jaune #ffc300.
+
+// Deux colonnes : grand écran, ou téléphone couché (large mais peu haut).
+$split: "screen and (min-width: 62em), screen and (orientation: landscape) and (min-width: 36em) and (max-height: 34em)";
+
+.sign-in {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 100dvh;
+}
+
+// ── Marque ──────────────────────────────────────────────────────────────────────────────────────
+.sign-in__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem;
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.sign-in__identity {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+// Le logo est posé sur une pastille blanche, comme dans le menu latéral.
+.sign-in__mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 4rem;
+  block-size: 4rem;
+  border-radius: var(--mantine-radius-md);
+  background-color: #ffffff;
+
+  img {
+    inline-size: 88%;
+    block-size: 88%;
+    object-fit: contain;
+  }
+}
+
+.sign-in__name {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.sign-in__motto {
+  margin: 0;
+  color: #d5d9dd;
+  font-size: 1rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+// ── Mètre ruban : graduations tournées vers le formulaire ───────────────────────────────────────
+.sign-in__tape {
+  display: flex;
+  overflow: hidden;
+  block-size: 1.75rem;
+  background-color: #ffc300;
+  color: #111111;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  user-select: none;
+  animation: sign-in-tape-x 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  // Un segment = 40 px = 5 petites graduations ; la première est plus longue.
+  span {
+    position: relative;
+    flex: 0 0 40px;
+    padding-block-start: 0.25rem;
+    padding-inline-start: 0.25rem;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-start: 0;
+    }
+
+    &::before {
+      inset-inline-end: 0;
+      block-size: 0.375rem;
+      background: repeating-linear-gradient(90deg, #111111 0 1px, transparent 1px 8px);
+    }
+
+    &::after {
+      inline-size: 2px;
+      block-size: 0.75rem;
+      background-color: #111111;
+    }
+  }
+}
+
+[dir="rtl"] .sign-in__tape {
+  animation-name: sign-in-tape-x-rtl;
+
+  span::before {
+    background: repeating-linear-gradient(-90deg, #111111 0 1px, transparent 1px 8px);
+  }
+}
+
+// ── Formulaire ──────────────────────────────────────────────────────────────────────────────────
+.sign-in__panel {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+}
+
+.sign-in__language {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sign-in__form {
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  margin-block: 1.5rem auto;
+  margin-inline: auto;
+
+  h1 {
+    font-weight: 800;
+  }
+}
+
+// Tablette debout : le formulaire respire, centré dans la hauteur restante.
+@media screen and (min-width: 36em) and (min-height: 50em) {
+  .sign-in__brand {
+    padding: 2rem;
+  }
+
+  .sign-in__form {
+    margin-block: auto;
+  }
+}
+
+@media #{$split} {
+  .sign-in {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 5fr) auto minmax(0, 7fr);
+  }
+
+  .sign-in__brand {
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .sign-in__identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .sign-in__mark {
+    inline-size: clamp(5rem, 14vw, 12rem);
+    block-size: clamp(5rem, 14vw, 12rem);
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .sign-in__name {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .sign-in__motto {
+    max-inline-size: 16ch;
+    color: #ffffff;
+    font-size: clamp(1.25rem, 2.6vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  // Le ruban passe à la verticale, entre les deux colonnes.
+  .sign-in__tape,
+  [dir="rtl"] .sign-in__tape {
+    flex-direction: column;
+    inline-size: 2.25rem;
+    block-size: auto;
+    min-block-size: 0;
+    animation-name: sign-in-tape-y;
+    contain: size;
+
+    span {
+      padding-block-start: 0.25rem;
+      padding-inline-start: 0.3rem;
+
+      &::before,
+      &::after {
+        inset-block: 0 auto;
+        inset-inline: auto 0;
+      }
+
+      &::before {
+        inset-block-end: 0;
+        inline-size: 0.375rem;
+        block-size: auto;
+        background: repeating-linear-gradient(180deg, #111111 0 1px, transparent 1px 8px);
+      }
+
+      &::after {
+        inline-size: 0.75rem;
+        block-size: 2px;
+      }
+    }
+  }
+
+  .sign-in__panel {
+    padding: clamp(1rem, 3vw, 2rem);
+  }
+
+  .sign-in__form {
+    margin-block: auto;
+  }
+}
+
+// Téléphone couché : la marque se resserre pour que rien ne déborde en hauteur.
+@media screen and (orientation: landscape) and (max-height: 34em) {
+  .sign-in__mark {
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+  }
+
+  .sign-in__name {
+    font-size: 1.5rem;
+  }
+
+  .sign-in__motto {
+    font-size: 1rem;
+  }
+}
+
+@keyframes sign-in-tape-x {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes sign-in-tape-x-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes sign-in-tape-y {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sign-in__tape {
+    animation: none;
+  }
+}

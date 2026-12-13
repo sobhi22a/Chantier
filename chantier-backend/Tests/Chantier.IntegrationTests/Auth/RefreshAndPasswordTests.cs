@@ -263,6 +263,27 @@ public class RefreshAndPasswordTests
     }
 
     [Test]
+    public async Task A_web_session_stays_open_and_is_unblocked_right_after_the_password_change()
+    {
+        var account = await _factory.CreateUserAsync(mustChangePassword: true);
+        using var client = _factory.CreateClient();
+        await client.LoginAsync(account.UserName, account.Password, mobile: false);
+
+        var change = await client.PostAsJsonAsync("/api/v1/auth/change-password", new { currentPassword = account.Password, newPassword = "Choisi2026x" });
+        var me = await client.GetAsync("/api/v1/auth/me");
+        var meJson = await me.ReadJsonAsync();
+        var afterChange = await client.GetAsync("/test-support/authenticated");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(change.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That(me.StatusCode, Is.EqualTo(HttpStatusCode.OK), "Le cookie rouvert par le changement doit rester valide.");
+            Assert.That(meJson.GetProperty("mustChangePassword").GetBoolean(), Is.False);
+            Assert.That(afterChange.StatusCode, Is.EqualTo(HttpStatusCode.OK), "Une fois le mot de passe choisi, plus rien n'est bloqué.");
+        });
+    }
+
+    [Test]
     public async Task Anonymous_routes_are_not_blocked_by_the_provisional_password()
     {
         using var client = _factory.CreateClient();

@@ -1,0 +1,103 @@
+# Serveur du reseau local (recette/test) : voir docs/exploitation/serveur-lan.md.
+# Lance par deploy/serveur/remote.sh sur le serveur, jamais a la main depuis le poste.
+# Secrets : /opt/chantier/.env (cree sur le serveur au premier deploiement, hors depot).
+name: chantier
+
+x-connexion: &connexion
+  ConnectionStrings__ChantierDb: Server=db;Database=Chantier;User Id=sa;Password=${SA_PASSWORD:?.env du serveur};TrustServerCertificate=True
+
+x-journaux: &journaux
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    logging: *journaux
+    environment:
+      ACCEPT_EULA: "Y"
+      # Express : licence gratuite utilisable meme en production (base de 10 Go au plus).
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?.env du serveur}
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+    volumes:
+      - mssql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  migrations:
+    image: chantier-migrations:${CHANTIER_TAG:?}
+    build:
+      context: ./chantier-backend
+      target: migrations
+    logging: *journaux
+    environment: *connexion
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: chantier-api:${CHANTIER_TAG:?}
+    build:
+      context: ./chantier-backend
+      target: api
+    restart: unless-stopped
+    logging: *journaux
+    environment:
+      <<: *connexion
+      ASPNETCORE_ENVIRONMENT: Production
+      AllowedHosts: ${ALLOWED_HOSTS:?.env du serveur}
+      JwtSettings__Key: ${JWT_KEY:?.env du serveur}
+      Database__MigrateOnStartup: "false"
+      Storage__PhotosRoot: /data/photos
+      Storage__DataProtectionKeys: /data/dp-keys
+      DataProtection__CertificatePath: /certs/dp.pfx
+      DataProtection__CertificatePassword: ${DP_PASSWORD:?.env du serveur}
+      ForwardedHeaders__Enabled: "true"
+      ForwardedHeaders__KnownNetworks__0: 172.30.58.0/24
+      # Ouverture de caisse fermee par defaut (docs/exploitation/proxy-et-production.md).
+      Cash__AllowOpening: ${CASH_ALLOW_OPENING:-false}
+      Bootstrap__AdminUserName: admin
+      Bootstrap__AdminPassword: ${ADMIN_PASSWORD:?.env du serveur}
+    volumes:
+      - data:/data
+      - /opt/chantier/certs/dp.pfx:/certs/dp.pfx:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: chantier-web:${CHANTIER_TAG:?}
+    build:
+      context: ./chantier-frontend
+    restart: unless-stopped
+    logging: *journaux
+    # La base et l'API ne sont pas publiees.
+    # 3805 : web (et /api/ du meme domaine) ; 8295 : entree directe de l'API (mobile, tests).
+    ports:
+      - "3805:443"
+      - "8295:8295"
+    volumes:
+      - ./deploy/serveur/nginx:/etc/nginx/chantier-tls:ro
+      - ./deploy/serveur/nginx-api/zz-api.conf:/etc/nginx/conf.d/zz-api.conf:ro
+      - /opt/chantier/certs/tls.crt:/etc/nginx/certs/tls.crt:ro
+      - /opt/chantier/certs/tls.key:/etc/nginx/certs/tls.key:ro
+    depends_on:
+      - api
+
+volumes:
+  mssql:
+  data:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.58.0/24

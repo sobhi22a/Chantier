@@ -231,6 +231,28 @@ describe("mot de passe provisoire (CA-001.7, MOT_DE_PASSE_A_CHANGER)", () => {
     expect(body).toEqual({ currentPassword: "Provisoire-1", newPassword: "Definitif-2026" });
   });
 
+  it("changement volontaire depuis le menu : revient à l'application, sans rester sur la page", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(apiUrl("/auth/me"), async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        return HttpResponse.json(makeMe("ChefChantier", { mustChangePassword: false }));
+      }),
+      http.post(apiUrl("/auth/change-password"), () => new HttpResponse(null, { status: 204 })),
+    );
+    mockEmptySites();
+    const { router } = renderApp("/change-password");
+    await screen.findByLabelText("Nouveau mot de passe");
+
+    await user.type(screen.getByLabelText("Mot de passe actuel"), "Ancien-2026");
+    await user.type(screen.getByLabelText("Nouveau mot de passe"), "Definitif-2026");
+    await user.type(screen.getByLabelText("Confirmer le nouveau mot de passe"), "Definitif-2026");
+    await user.click(screen.getByRole("button", { name: "Changer le mot de passe" }));
+
+    await screen.findByRole("heading", { level: 1, name: "Mes chantiers" });
+    expect(router.state.location.pathname).toBe("/sites");
+  });
+
   it("refuse deux mots de passe différents ou trop courts avant l'envoi", async () => {
     mockSession("ChefChantier", { mustChangePassword: true });
     const user = userEvent.setup();

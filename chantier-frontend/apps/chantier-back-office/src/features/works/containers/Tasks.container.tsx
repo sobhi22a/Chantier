@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Select, Stack, TextInput } from "@mantine/core";
+import { Button, Group, Modal, Select, Stack, Text, TextInput } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,7 +33,7 @@ import { useZoneOptions } from "./useZoneOptions";
 export const TASKS_PAGE_SIZE = 50;
 const STATUSES: readonly WorkTaskStatus[] = ["Planned", "InProgress", "Done", "Accepted", "Cancelled"];
 
-type Dialog = { kind: "create" } | { kind: TaskAction; task: WorkTaskResponse };
+type Dialog = { kind: "create" } | { kind: TaskAction; task: WorkTaskResponse; stopping?: boolean };
 
 /** Tâches d'un chantier : filtres dans l'URL (zone, ouvrier, statut, mois) et actions selon le statut. */
 export const TasksContainer = ({ siteId, archived }: { siteId: string; archived: boolean }) => {
@@ -91,7 +91,15 @@ export const TasksContainer = ({ siteId, archived }: { siteId: string; archived:
     }
     setReason("");
     setReasonError(false);
-    setDialog({ kind: action, task });
+    // « Arrêter » demande un motif comme l'annulation ; « Retirer l'ouvrier » (pas commencée) se confirme sans motif.
+    setDialog({ kind: action === "stop" ? "cancel" : action, task, stopping: action === "stop" });
+  };
+
+  const confirmRemove = (task: WorkTaskResponse) => {
+    void run(
+      () => cancel({ siteId, taskId: task.id, cancelTaskBody: { reason: t("team:tasks.removeReason") } }).unwrap(),
+      t("team:tasks.removed"),
+    );
   };
 
   const confirmCancel = (task: WorkTaskResponse) => {
@@ -173,8 +181,24 @@ export const TasksContainer = ({ siteId, archived }: { siteId: string; archived:
       {dialog?.kind === "complete" ? <TaskCompleteModalContainer siteId={siteId} task={dialog.task} onClose={close} /> : null}
       {dialog?.kind === "progress" ? <TaskProgressModalContainer siteId={siteId} task={dialog.task} onClose={close} /> : null}
 
+      {dialog?.kind === "remove" ? (
+        <Modal opened onClose={close} title={t("team:tasks.removeTitle", { name: dialog.task.workerName })}>
+          <Stack gap="md">
+            <Text>{t("team:tasks.removeMessage", { number: dialog.task.number })}</Text>
+            <Group justify="flex-end">
+              <Button variant="default" onClick={close}>
+                {t("common:actions.close")}
+              </Button>
+              <Button color="red" loading={cancelState.isLoading} onClick={() => confirmRemove(dialog.task)}>
+                {t("team:tasks.actions.remove")}
+              </Button>
+            </Group>
+          </Stack>
+        </Modal>
+      ) : null}
+
       {dialog?.kind === "cancel" ? (
-        <Modal opened onClose={close} title={t("team:tasks.cancelTitle", { number: dialog.task.number })}>
+        <Modal opened onClose={close} title={t(dialog.stopping ? "team:tasks.stopTitle" : "team:tasks.cancelTitle", { number: dialog.task.number })}>
           <Stack gap="md">
             <TextInput
               label={t("team:tasks.cancelReason")}
@@ -193,7 +217,7 @@ export const TasksContainer = ({ siteId, archived }: { siteId: string; archived:
                 {t("common:actions.close")}
               </Button>
               <Button color="red" loading={cancelState.isLoading} onClick={() => confirmCancel(dialog.task)}>
-                {t("team:tasks.cancelConfirm")}
+                {t(dialog.stopping ? "team:tasks.actions.stop" : "team:tasks.cancelConfirm")}
               </Button>
             </Group>
           </Stack>

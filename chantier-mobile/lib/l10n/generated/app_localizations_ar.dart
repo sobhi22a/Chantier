@@ -223,6 +223,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionRefresh => 'تحديث';
 
   @override
+  String get loginMotto => 'ما لم يُكتب لا وجود له.';
+
+  @override
   String get loginTitle => 'تسجيل الدخول';
 
   @override

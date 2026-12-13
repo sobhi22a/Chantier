@@ -1,4 +1,4 @@
-import { Anchor, Button, Checkbox, Group, Paper, SegmentedControl, Stack, Text, Title } from "@mantine/core";
+import { Anchor, Button, Checkbox, Group, Paper, SegmentedControl, Stack, Text, Title, VisuallyHidden } from "@mantine/core";
 import { IconArrowLeft, IconBrandWhatsapp, IconCopy, IconPrinter, IconTruckDelivery } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -90,8 +90,11 @@ const PurchaseOrderView = ({ order }: { order: PurchaseOrderDetailResponse }) =>
           {t("materials:purchaseOrder.back")}
         </Group>
       </Anchor>
-      <Group justify="space-between" wrap="wrap">
-        <Title order={1}>{t("materials:purchaseOrder.title", { number: order.number })}</Title>
+      <title>{t("materials:purchaseOrder.title", { number: order.number })}</title>
+      <Group justify="flex-end" wrap="wrap">
+        <VisuallyHidden>
+          <Title order={1}>{t("materials:purchaseOrder.title", { number: order.number })}</Title>
+        </VisuallyHidden>
         {can("Deliveries.Create") && remaining.length > 0 ? (
           <Button size="md" leftSection={<IconTruckDelivery size={18} aria-hidden />} onClick={() => setDelivering(remaining)}>
             {t("materials:purchaseOrder.allDelivered")}

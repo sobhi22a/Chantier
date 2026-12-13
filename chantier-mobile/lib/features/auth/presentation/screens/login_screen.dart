@@ -3,6 +3,7 @@ import 'package:chantier_mobile/core/network/api_exception.dart';
 import 'package:chantier_mobile/core/theme/app_colors.dart';
 import 'package:chantier_mobile/core/theme/app_sizes.dart';
 import 'package:chantier_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:chantier_mobile/features/auth/presentation/widgets/login_brand.dart';
 import 'package:chantier_mobile/features/settings/presentation/language_selector.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// prerempli (3 gestes : toucher le mot de passe, le saisir, « Se connecter », CA-001.2), message
 /// unique en cas d'echec (CA-001.3), bouton inactif pendant l'envoi (CA-001.6), mot de passe
 /// masque avec bouton « afficher » (CA-001.9).
+///
+/// Responsive : une colonne (bandeau de marque, formulaire, bouton en bas) sur telephone
+/// debout ; deux colonnes sur tablette couchee et telephone couche.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -21,6 +25,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  static const double _formMaxWidth = 480;
+
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _userName;
   final _password = TextEditingController();
@@ -62,118 +68,176 @@ class _LoginScreenState extends State<LoginScreen> {
     final offline =
         failure is NetworkApiException || failure is TimeoutApiException;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.loginTitle)),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSizes.screenPadding),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const LanguageSelector(),
-                      const SizedBox(height: 24),
-                      if (state.notice != null) ...[
-                        _Message(
-                          text: switch (state.notice!) {
-                            AuthNotice.sessionExpired =>
-                              l10n.noticeSessionExpired,
-                            AuthNotice.accessRevoked => l10n.errorAccesRetire,
-                          },
-                          icon: Icons.info_outline,
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      TextFormField(
-                        controller: _userName,
-                        enabled: !state.isSubmitting,
-                        autofillHints: const [AutofillHints.username],
-                        textInputAction: TextInputAction.next,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        decoration: InputDecoration(
-                          labelText: l10n.loginUserName,
-                        ),
-                        style: theme.textTheme.bodyLarge,
-                        validator: (value) => (value ?? '').trim().isEmpty
-                            ? l10n.loginFieldRequired
-                            : null,
-                        onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _password,
-                        focusNode: _passwordFocus,
-                        enabled: !state.isSubmitting,
-                        obscureText: _obscure,
-                        autofillHints: const [AutofillHints.password],
-                        textInputAction: TextInputAction.done,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        style: theme.textTheme.bodyLarge,
-                        decoration: InputDecoration(
-                          labelText: l10n.loginPassword,
-                          suffixIcon: IconButton(
-                            tooltip: _obscure
-                                ? l10n.loginShowPassword
-                                : l10n.loginHidePassword,
-                            icon: Icon(
-                              _obscure
-                                  ? Icons.visibility
-                                  : Icons.visibility_off,
-                            ),
-                            onPressed: () =>
-                                setState(() => _obscure = !_obscure),
-                          ),
-                        ),
-                        validator: (value) => (value ?? '').isEmpty
-                            ? l10n.loginFieldRequired
-                            : null,
-                        onFieldSubmitted: (_) => _submit(),
-                      ),
-                      const SizedBox(height: 16),
-                      if (offline)
-                        _FirstConnectionNeedsNetwork(onRetry: _submit)
-                      else if (failure != null)
-                        _Message(
-                          text: apiErrorMessage(l10n, failure),
-                          icon: Icons.error_outline,
-                          isError: true,
-                        ),
-                    ],
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 600 && size.width > size.height;
+
+    final form = Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _formMaxWidth),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.screenPadding),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const LanguageSelector(),
+                const SizedBox(height: 16),
+                // Hors ligne, la carte prend la place du titre : « Reessayer » reste
+                // visible sans defiler.
+                if (offline)
+                  _FirstConnectionNeedsNetwork(onRetry: _submit)
+                else
+                  Text(l10n.loginTitle, style: theme.textTheme.headlineSmall),
+                const SizedBox(height: 16),
+                if (state.notice != null) ...[
+                  _Message(
+                    text: switch (state.notice!) {
+                      AuthNotice.sessionExpired => l10n.noticeSessionExpired,
+                      AuthNotice.accessRevoked => l10n.errorAccesRetire,
+                    },
+                    icon: Icons.info_outline,
                   ),
+                  const SizedBox(height: 16),
+                ],
+                TextFormField(
+                  controller: _userName,
+                  enabled: !state.isSubmitting,
+                  autofillHints: const [AutofillHints.username],
+                  textInputAction: TextInputAction.next,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(labelText: l10n.loginUserName),
+                  style: theme.textTheme.bodyLarge,
+                  validator: (value) => (value ?? '').trim().isEmpty
+                      ? l10n.loginFieldRequired
+                      : null,
+                  onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                 ),
-              ),
-            ),
-            // Bouton principal en bas de l'ecran : accessible au pouce.
-            Padding(
-              padding: const EdgeInsets.all(AppSizes.screenPadding),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: state.isSubmitting ? null : _submit,
-                  child: state.isSubmitting
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const SizedBox.square(
-                              dimension: 20,
-                              child: CircularProgressIndicator(strokeWidth: 3),
-                            ),
-                            const SizedBox(width: 12),
-                            Text(l10n.loginSubmitting),
-                          ],
-                        )
-                      : Text(l10n.loginSubmit),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _password,
+                  focusNode: _passwordFocus,
+                  enabled: !state.isSubmitting,
+                  obscureText: _obscure,
+                  autofillHints: const [AutofillHints.password],
+                  textInputAction: TextInputAction.done,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  style: theme.textTheme.bodyLarge,
+                  decoration: InputDecoration(
+                    labelText: l10n.loginPassword,
+                    suffixIcon: IconButton(
+                      tooltip: _obscure
+                          ? l10n.loginShowPassword
+                          : l10n.loginHidePassword,
+                      icon: Icon(
+                        _obscure ? Icons.visibility : Icons.visibility_off,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                  validator: (value) =>
+                      (value ?? '').isEmpty ? l10n.loginFieldRequired : null,
+                  onFieldSubmitted: (_) => _submit(),
                 ),
-              ),
+                const SizedBox(height: 16),
+                if (!offline && failure != null)
+                  _Message(
+                    text: apiErrorMessage(l10n, failure),
+                    icon: Icons.error_outline,
+                    isError: true,
+                  ),
+              ],
             ),
-          ],
+          ),
         ),
+      ),
+    );
+
+    // Bouton principal en bas de l'ecran : accessible au pouce.
+    final submit = Padding(
+      padding: const EdgeInsets.all(AppSizes.screenPadding),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: _formMaxWidth - 2 * AppSizes.screenPadding,
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: state.isSubmitting ? null : _submit,
+              child: state.isSubmitting
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 3),
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(child: Text(l10n.loginSubmitting)),
+                      ],
+                    )
+                  : Text(l10n.loginSubmit),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Barre d'etat : icones claires sur le noir de la marque.
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: wide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Expanded(
+                    flex: 5,
+                    child: ColoredBox(
+                      color: AppColors.primary,
+                      child: SafeArea(child: LoginBrand(expanded: true)),
+                    ),
+                  ),
+                  const TapeMeasure(axis: Axis.vertical),
+                  Expanded(
+                    flex: 7,
+                    child: SafeArea(
+                      child: Column(
+                        children: [
+                          Expanded(child: SingleChildScrollView(child: form)),
+                          submit,
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Fond noir fixe derriere la barre d'etat.
+                  ColoredBox(
+                    color: AppColors.primary,
+                    child: SizedBox(height: MediaQuery.paddingOf(context).top),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!offline) ...const [LoginBrand(), TapeMeasure()],
+                          form,
+                        ],
+                      ),
+                    ),
+                  ),
+                  SafeArea(top: false, child: submit),
+                ],
+              ),
       ),
     );
   }

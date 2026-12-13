@@ -26787,10 +26787,10 @@
             "items": {
               "$ref": "#/components/schemas/ZoneLevelRequest"
             },
-            "description": "Niveaux à créer, du plus haut au plus bas (1 à 4)."
+            "description": "Niveaux à créer, du plus haut au plus bas (1 à 4 profondeurs ; des niveaux voisins peuvent partager une profondeur)."
           }
         },
-        "description": "Structure de zones à créer d'un coup : par exemple un bloc de 6 étages, de 4 appartements par étage et de 4 chambres par appartement.\nChaque niveau de `levels` est répété dans chaque zone du niveau précédent."
+        "description": "Structure de zones à créer d'un coup : par exemple un bloc de 6 étages, de 4 appartements par étage et de 4 chambres par appartement.\nChaque niveau de `levels` est répété dans chaque zone du niveau précédent, sauf s'il porte `sameLevelAsPrevious`."
       },
       "CursorPageOfZoneResponse": {
         "required": [
@@ -35868,6 +35868,13 @@
             ],
             "description": "Écart de cote entre deux zones successives (hauteur d'étage), en mètres. Le serveur fait le calcul.",
             "format": "double"
+          },
+          "sameLevelAsPrevious": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Vrai : ce niveau est créé au même niveau que le précédent, dans les mêmes zones parentes (par exemple un couloir à côté des\nchambres d'un appartement). Faux (défaut) : il est créé à l'intérieur de chaque zone du niveau précédent. Interdit sur le premier niveau."
           }
         },
         "description": "Un niveau d'une structure : plusieurs zones du même type, numérotées à la suite."

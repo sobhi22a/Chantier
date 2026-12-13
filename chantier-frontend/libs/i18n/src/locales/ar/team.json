@@ -325,7 +325,9 @@
       "complete": "إنهاء",
       "accept": "استلام",
       "cancel": "إلغاء",
-      "progress": "نسبة الإنجاز"
+      "progress": "نسبة الإنجاز",
+      "remove": "إزالة العامل",
+      "stop": "إيقاف"
     },
     "actionLabel": "{{action}} {{number}}",
     "completeTitle": "إنهاء المهمة {{number}}",
@@ -355,7 +357,12 @@
     "percent": "{{value}} %",
     "inPayslip": "مدرجة في كشف الأجر",
     "paid": "مدفوعة",
-    "paidPartial": "مدفوعة بنسبة {{value}} %"
+    "paidPartial": "مدفوعة بنسبة {{value}} %",
+    "removeTitle": "إزالة {{name}} من المهمة؟",
+    "removeMessage": "المهمة {{number}} لم تبدأ بعد: تتم إزالة العامل من المنطقة. تبقى ظاهرة كملغاة.",
+    "removeReason": "أزيل العامل قبل البدء",
+    "removed": "أزيل العامل من المهمة.",
+    "stopTitle": "إيقاف المهمة {{number}}"
   },
   "report": {
     "period": "الفترة",

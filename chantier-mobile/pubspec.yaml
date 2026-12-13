@@ -65,6 +65,9 @@ flutter:
   uses-material-design: true
   generate: true
 
+  assets:
+    - assets/logo-512.png
+
   # Police Cairo (SIL OFL, voir assets/fonts/OFL.txt) embarquee : aucun telechargement a l'execution.
   # Une seule police variable ; les graisses grasses sont obtenues par Flutter.
   fonts:

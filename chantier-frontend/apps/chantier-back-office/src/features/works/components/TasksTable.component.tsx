@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { WorkTaskResponse, WorkTaskStatus } from "@chantier-frontend/api-core";
 import { formatDateOnly, Ltr, pickLocalizedName, QuantityText, useLanguage, ZoneLabel } from "@chantier-frontend/i18n";
 
-export type TaskAction = "start" | "progress" | "complete" | "accept" | "edit" | "cancel";
+export type TaskAction = "start" | "progress" | "complete" | "accept" | "edit" | "cancel" | "remove" | "stop";
 
 const STATUS_COLOR: Record<WorkTaskStatus, string> = {
   Planned: "gray",
@@ -19,6 +19,8 @@ export interface TaskRights {
   approve: boolean;
 }
 
+const DESTRUCTIVE_ACTIONS: ReadonlySet<TaskAction> = new Set(["cancel", "remove", "stop"]);
+
 /** Travail pas encore terminé : on peut saisir son avancement ou le terminer. */
 export const isOpenTask = (status: WorkTaskStatus): boolean => status === "Planned" || status === "InProgress";
 
@@ -29,7 +31,10 @@ export const taskActions = (status: WorkTaskStatus, rights: TaskRights, inPaysli
   if (rights.update && isOpenTask(status)) actions.push("progress", "complete");
   if (rights.approve && status === "Done") actions.push("accept");
   if (inPayslip) return actions;
-  if (rights.update && status !== "Accepted" && status !== "Cancelled") actions.push("edit", "cancel");
+  // Pas commencée : on retire l'ouvrier ; en cours : on arrête la tâche ; terminée : on l'annule.
+  if (rights.update && status !== "Accepted" && status !== "Cancelled") {
+    actions.push("edit", status === "Planned" ? "remove" : status === "InProgress" ? "stop" : "cancel");
+  }
   if (rights.approve && status === "Accepted") actions.push("cancel");
   return actions;
 };
@@ -120,8 +125,8 @@ export const TasksTable = ({ tasks, rights, onAction }: TasksTableProps) => {
                       return (
                         <Button
                           key={action}
-                          variant={action === "cancel" ? "subtle" : "default"}
-                          color={action === "cancel" ? "red" : undefined}
+                          variant={DESTRUCTIVE_ACTIONS.has(action) ? "subtle" : "default"}
+                          color={DESTRUCTIVE_ACTIONS.has(action) ? "red" : undefined}
                           size="compact-md"
                           aria-label={t("team:tasks.actionLabel", { action: label, number: task.number })}
                           onClick={() => onAction(action, task)}

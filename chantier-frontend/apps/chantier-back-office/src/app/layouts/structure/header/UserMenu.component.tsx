@@ -1,10 +1,19 @@
 import { Button, Menu, Text } from "@mantine/core";
-import { IconChevronDown, IconKey, IconLogout, IconUser } from "@tabler/icons-react";
+import { IconChevronDown, IconKey, IconLogout } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { useAuthMeQuery } from "@chantier-frontend/api-core";
 import { AUTHENTICATION_ROUTES, useSignOut } from "@chantier-frontend/authentication";
+
+/** Initiales (deux lettres au plus) de la pastille du compte. */
+const initialsOf = (fullName: string) =>
+  fullName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0]?.toUpperCase() ?? "")
+    .join("");
 
 /** Menu de l'utilisateur : nom, rôle, changement de mot de passe, déconnexion. */
 export const UserMenu = () => {
@@ -18,8 +27,12 @@ export const UserMenu = () => {
     <Menu position="bottom-end" withinPortal>
       <Menu.Target>
         <Button
-          variant="chrome"
-          leftSection={<IconUser size={18} aria-hidden />}
+          variant="default"
+          leftSection={
+            <span className="user-chip__initials" aria-hidden>
+              {initialsOf(me.fullName)}
+            </span>
+          }
           rightSection={<IconChevronDown size={16} aria-hidden />}
           aria-label={t("auth:userMenu.label")}
         >

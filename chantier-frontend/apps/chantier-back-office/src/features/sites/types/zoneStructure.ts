@@ -1,19 +1,24 @@
 import type { CreateZoneStructureRequest, ZoneLevelRequest, ZoneResponse } from "@chantier-frontend/api-core";
+import { ROOM_TYPES } from "@chantier-frontend/i18n";
 
-/** Types proposés par niveau : la hiérarchie d'un immeuble d'abord, puis les locaux usuels. */
-export const STRUCTURE_ROOM_TYPES = [
-  "Floor",
-  "Apartment",
-  "Bedroom",
-  "Classroom",
-  "Corridor",
-  "Office",
-  "Kitchen",
-  "Sanitary",
-  "TechnicalRoom",
-] as const;
+/** Hiérarchie d'un immeuble : proposée en tête de liste. */
+const LEADING_ROOM_TYPES = ["Floor", "Apartment", "Bedroom"] as const;
 
+/**
+ * Types proposés pour un niveau : tous les types de local actifs (de départ et ajoutés par l'entreprise), la hiérarchie
+ * d'immeuble d'abord. « Autre » (libellé libre) n'y figure pas : un niveau créé en série n'a pas de libellé propre.
+ * Sans catalogue (droit de lecture absent), les types de départ.
+ */
+export const structureRoomTypes = (catalog: readonly { code: string; isActive: boolean }[]): string[] => {
+  const codes = catalog.length > 0 ? catalog.filter((type) => type.isActive).map((type) => type.code) : [...ROOM_TYPES];
+  const usable = codes.filter((code) => code !== "Other");
+  const leading = LEADING_ROOM_TYPES.filter((code) => usable.includes(code));
+  return [...leading, ...usable.filter((code) => !(LEADING_ROOM_TYPES as readonly string[]).includes(code))];
+};
+
+/** Profondeurs (étage › appartement › local…) et types de zones au total : le serveur applique les mêmes limites. */
 export const MAX_STRUCTURE_LEVELS = 4;
+export const MAX_STRUCTURE_ENTRIES = 12;
 export const MAX_STRUCTURE_ZONES = 1000;
 
 /** Un niveau tel que saisi : tout en texte, validé à l'envoi. */
@@ -25,11 +30,13 @@ export interface LevelDraft {
   area: string;
   elevationStart: string;
   elevationStep: string;
+  /** Créé au même niveau que le niveau précédent (mêmes parents), et non à l'intérieur. */
+  sameLevel: boolean;
 }
 
 let nextKey = 1;
 
-export const newLevel = (roomType: string, count: number): LevelDraft => ({
+export const newLevel = (roomType: string, count: number, sameLevel = false): LevelDraft => ({
   key: nextKey++,
   roomType,
   count: String(count),
@@ -37,6 +44,7 @@ export const newLevel = (roomType: string, count: number): LevelDraft => ({
   area: "",
   elevationStart: "",
   elevationStep: "",
+  sameLevel,
 });
 
 /** Niveaux proposés sous `parent` (`undefined` : sous un nouveau bloc). */
@@ -84,17 +92,29 @@ export const parseElevation = (text: string): number | null => {
   return value !== null && Math.abs(value) <= 100 && Math.round(value * 100) / 100 === value ? value : null;
 };
 
-/** Nombre de zones créées : 6 étages × 4 appartements × 3 chambres → 6 + 24 + 72. Dénombrement, le serveur fait foi. */
-export const structureZoneCount = (counts: readonly number[]): number => {
+/**
+ * Nombre de zones créées : 6 étages × 4 appartements × 3 chambres → 6 + 24 + 72. Des niveaux « au même niveau » forment une seule
+ * profondeur : 3 chambres + 1 couloir + 1 douche dans chaque appartement = 5 zones par appartement. Dénombrement, le serveur fait foi.
+ */
+export const structureZoneCount = (levels: readonly { count: number; sameLevel?: boolean }[]): number => {
+  const depths: number[] = [];
+  for (const level of levels) {
+    if (level.sameLevel && depths.length > 0) depths[depths.length - 1] += level.count;
+    else depths.push(level.count);
+  }
   let perParent = 1;
   let total = 0;
-  for (const count of counts) {
+  for (const count of depths) {
     perParent *= count;
     total += perParent;
     if (total > MAX_STRUCTURE_ZONES) return total;
   }
   return total;
 };
+
+/** Nombre de profondeurs d'une liste de niveaux (les niveaux « au même niveau » n'en ajoutent pas). */
+export const structureDepth = (levels: readonly { sameLevel?: boolean }[]): number =>
+  levels.filter((level, index) => index === 0 || !level.sameLevel).length;
 
 export const isLevelValid = (level: LevelDraft): boolean =>
   parseCount(level.count) !== null &&
@@ -112,6 +132,7 @@ export const toLevelRequest = (level: LevelDraft): ZoneLevelRequest => ({
   area: optional(level.area, parseArea),
   elevationStart: optional(level.elevationStart, parseElevation),
   elevationStep: optional(level.elevationStep, parseElevation),
+  sameLevelAsPrevious: level.sameLevel ? true : undefined,
 });
 
 export const toStructureRequest = (

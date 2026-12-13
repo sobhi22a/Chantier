@@ -127,6 +127,50 @@ public class ZoneStructureTests
     }
 
     [Test]
+    public async Task Bedrooms_a_corridor_a_shower_and_a_toilet_are_created_side_by_side_in_each_apartment()
+    {
+        var response = await _chef.PostAsync($"{_zones}/structure", new
+        {
+            clientId = Guid.NewGuid(),
+            block = "Bloc A",
+            levels = new object[]
+            {
+                new { roomType = "Apartment", count = 2 },
+                new { roomType = "Bedroom", count = 3 },
+                new { roomType = "Corridor", count = 1, sameLevelAsPrevious = true },
+                new { roomType = "Sanitary", count = 2, sameLevelAsPrevious = true },
+            },
+        });
+        var zones = (await response.JsonAsync()).GetProperty("zones").EnumerateArray().ToList();
+        var apartment = zones.First(zone => Text(zone, "roomType") == "Apartment");
+        var inside = zones.Where(zone => zone.GetProperty("parentId").ValueKind != JsonValueKind.Null && zone.GetProperty("parentId").GetGuid() == apartment.GetProperty("id").GetGuid()).ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            // 1 bloc + 2 appartements + 2 x (3 chambres + 1 couloir + 2 sanitaires).
+            Assert.That(zones, Has.Count.EqualTo(1 + 2 + 2 * 6));
+            Assert.That(inside, Has.Count.EqualTo(6), "Tous au meme niveau, dans l'appartement.");
+            Assert.That(inside.Count(zone => Text(zone, "roomType") == "Bedroom"), Is.EqualTo(3));
+            Assert.That(inside.Count(zone => Text(zone, "roomType") == "Corridor"), Is.EqualTo(1));
+            Assert.That(inside.Count(zone => Text(zone, "roomType") == "Sanitary"), Is.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task The_first_level_cannot_be_on_the_same_level_as_a_previous_one()
+    {
+        var response = await _chef.PostAsync($"{_zones}/structure", new
+        {
+            clientId = Guid.NewGuid(),
+            block = "Bloc A",
+            levels = new[] { new { roomType = "Bedroom", count = 1, sameLevelAsPrevious = true } },
+        });
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+    }
+
+    [Test]
     public async Task Archiving_a_floor_archives_everything_it_contains_and_restoring_brings_it_back()
     {
         var created = (await (await _chef.PostAsync($"{_zones}/structure", new { clientId = Guid.NewGuid(), block = "Bloc A", levels = Levels() })).JsonAsync())

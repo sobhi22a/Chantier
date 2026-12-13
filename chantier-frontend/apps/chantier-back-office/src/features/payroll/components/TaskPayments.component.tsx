@@ -72,7 +72,7 @@ const Summary = ({ task }: { task: PayrollTaskResponse }) => {
           {" · "}
           <QuantityText quantity={task.quantity} />
         </Text>
-        <Badge color="gray" variant="light" tt="none">
+        <Badge color={task.status === "Done" ? "green" : "gray"} variant="light" tt="none">
           {t(`tasks.status.${task.status}`)}
           {" · "}
           {t("tasks.percent", { value: task.progress })}

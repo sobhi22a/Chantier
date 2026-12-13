@@ -1,0 +1,60 @@
+// Page « Ouvriers et intervenants ». Propriétés logiques uniquement : la mise en page s'inverse seule en arabe.
+// Palette : noir #111111, gris acier #8a939b, jaune #ffc300 en accent seulement.
+
+.tiers-toolbar {
+  background-color: #f5f6f7;
+}
+
+.tiers-table tbody tr {
+  &[data-inactive] .tier-person__name {
+    color: #454d54;
+  }
+
+  &[data-inactive] .tier-avatar {
+    background-color: #eaecee;
+    color: #454d54;
+  }
+}
+
+.tier-person {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.tier-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  background-color: #111111;
+  color: #ffc300;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.tier-person__name {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.tier-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #2c3237;
+
+  svg {
+    flex: none;
+    color: #8a939b;
+  }
+}
+
+.tier-line--empty {
+  color: #6b747c;
+}

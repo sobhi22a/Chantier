@@ -1,4 +1,4 @@
-import { Group, Paper, Stack, Text, Title } from "@mantine/core";
+import { Group, Paper, Stack, Text, Title, VisuallyHidden } from "@mantine/core";
 import { IconMapPin } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,9 +23,9 @@ export const SiteHero = ({ site, actions }: { site: SiteResponse; actions: React
             </Text>
             <SiteStatusBadge archived={site.archivedAt !== null} />
           </Group>
-          <Title order={1} c="white">
-            {pickLocalizedName(site, language)}
-          </Title>
+          <VisuallyHidden>
+            <Title order={1}>{pickLocalizedName(site, language)}</Title>
+          </VisuallyHidden>
           <Group gap={6} wrap="nowrap" className="site-hero__meta">
             <IconMapPin size={18} aria-hidden />
             <Text size="sm">

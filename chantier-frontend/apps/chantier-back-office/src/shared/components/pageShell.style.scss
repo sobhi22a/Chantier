@@ -1,0 +1,57 @@
+// Cadre commun des pages. Propriétés logiques uniquement : la mise en page s'inverse seule en arabe.
+// Palette : noir #111111, gris acier #8a939b, jaune #ffc300 en accent seulement.
+
+// Tableaux de la page : en-tête noir, ligne surlignée au survol ou au focus clavier.
+.app-page .mantine-Table-table {
+  border: 1px solid #ced2d6;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--mantine-radius-lg);
+  overflow: hidden;
+
+  thead {
+    background-color: transparent;
+    border-block-end: 0;
+  }
+
+  thead th {
+    padding-block: 0.75rem;
+    background-color: #111111;
+    color: #ffffff;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    vertical-align: middle;
+    border-block-end: 1px solid #eaecee;
+  }
+
+  tbody tr:last-child td {
+    border-block-end: 0;
+  }
+
+  tbody tr {
+    transition: background-color 120ms ease;
+
+    &:hover,
+    &:focus-within {
+      background-color: #fff8e0;
+    }
+  }
+}
+
+// Onglets (travail des ouvriers) : onglet actif souligné en noir, plus appuyé.
+.app-page .mantine-Tabs-tab {
+  font-weight: 600;
+
+  &[data-active] {
+    border-color: #111111;
+    font-weight: 700;
+  }
+}
+
+// Cartes et zones encadrées : coins arrondis comme la fiche chantier.
+.app-page .mantine-Paper-root[data-with-border] {
+  border-radius: var(--mantine-radius-lg);
+}

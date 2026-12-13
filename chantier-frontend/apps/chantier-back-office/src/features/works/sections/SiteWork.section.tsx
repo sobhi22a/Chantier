@@ -1,4 +1,4 @@
-import { Anchor, Group, Stack, Title } from "@mantine/core";
+import { Anchor, Group } from "@mantine/core";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
@@ -8,6 +8,7 @@ import { pickLocalizedName, useLanguage } from "@chantier-frontend/i18n";
 import { GenericErrorComponent, GenericLoaderComponent } from "@chantier-frontend/user-interface";
 
 import { siteDetailPath } from "../../../app/providers/router/navigationRoutes";
+import { PageShell } from "../../../shared/components/PageShell";
 import { SiteWorkTabs } from "../components/SiteWorkTabs.component";
 
 const SiteWork = ({ siteId }: { siteId: string }) => {
@@ -22,17 +23,19 @@ const SiteWork = ({ siteId }: { siteId: string }) => {
   const title = t("tasks.pageTitle", { name: pickLocalizedName(site, language) });
 
   return (
-    <Stack gap="md">
-      <title>{title}</title>
-      <Anchor component={Link} to={siteDetailPath(siteId)}>
-        <Group gap={4} wrap="nowrap" component="span">
-          <IconArrowLeft size={16} className="rtl-flip" aria-hidden />
-          {t("tasks.backToSite")}
-        </Group>
-      </Anchor>
-      <Title order={1}>{title}</Title>
+    <PageShell
+      title={title}
+      back={
+        <Anchor component={Link} to={siteDetailPath(siteId)}>
+          <Group gap={4} wrap="nowrap" component="span">
+            <IconArrowLeft size={16} className="rtl-flip" aria-hidden />
+            {t("tasks.backToSite")}
+          </Group>
+        </Anchor>
+      }
+    >
       <SiteWorkTabs siteId={siteId} archived={site.archivedAt !== null} />
-    </Stack>
+    </PageShell>
   );
 };
 

@@ -238,6 +238,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionRefresh => 'Actualiser';
 
   @override
+  String get loginMotto => 'Ce qui n\'est pas écrit n\'existe pas.';
+
+  @override
   String get loginTitle => 'Connexion';
 
   @override

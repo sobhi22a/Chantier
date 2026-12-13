@@ -5,17 +5,24 @@ import {
   parseArea,
   parseCount,
   parseElevation,
+  structureDepth,
   structureZoneCount,
   toStructureRequest,
 } from "./zoneStructure";
 
 describe("structureZoneCount", () => {
   it("6 étages × 4 appartements × 3 chambres", () => {
-    expect(structureZoneCount([6, 4, 3])).toBe(6 + 24 + 72);
+    expect(structureZoneCount([{ count: 6 }, { count: 4 }, { count: 3 }])).toBe(6 + 24 + 72);
+  });
+
+  it("chambres, couloir, douche et toilettes au même niveau dans 4 appartements : 4 + 4 × (3 + 1 + 1 + 1)", () => {
+    const levels = [{ count: 4 }, { count: 3 }, { count: 1, sameLevel: true }, { count: 1, sameLevel: true }, { count: 1, sameLevel: true }];
+    expect(structureZoneCount(levels)).toBe(4 + 4 * 6);
+    expect(structureDepth(levels)).toBe(2);
   });
 
   it("s'arrête au-delà du maximum", () => {
-    expect(structureZoneCount([100, 20])).toBeGreaterThan(1000);
+    expect(structureZoneCount([{ count: 100 }, { count: 20 }])).toBeGreaterThan(1000);
   });
 });
 
@@ -71,6 +78,11 @@ describe("requête", () => {
         { roomType: "Apartment", count: 4, startNumber: undefined, area: 85.5, elevationStart: undefined, elevationStep: undefined },
       ],
     });
+  });
+
+  it("un niveau au même niveau porte sameLevelAsPrevious", () => {
+    const request = toStructureRequest("c-3", [newLevel("Bedroom", 3), newLevel("Corridor", 1, true)], { parentId: "z-1" });
+    expect(request.levels.map((level) => level.sameLevelAsPrevious)).toEqual([undefined, true]);
   });
 
   it("sous une zone : le parent seul", () => {

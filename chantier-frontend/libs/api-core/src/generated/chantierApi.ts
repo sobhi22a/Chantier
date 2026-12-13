@@ -5242,6 +5242,8 @@ export type ZoneLevelRequest = {
   elevationStart?: null | number;
   /** Écart de cote entre deux zones successives (hauteur d'étage), en mètres. Le serveur fait le calcul. */
   elevationStep?: null | number;
+  /** Vrai : ce niveau est créé au même niveau que le précédent, dans les mêmes zones parentes (par exemple un couloir à côté des chambres d'un appartement). Faux (défaut) : il est créé à l'intérieur de chaque zone du niveau précédent. Interdit sur le premier niveau. */
+  sameLevelAsPrevious?: boolean;
 };
 export type CreateZoneStructureRequest = {
   /** Identifiant généré par le téléphone : un renvoi avec le même `clientId` ne recrée rien. */
@@ -5250,7 +5252,7 @@ export type CreateZoneStructureRequest = {
   parentId?: null | string;
   /** Bloc, obligatoire sans `parentId`. */
   block?: null | string;
-  /** Niveaux à créer, du plus haut au plus bas (1 à 4). */
+  /** Niveaux à créer, du plus haut au plus bas (1 à 4 profondeurs ; des niveaux voisins peuvent partager une profondeur). */
   levels: ZoneLevelRequest[];
 };
 export type UpdateZoneRequest = {

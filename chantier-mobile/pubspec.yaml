@@ -1,7 +1,7 @@
 name: chantier_mobile
 description: "Chantier : saisie terrain hors ligne (chef de chantier, chefs d'equipe)."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.3+5
 
 environment:
   sdk: ^3.9.2

@@ -19452,6 +19452,476 @@ class PendingCashPhotoFilesCompanion
   }
 }
 
+class $AttendancesTable extends Attendances
+    with TableInfo<$AttendancesTable, AttendanceEntryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AttendancesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tierIdMeta = const VerificationMeta('tierId');
+  @override
+  late final GeneratedColumn<String> tierId = GeneratedColumn<String>(
+    'tier_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($AttendancesTable.$converterdate);
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _recordedByNameMeta = const VerificationMeta(
+    'recordedByName',
+  );
+  @override
+  late final GeneratedColumn<String> recordedByName = GeneratedColumn<String>(
+    'recorded_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    tierId,
+    date,
+    type,
+    note,
+    recordedByName,
+    version,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'attendances';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AttendanceEntryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('tier_id')) {
+      context.handle(
+        _tierIdMeta,
+        tierId.isAcceptableOrUnknown(data['tier_id']!, _tierIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tierIdMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('recorded_by_name')) {
+      context.handle(
+        _recordedByNameMeta,
+        recordedByName.isAcceptableOrUnknown(
+          data['recorded_by_name']!,
+          _recordedByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {tierId, date},
+  ];
+  @override
+  AttendanceEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AttendanceEntryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      tierId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tier_id'],
+      )!,
+      date: $AttendancesTable.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      recordedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recorded_by_name'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+    );
+  }
+
+  @override
+  $AttendancesTable createAlias(String alias) {
+    return $AttendancesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, String> $converterdate =
+      const DateOnlyTextConverter();
+}
+
+class AttendanceEntryRow extends DataClass
+    implements Insertable<AttendanceEntryRow> {
+  final String id;
+
+  /// Ouvrier (`SiteTier.tierId`) ou compte de l'application (`userId`) : meme identifiant au serveur.
+  final String tierId;
+  final DateTime date;
+
+  /// `Absent`, `HalfDay` ou `Late`.
+  final String type;
+  final String? note;
+  final String? recordedByName;
+
+  /// Version serveur (`rowversion`) : comparee **numeriquement** (ADR 0009).
+  final int version;
+  const AttendanceEntryRow({
+    required this.id,
+    required this.tierId,
+    required this.date,
+    required this.type,
+    this.note,
+    this.recordedByName,
+    required this.version,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['tier_id'] = Variable<String>(tierId);
+    {
+      map['date'] = Variable<String>(
+        $AttendancesTable.$converterdate.toSql(date),
+      );
+    }
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || recordedByName != null) {
+      map['recorded_by_name'] = Variable<String>(recordedByName);
+    }
+    map['version'] = Variable<int>(version);
+    return map;
+  }
+
+  AttendancesCompanion toCompanion(bool nullToAbsent) {
+    return AttendancesCompanion(
+      id: Value(id),
+      tierId: Value(tierId),
+      date: Value(date),
+      type: Value(type),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      recordedByName: recordedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recordedByName),
+      version: Value(version),
+    );
+  }
+
+  factory AttendanceEntryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AttendanceEntryRow(
+      id: serializer.fromJson<String>(json['id']),
+      tierId: serializer.fromJson<String>(json['tierId']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      type: serializer.fromJson<String>(json['type']),
+      note: serializer.fromJson<String?>(json['note']),
+      recordedByName: serializer.fromJson<String?>(json['recordedByName']),
+      version: serializer.fromJson<int>(json['version']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tierId': serializer.toJson<String>(tierId),
+      'date': serializer.toJson<DateTime>(date),
+      'type': serializer.toJson<String>(type),
+      'note': serializer.toJson<String?>(note),
+      'recordedByName': serializer.toJson<String?>(recordedByName),
+      'version': serializer.toJson<int>(version),
+    };
+  }
+
+  AttendanceEntryRow copyWith({
+    String? id,
+    String? tierId,
+    DateTime? date,
+    String? type,
+    Value<String?> note = const Value.absent(),
+    Value<String?> recordedByName = const Value.absent(),
+    int? version,
+  }) => AttendanceEntryRow(
+    id: id ?? this.id,
+    tierId: tierId ?? this.tierId,
+    date: date ?? this.date,
+    type: type ?? this.type,
+    note: note.present ? note.value : this.note,
+    recordedByName: recordedByName.present
+        ? recordedByName.value
+        : this.recordedByName,
+    version: version ?? this.version,
+  );
+  AttendanceEntryRow copyWithCompanion(AttendancesCompanion data) {
+    return AttendanceEntryRow(
+      id: data.id.present ? data.id.value : this.id,
+      tierId: data.tierId.present ? data.tierId.value : this.tierId,
+      date: data.date.present ? data.date.value : this.date,
+      type: data.type.present ? data.type.value : this.type,
+      note: data.note.present ? data.note.value : this.note,
+      recordedByName: data.recordedByName.present
+          ? data.recordedByName.value
+          : this.recordedByName,
+      version: data.version.present ? data.version.value : this.version,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttendanceEntryRow(')
+          ..write('id: $id, ')
+          ..write('tierId: $tierId, ')
+          ..write('date: $date, ')
+          ..write('type: $type, ')
+          ..write('note: $note, ')
+          ..write('recordedByName: $recordedByName, ')
+          ..write('version: $version')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, tierId, date, type, note, recordedByName, version);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AttendanceEntryRow &&
+          other.id == this.id &&
+          other.tierId == this.tierId &&
+          other.date == this.date &&
+          other.type == this.type &&
+          other.note == this.note &&
+          other.recordedByName == this.recordedByName &&
+          other.version == this.version);
+}
+
+class AttendancesCompanion extends UpdateCompanion<AttendanceEntryRow> {
+  final Value<String> id;
+  final Value<String> tierId;
+  final Value<DateTime> date;
+  final Value<String> type;
+  final Value<String?> note;
+  final Value<String?> recordedByName;
+  final Value<int> version;
+  final Value<int> rowid;
+  const AttendancesCompanion({
+    this.id = const Value.absent(),
+    this.tierId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.type = const Value.absent(),
+    this.note = const Value.absent(),
+    this.recordedByName = const Value.absent(),
+    this.version = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AttendancesCompanion.insert({
+    required String id,
+    required String tierId,
+    required DateTime date,
+    required String type,
+    this.note = const Value.absent(),
+    this.recordedByName = const Value.absent(),
+    required int version,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       tierId = Value(tierId),
+       date = Value(date),
+       type = Value(type),
+       version = Value(version);
+  static Insertable<AttendanceEntryRow> custom({
+    Expression<String>? id,
+    Expression<String>? tierId,
+    Expression<String>? date,
+    Expression<String>? type,
+    Expression<String>? note,
+    Expression<String>? recordedByName,
+    Expression<int>? version,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tierId != null) 'tier_id': tierId,
+      if (date != null) 'date': date,
+      if (type != null) 'type': type,
+      if (note != null) 'note': note,
+      if (recordedByName != null) 'recorded_by_name': recordedByName,
+      if (version != null) 'version': version,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AttendancesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? tierId,
+    Value<DateTime>? date,
+    Value<String>? type,
+    Value<String?>? note,
+    Value<String?>? recordedByName,
+    Value<int>? version,
+    Value<int>? rowid,
+  }) {
+    return AttendancesCompanion(
+      id: id ?? this.id,
+      tierId: tierId ?? this.tierId,
+      date: date ?? this.date,
+      type: type ?? this.type,
+      note: note ?? this.note,
+      recordedByName: recordedByName ?? this.recordedByName,
+      version: version ?? this.version,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tierId.present) {
+      map['tier_id'] = Variable<String>(tierId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        $AttendancesTable.$converterdate.toSql(date.value),
+      );
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (recordedByName.present) {
+      map['recorded_by_name'] = Variable<String>(recordedByName.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttendancesCompanion(')
+          ..write('id: $id, ')
+          ..write('tierId: $tierId, ')
+          ..write('date: $date, ')
+          ..write('type: $type, ')
+          ..write('note: $note, ')
+          ..write('recordedByName: $recordedByName, ')
+          ..write('version: $version, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -19481,6 +19951,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CashPhotosTable cashPhotos = $CashPhotosTable(this);
   late final $PendingCashPhotoFilesTable pendingCashPhotoFiles =
       $PendingCashPhotoFilesTable(this);
+  late final $AttendancesTable attendances = $AttendancesTable(this);
   late final Index idxZonesSiteId = Index(
     'idx_zones_site_id',
     'CREATE INDEX idx_zones_site_id ON zones (site_id)',
@@ -19537,6 +20008,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_pending_cash_photo_files_owner',
     'CREATE INDEX idx_pending_cash_photo_files_owner ON pending_cash_photo_files (owner_user_id)',
   );
+  late final Index idxAttendancesDate = Index(
+    'idx_attendances_date',
+    'CREATE INDEX idx_attendances_date ON attendances (date)',
+  );
   late final SitesDao sitesDao = SitesDao(this as AppDatabase);
   late final ZonesDao zonesDao = ZonesDao(this as AppDatabase);
   late final SiteMembersDao siteMembersDao = SiteMembersDao(
@@ -19569,6 +20044,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this as AppDatabase,
   );
   late final CashPhotosDao cashPhotosDao = CashPhotosDao(this as AppDatabase);
+  late final AttendancesDao attendancesDao = AttendancesDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -19594,6 +20072,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cashExpenses,
     cashPhotos,
     pendingCashPhotoFiles,
+    attendances,
     idxZonesSiteId,
     idxSiteMembersSiteId,
     idxOutboxOwnerStatus,
@@ -19608,6 +20087,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxCashExpensesBox,
     idxCashPhotosExpense,
     idxPendingCashPhotoFilesOwner,
+    idxAttendancesDate,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -29422,6 +29902,251 @@ typedef $$PendingCashPhotoFilesTableProcessedTableManager =
       PendingCashPhotoFileRow,
       PrefetchHooks Function()
     >;
+typedef $$AttendancesTableCreateCompanionBuilder =
+    AttendancesCompanion Function({
+      required String id,
+      required String tierId,
+      required DateTime date,
+      required String type,
+      Value<String?> note,
+      Value<String?> recordedByName,
+      required int version,
+      Value<int> rowid,
+    });
+typedef $$AttendancesTableUpdateCompanionBuilder =
+    AttendancesCompanion Function({
+      Value<String> id,
+      Value<String> tierId,
+      Value<DateTime> date,
+      Value<String> type,
+      Value<String?> note,
+      Value<String?> recordedByName,
+      Value<int> version,
+      Value<int> rowid,
+    });
+
+class $$AttendancesTableFilterComposer
+    extends Composer<_$AppDatabase, $AttendancesTable> {
+  $$AttendancesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tierId => $composableBuilder(
+    column: $table.tierId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordedByName => $composableBuilder(
+    column: $table.recordedByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AttendancesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AttendancesTable> {
+  $$AttendancesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tierId => $composableBuilder(
+    column: $table.tierId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordedByName => $composableBuilder(
+    column: $table.recordedByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AttendancesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AttendancesTable> {
+  $$AttendancesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tierId =>
+      $composableBuilder(column: $table.tierId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get recordedByName => $composableBuilder(
+    column: $table.recordedByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+}
+
+class $$AttendancesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AttendancesTable,
+          AttendanceEntryRow,
+          $$AttendancesTableFilterComposer,
+          $$AttendancesTableOrderingComposer,
+          $$AttendancesTableAnnotationComposer,
+          $$AttendancesTableCreateCompanionBuilder,
+          $$AttendancesTableUpdateCompanionBuilder,
+          (
+            AttendanceEntryRow,
+            BaseReferences<
+              _$AppDatabase,
+              $AttendancesTable,
+              AttendanceEntryRow
+            >,
+          ),
+          AttendanceEntryRow,
+          PrefetchHooks Function()
+        > {
+  $$AttendancesTableTableManager(_$AppDatabase db, $AttendancesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AttendancesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AttendancesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AttendancesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> tierId = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> recordedByName = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AttendancesCompanion(
+                id: id,
+                tierId: tierId,
+                date: date,
+                type: type,
+                note: note,
+                recordedByName: recordedByName,
+                version: version,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String tierId,
+                required DateTime date,
+                required String type,
+                Value<String?> note = const Value.absent(),
+                Value<String?> recordedByName = const Value.absent(),
+                required int version,
+                Value<int> rowid = const Value.absent(),
+              }) => AttendancesCompanion.insert(
+                id: id,
+                tierId: tierId,
+                date: date,
+                type: type,
+                note: note,
+                recordedByName: recordedByName,
+                version: version,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AttendancesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AttendancesTable,
+      AttendanceEntryRow,
+      $$AttendancesTableFilterComposer,
+      $$AttendancesTableOrderingComposer,
+      $$AttendancesTableAnnotationComposer,
+      $$AttendancesTableCreateCompanionBuilder,
+      $$AttendancesTableUpdateCompanionBuilder,
+      (
+        AttendanceEntryRow,
+        BaseReferences<_$AppDatabase, $AttendancesTable, AttendanceEntryRow>,
+      ),
+      AttendanceEntryRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -29466,4 +30191,6 @@ class $AppDatabaseManager {
       $$CashPhotosTableTableManager(_db, _db.cashPhotos);
   $$PendingCashPhotoFilesTableTableManager get pendingCashPhotoFiles =>
       $$PendingCashPhotoFilesTableTableManager(_db, _db.pendingCashPhotoFiles);
+  $$AttendancesTableTableManager get attendances =>
+      $$AttendancesTableTableManager(_db, _db.attendances);
 }

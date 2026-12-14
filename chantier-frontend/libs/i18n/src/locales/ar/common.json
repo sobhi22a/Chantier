@@ -74,7 +74,8 @@
     "cashBoxes": "الصناديق حسب رئيس الورشة",
     "cashMine": "صناديقي",
     "cashToControl": "مصاريف بانتظار المراقبة",
-    "cashAdvances": "سُلف الأشخاص"
+    "cashAdvances": "سُلف الأشخاص",
+    "attendance": "تسجيل الحضور"
   },
   "roles": {
     "Admin": "المسؤول",

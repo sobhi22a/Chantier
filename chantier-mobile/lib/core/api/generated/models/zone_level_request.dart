@@ -28,6 +28,10 @@ abstract class ZoneLevelRequest with _$ZoneLevelRequest {
 
     /// Écart de cote entre deux zones successives (hauteur d'étage), en mètres. Le serveur fait le calcul.
     double? elevationStep,
+
+    /// Vrai : ce niveau est créé au même niveau que le précédent, dans les mêmes zones parentes (par exemple un couloir à côté des.
+    /// chambres d'un appartement). Faux (défaut) : il est créé à l'intérieur de chaque zone du niveau précédent. Interdit sur le premier niveau.
+    bool? sameLevelAsPrevious,
   }) = _ZoneLevelRequest;
 
   factory ZoneLevelRequest.fromJson(Map<String, Object?> json) =>

@@ -55,6 +55,7 @@ const month = (payslip: unknown) => ({
       pendingAmount: payslip ? 0 : 17001.68,
       missingRateCount: 0,
       cashAdvanceAmount: 0,
+      attendanceAbsenceDays: 0,
       payslip,
     },
   ],

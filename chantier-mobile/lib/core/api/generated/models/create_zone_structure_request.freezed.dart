@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CreateZoneStructureRequest {
 
-/// Niveaux à créer, du plus haut au plus bas (1 à 4).
+/// Niveaux à créer, du plus haut au plus bas (1 à 4 profondeurs ; des niveaux voisins peuvent partager une profondeur).
  List<ZoneLevelRequest> get levels;/// Identifiant généré par le téléphone : un renvoi avec le même `clientId` ne recrée rien.
  String? get clientId;/// Zone qui reçoit la structure ; sans elle, le bloc `block` la reçoit (il est créé s'il n'existe pas).
  String? get parentId;/// Bloc, obligatoire sans `parentId`.
@@ -89,9 +89,9 @@ class _CreateZoneStructureRequest implements CreateZoneStructureRequest {
   const _CreateZoneStructureRequest({required final  List<ZoneLevelRequest> levels, this.clientId, this.parentId, this.block}): _levels = levels;
   factory _CreateZoneStructureRequest.fromJson(Map<String, dynamic> json) => _$CreateZoneStructureRequestFromJson(json);
 
-/// Niveaux à créer, du plus haut au plus bas (1 à 4).
+/// Niveaux à créer, du plus haut au plus bas (1 à 4 profondeurs ; des niveaux voisins peuvent partager une profondeur).
  final  List<ZoneLevelRequest> _levels;
-/// Niveaux à créer, du plus haut au plus bas (1 à 4).
+/// Niveaux à créer, du plus haut au plus bas (1 à 4 profondeurs ; des niveaux voisins peuvent partager une profondeur).
 @override List<ZoneLevelRequest> get levels {
   if (_levels is EqualUnmodifiableListView) return _levels;
   // ignore: implicit_dynamic_type

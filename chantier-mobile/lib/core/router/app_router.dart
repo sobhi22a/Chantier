@@ -7,8 +7,12 @@ import 'package:chantier_mobile/core/sync/sync_engine.dart';
 import 'package:chantier_mobile/core/sync/sync_scheduler.dart';
 import 'package:chantier_mobile/core/widgets/authenticated_shell.dart';
 import 'package:chantier_mobile/database/app_database.dart';
+import 'package:chantier_mobile/database/converters/date_only_text.dart';
 import 'package:chantier_mobile/database/daos/material_requests_dao.dart';
 import 'package:chantier_mobile/database/tables/outbox_operations.dart';
+import 'package:chantier_mobile/features/attendance/data/attendance_repository.dart';
+import 'package:chantier_mobile/features/attendance/domain/attendance_models.dart';
+import 'package:chantier_mobile/features/attendance/presentation/attendance_screen.dart';
 import 'package:chantier_mobile/features/auth/domain/auth_user.dart';
 import 'package:chantier_mobile/features/auth/domain/auth_repository.dart';
 import 'package:chantier_mobile/features/auth/presentation/bloc/auth_bloc.dart';
@@ -112,6 +116,10 @@ abstract final class AppRouter {
       '/sites/$siteId/zone/$zoneId';
 
   static String workers(String siteId) => '/sites/$siteId/workers';
+
+  static String attendance(String siteId, [DateTime? date]) =>
+      '/sites/$siteId/attendance'
+      '${date == null ? '' : '?date=${DateOnlyTextConverter.format(date)}'}';
 
   static String requests(String siteId) => '/sites/$siteId/requests';
 
@@ -240,6 +248,8 @@ abstract final class AppRouter {
                         context.push(deliveries(site.id)),
                     onOpenZones: (site) => context.push(zones(site.id)),
                     onOpenWorkers: (site) => context.push(workers(site.id)),
+                    onOpenAttendance: (site) =>
+                        context.push(attendance(site.id)),
                   ),
                 ),
                 routes: [
@@ -306,6 +316,20 @@ abstract final class AppRouter {
                           onOpenZone: (zone) =>
                               context.push(zoneNode(siteId, zone.id)),
                         ),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'attendance',
+                    builder: (context, state) {
+                      final date = state.uri.queryParameters['date'];
+                      return AttendanceScreen(
+                        repository: sl<AttendanceRepository>(),
+                        userId: authBloc.state.user!.id,
+                        siteId: state.pathParameters['siteId']!,
+                        initialDate: date == null
+                            ? null
+                            : DateOnlyTextConverter.parse(date),
                       );
                     },
                   ),
@@ -900,9 +924,17 @@ abstract final class AppRouter {
             builder: (context, state) => PendingOperationsScreen(
               userId: authBloc.state.user!.id,
               outbox: sl<OutboxRepository>(),
-              onCorrect: (row) => row.entity == 'zone'
-                  ? context.push(newZone(row.siteId ?? ''), extra: row)
-                  : context.push(review(row.id)),
+              onCorrect: (row) => switch (row.entity) {
+                'zone' => context.push(newZone(row.siteId ?? ''), extra: row),
+                // Le pointage se corrige sur son ecran, au jour concerne.
+                attendanceEntity => context.push(
+                  attendance(
+                    row.siteId ?? '',
+                    AttendanceOperation.tryParse(row)?.date,
+                  ),
+                ),
+                _ => context.push(review(row.id)),
+              },
               pendingFiles: sl<DeliveriesRepository>().watchPendingFiles(
                 authBloc.state.user!.id,
               ),

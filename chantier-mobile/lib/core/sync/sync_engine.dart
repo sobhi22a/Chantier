@@ -11,6 +11,7 @@ import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/database/converters/material_json_guard.dart';
 import 'package:chantier_mobile/database/tables/outbox_operations.dart';
 import 'package:chantier_mobile/database/tables/sync_state.dart';
+import 'package:chantier_mobile/features/attendance/data/attendance_sync.dart';
 import 'package:chantier_mobile/features/cash/data/cash_photo_upload_service.dart';
 import 'package:chantier_mobile/features/cash/data/cash_repository.dart';
 import 'package:chantier_mobile/features/cash/domain/cash_settings.dart';
@@ -485,6 +486,8 @@ class SyncEngine {
               await _cash.applyPushedCashResource(result.resource);
             case 'cashPhoto':
               await _cash.applyPushedCashPhoto(result.resource);
+            case 'attendance':
+              await applyAttendanceState(_db, result.resource);
           }
           await _db.outboxDao.deleteOperation(row.id);
         } on SyncDecodeException {
@@ -502,8 +505,11 @@ class SyncEngine {
           await _materials.applyServerState(result.current);
         } else if (row.entity == 'delivery') {
           await _materials.applyServerDelivery(result.current);
-        } else if (row.entity == 'cashExpense' || row.entity == 'cashTransfer') {
+        } else if (row.entity == 'cashExpense' ||
+            row.entity == 'cashTransfer') {
           await _cash.applyServerCashState(result.current);
+        } else if (row.entity == 'attendance') {
+          await applyAttendanceState(_db, result.current);
         }
         await _db.outboxDao.markFailed(
           row.id,

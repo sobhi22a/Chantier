@@ -34,6 +34,13 @@ public static class SyncDependencies
             }
         }
 
+        // Pointage : deux saisies sur la meme personne et la meme date restent dans l'ordre.
+        if (operation.Entity == SyncEntities.Attendance && operation.Payload is { ValueKind: JsonValueKind.Object } mark
+            && mark.TryGetProperty("tierId", out var tier) && mark.TryGetProperty("date", out var date))
+        {
+            keys.Add($"{SyncEntities.Attendance}:{tier}:{date}");
+        }
+
         return keys;
     }
 }

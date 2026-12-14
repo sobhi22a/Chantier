@@ -1,0 +1,2 @@
+- [Serveur injoignable](piege-serveur-injoignable.md) — timeout SSH : poste hors du réseau 192.168.1.x
+- [Contrôle des routes](controle-routes-401.md) — 401 sans jeton même sur une route inexistante : pas une preuve

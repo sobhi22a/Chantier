@@ -6,6 +6,344 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/v1/attendance": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Pointage d'un mois : les personnes de mes chantiers et leurs écarts.",
+        "operationId": "Attendance_Month",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "description": "Mois (`AAAA-MM`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Ouvriers ou utilisateurs seulement ; absent : tout le monde.",
+            "schema": {
+              "$ref": "#/components/schemas/PayrollPersonKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceMonthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/attendance/{tierId}/{date}": {
+      "delete": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Remettre la personne présente ce jour-là. Idempotent.",
+        "operationId": "Attendance_Delete",
+        "parameters": [
+          {
+            "name": "tierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Signaler une absence, une demi-journée ou un retard. Renvoyer l'appel ne crée pas de doublon.",
+        "operationId": "Attendance_Set",
+        "parameters": [
+          {
+            "name": "tierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAttendanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceMarkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/auth/change-password": {
       "post": {
         "tags": [
@@ -22916,6 +23254,123 @@
         },
         "description": "Rattachement d'une livraison à une demande du même chantier et du même produit."
       },
+      "AttendanceMarkResponse": {
+        "required": [
+          "date",
+          "type",
+          "note",
+          "recordedByName",
+          "recordedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AttendanceType"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recordedByName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Auteur de la dernière saisie."
+          },
+          "recordedAt": {
+            "type": "string",
+            "description": "Date de la dernière saisie.",
+            "format": "date-time"
+          }
+        },
+        "description": "Un écart de pointage."
+      },
+      "AttendanceMonthResponse": {
+        "required": [
+          "month",
+          "today",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "Mois (`AAAA-MM`)."
+          },
+          "today": {
+            "type": "string",
+            "description": "Date du jour à Alger : aucun pointage après elle.",
+            "format": "date"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendanceRow"
+            }
+          }
+        }
+      },
+      "AttendanceRow": {
+        "required": [
+          "tierId",
+          "kind",
+          "fullName",
+          "isActive",
+          "absenceDays",
+          "lateCount",
+          "marks"
+        ],
+        "type": "object",
+        "properties": {
+          "tierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PayrollPersonKind"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "absenceDays": {
+            "type": "number",
+            "description": "Jours d'absence du mois (une demi-journée compte 0,5).",
+            "format": "double"
+          },
+          "lateCount": {
+            "type": "integer",
+            "description": "Nombre de retards.",
+            "format": "int32"
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendanceMarkResponse"
+            },
+            "description": "Jours qui ne sont pas des jours de présence."
+          }
+        },
+        "description": "Une personne dans le pointage d'un mois."
+      },
+      "AttendanceType": {
+        "enum": [
+          "Absent",
+          "HalfDay",
+          "Late"
+        ],
+        "type": "string",
+        "description": "Ecart de pointage : une personne sans ligne ce jour-la est presente."
+      },
       "AuthResult": {
         "required": [
           "user"
@@ -30018,6 +30473,7 @@
           "pendingAmount",
           "missingRateCount",
           "cashAdvanceAmount",
+          "attendanceAbsenceDays",
           "payslip"
         ],
         "type": "object",
@@ -30070,6 +30526,11 @@
           "cashAdvanceAmount": {
             "type": "number",
             "description": "Avances payées par les caisses ce mois-ci (date de la dépense ; ni rejetées ni annulées). Lecture seule : rien n'est retenu sur la fiche.",
+            "format": "double"
+          },
+          "attendanceAbsenceDays": {
+            "type": "number",
+            "description": "Jours d'absence pointés ce mois-ci (26 au plus) : ceux que reprend une nouvelle fiche au mois.",
             "format": "double"
           },
           "payslip": {
@@ -32745,6 +33206,38 @@
           }
         },
         "description": "Type de local."
+      },
+      "SetAttendanceRequest": {
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Absent, demi-journée ou retard.",
+                "examples": [
+                  "Absent"
+                ],
+                "$ref": "#/components/schemas/AttendanceType"
+              }
+            ]
+          },
+          "note": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Motif ou remarque."
+          }
+        },
+        "description": "Écart de pointage d'une personne à une date."
       },
       "SetSubStatusBody": {
         "type": "object",
@@ -36121,6 +36614,9 @@
     }
   },
   "tags": [
+    {
+      "name": "Attendance"
+    },
     {
       "name": "Auth"
     },

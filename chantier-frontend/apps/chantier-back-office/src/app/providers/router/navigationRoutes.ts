@@ -26,6 +26,7 @@ export const BACK_OFFICE_ROUTES = {
   TEAM_TIERS: "/team/workers",
   TEAM_TRADES: "/team/trades",
   TEAM_PAYROLL: "/team/payroll",
+  TEAM_ATTENDANCE: "/team/attendance",
   TEAM_WORK: "/team/work",
   TEAM_UNIT_RATES: "/team/unit-prices",
   ADMIN_USERS: "/admin/users",

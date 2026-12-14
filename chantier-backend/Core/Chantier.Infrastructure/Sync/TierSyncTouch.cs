@@ -15,4 +15,10 @@ internal static class TierSyncTouch
         => db.SiteTiers
             .Where(link => link.TierId == tierId)
             .ExecuteUpdateAsync(set => set.SetProperty(link => link.UpdatedAt, link => link.UpdatedAt), cancellationToken);
+
+    /// <summary>Pointage (ADR 0027) : une personne affectee a un chantier apporte ses saisies anciennes au telephone du chef.</summary>
+    public static Task TouchAttendancesAsync(ApplicationDbContext db, Guid tierId, CancellationToken cancellationToken = default)
+        => db.Attendances
+            .Where(mark => mark.TierId == tierId)
+            .ExecuteUpdateAsync(set => set.SetProperty(mark => mark.UpdatedAt, mark => mark.UpdatedAt), cancellationToken);
 }

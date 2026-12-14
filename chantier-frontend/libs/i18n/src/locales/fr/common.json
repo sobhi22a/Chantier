@@ -70,7 +70,8 @@
     "cashBoxes": "Caisses par chef",
     "cashMine": "Mes caisses",
     "cashToControl": "Dépenses à contrôler",
-    "cashAdvances": "Avances aux personnes"
+    "cashAdvances": "Avances aux personnes",
+    "attendance": "Pointage"
   },
   "roles": {
     "Admin": "Administrateur",

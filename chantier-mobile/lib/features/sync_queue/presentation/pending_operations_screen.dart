@@ -195,6 +195,7 @@ class _OperationCard extends StatelessWidget {
       'request' => l10n.pendingEntityRequest,
       'delivery' => l10n.pendingEntityDelivery,
       'photo' => l10n.pendingEntityPhoto,
+      'attendance' => l10n.pendingEntityAttendance,
       _ => row.entity,
     };
     final reason = toCheck

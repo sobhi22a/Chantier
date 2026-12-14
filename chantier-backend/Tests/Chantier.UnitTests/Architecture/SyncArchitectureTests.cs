@@ -36,6 +36,8 @@ public class SyncArchitectureTests
             // Passe 2 (caisse, ADR 0026).
             nameof(CashCategorySyncSource), nameof(SitePersonSyncSource), nameof(CashBoxSyncSource), nameof(CashTransferSyncSource),
             nameof(CashExpenseSyncSource), nameof(CashPhotoSyncSource),
+            // Pointage (ADR 0027).
+            nameof(AttendanceSyncSource),
         }));
     }
 }

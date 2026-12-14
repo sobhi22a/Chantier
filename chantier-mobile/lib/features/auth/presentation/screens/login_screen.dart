@@ -4,7 +4,7 @@ import 'package:chantier_mobile/core/theme/app_colors.dart';
 import 'package:chantier_mobile/core/theme/app_sizes.dart';
 import 'package:chantier_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:chantier_mobile/features/auth/presentation/widgets/login_brand.dart';
-import 'package:chantier_mobile/features/settings/presentation/language_selector.dart';
+import 'package:chantier_mobile/features/auth/presentation/widgets/login_language_menu.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -81,8 +81,6 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const LanguageSelector(),
-                const SizedBox(height: 16),
                 // Hors ligne, la carte prend la place du titre : « Reessayer » reste
                 // visible sans defiler.
                 if (offline)
@@ -187,6 +185,14 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
 
+    const language = Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSizes.screenPadding),
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: LoginLanguageMenu(),
+      ),
+    );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Barre d'etat : icones claires sur le noir de la marque.
       value: SystemUiOverlayStyle.light,
@@ -199,7 +205,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     flex: 5,
                     child: ColoredBox(
                       color: AppColors.primary,
-                      child: SafeArea(child: LoginBrand(expanded: true)),
+                      child: SafeArea(
+                        child: Column(
+                          children: [
+                            language,
+                            Expanded(child: LoginBrand(expanded: true)),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                   const TapeMeasure(axis: Axis.vertical),
@@ -219,10 +232,10 @@ class _LoginScreenState extends State<LoginScreen> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Fond noir fixe derriere la barre d'etat.
-                  ColoredBox(
+                  // Barre noire fixe : barre d'etat et choix de la langue.
+                  const ColoredBox(
                     color: AppColors.primary,
-                    child: SizedBox(height: MediaQuery.paddingOf(context).top),
+                    child: SafeArea(bottom: false, child: language),
                   ),
                   Expanded(
                     child: SingleChildScrollView(

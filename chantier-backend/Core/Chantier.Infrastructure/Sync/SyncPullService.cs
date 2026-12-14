@@ -81,7 +81,7 @@ public sealed class SyncPullService(
     {
         SyncEntities.Site or SyncEntities.Product or SyncEntities.Supplier => 0,
         SyncEntities.Zone or SyncEntities.Member or SyncEntities.CashCategory or SyncEntities.SitePerson => 1,
-        SyncEntities.Request or SyncEntities.CashBox => 2,
+        SyncEntities.Request or SyncEntities.CashBox or SyncEntities.Attendance => 2,
         SyncEntities.Delivery or SyncEntities.CashTransfer or SyncEntities.CashExpense => 3,
         SyncEntities.Photo or SyncEntities.CashPhoto => 4,
         _ => 5,

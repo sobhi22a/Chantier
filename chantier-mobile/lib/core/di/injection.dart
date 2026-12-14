@@ -12,6 +12,7 @@ import 'package:chantier_mobile/core/sync/sync_engine.dart';
 import 'package:chantier_mobile/core/sync/sync_remote.dart';
 import 'package:chantier_mobile/core/sync/sync_scheduler.dart';
 import 'package:chantier_mobile/database/app_database.dart';
+import 'package:chantier_mobile/features/attendance/data/attendance_repository.dart';
 import 'package:chantier_mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:chantier_mobile/features/auth/domain/auth_repository.dart';
 import 'package:chantier_mobile/features/auth/presentation/bloc/auth_bloc.dart';
@@ -101,6 +102,13 @@ Future<void> initializeDependencies({
         outbox: sl(),
         onLocalWrite: () => sl<SyncScheduler>().notifyLocalWrite(),
         listThrottle: const Duration(milliseconds: 300),
+      ),
+    )
+    ..registerLazySingleton<AttendanceRepository>(
+      () => AttendanceRepository(
+        database: sl(),
+        outbox: sl(),
+        onLocalWrite: () => sl<SyncScheduler>().notifyLocalWrite(),
       ),
     )
     // Caisse du chef de chantier (ADR 0023, 0025, 0026) : titulaire seulement.

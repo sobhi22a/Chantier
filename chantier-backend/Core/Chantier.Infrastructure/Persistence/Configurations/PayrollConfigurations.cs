@@ -1,3 +1,4 @@
+using Chantier.Core.Entities.Attendances;
 using Chantier.Core.Entities.Payroll;
 using Chantier.Core.Entities.Tiers;
 using Chantier.Core.Entities.Works;
@@ -96,5 +97,21 @@ public sealed class PayslipLineConfiguration : IEntityTypeConfiguration<PayslipL
 
         // Une tache figure une fois par fiche ; ses parts se suivent d'une fiche a l'autre (acomptes).
         builder.HasIndex(line => new { line.TaskId, line.PayslipId }).IsUnique();
+    }
+}
+
+public sealed class AttendanceConfiguration : BasicEntityConfiguration<Attendance>
+{
+    public override void Configure(EntityTypeBuilder<Attendance> builder)
+    {
+        base.Configure(builder);
+
+        builder.ToTable("Attendances");
+        builder.Property(mark => mark.Note).HasMaxLength(Attendance.NoteMaxLength);
+        builder.HasOne<Tier>().WithMany().HasForeignKey(mark => mark.TierId).OnDelete(DeleteBehavior.Restrict);
+
+        // Un seul pointage par personne et par jour.
+        builder.HasIndex(mark => new { mark.TierId, mark.Date }).IsUnique().HasFilter("[DeletedAt] IS NULL");
+        builder.HasIndex(mark => mark.Date);
     }
 }

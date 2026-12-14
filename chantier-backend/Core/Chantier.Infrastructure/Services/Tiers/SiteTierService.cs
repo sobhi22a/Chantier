@@ -7,6 +7,7 @@ using Chantier.Core.Identity;
 using Chantier.Core.Specifications.Tiers;
 using Chantier.Core.Tiers;
 using Chantier.Infrastructure.Persistence;
+using Chantier.Infrastructure.Sync;
 using Microsoft.EntityFrameworkCore;
 
 namespace Chantier.Infrastructure.Services.Tiers;
@@ -56,6 +57,7 @@ public sealed class SiteTierService(
             return new SiteTierAssignmentResult(await ToResponseAsync(winner, cancellationToken), Created: false);
         }
 
+        await TierSyncTouch.TouchAttendancesAsync(db, tierId, cancellationToken);
         return new SiteTierAssignmentResult(await ToResponseAsync(link, cancellationToken), Created: true);
     }
 

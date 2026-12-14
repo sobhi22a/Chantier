@@ -1,6 +1,37 @@
 import { ApplicationApiService as api } from "../lib/ApplicationApi.service";
 const injectedRtkApi = api.injectEndpoints({
   endpoints: (build) => ({
+    attendanceMonth: build.query<
+      AttendanceMonthApiResponse,
+      AttendanceMonthApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/attendance`,
+        params: {
+          month: queryArg.month,
+          kind: queryArg.kind,
+        },
+      }),
+    }),
+    attendanceDelete: build.mutation<
+      AttendanceDeleteApiResponse,
+      AttendanceDeleteApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/attendance/${queryArg.tierId}/${queryArg.date}`,
+        method: "DELETE",
+      }),
+    }),
+    attendanceSet: build.mutation<
+      AttendanceSetApiResponse,
+      AttendanceSetApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/attendance/${queryArg.tierId}/${queryArg.date}`,
+        method: "PUT",
+        body: queryArg.setAttendanceRequest,
+      }),
+    }),
     authChangePassword: build.mutation<
       AuthChangePasswordApiResponse,
       AuthChangePasswordApiArg
@@ -1723,6 +1754,26 @@ const injectedRtkApi = api.injectEndpoints({
   overrideExisting: false,
 });
 export { injectedRtkApi as chantierApi };
+export type AttendanceMonthApiResponse =
+  /** status 200 OK */ AttendanceMonthResponse;
+export type AttendanceMonthApiArg = {
+  /** Mois (`AAAA-MM`). */
+  month?: string;
+  /** Ouvriers ou utilisateurs seulement ; absent : tout le monde. */
+  kind?: PayrollPersonKind;
+};
+export type AttendanceDeleteApiResponse = unknown;
+export type AttendanceDeleteApiArg = {
+  tierId: string;
+  date: string;
+};
+export type AttendanceSetApiResponse =
+  /** status 200 OK */ AttendanceMarkResponse;
+export type AttendanceSetApiArg = {
+  tierId: string;
+  date: string;
+  setAttendanceRequest: SetAttendanceRequest;
+};
 export type AuthChangePasswordApiResponse = unknown;
 export type AuthChangePasswordApiArg = {
   changePasswordRequest: ChangePasswordRequest;
@@ -2981,6 +3032,36 @@ export type UsersResetPasswordApiResponse =
 export type UsersResetPasswordApiArg = {
   userId: string;
 };
+export type PayrollPersonKind = "Worker" | "User";
+export type AttendanceType = "Absent" | "HalfDay" | "Late";
+export type AttendanceMarkResponse = {
+  date: string;
+  type: AttendanceType;
+  note: null | string;
+  /** Auteur de la dernière saisie. */
+  recordedByName: null | string;
+  /** Date de la dernière saisie. */
+  recordedAt: string;
+};
+export type AttendanceRow = {
+  tierId: string;
+  kind: PayrollPersonKind;
+  fullName: string;
+  isActive: boolean;
+  /** Jours d'absence du mois (une demi-journée compte 0,5). */
+  absenceDays: number;
+  /** Nombre de retards. */
+  lateCount: number;
+  /** Jours qui ne sont pas des jours de présence. */
+  marks: AttendanceMarkResponse[];
+};
+export type AttendanceMonthResponse = {
+  /** Mois (`AAAA-MM`). */
+  month: string;
+  /** Date du jour à Alger : aucun pointage après elle. */
+  today: string;
+  rows: AttendanceRow[];
+};
 export type ProblemDetails = {
   /** URI stable du type d'erreur, dérivée de `code`. */
   type: string;
@@ -2999,6 +3080,11 @@ export type ProblemDetails = {
   };
   /** 409 `CONFLIT_VERSION` : état actuel de la ressource (même JSON que sa réponse REST). */
   current?: object;
+};
+export type SetAttendanceRequest = {
+  type: null | AttendanceType;
+  /** Motif ou remarque. */
+  note?: null | string;
 };
 export type ChangePasswordRequest = {
   /** Mot de passe actuel (ou provisoire). */
@@ -3660,7 +3746,6 @@ export type LastSupplierResponse = {
   productId: string;
   supplierId: string;
 };
-export type PayrollPersonKind = "Worker" | "User";
 export type PayMode = "Monthly" | "PerTask";
 export type Quantity = {
   /** Valeur, 3 decimales au plus. */
@@ -3724,6 +3809,8 @@ export type PayrollRow = {
   missingRateCount: number;
   /** Avances payées par les caisses ce mois-ci (date de la dépense ; ni rejetées ni annulées). Lecture seule : rien n'est retenu sur la fiche. */
   cashAdvanceAmount: number;
+  /** Jours d'absence pointés ce mois-ci (26 au plus) : ceux que reprend une nouvelle fiche au mois. */
+  attendanceAbsenceDays: number;
   payslip: null | PayslipResponse;
 };
 export type PayrollMonthResponse = {
@@ -5242,7 +5329,8 @@ export type ZoneLevelRequest = {
   elevationStart?: null | number;
   /** Écart de cote entre deux zones successives (hauteur d'étage), en mètres. Le serveur fait le calcul. */
   elevationStep?: null | number;
-  /** Vrai : ce niveau est créé au même niveau que le précédent, dans les mêmes zones parentes (par exemple un couloir à côté des chambres d'un appartement). Faux (défaut) : il est créé à l'intérieur de chaque zone du niveau précédent. Interdit sur le premier niveau. */
+  /** Vrai : ce niveau est créé au même niveau que le précédent, dans les mêmes zones parentes (par exemple un couloir à côté des
+    chambres d'un appartement). Faux (défaut) : il est créé à l'intérieur de chaque zone du niveau précédent. Interdit sur le premier niveau. */
   sameLevelAsPrevious?: boolean;
 };
 export type CreateZoneStructureRequest = {
@@ -5539,6 +5627,10 @@ export type UpdateUserRequest = {
   phone?: null | string;
 };
 export const {
+  useAttendanceMonthQuery,
+  useLazyAttendanceMonthQuery,
+  useAttendanceDeleteMutation,
+  useAttendanceSetMutation,
   useAuthChangePasswordMutation,
   useAuthLoginMutation,
   useAuthLogoutMutation,

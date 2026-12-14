@@ -12,6 +12,7 @@ describe("constantes d'authentification", () => {
   it("utilise les noms de ressources du catalogue de permissions du serveur (ADR 0005)", () => {
     expect(Object.values(PERMISSIONS_RESOURCES).sort()).toEqual([
       "AllSites",
+      "Attendance",
       "ContractAmount",
       "Payroll",
       "Products",

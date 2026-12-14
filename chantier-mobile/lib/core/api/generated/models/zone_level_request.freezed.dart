@@ -22,7 +22,9 @@ mixin _$ZoneLevelRequest {
  int? get startNumber;/// Superficie en m² de chaque zone du niveau (facultative), 2 décimales au maximum.
  double? get area;/// Cote en mètres de la première zone ; sans elle, les zones reprennent la cote de leur parent.
  double? get elevationStart;/// Écart de cote entre deux zones successives (hauteur d'étage), en mètres. Le serveur fait le calcul.
- double? get elevationStep;
+ double? get elevationStep;/// Vrai : ce niveau est créé au même niveau que le précédent, dans les mêmes zones parentes (par exemple un couloir à côté des.
+/// chambres d'un appartement). Faux (défaut) : il est créé à l'intérieur de chaque zone du niveau précédent. Interdit sur le premier niveau.
+ bool? get sameLevelAsPrevious;
 /// Create a copy of ZoneLevelRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,16 +37,16 @@ $ZoneLevelRequestCopyWith<ZoneLevelRequest> get copyWith => _$ZoneLevelRequestCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ZoneLevelRequest&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.count, count) || other.count == count)&&(identical(other.startNumber, startNumber) || other.startNumber == startNumber)&&(identical(other.area, area) || other.area == area)&&(identical(other.elevationStart, elevationStart) || other.elevationStart == elevationStart)&&(identical(other.elevationStep, elevationStep) || other.elevationStep == elevationStep));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ZoneLevelRequest&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.count, count) || other.count == count)&&(identical(other.startNumber, startNumber) || other.startNumber == startNumber)&&(identical(other.area, area) || other.area == area)&&(identical(other.elevationStart, elevationStart) || other.elevationStart == elevationStart)&&(identical(other.elevationStep, elevationStep) || other.elevationStep == elevationStep)&&(identical(other.sameLevelAsPrevious, sameLevelAsPrevious) || other.sameLevelAsPrevious == sameLevelAsPrevious));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,roomType,count,startNumber,area,elevationStart,elevationStep);
+int get hashCode => Object.hash(runtimeType,roomType,count,startNumber,area,elevationStart,elevationStep,sameLevelAsPrevious);
 
 @override
 String toString() {
-  return 'ZoneLevelRequest(roomType: $roomType, count: $count, startNumber: $startNumber, area: $area, elevationStart: $elevationStart, elevationStep: $elevationStep)';
+  return 'ZoneLevelRequest(roomType: $roomType, count: $count, startNumber: $startNumber, area: $area, elevationStart: $elevationStart, elevationStep: $elevationStep, sameLevelAsPrevious: $sameLevelAsPrevious)';
 }
 
 
@@ -55,7 +57,7 @@ abstract mixin class $ZoneLevelRequestCopyWith<$Res>  {
   factory $ZoneLevelRequestCopyWith(ZoneLevelRequest value, $Res Function(ZoneLevelRequest) _then) = _$ZoneLevelRequestCopyWithImpl;
 @useResult
 $Res call({
- String roomType, int? count, int? startNumber, double? area, double? elevationStart, double? elevationStep
+ String roomType, int? count, int? startNumber, double? area, double? elevationStart, double? elevationStep, bool? sameLevelAsPrevious
 });
 
 
@@ -71,7 +73,7 @@ class _$ZoneLevelRequestCopyWithImpl<$Res>
 
 /// Create a copy of ZoneLevelRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? roomType = null,Object? count = freezed,Object? startNumber = freezed,Object? area = freezed,Object? elevationStart = freezed,Object? elevationStep = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? roomType = null,Object? count = freezed,Object? startNumber = freezed,Object? area = freezed,Object? elevationStart = freezed,Object? elevationStep = freezed,Object? sameLevelAsPrevious = freezed,}) {
   return _then(_self.copyWith(
 roomType: null == roomType ? _self.roomType : roomType // ignore: cast_nullable_to_non_nullable
 as String,count: freezed == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
@@ -79,7 +81,8 @@ as int?,startNumber: freezed == startNumber ? _self.startNumber : startNumber //
 as int?,area: freezed == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
 as double?,elevationStart: freezed == elevationStart ? _self.elevationStart : elevationStart // ignore: cast_nullable_to_non_nullable
 as double?,elevationStep: freezed == elevationStep ? _self.elevationStep : elevationStep // ignore: cast_nullable_to_non_nullable
-as double?,
+as double?,sameLevelAsPrevious: freezed == sameLevelAsPrevious ? _self.sameLevelAsPrevious : sameLevelAsPrevious // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -90,7 +93,7 @@ as double?,
 @JsonSerializable()
 
 class _ZoneLevelRequest implements ZoneLevelRequest {
-  const _ZoneLevelRequest({required this.roomType, this.count, this.startNumber, this.area, this.elevationStart, this.elevationStep});
+  const _ZoneLevelRequest({required this.roomType, this.count, this.startNumber, this.area, this.elevationStart, this.elevationStep, this.sameLevelAsPrevious});
   factory _ZoneLevelRequest.fromJson(Map<String, dynamic> json) => _$ZoneLevelRequestFromJson(json);
 
 /// Type de local de ce niveau (Floor, Apartment, Bedroom, ou un type du catalogue).
@@ -105,6 +108,9 @@ class _ZoneLevelRequest implements ZoneLevelRequest {
 @override final  double? elevationStart;
 /// Écart de cote entre deux zones successives (hauteur d'étage), en mètres. Le serveur fait le calcul.
 @override final  double? elevationStep;
+/// Vrai : ce niveau est créé au même niveau que le précédent, dans les mêmes zones parentes (par exemple un couloir à côté des.
+/// chambres d'un appartement). Faux (défaut) : il est créé à l'intérieur de chaque zone du niveau précédent. Interdit sur le premier niveau.
+@override final  bool? sameLevelAsPrevious;
 
 /// Create a copy of ZoneLevelRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -119,16 +125,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ZoneLevelRequest&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.count, count) || other.count == count)&&(identical(other.startNumber, startNumber) || other.startNumber == startNumber)&&(identical(other.area, area) || other.area == area)&&(identical(other.elevationStart, elevationStart) || other.elevationStart == elevationStart)&&(identical(other.elevationStep, elevationStep) || other.elevationStep == elevationStep));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ZoneLevelRequest&&(identical(other.roomType, roomType) || other.roomType == roomType)&&(identical(other.count, count) || other.count == count)&&(identical(other.startNumber, startNumber) || other.startNumber == startNumber)&&(identical(other.area, area) || other.area == area)&&(identical(other.elevationStart, elevationStart) || other.elevationStart == elevationStart)&&(identical(other.elevationStep, elevationStep) || other.elevationStep == elevationStep)&&(identical(other.sameLevelAsPrevious, sameLevelAsPrevious) || other.sameLevelAsPrevious == sameLevelAsPrevious));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,roomType,count,startNumber,area,elevationStart,elevationStep);
+int get hashCode => Object.hash(runtimeType,roomType,count,startNumber,area,elevationStart,elevationStep,sameLevelAsPrevious);
 
 @override
 String toString() {
-  return 'ZoneLevelRequest(roomType: $roomType, count: $count, startNumber: $startNumber, area: $area, elevationStart: $elevationStart, elevationStep: $elevationStep)';
+  return 'ZoneLevelRequest(roomType: $roomType, count: $count, startNumber: $startNumber, area: $area, elevationStart: $elevationStart, elevationStep: $elevationStep, sameLevelAsPrevious: $sameLevelAsPrevious)';
 }
 
 
@@ -139,7 +145,7 @@ abstract mixin class _$ZoneLevelRequestCopyWith<$Res> implements $ZoneLevelReque
   factory _$ZoneLevelRequestCopyWith(_ZoneLevelRequest value, $Res Function(_ZoneLevelRequest) _then) = __$ZoneLevelRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String roomType, int? count, int? startNumber, double? area, double? elevationStart, double? elevationStep
+ String roomType, int? count, int? startNumber, double? area, double? elevationStart, double? elevationStep, bool? sameLevelAsPrevious
 });
 
 
@@ -155,7 +161,7 @@ class __$ZoneLevelRequestCopyWithImpl<$Res>
 
 /// Create a copy of ZoneLevelRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? roomType = null,Object? count = freezed,Object? startNumber = freezed,Object? area = freezed,Object? elevationStart = freezed,Object? elevationStep = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? roomType = null,Object? count = freezed,Object? startNumber = freezed,Object? area = freezed,Object? elevationStart = freezed,Object? elevationStep = freezed,Object? sameLevelAsPrevious = freezed,}) {
   return _then(_ZoneLevelRequest(
 roomType: null == roomType ? _self.roomType : roomType // ignore: cast_nullable_to_non_nullable
 as String,count: freezed == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
@@ -163,7 +169,8 @@ as int?,startNumber: freezed == startNumber ? _self.startNumber : startNumber //
 as int?,area: freezed == area ? _self.area : area // ignore: cast_nullable_to_non_nullable
 as double?,elevationStart: freezed == elevationStart ? _self.elevationStart : elevationStart // ignore: cast_nullable_to_non_nullable
 as double?,elevationStep: freezed == elevationStep ? _self.elevationStep : elevationStep // ignore: cast_nullable_to_non_nullable
-as double?,
+as double?,sameLevelAsPrevious: freezed == sameLevelAsPrevious ? _self.sameLevelAsPrevious : sameLevelAsPrevious // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

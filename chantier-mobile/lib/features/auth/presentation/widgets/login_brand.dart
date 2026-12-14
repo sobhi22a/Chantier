@@ -35,7 +35,9 @@ class LoginBrand extends StatelessWidget {
       return ColoredBox(
         color: AppColors.primary,
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.screenPadding),
+          padding: const EdgeInsets.all(
+            AppSizes.screenPadding,
+          ).copyWith(top: 4),
           child: Row(
             children: [
               const _LogoTile(size: 72),

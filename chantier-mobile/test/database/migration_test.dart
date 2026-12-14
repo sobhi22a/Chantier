@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:chantier_mobile/database/app_database.dart';
+import 'package:chantier_mobile/database/tables/sync_state.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -237,7 +238,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 6);
+      await verifier.migrateAndValidate(db, AppDatabase.currentSchemaVersion);
 
       final kept = await db.customSelect('SELECT * FROM zones').getSingle();
       expect(kept.read<String>('block'), 'Bloc 01');
@@ -249,6 +250,26 @@ void main() {
         contains('full_reload'),
         reason: 'les zones sont relues pour recevoir parent et surface',
       );
+    },
+  );
+
+  test(
+    'v6 -> v7 : table du pointage creee, saisies gardees, tout se relit',
+    () async {
+      final schema = await verifier.schemaAt(6);
+      schema.rawDatabase.execute("""
+      INSERT INTO outbox_operations
+        (client_id, owner_user_id, entity, operation, label, payload_json, created_at)
+      VALUES ('c-1', 'user-a', 'zone', 'create', 'Zone', '{}', 1795600000)
+    """);
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.currentSchemaVersion);
+
+      expect(await db.select(db.attendances).get(), isEmpty);
+      expect(await db.select(db.outboxOperations).get(), hasLength(1));
+      expect(await db.syncStateDao.get(SyncStateKeys.fullReload), 'true');
     },
   );
 }

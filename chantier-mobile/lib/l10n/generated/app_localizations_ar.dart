@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'ورشاتي';
+  String get appName => 'ezy-chantier';
 
   @override
   String get sitesTitle => 'ورشاتي';
@@ -2502,4 +2502,61 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorZoneUtilisee =>
       'هذه المنطقة مستعملة بالفعل (أشغال أو طلبات): قم بأرشفتها بدل حذفها.';
+
+  @override
+  String get attendanceTitle => 'تسجيل الحضور';
+
+  @override
+  String get attendancePresent => 'حاضر';
+
+  @override
+  String get attendanceAbsent => 'غائب';
+
+  @override
+  String get attendanceHalfDay => 'نصف يوم';
+
+  @override
+  String get attendanceLate => 'متأخر';
+
+  @override
+  String attendanceToday(String date) {
+    return 'اليوم · $date';
+  }
+
+  @override
+  String get attendancePreviousDay => 'اليوم السابق';
+
+  @override
+  String get attendanceNextDay => 'اليوم التالي';
+
+  @override
+  String attendanceDaySummary(String absent, String halfDay, String late) {
+    return 'الغائبون: $absent · أنصاف الأيام: $halfDay · المتأخرون: $late';
+  }
+
+  @override
+  String attendanceMonthSummary(String absent, String halfDay, String late) {
+    return 'هذا الشهر — الغياب: $absent · أنصاف الأيام: $halfDay · التأخر: $late';
+  }
+
+  @override
+  String get attendanceNoteAdd => 'إضافة السبب';
+
+  @override
+  String get attendanceNoteTitle => 'السبب';
+
+  @override
+  String get attendanceToCheck => 'يجب التحقق: لم يُعتمد إدخال هذا الهاتف';
+
+  @override
+  String attendanceRecordedBy(String name) {
+    return 'أبلغ عنه $name';
+  }
+
+  @override
+  String get attendanceEmpty =>
+      'لا يوجد أشخاص في هذه الورشة. قم بالمزامنة أو عيّن العمال.';
+
+  @override
+  String get pendingEntityAttendance => 'تسجيل الحضور';
 }

@@ -53,6 +53,7 @@ const MONTH = {
       pendingAmount: 0,
       missingRateCount: 0,
       cashAdvanceAmount: 8500,
+      attendanceAbsenceDays: 0,
       payslip: SLIP,
     },
   ],

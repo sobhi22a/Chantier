@@ -3,6 +3,7 @@ import 'package:chantier_mobile/database/converters/date_only_text.dart';
 import 'package:chantier_mobile/database/converters/decimal_text.dart';
 import 'package:chantier_mobile/database/converters/string_list_text.dart';
 import 'package:chantier_mobile/database/daos/app_settings_dao.dart';
+import 'package:chantier_mobile/database/daos/attendances_dao.dart';
 import 'package:chantier_mobile/database/daos/cash_boxes_dao.dart';
 import 'package:chantier_mobile/database/daos/cash_categories_dao.dart';
 import 'package:chantier_mobile/database/daos/cash_expenses_dao.dart';
@@ -21,6 +22,7 @@ import 'package:chantier_mobile/database/daos/sync_state_dao.dart';
 import 'package:chantier_mobile/database/daos/user_prefs_dao.dart';
 import 'package:chantier_mobile/database/daos/zones_dao.dart';
 import 'package:chantier_mobile/database/tables/app_settings.dart';
+import 'package:chantier_mobile/database/tables/attendances.dart';
 import 'package:chantier_mobile/database/tables/cash_boxes.dart';
 import 'package:chantier_mobile/database/tables/cash_categories.dart';
 import 'package:chantier_mobile/database/tables/cash_expenses.dart';
@@ -75,6 +77,7 @@ part 'app_database.g.dart';
     CashExpenses,
     CashPhotos,
     PendingCashPhotoFiles,
+    Attendances,
   ],
   daos: [
     SitesDao,
@@ -95,6 +98,7 @@ part 'app_database.g.dart';
     CashTransfersDao,
     CashExpensesDao,
     CashPhotosDao,
+    AttendancesDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -117,8 +121,9 @@ class AppDatabase extends _$AppDatabase {
   /// * 4 : sous-statut des demandes (colonnes `sub_status_*`) ;
   /// * 5 : caisse par chef de chantier (categories, personnes du chantier, caisses, remises,
   ///   depenses, photos de justificatif et fichiers en attente, ADR 0023, 0025, 0026).
-  /// * 6 : zones imbriquees (colonnes `parent_id` et `area` des zones).
-  static const int currentSchemaVersion = 6;
+  /// * 6 : zones imbriquees (colonnes `parent_id` et `area` des zones) ;
+  /// * 7 : pointage (ADR 0027).
+  static const int currentSchemaVersion = 7;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -200,6 +205,13 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(zones, zones.area);
         // Les zones deja sur le telephone n'ont ni parent ni surface : tout se relit a la prochaine
         // synchronisation (les lignes de meme version sont ecrasees). La file d'envoi n'est pas touchee.
+        await syncStateDao.remove(SyncStateKeys.cursor);
+        await syncStateDao.set(SyncStateKeys.fullReload, 'true');
+      }
+      if (from < 7) {
+        await migrator.createTable(attendances);
+        await migrator.createIndex(idxAttendancesDate);
+        // Le pointage et les ouvriers deja saisis sont derriere le curseur : tout se relit.
         await syncStateDao.remove(SyncStateKeys.cursor);
         await syncStateDao.set(SyncStateKeys.fullReload, 'true');
       }
@@ -296,6 +308,7 @@ class AppDatabase extends _$AppDatabase {
   /// n'est perdu avant la confirmation du serveur (ADR 0013).
   Future<void> purgeSyncedData() => transaction(() async {
     // Explicite, sans dependre de la cascade : enfants d'abord.
+    await delete(attendances).go();
     await delete(cashPhotos).go();
     await delete(cashExpenses).go();
     await delete(cashTransfers).go();

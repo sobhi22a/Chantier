@@ -261,6 +261,10 @@ export const enhancedApi = chantierApi.enhanceEndpoints({
 
     // Paie : toute écriture relit le mois ; une fiche verrouille ses tâches.
     payrollMonth: { providesTags: [{ type: TAGS.PAYROLL, id: "ALL" }] },
+    // Le pointage alimente la paie : même étiquette.
+    attendanceMonth: { providesTags: [{ type: TAGS.PAYROLL, id: "ALL" }] },
+    attendanceSet: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }]) },
+    attendanceDelete: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }]) },
     // Prix par défaut des unités : la paie les reprend, tout changement la fait relire.
     unitRatesList: { providesTags: [{ type: TAGS.PAYROLL, id: "ALL" }] },
     unitRatesCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.PAYROLL, id: "ALL" }]) },

@@ -33,6 +33,9 @@ abstract class PayrollRow with _$PayrollRow {
 
     /// Avances payées par les caisses ce mois-ci (date de la dépense ; ni rejetées ni annulées). Lecture seule : rien n'est retenu sur la fiche.
     required double cashAdvanceAmount,
+
+    /// Jours d'absence pointés ce mois-ci (26 au plus) : ceux que reprend une nouvelle fiche au mois.
+    required double attendanceAbsenceDays,
     required PayslipResponse? payslip,
   }) = _PayrollRow;
 

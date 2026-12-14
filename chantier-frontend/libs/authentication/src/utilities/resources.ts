@@ -34,6 +34,7 @@ export const PERMISSIONS_RESOURCES = {
   SITE_TIERS: "SiteTiers",
   TASKS: "Tasks",
   PAYROLL: "Payroll",
+  ATTENDANCE: "Attendance",
 } as const;
 
 export type PermissionResourceKey = (typeof PERMISSIONS_RESOURCES)[keyof typeof PERMISSIONS_RESOURCES];

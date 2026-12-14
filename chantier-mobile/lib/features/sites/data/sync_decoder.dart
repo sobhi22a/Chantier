@@ -1,5 +1,6 @@
 import 'package:chantier_mobile/core/api/generated/export.dart';
 import 'package:chantier_mobile/database/app_database.dart';
+import 'package:chantier_mobile/features/attendance/data/attendance_sync.dart';
 import 'package:chantier_mobile/features/cash/data/cash_sync_decoder.dart';
 import 'package:chantier_mobile/features/materials/data/materials_sync_decoder.dart';
 import 'package:decimal/decimal.dart';
@@ -197,6 +198,19 @@ final class CashPhotoChange extends DecodedChange {
   int get version => row.version;
 }
 
+/// Signalement de pointage d'une personne a une date (ADR 0027).
+final class AttendanceChange extends DecodedChange {
+  const AttendanceChange(this.row);
+
+  final AttendanceEntryRow row;
+
+  @override
+  String get id => row.id;
+
+  @override
+  int get version => row.version;
+}
+
 /// Entite que cette version de l'application ne connait pas (`wilaya`...) : ignoree, comme le
 /// demande le contrat (« un client ignore une entite qu'il ne connait pas »).
 final class UnknownEntityChange extends DecodedChange {
@@ -258,6 +272,10 @@ DecodedChange decodeChange(SyncChange change) {
     case 'cashCategory':
       return CashCategoryChange(
         cashCategoryRowFromJson(_asMap(data, 'cashCategory'), version),
+      );
+    case 'attendance':
+      return AttendanceChange(
+        attendanceRowFromJson(_asMap(data, 'attendance'), version),
       );
     case 'sitePerson':
       return SitePersonChange(

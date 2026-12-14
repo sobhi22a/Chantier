@@ -1,0 +1,1 @@
+- [Piège app_version.dart](piege-app-version-dart.md) — l'aligner avant le build, le script ne le fait pas

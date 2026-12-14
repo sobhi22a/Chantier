@@ -10,11 +10,11 @@ part 'create_zone_structure_request.freezed.dart';
 part 'create_zone_structure_request.g.dart';
 
 /// Structure de zones à créer d'un coup : par exemple un bloc de 6 étages, de 4 appartements par étage et de 4 chambres par appartement.
-/// Chaque niveau de `levels` est répété dans chaque zone du niveau précédent.
+/// Chaque niveau de `levels` est répété dans chaque zone du niveau précédent, sauf s'il porte `sameLevelAsPrevious`.
 @Freezed()
 abstract class CreateZoneStructureRequest with _$CreateZoneStructureRequest {
   const factory CreateZoneStructureRequest({
-    /// Niveaux à créer, du plus haut au plus bas (1 à 4).
+    /// Niveaux à créer, du plus haut au plus bas (1 à 4 profondeurs ; des niveaux voisins peuvent partager une profondeur).
     required List<ZoneLevelRequest> levels,
 
     /// Identifiant généré par le téléphone : un renvoi avec le même `clientId` ne recrée rien.

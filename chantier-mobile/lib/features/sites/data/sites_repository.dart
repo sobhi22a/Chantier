@@ -136,6 +136,8 @@ class SitesRepository {
             row,
             overwrite: overwrite,
           ),
+          AttendanceChange(:final row) =>
+            await _db.attendancesDao.upsertIfNewer(row, overwrite: overwrite),
           UnknownEntityChange() => false,
         };
         written ? applied++ : ignored++;
@@ -152,6 +154,8 @@ class SitesRepository {
           // restent (jamais la direction n'en a, gardees par coherence avec les autres DAO).
           'cashBox' => await _deleteCashBoxCascade(deletion.id),
           'cashPhoto' => await _db.cashPhotosDao.deletePhoto(deletion.id),
+          // Signalement retire : la personne redevient presente.
+          'attendance' => await _db.attendancesDao.deleteById(deletion.id),
           _ => 0,
         };
         removed > 0 ? applied++ : ignored++;

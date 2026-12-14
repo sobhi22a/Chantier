@@ -29,6 +29,7 @@ public static class PermissionResources
     public const string SiteTiers = "SiteTiers";
     public const string Tasks = "Tasks";
     public const string Payroll = "Payroll";
+    public const string Attendance = "Attendance";
     public const string CashBoxes = "CashBoxes";
     public const string CashExpenses = "CashExpenses";
     public const string CashCategories = "CashCategories";
@@ -156,6 +157,10 @@ public static class Permissions
     public const string PayrollCreate = "Payroll.Create";
     public const string PayrollUpdate = "Payroll.Update";
     public const string PayrollApprove = "Payroll.Approve";
+
+    // Pointage : absences et retards, limites aux chantiers de l'utilisateur.
+    public const string AttendanceView = "Attendance.View";
+    public const string AttendanceUpdate = "Attendance.Update";
 
     // Caisses des chefs de chantier (ADR 0024). Use = actions du titulaire sur sa caisse ; Control = controler les depenses (delegable).
     public const string CashBoxesView = "CashBoxes.View";

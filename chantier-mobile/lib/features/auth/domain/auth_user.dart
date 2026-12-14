@@ -13,6 +13,9 @@ abstract final class Permissions {
   static const String tasksCreate = 'Tasks.Create';
   static const String tasksUpdate = 'Tasks.Update';
   static const String siteTiersView = 'SiteTiers.View';
+
+  /// Pointage (ADR 0027) : saisie hors ligne.
+  static const String attendanceUpdate = 'Attendance.Update';
   static const String siteTiersUpdate = 'SiteTiers.Update';
   static const String tiersView = 'Tiers.View';
   static const String tiersCreate = 'Tiers.Create';

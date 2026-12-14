@@ -3,6 +3,7 @@
 // ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
 
 // Clients
+export 'attendance/attendance_client.dart';
 export 'auth/auth_client.dart';
 export 'cash_advances/cash_advances_client.dart';
 export 'cash_boxes/cash_boxes_client.dart';
@@ -50,6 +51,10 @@ export 'models/approve_cash_expense_body.dart';
 export 'models/approve_cash_expense_item.dart';
 export 'models/approve_cash_expenses_request.dart';
 export 'models/attach_body.dart';
+export 'models/attendance_mark_response.dart';
+export 'models/attendance_month_response.dart';
+export 'models/attendance_row.dart';
+export 'models/attendance_type.dart';
 export 'models/auth_result.dart';
 export 'models/auth_user_response.dart';
 export 'models/batch_item_result.dart';
@@ -251,6 +256,7 @@ export 'models/resubmit_cash_expense_body.dart';
 export 'models/review_cash_expense_body.dart';
 export 'models/role_response.dart';
 export 'models/room_type_response.dart';
+export 'models/set_attendance_request.dart';
 export 'models/set_sub_status_body.dart';
 export 'models/set_tier_pay_request.dart';
 export 'models/site_code_suggestion.dart';

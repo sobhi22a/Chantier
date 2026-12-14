@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Choix de la langue en un geste (CA-014.1) : francais / arabe.
-/// Reutilise par l'ecran de connexion (CA-001.8) et les reglages.
+/// Pour les reglages ; la connexion a son petit menu (`LoginLanguageMenu`).
 class LanguageSelector extends StatelessWidget {
   const LanguageSelector({this.onChanged, super.key});
 

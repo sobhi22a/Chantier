@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appName": "ورشاتي",
+  "appName": "ezy-chantier",
   "sitesTitle": "ورشاتي",
   "languageLabel": "اللغة",
   "languageFrench": "Français",
@@ -777,5 +777,21 @@
   "zoneDeleteTitle": "حذف هذه المنطقة؟",
   "zoneDeleteBody": "{count, plural, =0{ستُحذف المنطقة.} =1{ستُحذف المنطقة ومنطقتها الفرعية.} =2{ستُحذف المنطقة ومنطقتاها الفرعيتان.} few{ستُحذف المنطقة ومناطقها الفرعية ({count}).} many{ستُحذف المنطقة ومناطقها الفرعية ({count}).} other{ستُحذف المنطقة ومناطقها الفرعية ({count}).}} ذلك ممكن ما دام العمل لم يبدأ؛ بعد ذلك يجب أرشفتها.",
   "zoneDeleted": "تم حذف المنطقة",
-  "errorZoneUtilisee": "هذه المنطقة مستعملة بالفعل (أشغال أو طلبات): قم بأرشفتها بدل حذفها."
+  "errorZoneUtilisee": "هذه المنطقة مستعملة بالفعل (أشغال أو طلبات): قم بأرشفتها بدل حذفها.",
+  "attendanceTitle": "تسجيل الحضور",
+  "attendancePresent": "حاضر",
+  "attendanceAbsent": "غائب",
+  "attendanceHalfDay": "نصف يوم",
+  "attendanceLate": "متأخر",
+  "attendanceToday": "اليوم · {date}",
+  "attendancePreviousDay": "اليوم السابق",
+  "attendanceNextDay": "اليوم التالي",
+  "attendanceDaySummary": "الغائبون: {absent} · أنصاف الأيام: {halfDay} · المتأخرون: {late}",
+  "attendanceMonthSummary": "هذا الشهر — الغياب: {absent} · أنصاف الأيام: {halfDay} · التأخر: {late}",
+  "attendanceNoteAdd": "إضافة السبب",
+  "attendanceNoteTitle": "السبب",
+  "attendanceToCheck": "يجب التحقق: لم يُعتمد إدخال هذا الهاتف",
+  "attendanceRecordedBy": "أبلغ عنه {name}",
+  "attendanceEmpty": "لا يوجد أشخاص في هذه الورشة. قم بالمزامنة أو عيّن العمال.",
+  "pendingEntityAttendance": "تسجيل الحضور"
 }

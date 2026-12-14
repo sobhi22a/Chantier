@@ -1,3 +1,4 @@
+import 'package:chantier_mobile/features/auth/presentation/widgets/login_language_menu.dart';
 import 'package:chantier_mobile/app.dart';
 import 'package:chantier_mobile/core/l10n/locale_cubit.dart';
 import 'package:chantier_mobile/core/network/session_events.dart';
@@ -73,13 +74,17 @@ void main() {
   ) async {
     final locale = await pumpApp(tester);
 
-    await tester.tap(find.text('العربية'));
+    await tester.tap(find.byType(LoginLanguageMenu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('العربية').last);
     await tester.pumpAndSettle();
     expect(find.text('اسم المستخدم'), findsOneWidget);
     expect(direction(tester), TextDirection.rtl);
     expect(locale.languageCode, 'ar');
 
-    await tester.tap(find.text('Français'));
+    await tester.tap(find.byType(LoginLanguageMenu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Français').last);
     await tester.pumpAndSettle();
     expect(find.text('Identifiant'), findsOneWidget);
     expect(direction(tester), TextDirection.ltr);
@@ -91,7 +96,7 @@ void main() {
     await pumpApp(tester);
 
     expect(
-      tester.getSize(find.byType(SegmentedButton<String>)).height,
+      tester.getSize(find.byType(LoginLanguageMenu)).height,
       greaterThanOrEqualTo(56),
     );
   });

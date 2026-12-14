@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appName => 'Chantier';
+  String get appName => 'ezy-chantier';
 
   @override
   String get sitesTitle => 'Mes chantiers';
@@ -2501,4 +2501,62 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorZoneUtilisee =>
       'Cette zone est déjà utilisée (travaux ou demandes) : archivez-la au lieu de la supprimer.';
+
+  @override
+  String get attendanceTitle => 'Pointage';
+
+  @override
+  String get attendancePresent => 'Présent';
+
+  @override
+  String get attendanceAbsent => 'Absent';
+
+  @override
+  String get attendanceHalfDay => 'Demi-journée';
+
+  @override
+  String get attendanceLate => 'Retard';
+
+  @override
+  String attendanceToday(String date) {
+    return 'Aujourd\'hui · $date';
+  }
+
+  @override
+  String get attendancePreviousDay => 'Jour précédent';
+
+  @override
+  String get attendanceNextDay => 'Jour suivant';
+
+  @override
+  String attendanceDaySummary(String absent, String halfDay, String late) {
+    return 'Absents : $absent · Demi-journées : $halfDay · Retards : $late';
+  }
+
+  @override
+  String attendanceMonthSummary(String absent, String halfDay, String late) {
+    return 'Ce mois — absences : $absent · demi-journées : $halfDay · retards : $late';
+  }
+
+  @override
+  String get attendanceNoteAdd => 'Ajouter un motif';
+
+  @override
+  String get attendanceNoteTitle => 'Motif';
+
+  @override
+  String get attendanceToCheck =>
+      'À vérifier : la saisie de ce téléphone n\'a pas été retenue';
+
+  @override
+  String attendanceRecordedBy(String name) {
+    return 'Signalé par $name';
+  }
+
+  @override
+  String get attendanceEmpty =>
+      'Aucune personne sur ce chantier. Synchronisez, ou affectez des ouvriers.';
+
+  @override
+  String get pendingEntityAttendance => 'Pointage';
 }

@@ -46,6 +46,7 @@ public static class RolePermissionMatrix
             Permissions.TasksView, Permissions.TasksCreate, Permissions.TasksUpdate, Permissions.TasksApprove,
             // La paie couvre tous les chantiers : Admin seul par defaut, l'Admin peut l'accorder a un autre role.
             Permissions.PayrollView, Permissions.PayrollCreate, Permissions.PayrollUpdate, Permissions.PayrollApprove,
+            Permissions.AttendanceView, Permissions.AttendanceUpdate,
             .. MaterialsReadOnly,
             Permissions.ProductsCreate, Permissions.ProductsUpdate, Permissions.SuppliersCreate, Permissions.SuppliersUpdate,
             Permissions.SupplierPhoneView, Permissions.PricesView,
@@ -66,6 +67,7 @@ public static class RolePermissionMatrix
             Permissions.RoomTypesView, Permissions.SiteTypesView, Permissions.TradesView, Permissions.TiersView, Permissions.SiteTiersView, Permissions.TasksView,
             .. MaterialsReadOnly,
             Permissions.PricesView, Permissions.DeliveryPhotosView,
+            Permissions.AttendanceView,
             .. CashDirection,
         ],
         [RoleNames.ConducteurTravaux] =
@@ -79,6 +81,7 @@ public static class RolePermissionMatrix
             Permissions.TiersView, Permissions.TiersCreate, Permissions.TiersUpdate, Permissions.TierPhoneView,
             Permissions.SiteTiersView, Permissions.SiteTiersUpdate,
             Permissions.TasksView, Permissions.TasksCreate, Permissions.TasksUpdate, Permissions.TasksApprove,
+            Permissions.AttendanceView, Permissions.AttendanceUpdate,
             .. MaterialsReadOnly,
             Permissions.SupplierPhoneView, Permissions.PricesView,
             Permissions.RequestsCreate, Permissions.RequestsUpdate, Permissions.RequestsUpdateAny, Permissions.RequestsApprove,
@@ -113,6 +116,7 @@ public static class RolePermissionMatrix
             Permissions.DeliveriesCreate, Permissions.DeliveriesUpdate, Permissions.DeliveriesAttach,
             Permissions.DeliveryPhotosCreate, Permissions.DeliveryPhotosView,
             Permissions.CashBoxesView, Permissions.CashBoxesUse,
+            Permissions.AttendanceView, Permissions.AttendanceUpdate,
         ],
         [RoleNames.ChefEquipe] =
         [

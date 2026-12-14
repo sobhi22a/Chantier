@@ -3,6 +3,7 @@ using Chantier.Core.Entities.Cash;
 using Chantier.Core.Entities.Common;
 using Chantier.Core.Entities.Identity;
 using Chantier.Core.Entities.Materials;
+using Chantier.Core.Entities.Attendances;
 using Chantier.Core.Entities.Payroll;
 using Chantier.Core.Entities.Reference;
 using Chantier.Core.Entities.Sites;
@@ -74,6 +75,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<TierPay> TierPays => Set<TierPay>();
 
     public DbSet<Payslip> Payslips => Set<Payslip>();
+
+    public DbSet<Attendance> Attendances => Set<Attendance>();
 
     public DbSet<PayslipLine> PayslipLines => Set<PayslipLine>();
 

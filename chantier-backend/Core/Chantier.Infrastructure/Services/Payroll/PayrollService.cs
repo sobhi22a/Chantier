@@ -1,4 +1,5 @@
 using Chantier.Core.Abstractions;
+using Chantier.Core.Entities.Attendances;
 using Chantier.Core.Entities.Cash;
 using Chantier.Core.Entities.Sites;
 using Chantier.Core.Entities.Payroll;
@@ -65,9 +66,11 @@ public sealed class PayrollService(
             .Select(group => new { TierId = group.Key, Amount = group.Sum(expense => expense.Amount) })
             .ToDictionaryAsync(item => item.TierId, item => item.Amount, cancellationToken);
 
+        var absences = await AbsenceDaysAsync(period, cancellationToken);
+
         // Les personnes actives, et celles qui ne le sont plus mais ont une fiche ce mois-ci ou du travail a payer.
         var relevant = responses.Keys.Concat(pending.Keys).ToHashSet();
-        var people = (await PeopleAsync(cancellationToken))
+        var people = (await PayrollPeople.ListAsync(db, cancellationToken))
             .Where(person => person.IsActive || relevant.Contains(person.Id) || advances.ContainsKey(person.Id))
             .Where(person => kind is null || person.Kind == kind)
             .OrderBy(person => NameNormalizer.Normalize(person.FullName), StringComparer.Ordinal)
@@ -91,6 +94,7 @@ public sealed class PayrollService(
                     item.Task.Quantity, item.Price!.Value, item.Task.PercentBefore, 100 - item.Task.PercentBefore)),
                 priced.Count(item => item.Price is null),
                 advances.GetValueOrDefault(person.Id),
+                absences.GetValueOrDefault(person.Id),
                 responses.GetValueOrDefault(person.Id));
         }).ToList();
 
@@ -261,7 +265,7 @@ public sealed class PayrollService(
         await WriteAsync(
             async () =>
             {
-                var tier = await EnsureTierAsync(tierId, cancellationToken);
+                var tier = await PayrollPeople.EnsureTierAsync(db, tierId, cancellationToken);
                 if (tier.UserId is not null && dto.Mode != PayMode.Monthly)
                 {
                     throw new Core.Exceptions.ValidationException("mode", "Un utilisateur se paie au mois.");
@@ -442,8 +446,9 @@ public sealed class PayrollService(
                     .Where(pay => !done.Contains(pay.TierId))
                     .ToListAsync(cancellationToken);
                 var pending = await PendingAsync(settings, period.To, null, cancellationToken);
-                var people = (await PeopleAsync(cancellationToken)).ToDictionary(person => person.Id);
+                var people = (await PayrollPeople.ListAsync(db, cancellationToken)).ToDictionary(person => person.Id);
                 var defaults = await DefaultRatesAsync(cancellationToken);
+                var absences = await AbsenceDaysAsync(period, cancellationToken);
 
                 var created = 0;
                 var skipped = new List<PayrollSkipped>();
@@ -469,7 +474,8 @@ public sealed class PayrollService(
                     }
 
                     var slip = Payslip.Create(pay.TierId, period.From, pay.Mode, pay.MonthlySalary ?? 0m);
-                    slip.Apply(0m, 0m, 0m, null, await PriceAsync(pay, tasks, defaults, cancellationToken));
+                    var absenceDays = pay.Mode == PayMode.Monthly ? absences.GetValueOrDefault(pay.TierId) : 0m;
+                    slip.Apply(absenceDays, 0m, 0m, null, await PriceAsync(pay, tasks, defaults, cancellationToken));
                     db.Payslips.Add(slip);
                     created++;
                 }
@@ -639,26 +645,6 @@ public sealed class PayrollService(
             : throw new Core.Exceptions.ValidationException("month", "Ce mois n'a pas encore commencé.", ErrorCodes.DateInvalide);
     }
 
-    private sealed record Person(Guid Id, string FullName, bool IsActive, PayrollPersonKind Kind);
-
-    /// <summary>Ouvriers et comptes. Un compte pas encore regle porte son propre identifiant.</summary>
-    private async Task<List<Person>> PeopleAsync(CancellationToken cancellationToken)
-    {
-        var tiers = await db.Tiers.AsNoTracking()
-            .Select(tier => new { tier.Id, tier.FullName, tier.IsActive, tier.UserId })
-            .ToListAsync(cancellationToken);
-        var linked = tiers.Where(tier => tier.UserId is not null).ToDictionary(tier => tier.UserId!.Value, tier => tier.Id);
-        var users = await db.Users.AsNoTracking()
-            .Select(user => new { user.Id, user.FullName, user.IsActive })
-            .ToListAsync(cancellationToken);
-
-        return tiers.Where(tier => tier.UserId is null)
-            .Select(tier => new Person(tier.Id, tier.FullName, tier.IsActive, PayrollPersonKind.Worker))
-            .Concat(users.Select(user => new Person(
-                linked.GetValueOrDefault(user.Id, user.Id), user.FullName, user.IsActive, PayrollPersonKind.User)))
-            .ToList();
-    }
-
     /// <summary>La personne, pour lecture : un compte pas encore regle est presente sans rien ecrire.</summary>
     private async Task<Tier> LoadTierAsync(Guid tierId, CancellationToken cancellationToken)
     {
@@ -681,31 +667,16 @@ public sealed class PayrollService(
         return tier;
     }
 
-    /// <summary>La personne, pour ecriture (sous le verrou de la paie) : cree ou renomme la fiche liee a un compte.</summary>
-    private async Task<Tier> EnsureTierAsync(Guid tierId, CancellationToken cancellationToken)
-    {
-        var tier = await db.Tiers.FirstOrDefaultAsync(candidate => candidate.Id == tierId, cancellationToken);
-        var userId = tier is null ? tierId : tier.UserId;
-        if (userId is not { } id)
-        {
-            return tier!;
-        }
-
-        var name = await db.Users.AsNoTracking().Where(user => user.Id == id).Select(user => user.FullName)
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException();
-        if (tier is null)
-        {
-            tier = Tier.ForUser(id, name);
-            db.Tiers.Add(tier);
-        }
-        else
-        {
-            tier.Rename(name);
-        }
-
-        return tier;
-    }
+    /// <summary>Jours d'absence pointes d'un mois, par personne, plafonnes aux jours travailles d'une fiche.</summary>
+    private async Task<Dictionary<Guid, decimal>> AbsenceDaysAsync((DateOnly From, DateOnly To) period, CancellationToken cancellationToken)
+        => (await db.Attendances.AsNoTracking()
+                .Where(mark => mark.Date >= period.From && mark.Date <= period.To)
+                .Select(mark => new { mark.TierId, mark.Type })
+                .ToListAsync(cancellationToken))
+            .GroupBy(mark => mark.TierId)
+            .ToDictionary(
+                group => group.Key,
+                group => Math.Min(PayrollRules.WorkingDaysPerMonth, group.Sum(mark => Attendance.DaysOf(mark.Type))));
 
     private async Task<Dictionary<MeasureUnit, decimal>> DefaultRatesAsync(CancellationToken cancellationToken)
         => await db.UnitRates.AsNoTracking().ToDictionaryAsync(rate => rate.Unit, rate => rate.UnitPrice, cancellationToken);
@@ -853,7 +824,7 @@ public sealed class PayrollService(
             .Where(trade => tradeIds.Contains(trade.Id))
             .ToDictionaryAsync(trade => trade.Id, cancellationToken);
         var tierIds = slips.Select(slip => slip.TierId).Distinct().ToList();
-        var people = (await PeopleAsync(cancellationToken))
+        var people = (await PayrollPeople.ListAsync(db, cancellationToken))
             .Where(person => tierIds.Contains(person.Id))
             .ToDictionary(person => person.Id, person => person.FullName);
         var users = await directory.GetNamesAsync(

@@ -2,6 +2,7 @@ import { NavLink, Stack, Text } from "@mantine/core";
 import {
   IconBuilding,
   IconBuildingCommunity,
+  IconCalendarUser,
   IconCash,
   IconCashBanknote,
   IconChartBar,
@@ -69,6 +70,7 @@ export const SidebarNavigation = ({ onNavigate }: { onNavigate?: () => void }) =
   // La liste des métiers ne s'ouvre au menu qu'à qui la tient ou voit les ouvriers.
   const canSeeTrades = canSeeTiers && can(PERMISSIONS_RESOURCES.TRADES, "View");
   const canSeePayroll = can(PERMISSIONS_RESOURCES.PAYROLL, "View");
+  const canSeeAttendance = can(PERMISSIONS_RESOURCES.ATTENDANCE, "View");
   const canSeeUsers = can(PERMISSIONS_RESOURCES.USERS, "View");
   const canSeeRoles = can(PERMISSIONS_RESOURCES.ROLES, "View");
 
@@ -109,11 +111,14 @@ export const SidebarNavigation = ({ onNavigate }: { onNavigate?: () => void }) =
             {canSeeCashOverview || canUseCash ? item(BACK_OFFICE_ROUTES.CASH_ADVANCES, t("nav.cashAdvances"), <IconReportMoney size={20} aria-hidden />) : null}
           </Section>
         ) : null}
-        {canSeeTiers || canSeePayroll || canSeeTasks ? (
+        {canSeeTiers || canSeePayroll || canSeeTasks || canSeeAttendance ? (
           <Section title={t("nav.team")}>
             {canSeeTiers ? item(BACK_OFFICE_ROUTES.TEAM_TIERS, t("nav.workers"), <IconHelmet size={20} aria-hidden />) : null}
             {canSeeTrades ? item(BACK_OFFICE_ROUTES.TEAM_TRADES, t("nav.trades"), <IconTool size={20} aria-hidden />) : null}
             {canSeeTasks ? item(BACK_OFFICE_ROUTES.TEAM_WORK, t("nav.work"), <IconListCheck size={20} aria-hidden />) : null}
+            {canSeeAttendance
+              ? item(BACK_OFFICE_ROUTES.TEAM_ATTENDANCE, t("nav.attendance"), <IconCalendarUser size={20} aria-hidden />)
+              : null}
             {canSeePayroll ? item(BACK_OFFICE_ROUTES.TEAM_PAYROLL, t("nav.payroll"), <IconWallet size={20} aria-hidden />) : null}
             {canSeePayroll
               ? item(BACK_OFFICE_ROUTES.TEAM_UNIT_RATES, t("nav.unitRates"), <IconRulerMeasure size={20} aria-hidden />)

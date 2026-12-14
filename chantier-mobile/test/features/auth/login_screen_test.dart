@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:chantier_mobile/features/auth/presentation/widgets/login_language_menu.dart';
 import 'package:chantier_mobile/core/network/api_exception.dart';
 import 'package:chantier_mobile/core/network/session_events.dart';
 import 'package:chantier_mobile/features/auth/domain/auth_user.dart';
@@ -111,7 +112,9 @@ void main() {
           TextDirection.ltr,
         );
 
-        await tester.tap(find.text('العربية'));
+        await tester.tap(find.byType(LoginLanguageMenu));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('العربية').last);
         await tester.pumpAndSettle();
 
         expect(find.text('اسم المستخدم'), findsOneWidget);
@@ -125,7 +128,9 @@ void main() {
           reason: 'memorise pour la prochaine ouverture',
         );
 
-        await tester.tap(find.text('Français'));
+        await tester.tap(find.byType(LoginLanguageMenu));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Français').last);
         await tester.pumpAndSettle();
 
         expect(find.text('Identifiant'), findsOneWidget);

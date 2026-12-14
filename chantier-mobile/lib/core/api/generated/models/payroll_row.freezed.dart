@@ -20,7 +20,8 @@ mixin _$PayrollRow {
  int get pendingTaskCount;/// Leur montant, pour celles qui ont un prix.
  double get pendingAmount;/// Tâches en attente sans prix unitaire.
  int get missingRateCount;/// Avances payées par les caisses ce mois-ci (date de la dépense ; ni rejetées ni annulées). Lecture seule : rien n'est retenu sur la fiche.
- double get cashAdvanceAmount; PayslipResponse? get payslip;
+ double get cashAdvanceAmount;/// Jours d'absence pointés ce mois-ci (26 au plus) : ceux que reprend une nouvelle fiche au mois.
+ double get attendanceAbsenceDays; PayslipResponse? get payslip;
 /// Create a copy of PayrollRow
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,16 +34,16 @@ $PayrollRowCopyWith<PayrollRow> get copyWith => _$PayrollRowCopyWithImpl<Payroll
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PayrollRow&&(identical(other.tierId, tierId) || other.tierId == tierId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.monthlySalary, monthlySalary) || other.monthlySalary == monthlySalary)&&(identical(other.pendingTaskCount, pendingTaskCount) || other.pendingTaskCount == pendingTaskCount)&&(identical(other.pendingAmount, pendingAmount) || other.pendingAmount == pendingAmount)&&(identical(other.missingRateCount, missingRateCount) || other.missingRateCount == missingRateCount)&&(identical(other.cashAdvanceAmount, cashAdvanceAmount) || other.cashAdvanceAmount == cashAdvanceAmount)&&(identical(other.payslip, payslip) || other.payslip == payslip));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PayrollRow&&(identical(other.tierId, tierId) || other.tierId == tierId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.monthlySalary, monthlySalary) || other.monthlySalary == monthlySalary)&&(identical(other.pendingTaskCount, pendingTaskCount) || other.pendingTaskCount == pendingTaskCount)&&(identical(other.pendingAmount, pendingAmount) || other.pendingAmount == pendingAmount)&&(identical(other.missingRateCount, missingRateCount) || other.missingRateCount == missingRateCount)&&(identical(other.cashAdvanceAmount, cashAdvanceAmount) || other.cashAdvanceAmount == cashAdvanceAmount)&&(identical(other.attendanceAbsenceDays, attendanceAbsenceDays) || other.attendanceAbsenceDays == attendanceAbsenceDays)&&(identical(other.payslip, payslip) || other.payslip == payslip));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,tierId,kind,fullName,isActive,mode,monthlySalary,pendingTaskCount,pendingAmount,missingRateCount,cashAdvanceAmount,payslip);
+int get hashCode => Object.hash(runtimeType,tierId,kind,fullName,isActive,mode,monthlySalary,pendingTaskCount,pendingAmount,missingRateCount,cashAdvanceAmount,attendanceAbsenceDays,payslip);
 
 @override
 String toString() {
-  return 'PayrollRow(tierId: $tierId, kind: $kind, fullName: $fullName, isActive: $isActive, mode: $mode, monthlySalary: $monthlySalary, pendingTaskCount: $pendingTaskCount, pendingAmount: $pendingAmount, missingRateCount: $missingRateCount, cashAdvanceAmount: $cashAdvanceAmount, payslip: $payslip)';
+  return 'PayrollRow(tierId: $tierId, kind: $kind, fullName: $fullName, isActive: $isActive, mode: $mode, monthlySalary: $monthlySalary, pendingTaskCount: $pendingTaskCount, pendingAmount: $pendingAmount, missingRateCount: $missingRateCount, cashAdvanceAmount: $cashAdvanceAmount, attendanceAbsenceDays: $attendanceAbsenceDays, payslip: $payslip)';
 }
 
 
@@ -53,7 +54,7 @@ abstract mixin class $PayrollRowCopyWith<$Res>  {
   factory $PayrollRowCopyWith(PayrollRow value, $Res Function(PayrollRow) _then) = _$PayrollRowCopyWithImpl;
 @useResult
 $Res call({
- String tierId, PayrollPersonKind kind, String fullName, bool isActive, PayMode? mode, double? monthlySalary, int pendingTaskCount, double pendingAmount, int missingRateCount, double cashAdvanceAmount, PayslipResponse? payslip
+ String tierId, PayrollPersonKind kind, String fullName, bool isActive, PayMode? mode, double? monthlySalary, int pendingTaskCount, double pendingAmount, int missingRateCount, double cashAdvanceAmount, double attendanceAbsenceDays, PayslipResponse? payslip
 });
 
 
@@ -69,7 +70,7 @@ class _$PayrollRowCopyWithImpl<$Res>
 
 /// Create a copy of PayrollRow
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? tierId = null,Object? kind = null,Object? fullName = null,Object? isActive = null,Object? mode = freezed,Object? monthlySalary = freezed,Object? pendingTaskCount = null,Object? pendingAmount = null,Object? missingRateCount = null,Object? cashAdvanceAmount = null,Object? payslip = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? tierId = null,Object? kind = null,Object? fullName = null,Object? isActive = null,Object? mode = freezed,Object? monthlySalary = freezed,Object? pendingTaskCount = null,Object? pendingAmount = null,Object? missingRateCount = null,Object? cashAdvanceAmount = null,Object? attendanceAbsenceDays = null,Object? payslip = freezed,}) {
   return _then(_self.copyWith(
 tierId: null == tierId ? _self.tierId : tierId // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -81,6 +82,7 @@ as double?,pendingTaskCount: null == pendingTaskCount ? _self.pendingTaskCount :
 as int,pendingAmount: null == pendingAmount ? _self.pendingAmount : pendingAmount // ignore: cast_nullable_to_non_nullable
 as double,missingRateCount: null == missingRateCount ? _self.missingRateCount : missingRateCount // ignore: cast_nullable_to_non_nullable
 as int,cashAdvanceAmount: null == cashAdvanceAmount ? _self.cashAdvanceAmount : cashAdvanceAmount // ignore: cast_nullable_to_non_nullable
+as double,attendanceAbsenceDays: null == attendanceAbsenceDays ? _self.attendanceAbsenceDays : attendanceAbsenceDays // ignore: cast_nullable_to_non_nullable
 as double,payslip: freezed == payslip ? _self.payslip : payslip // ignore: cast_nullable_to_non_nullable
 as PayslipResponse?,
   ));
@@ -93,7 +95,7 @@ as PayslipResponse?,
 @JsonSerializable()
 
 class _PayrollRow implements PayrollRow {
-  const _PayrollRow({required this.tierId, required this.kind, required this.fullName, required this.isActive, required this.mode, required this.monthlySalary, required this.pendingTaskCount, required this.pendingAmount, required this.missingRateCount, required this.cashAdvanceAmount, required this.payslip});
+  const _PayrollRow({required this.tierId, required this.kind, required this.fullName, required this.isActive, required this.mode, required this.monthlySalary, required this.pendingTaskCount, required this.pendingAmount, required this.missingRateCount, required this.cashAdvanceAmount, required this.attendanceAbsenceDays, required this.payslip});
   factory _PayrollRow.fromJson(Map<String, dynamic> json) => _$PayrollRowFromJson(json);
 
 @override final  String tierId;
@@ -110,6 +112,8 @@ class _PayrollRow implements PayrollRow {
 @override final  int missingRateCount;
 /// Avances payées par les caisses ce mois-ci (date de la dépense ; ni rejetées ni annulées). Lecture seule : rien n'est retenu sur la fiche.
 @override final  double cashAdvanceAmount;
+/// Jours d'absence pointés ce mois-ci (26 au plus) : ceux que reprend une nouvelle fiche au mois.
+@override final  double attendanceAbsenceDays;
 @override final  PayslipResponse? payslip;
 
 /// Create a copy of PayrollRow
@@ -125,16 +129,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PayrollRow&&(identical(other.tierId, tierId) || other.tierId == tierId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.monthlySalary, monthlySalary) || other.monthlySalary == monthlySalary)&&(identical(other.pendingTaskCount, pendingTaskCount) || other.pendingTaskCount == pendingTaskCount)&&(identical(other.pendingAmount, pendingAmount) || other.pendingAmount == pendingAmount)&&(identical(other.missingRateCount, missingRateCount) || other.missingRateCount == missingRateCount)&&(identical(other.cashAdvanceAmount, cashAdvanceAmount) || other.cashAdvanceAmount == cashAdvanceAmount)&&(identical(other.payslip, payslip) || other.payslip == payslip));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PayrollRow&&(identical(other.tierId, tierId) || other.tierId == tierId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.monthlySalary, monthlySalary) || other.monthlySalary == monthlySalary)&&(identical(other.pendingTaskCount, pendingTaskCount) || other.pendingTaskCount == pendingTaskCount)&&(identical(other.pendingAmount, pendingAmount) || other.pendingAmount == pendingAmount)&&(identical(other.missingRateCount, missingRateCount) || other.missingRateCount == missingRateCount)&&(identical(other.cashAdvanceAmount, cashAdvanceAmount) || other.cashAdvanceAmount == cashAdvanceAmount)&&(identical(other.attendanceAbsenceDays, attendanceAbsenceDays) || other.attendanceAbsenceDays == attendanceAbsenceDays)&&(identical(other.payslip, payslip) || other.payslip == payslip));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,tierId,kind,fullName,isActive,mode,monthlySalary,pendingTaskCount,pendingAmount,missingRateCount,cashAdvanceAmount,payslip);
+int get hashCode => Object.hash(runtimeType,tierId,kind,fullName,isActive,mode,monthlySalary,pendingTaskCount,pendingAmount,missingRateCount,cashAdvanceAmount,attendanceAbsenceDays,payslip);
 
 @override
 String toString() {
-  return 'PayrollRow(tierId: $tierId, kind: $kind, fullName: $fullName, isActive: $isActive, mode: $mode, monthlySalary: $monthlySalary, pendingTaskCount: $pendingTaskCount, pendingAmount: $pendingAmount, missingRateCount: $missingRateCount, cashAdvanceAmount: $cashAdvanceAmount, payslip: $payslip)';
+  return 'PayrollRow(tierId: $tierId, kind: $kind, fullName: $fullName, isActive: $isActive, mode: $mode, monthlySalary: $monthlySalary, pendingTaskCount: $pendingTaskCount, pendingAmount: $pendingAmount, missingRateCount: $missingRateCount, cashAdvanceAmount: $cashAdvanceAmount, attendanceAbsenceDays: $attendanceAbsenceDays, payslip: $payslip)';
 }
 
 
@@ -145,7 +149,7 @@ abstract mixin class _$PayrollRowCopyWith<$Res> implements $PayrollRowCopyWith<$
   factory _$PayrollRowCopyWith(_PayrollRow value, $Res Function(_PayrollRow) _then) = __$PayrollRowCopyWithImpl;
 @override @useResult
 $Res call({
- String tierId, PayrollPersonKind kind, String fullName, bool isActive, PayMode? mode, double? monthlySalary, int pendingTaskCount, double pendingAmount, int missingRateCount, double cashAdvanceAmount, PayslipResponse? payslip
+ String tierId, PayrollPersonKind kind, String fullName, bool isActive, PayMode? mode, double? monthlySalary, int pendingTaskCount, double pendingAmount, int missingRateCount, double cashAdvanceAmount, double attendanceAbsenceDays, PayslipResponse? payslip
 });
 
 
@@ -161,7 +165,7 @@ class __$PayrollRowCopyWithImpl<$Res>
 
 /// Create a copy of PayrollRow
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? tierId = null,Object? kind = null,Object? fullName = null,Object? isActive = null,Object? mode = freezed,Object? monthlySalary = freezed,Object? pendingTaskCount = null,Object? pendingAmount = null,Object? missingRateCount = null,Object? cashAdvanceAmount = null,Object? payslip = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? tierId = null,Object? kind = null,Object? fullName = null,Object? isActive = null,Object? mode = freezed,Object? monthlySalary = freezed,Object? pendingTaskCount = null,Object? pendingAmount = null,Object? missingRateCount = null,Object? cashAdvanceAmount = null,Object? attendanceAbsenceDays = null,Object? payslip = freezed,}) {
   return _then(_PayrollRow(
 tierId: null == tierId ? _self.tierId : tierId // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -173,6 +177,7 @@ as double?,pendingTaskCount: null == pendingTaskCount ? _self.pendingTaskCount :
 as int,pendingAmount: null == pendingAmount ? _self.pendingAmount : pendingAmount // ignore: cast_nullable_to_non_nullable
 as double,missingRateCount: null == missingRateCount ? _self.missingRateCount : missingRateCount // ignore: cast_nullable_to_non_nullable
 as int,cashAdvanceAmount: null == cashAdvanceAmount ? _self.cashAdvanceAmount : cashAdvanceAmount // ignore: cast_nullable_to_non_nullable
+as double,attendanceAbsenceDays: null == attendanceAbsenceDays ? _self.attendanceAbsenceDays : attendanceAbsenceDays // ignore: cast_nullable_to_non_nullable
 as double,payslip: freezed == payslip ? _self.payslip : payslip // ignore: cast_nullable_to_non_nullable
 as PayslipResponse?,
   ));

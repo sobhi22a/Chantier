@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Nom de l'application
   ///
   /// In fr, this message translates to:
-  /// **'Chantier'**
+  /// **'ezy-chantier'**
   String get appName;
 
   /// No description provided for @sitesTitle.
@@ -4513,6 +4513,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette zone est déjà utilisée (travaux ou demandes) : archivez-la au lieu de la supprimer.'**
   String get errorZoneUtilisee;
+
+  /// No description provided for @attendanceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pointage'**
+  String get attendanceTitle;
+
+  /// No description provided for @attendancePresent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présent'**
+  String get attendancePresent;
+
+  /// No description provided for @attendanceAbsent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Absent'**
+  String get attendanceAbsent;
+
+  /// No description provided for @attendanceHalfDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demi-journée'**
+  String get attendanceHalfDay;
+
+  /// No description provided for @attendanceLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retard'**
+  String get attendanceLate;
+
+  /// No description provided for @attendanceToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui · {date}'**
+  String attendanceToday(String date);
+
+  /// No description provided for @attendancePreviousDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour précédent'**
+  String get attendancePreviousDay;
+
+  /// No description provided for @attendanceNextDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour suivant'**
+  String get attendanceNextDay;
+
+  /// No description provided for @attendanceDaySummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Absents : {absent} · Demi-journées : {halfDay} · Retards : {late}'**
+  String attendanceDaySummary(String absent, String halfDay, String late);
+
+  /// No description provided for @attendanceMonthSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce mois — absences : {absent} · demi-journées : {halfDay} · retards : {late}'**
+  String attendanceMonthSummary(String absent, String halfDay, String late);
+
+  /// No description provided for @attendanceNoteAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un motif'**
+  String get attendanceNoteAdd;
+
+  /// No description provided for @attendanceNoteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get attendanceNoteTitle;
+
+  /// No description provided for @attendanceToCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'À vérifier : la saisie de ce téléphone n\'a pas été retenue'**
+  String get attendanceToCheck;
+
+  /// No description provided for @attendanceRecordedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalé par {name}'**
+  String attendanceRecordedBy(String name);
+
+  /// No description provided for @attendanceEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune personne sur ce chantier. Synchronisez, ou affectez des ouvriers.'**
+  String get attendanceEmpty;
+
+  /// No description provided for @pendingEntityAttendance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pointage'**
+  String get pendingEntityAttendance;
 }
 
 class _AppLocalizationsDelegate

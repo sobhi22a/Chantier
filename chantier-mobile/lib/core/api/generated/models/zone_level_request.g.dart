@@ -14,6 +14,7 @@ _ZoneLevelRequest _$ZoneLevelRequestFromJson(Map<String, dynamic> json) =>
       area: (json['area'] as num?)?.toDouble(),
       elevationStart: (json['elevationStart'] as num?)?.toDouble(),
       elevationStep: (json['elevationStep'] as num?)?.toDouble(),
+      sameLevelAsPrevious: json['sameLevelAsPrevious'] as bool?,
     );
 
 Map<String, dynamic> _$ZoneLevelRequestToJson(_ZoneLevelRequest instance) =>
@@ -24,4 +25,5 @@ Map<String, dynamic> _$ZoneLevelRequestToJson(_ZoneLevelRequest instance) =>
       'area': instance.area,
       'elevationStart': instance.elevationStart,
       'elevationStep': instance.elevationStep,
+      'sameLevelAsPrevious': instance.sameLevelAsPrevious,
     };

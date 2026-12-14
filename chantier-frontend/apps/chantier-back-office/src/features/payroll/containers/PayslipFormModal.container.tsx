@@ -21,7 +21,9 @@ export const PayslipFormModalContainer = ({ row, month, onClose }: PayslipFormMo
   const { t } = useTranslation(["team", "common"]);
   const { showNotification } = useNotifications();
   const [edited, setEdited] = useState<PayslipResponse | null>(row.payslip);
-  const [days, setDays] = useState(amountText(row.payslip?.absenceDays));
+  const [days, setDays] = useState(
+    amountText(row.payslip ? row.payslip.absenceDays : row.attendanceAbsenceDays || undefined),
+  );
   const [bonus, setBonus] = useState(amountText(row.payslip?.bonus));
   const [deduction, setDeduction] = useState(amountText(row.payslip?.deduction));
   const [note, setNote] = useState(row.payslip?.note ?? "");
@@ -76,7 +78,7 @@ export const PayslipFormModalContainer = ({ row, month, onClose }: PayslipFormMo
               <Text>{t("team:payroll.slip.base", { amount: formatAmount(base) })}</Text>
               <TextInput
                 label={t("team:payroll.slip.absenceDays")}
-                description={t("team:payroll.slip.absenceHelp")}
+                description={`${t("team:payroll.slip.absenceHelp")} ${t("team:attendance.fromAttendance", { days: row.attendanceAbsenceDays })}`}
                 inputMode="decimal"
                 dir="ltr"
                 value={days}

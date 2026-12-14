@@ -46,7 +46,8 @@ public sealed class SitePersonSyncSource(ApplicationDbContext db) : ISyncSource
 {
     public async Task<IReadOnlyList<SyncChangeRow>> ReadAsync(SyncScope scope, ulong since, ulong upper, int take, CancellationToken cancellationToken = default)
     {
-        if (!scope.Permissions.Contains(Permissions.CashBoxesUse))
+        // Les memes personnes servent a la caisse (qui est paye) et au pointage (ADR 0027).
+        if (!scope.Permissions.Contains(Permissions.CashBoxesUse) && !scope.Permissions.Contains(Permissions.AttendanceUpdate))
         {
             return [];
         }

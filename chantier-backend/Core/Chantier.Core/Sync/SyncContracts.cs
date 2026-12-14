@@ -15,6 +15,9 @@ public static class SyncEntities
     public const string Delivery = "delivery";
     public const string Photo = "photo";
 
+    /// <summary>Pointage (ADR 0027).</summary>
+    public const string Attendance = "attendance";
+
     // Passe 2 (ADR 0026).
     public const string CashCategory = "cashCategory";
     public const string SitePerson = "sitePerson";

@@ -598,5 +598,42 @@
     "updated": "تم تعديل السعر.",
     "deleted": "تم حذف السعر.",
     "generalError": "رفض التسجيل"
+  },
+  "attendance": {
+    "title": "تسجيل الحضور",
+    "month": "الشهر",
+    "search": "البحث عن اسم",
+    "empty": "لا يوجد أشخاص.",
+    "declare": "الإبلاغ عن غياب",
+    "help": "الجميع حاضر افتراضياً: المس خانة للإبلاغ عن غياب أو نصف يوم أو تأخر.",
+    "person": "الشخص",
+    "date": "التاريخ",
+    "type": {
+      "label": "الحالة",
+      "Absent": "غائب",
+      "HalfDay": "نصف يوم",
+      "Late": "متأخر"
+    },
+    "short": {
+      "Absent": "غ",
+      "HalfDay": "½",
+      "Late": "ت"
+    },
+    "columns": {
+      "person": "الشخص",
+      "total": "الغياب (يوم)",
+      "late": "التأخرات"
+    },
+    "cell": "{{name}}، {{date}}: {{state}}",
+    "present": "حاضر",
+    "note": "السبب (اختياري)",
+    "markPresent": "إعادته حاضراً",
+    "recorded": "سجّله {{name}}.",
+    "saved": "تم تسجيل الحضور.",
+    "removed": "أعيد حاضراً.",
+    "modalTitle": "تسجيل الحضور",
+    "personRequired": "اختر الشخص.",
+    "dateRequired": "التاريخ الكامل إلزامي.",
+    "fromAttendance": "حضور الشهر: {{days}} يوم غياب."
   }
 }

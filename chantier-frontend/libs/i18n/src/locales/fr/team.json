@@ -570,5 +570,42 @@
     "updated": "Prix modifié.",
     "deleted": "Prix supprimé.",
     "generalError": "Enregistrement refusé"
+  },
+  "attendance": {
+    "title": "Pointage",
+    "month": "Mois",
+    "search": "Rechercher un nom",
+    "empty": "Personne à pointer.",
+    "declare": "Signaler une absence",
+    "help": "Tout le monde est présent par défaut : touchez une case pour signaler une absence, une demi-journée ou un retard.",
+    "person": "Personne",
+    "date": "Date",
+    "type": {
+      "label": "Situation",
+      "Absent": "Absent",
+      "HalfDay": "Demi-journée",
+      "Late": "Retard"
+    },
+    "short": {
+      "Absent": "A",
+      "HalfDay": "½",
+      "Late": "R"
+    },
+    "columns": {
+      "person": "Personne",
+      "total": "Absences (j)",
+      "late": "Retards"
+    },
+    "cell": "{{name}}, {{date}} : {{state}}",
+    "present": "présent",
+    "note": "Motif (facultatif)",
+    "markPresent": "Remettre présent",
+    "recorded": "Saisi par {{name}}.",
+    "saved": "Pointage enregistré.",
+    "removed": "Remis présent.",
+    "modalTitle": "Pointage",
+    "personRequired": "Choisissez la personne.",
+    "dateRequired": "La date complète est obligatoire.",
+    "fromAttendance": "Pointage du mois : {{days}} j d’absence."
   }
 }

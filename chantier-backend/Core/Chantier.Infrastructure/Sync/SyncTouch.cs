@@ -78,6 +78,12 @@ public sealed class SyncTouch(ApplicationDbContext db, SyncWindow window) : ISyn
             }
         }
 
+        // Pointage (ADR 0027) : par personne, pas par chantier. Celles de ce chantier repartent vers le nouvel affecte.
+        await db.Attendances
+            .Where(mark => db.SiteTiers.Any(link => link.SiteId == siteId && link.TierId == mark.TierId)
+                || db.SiteMembers.Any(member => member.SiteId == siteId && member.UserId == mark.TierId))
+            .ExecuteUpdateAsync(set => set.SetProperty(mark => mark.UpdatedAt, mark => mark.UpdatedAt), cancellationToken);
+
         // Affectations : seules les (rares) suppressions concurrentes peuvent les verrouiller, et elles n'attendent rien de nous.
         await db.SiteMembers
             .Where(member => member.SiteId == siteId)

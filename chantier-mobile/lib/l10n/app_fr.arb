@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "appName": "Chantier",
+  "appName": "ezy-chantier",
   "@appName": {
     "description": "Nom de l'application"
   },
@@ -1171,5 +1171,25 @@
     }
   },
   "zoneDeleted": "Zone supprimée",
-  "errorZoneUtilisee": "Cette zone est déjà utilisée (travaux ou demandes) : archivez-la au lieu de la supprimer."
+  "errorZoneUtilisee": "Cette zone est déjà utilisée (travaux ou demandes) : archivez-la au lieu de la supprimer.",
+  "attendanceTitle": "Pointage",
+  "attendancePresent": "Présent",
+  "attendanceAbsent": "Absent",
+  "attendanceHalfDay": "Demi-journée",
+  "attendanceLate": "Retard",
+  "attendanceToday": "Aujourd'hui · {date}",
+  "@attendanceToday": {"placeholders": {"date": {"type": "String"}}},
+  "attendancePreviousDay": "Jour précédent",
+  "attendanceNextDay": "Jour suivant",
+  "attendanceDaySummary": "Absents : {absent} · Demi-journées : {halfDay} · Retards : {late}",
+  "@attendanceDaySummary": {"placeholders": {"absent": {"type": "String"}, "halfDay": {"type": "String"}, "late": {"type": "String"}}},
+  "attendanceMonthSummary": "Ce mois — absences : {absent} · demi-journées : {halfDay} · retards : {late}",
+  "@attendanceMonthSummary": {"placeholders": {"absent": {"type": "String"}, "halfDay": {"type": "String"}, "late": {"type": "String"}}},
+  "attendanceNoteAdd": "Ajouter un motif",
+  "attendanceNoteTitle": "Motif",
+  "attendanceToCheck": "À vérifier : la saisie de ce téléphone n'a pas été retenue",
+  "attendanceRecordedBy": "Signalé par {name}",
+  "@attendanceRecordedBy": {"placeholders": {"name": {"type": "String"}}},
+  "attendanceEmpty": "Aucune personne sur ce chantier. Synchronisez, ou affectez des ouvriers.",
+  "pendingEntityAttendance": "Pointage"
 }

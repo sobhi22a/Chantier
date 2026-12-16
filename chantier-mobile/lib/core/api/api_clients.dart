@@ -35,7 +35,8 @@ class ApiClients {
       tiers = TiersClient(dioClient.dio, baseUrl: config.serverRootUrl),
       siteTiers = SiteTiersClient(dioClient.dio, baseUrl: config.serverRootUrl),
       trades = TradesClient(dioClient.dio, baseUrl: config.serverRootUrl),
-      roomTypes = RoomTypesClient(dioClient.dio, baseUrl: config.serverRootUrl);
+      roomTypes = RoomTypesClient(dioClient.dio, baseUrl: config.serverRootUrl),
+      units = UnitsClient(dioClient.dio, baseUrl: config.serverRootUrl);
 
   /// Routes authentifiees : `me`, `logout`, `change-password`, langue.
   final AuthClient auth;
@@ -48,6 +49,9 @@ class ApiClients {
 
   /// Types de local (liste et creation d'un nouveau type depuis « Ajouter une zone »).
   final RoomTypesClient roomTypes;
+
+  /// Unites de mesure : libelles lus par tous, modifies avec `Units.Update`.
+  final UnitsClient units;
   final SiteMembersClient siteMembers;
   final ReferenceClient reference;
 

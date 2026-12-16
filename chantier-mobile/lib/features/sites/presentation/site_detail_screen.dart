@@ -28,6 +28,7 @@ class SiteDetailScreen extends StatelessWidget {
     this.onOpenDeliveries,
     this.onOpenZones,
     this.onOpenWorkers,
+    this.onOpenTasks,
     this.onOpenAttendance,
     super.key,
   });
@@ -50,6 +51,9 @@ class SiteDetailScreen extends StatelessWidget {
   /// Zones (avec leurs ouvriers) et ouvriers du chantier : ecrans propres, en ligne.
   final void Function(SiteRow site)? onOpenZones;
   final void Function(SiteRow site)? onOpenWorkers;
+
+  /// « Tâches et travail » : seulement avec `Tasks.View`.
+  final void Function(SiteRow site)? onOpenTasks;
 
   /// Pointage (ADR 0027), saisi hors ligne : seulement avec `Attendance.Update`.
   final void Function(SiteRow site)? onOpenAttendance;
@@ -154,6 +158,12 @@ class SiteDetailScreen extends StatelessWidget {
         icon: Icons.engineering,
         label: l10n.workersTitle,
         onTap: () => onOpenWorkers!(site),
+      ),
+    if (onOpenTasks != null && (user?.can(Permissions.tasksView) ?? false))
+      _ActionCardData(
+        icon: Icons.task_alt,
+        label: l10n.tasksTitle,
+        onTap: () => onOpenTasks!(site),
       ),
     if (_canViewRequests(user))
       _ActionCardData(

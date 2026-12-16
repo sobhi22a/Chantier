@@ -25,6 +25,7 @@ String? errorMessageForCode(AppLocalizations l10n, String? code) =>
       'ZONE_EXISTANTE' => l10n.errorZoneExistante,
       'ZONE_UTILISEE' => l10n.errorZoneUtilisee,
       'TYPE_LOCAL_EXISTANT' => l10n.errorTypeLocalExistant,
+      'UNITE_EXISTANTE' => l10n.errorUniteExistante,
       'CHANTIER_ARCHIVE' => l10n.errorChantierArchive,
       'COMPTE_DESACTIVE' => l10n.errorCompteDesactive,
       'MOT_DE_PASSE_FAIBLE' => l10n.errorMotDePasseFaible,

@@ -30,6 +30,7 @@ class ZoneNodeScreen extends StatelessWidget {
     required this.siteId,
     required this.zoneId,
     required this.onOpenZone,
+    required this.onEditZone,
     super.key,
   });
 
@@ -39,6 +40,9 @@ class ZoneNodeScreen extends StatelessWidget {
   final String siteId;
   final String zoneId;
   final void Function(ZoneRow zone) onOpenZone;
+
+  /// Ouvre « Modifier la zone » ; au retour, les ouvriers et surfaces sont relus.
+  final Future<void> Function(ZoneRow zone) onEditZone;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +129,14 @@ class ZoneNodeScreen extends StatelessWidget {
           area: _area(zone, team),
           workers: team.workersByZone[zone.id] ?? const [],
           childCount: children.length,
+          onEdit: actions.canEdit(zone, siteActive: active)
+              ? () async {
+                  await onEditZone(zone);
+                  if (context.mounted) {
+                    await context.read<ZoneTeamCubit>().load();
+                  }
+                }
+              : null,
           onDuplicate: actions.canDuplicate(zone, siteActive: active)
               ? () => actions.duplicate(
                   context,
@@ -150,8 +162,8 @@ class ZoneNodeScreen extends StatelessWidget {
                   }
                 }
               : null,
-          onAssign:
-              children.isEmpty && actions.canAssign(zone, siteActive: active)
+          // Un ouvrier peut etre confie a n'importe quel niveau : bloc, etage, appartement, chambre.
+          onAssign: actions.canAssign(zone, siteActive: active)
               ? () => actions.assign(context, zone, _area(zone, team))
               : null,
           onProgress: user.can(Permissions.tasksUpdate)

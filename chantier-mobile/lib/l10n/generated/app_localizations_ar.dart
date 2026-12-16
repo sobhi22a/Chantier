@@ -2559,4 +2559,333 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pendingEntityAttendance => 'تسجيل الحضور';
+
+  @override
+  String get zoneEdit => 'تعديل';
+
+  @override
+  String get zoneEditTitle => 'تعديل المنطقة';
+
+  @override
+  String get zoneUpdated => 'تم تعديل المنطقة.';
+
+  @override
+  String get phoneCall => 'اتصال';
+
+  @override
+  String phoneCallTooltip(String name) {
+    return 'الاتصال بـ $name';
+  }
+
+  @override
+  String get phoneCallNoApp => 'لا يوجد تطبيق يمكنه إجراء المكالمة.';
+
+  @override
+  String get tasksTitle => 'المهام وأشغال العمال';
+
+  @override
+  String get tasksTabTasks => 'المهام';
+
+  @override
+  String get tasksTabReport => 'أشغال كل عامل';
+
+  @override
+  String get taskNew => 'مهمة جديدة';
+
+  @override
+  String taskEditTitle(String number) {
+    return 'تعديل المهمة $number';
+  }
+
+  @override
+  String get taskEmpty => 'لا توجد أي مهمة.';
+
+  @override
+  String get taskNoResults => 'لا توجد مهمة تطابق التصفية.';
+
+  @override
+  String get taskFilterZone => 'المنطقة';
+
+  @override
+  String get taskFilterAllZones => 'كل المناطق';
+
+  @override
+  String get taskFilterWorker => 'العامل';
+
+  @override
+  String get taskFilterAllWorkers => 'كل العمال';
+
+  @override
+  String get taskFilterAllStatuses => 'الكل';
+
+  @override
+  String get taskFiltersReset => 'إعادة تعيين التصفية';
+
+  @override
+  String taskPlannedOn(String date) {
+    return 'مبرمجة في $date';
+  }
+
+  @override
+  String taskDoneOn(String date) {
+    return 'انتهت في $date';
+  }
+
+  @override
+  String get taskActionStart => 'بدء';
+
+  @override
+  String get taskActionAccept => 'استلام';
+
+  @override
+  String get taskActionCancel => 'إلغاء المهمة';
+
+  @override
+  String get taskActionRemove => 'إزالة العامل';
+
+  @override
+  String get taskActionStop => 'إيقاف';
+
+  @override
+  String get taskActionEdit => 'تعديل';
+
+  @override
+  String get taskLoadMore => 'عرض المزيد';
+
+  @override
+  String get taskPaid => 'مدفوعة';
+
+  @override
+  String taskPaidPartial(int value) {
+    return 'مدفوعة بنسبة $value %';
+  }
+
+  @override
+  String get taskInPayslip => 'مدرجة في كشف الأجر';
+
+  @override
+  String get taskZonesLabel => 'المناطق (يمكن اختيار عدة مناطق)';
+
+  @override
+  String get taskZoneLabel => 'المنطقة';
+
+  @override
+  String get taskZonesPick => 'اختر المناطق';
+
+  @override
+  String get taskZonesSearch => 'ابحث عن منطقة';
+
+  @override
+  String get taskZonesNone => 'لا توجد منطقة';
+
+  @override
+  String taskZonesChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منطقة مختارة',
+      many: '$count منطقة مختارة',
+      few: '$count مناطق مختارة',
+      two: 'منطقتان مختارتان',
+      one: 'منطقة واحدة مختارة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskZonesRequired => 'اختر منطقة واحدة على الأقل.';
+
+  @override
+  String taskQuantityFor(String zone) {
+    return 'الكمية · $zone';
+  }
+
+  @override
+  String taskAreaHint(String area) {
+    return 'مساحة المنطقة: $area م²';
+  }
+
+  @override
+  String get taskAlreadyDone => 'الشغل منته';
+
+  @override
+  String get taskCompletedOn => 'تاريخ الانتهاء';
+
+  @override
+  String get taskNote => 'ملاحظة (اختيارية)';
+
+  @override
+  String get taskWorkerWillJoin => 'سيضاف هذا الشخص إلى هذه الورشة.';
+
+  @override
+  String get taskOtherWorkers => 'عمال آخرون';
+
+  @override
+  String get taskSiteWorkers => 'في هذه الورشة';
+
+  @override
+  String taskSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سجلت $count مهمة.',
+      many: 'سجلت $count مهمة.',
+      few: 'سجلت $count مهام.',
+      two: 'سجلت مهمتان.',
+      one: 'سجلت مهمة واحدة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskUpdated => 'تم تعديل المهمة.';
+
+  @override
+  String get taskStarted => 'بدأت المهمة.';
+
+  @override
+  String get taskCompletedMsg => 'انتهت المهمة.';
+
+  @override
+  String get taskAccepted => 'تم استلام المهمة.';
+
+  @override
+  String get taskCancelled => 'ألغيت المهمة.';
+
+  @override
+  String get taskRemoved => 'أزيل العامل من المهمة.';
+
+  @override
+  String taskCompleteDateHelp(String number) {
+    return 'تاريخ انتهاء المهمة $number';
+  }
+
+  @override
+  String get taskAcceptTitle => 'استلام المهمة؟';
+
+  @override
+  String taskAcceptBody(String number) {
+    return 'لن يمكن تعديل المهمة $number.';
+  }
+
+  @override
+  String taskCancelTitle(String number) {
+    return 'إلغاء المهمة $number';
+  }
+
+  @override
+  String taskStopTitle(String number) {
+    return 'إيقاف المهمة $number';
+  }
+
+  @override
+  String get taskCancelReason => 'السبب (إجباري)';
+
+  @override
+  String taskRemoveTitle(String name) {
+    return 'إزالة $name من المهمة؟';
+  }
+
+  @override
+  String taskRemoveBody(String number) {
+    return 'المهمة $number لم تبدأ بعد: تتم إزالة العامل من المنطقة. تبقى ظاهرة كملغاة.';
+  }
+
+  @override
+  String get taskRemoveReason => 'أزيل العامل قبل البدء';
+
+  @override
+  String get taskOnlineOnly =>
+      'تُقرأ المهام وتُسجَّل عند توفر الاتصال بالشبكة.';
+
+  @override
+  String get reportAllSite => 'كل الورشة';
+
+  @override
+  String get reportMonth => 'الشهر';
+
+  @override
+  String get reportHelp =>
+      'تحسب فقط المهام المنتهية أو المستلمة، بتاريخ انتهائها.';
+
+  @override
+  String get reportEmpty => 'لا يوجد أي شغل منته في هذه الفترة.';
+
+  @override
+  String get reportTotal => 'مجموع الورشة في هذه الفترة';
+
+  @override
+  String get reportDone => 'المنجز';
+
+  @override
+  String reportAccepted(String value) {
+    return 'منه مستلم $value';
+  }
+
+  @override
+  String reportTaskZoneCount(int tasks, int zones) {
+    return '$tasks مهام · $zones مناطق';
+  }
+
+  @override
+  String get reportPickMonth => 'اختر الشهر';
+
+  @override
+  String get unitsTitle => 'وحدات القياس';
+
+  @override
+  String get unitsHelp =>
+      'عدّل الأسماء والرموز المعروضة. رموز الوحدات والتحويلات (كيس، كغ، طن) لا تتغير.';
+
+  @override
+  String get unitsOnlineOnly => 'إدارة الوحدات تتطلب اتصالاً بالشبكة.';
+
+  @override
+  String get unitEditTitle => 'تعديل الوحدة';
+
+  @override
+  String get unitNameFr => 'الاسم (بالفرنسية)';
+
+  @override
+  String get unitNameAr => 'الاسم (بالعربية، اختياري)';
+
+  @override
+  String get unitSymbolFr => 'الرمز (بالفرنسية)';
+
+  @override
+  String get unitSymbolAr => 'الرمز (بالعربية، اختياري)';
+
+  @override
+  String get unitNameRequired => 'الاسم إلزامي.';
+
+  @override
+  String get unitSymbolRequired => 'الرمز إلزامي.';
+
+  @override
+  String get unitSaved => 'تم تعديل الوحدة.';
+
+  @override
+  String get unitActivated => 'تم تفعيل الوحدة.';
+
+  @override
+  String get unitDeactivated => 'تم تعطيل الوحدة: لم تعد مقترحة عند الإدخال.';
+
+  @override
+  String get unitInactiveBadge => 'معطّلة';
+
+  @override
+  String get errorUniteExistante => 'توجد وحدة بهذا الاسم من قبل.';
+
+  @override
+  String get attendanceMonthTitle => 'ملخص الشهر';
+
+  @override
+  String get attendancePreviousMonth => 'الشهر السابق';
+
+  @override
+  String get attendanceNextMonth => 'الشهر التالي';
+
+  @override
+  String get attendanceMonthNoMarks =>
+      'لا توجد إشعارات هذا الشهر: الجميع حاضرون.';
 }

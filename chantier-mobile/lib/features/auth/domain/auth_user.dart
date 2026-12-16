@@ -4,14 +4,17 @@ import 'package:equatable/equatable.dart';
 /// que ce que le serveur autorise ; le serveur refuse de toute facon (CA-003).
 abstract final class Permissions {
   static const String zonesCreate = 'Zones.Create';
+  static const String zonesUpdate = 'Zones.Update';
   static const String zonesDelete = 'Zones.Delete';
   static const String roomTypesCreate = 'RoomTypes.Create';
   static const String contractAmountView = 'ContractAmount.View';
 
   // Equipe : ouvriers du chantier et travaux par zone (en ligne).
+  static const String unitsUpdate = 'Units.Update';
   static const String tasksView = 'Tasks.View';
   static const String tasksCreate = 'Tasks.Create';
   static const String tasksUpdate = 'Tasks.Update';
+  static const String tasksApprove = 'Tasks.Approve';
   static const String siteTiersView = 'SiteTiers.View';
 
   /// Pointage (ADR 0027) : saisie hors ligne.

@@ -6,6 +6,7 @@ import 'package:chantier_mobile/core/theme/app_colors.dart';
 import 'package:chantier_mobile/core/theme/app_sizes.dart';
 import 'package:chantier_mobile/features/attendance/data/attendance_repository.dart';
 import 'package:chantier_mobile/features/attendance/domain/attendance_models.dart';
+import 'package:chantier_mobile/features/attendance/presentation/attendance_month_screen.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -142,7 +143,26 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.attendanceTitle)),
+      appBar: AppBar(
+        title: Text(l10n.attendanceTitle),
+        actions: [
+          IconButton(
+            key: const Key('attendance-month'),
+            tooltip: l10n.attendanceMonthTitle,
+            icon: const Icon(Icons.calendar_month),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AttendanceMonthScreen(
+                  repository: _repository,
+                  userId: widget.userId,
+                  siteId: widget.siteId,
+                  initialMonth: _date,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: StreamBuilder<List<AttendancePerson>>(
           stream: _people,

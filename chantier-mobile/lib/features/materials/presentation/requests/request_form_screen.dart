@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:chantier_mobile/core/l10n/error_messages.dart';
 import 'package:chantier_mobile/core/l10n/formatters.dart';
 import 'package:chantier_mobile/core/l10n/labels.dart';
+import 'package:chantier_mobile/core/l10n/unit_names.dart';
 import 'package:chantier_mobile/core/l10n/quantity_format.dart';
 import 'package:chantier_mobile/core/theme/app_colors.dart';
 import 'package:chantier_mobile/core/theme/app_sizes.dart';
@@ -820,14 +821,16 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
           runSpacing: 8,
           children: [
             for (final unit in units)
-              OptionChip(
-                selected: _unit == unit,
-                onSelected: () {
-                  if (!_lockedFields) setState(() => _unit = unit);
-                },
-                child: (style) =>
-                    Text(unitLabel(l10n, unit.code), style: style),
-              ),
+              // Unite desactivee : plus proposee, sauf si elle est deja choisie.
+              if (unit == _unit || UnitNames.isActive(unit.code))
+                OptionChip(
+                  selected: _unit == unit,
+                  onSelected: () {
+                    if (!_lockedFields) setState(() => _unit = unit);
+                  },
+                  child: (style) =>
+                      Text(unitLabel(l10n, unit.code), style: style),
+                ),
           ],
         ),
         if (_unit == null &&

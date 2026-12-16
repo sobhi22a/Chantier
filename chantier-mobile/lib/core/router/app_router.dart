@@ -62,7 +62,9 @@ import 'package:chantier_mobile/features/materials/presentation/requests/request
 import 'package:chantier_mobile/features/materials/presentation/requests/requests_cubit.dart';
 import 'package:chantier_mobile/features/materials/presentation/requests/requests_screen.dart';
 import 'package:chantier_mobile/features/materials/presentation/widgets/request_labels.dart';
+import 'package:chantier_mobile/features/settings/data/units_remote.dart';
 import 'package:chantier_mobile/features/settings/presentation/settings_screen.dart';
+import 'package:chantier_mobile/features/settings/presentation/units_screen.dart';
 import 'package:chantier_mobile/features/sites/data/sites_repository.dart';
 import 'package:chantier_mobile/features/sites/presentation/site_detail_cubit.dart';
 import 'package:chantier_mobile/features/sites/presentation/site_detail_screen.dart';
@@ -72,6 +74,8 @@ import 'package:chantier_mobile/features/sync_queue/presentation/conflict_review
 import 'package:chantier_mobile/features/sync_queue/presentation/delivery_review_screen.dart';
 import 'package:chantier_mobile/features/sync_queue/presentation/pending_operations_screen.dart';
 import 'package:chantier_mobile/features/team/data/team_remote.dart';
+import 'package:chantier_mobile/features/team/presentation/tasks_cubit.dart';
+import 'package:chantier_mobile/features/team/presentation/tasks_screen.dart';
 import 'package:chantier_mobile/features/team/presentation/workers_cubit.dart';
 import 'package:chantier_mobile/features/team/presentation/workers_screen.dart';
 import 'package:chantier_mobile/features/team/presentation/zone_team_cubit.dart';
@@ -105,6 +109,7 @@ abstract final class AppRouter {
   static const String pending = '/pending';
   static const String cash = '/cash';
   static const String settings = '/settings';
+  static const String units = '/settings/units';
   static const String logout = '/logout';
 
   static String siteDetail(String siteId) => '/sites/$siteId';
@@ -115,7 +120,12 @@ abstract final class AppRouter {
   static String zoneNode(String siteId, String zoneId) =>
       '/sites/$siteId/zone/$zoneId';
 
+  static String editZone(String siteId, String zoneId) =>
+      '/sites/$siteId/zone/$zoneId/edit';
+
   static String workers(String siteId) => '/sites/$siteId/workers';
+
+  static String tasks(String siteId) => '/sites/$siteId/tasks';
 
   static String attendance(String siteId, [DateTime? date]) =>
       '/sites/$siteId/attendance'
@@ -248,6 +258,7 @@ abstract final class AppRouter {
                         context.push(deliveries(site.id)),
                     onOpenZones: (site) => context.push(zones(site.id)),
                     onOpenWorkers: (site) => context.push(workers(site.id)),
+                    onOpenTasks: (site) => context.push(tasks(site.id)),
                     onOpenAttendance: (site) =>
                         context.push(attendance(site.id)),
                   ),
@@ -282,6 +293,12 @@ abstract final class AppRouter {
                           onAddZone: (site) => context.push(newZone(site.id)),
                           onOpenZone: (zone) =>
                               context.push(zoneNode(siteId, zone.id)),
+                          onEditZone: (zone) async {
+                            await context.push<bool>(
+                              editZone(siteId, zone.id),
+                              extra: zone,
+                            );
+                          },
                         ),
                       );
                     },
@@ -315,6 +332,71 @@ abstract final class AppRouter {
                           zoneId: state.pathParameters['zoneId']!,
                           onOpenZone: (zone) =>
                               context.push(zoneNode(siteId, zone.id)),
+                          onEditZone: (zone) async {
+                            await context.push<bool>(
+                              editZone(siteId, zone.id),
+                              extra: zone,
+                            );
+                          },
+                        ),
+                      );
+                    },
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (context, state) {
+                          final siteId = state.pathParameters['siteId']!;
+                          final zone = state.extra;
+                          if (zone is! ZoneRow) {
+                            return const SplashScreen();
+                          }
+                          return AddZoneScreen(
+                            siteId: siteId,
+                            userId: authBloc.state.user!.id,
+                            repository: sl<ZonesRepository>(),
+                            remote: sl<TeamRemote>(),
+                            canCreateRoomType: authBloc.state.user!.can(
+                              Permissions.roomTypesCreate,
+                            ),
+                            editing: zone,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'tasks',
+                    builder: (context, state) {
+                      final siteId = state.pathParameters['siteId']!;
+                      final user = authBloc.state.user!;
+                      return MultiBlocProvider(
+                        providers: [
+                          BlocProvider(
+                            create: (_) => SiteDetailCubit(
+                              repository: sl<SitesRepository>(),
+                              siteId: siteId,
+                            ),
+                          ),
+                          BlocProvider(
+                            create: (_) => TasksCubit(
+                              remote: sl<TeamRemote>(),
+                              siteId: siteId,
+                              withWorkers: user.can(Permissions.siteTiersView),
+                              units: sl<UnitsRemote>(),
+                            ),
+                          ),
+                          BlocProvider(
+                            create: (_) => WorkReportCubit(
+                              remote: sl<TeamRemote>(),
+                              siteId: siteId,
+                            ),
+                          ),
+                        ],
+                        child: TasksScreen(
+                          user: user,
+                          remote: sl<TeamRemote>(),
+                          siteId: siteId,
+                          dialer: sl<PhoneDialer>(),
                         ),
                       );
                     },
@@ -348,6 +430,7 @@ abstract final class AppRouter {
                           user: user,
                           remote: sl<TeamRemote>(),
                           siteId: siteId,
+                          dialer: sl<PhoneDialer>(),
                         ),
                       );
                     },
@@ -976,7 +1059,12 @@ abstract final class AppRouter {
             builder: (context, state) => SettingsScreen(
               authRepository: sl<AuthRepository>(),
               onLogout: () => context.push(logout),
+              onOpenUnits: () => context.push(units),
             ),
+          ),
+          GoRoute(
+            path: units,
+            builder: (context, state) => UnitsScreen(remote: sl<UnitsRemote>()),
           ),
           GoRoute(path: logout, builder: (_, _) => const LogoutScreen()),
         ],

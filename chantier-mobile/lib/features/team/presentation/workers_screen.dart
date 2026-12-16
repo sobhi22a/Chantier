@@ -6,7 +6,9 @@ import 'package:chantier_mobile/core/network/api_exception.dart';
 import 'package:chantier_mobile/core/theme/app_colors.dart';
 import 'package:chantier_mobile/core/theme/app_sizes.dart';
 import 'package:chantier_mobile/core/widgets/ltr_text.dart';
+import 'package:chantier_mobile/core/widgets/phone_call_button.dart';
 import 'package:chantier_mobile/features/auth/domain/auth_user.dart';
+import 'package:chantier_mobile/features/materials/data/supplier_contact.dart';
 import 'package:chantier_mobile/features/team/data/team_remote.dart';
 import 'package:chantier_mobile/features/team/presentation/new_worker_sheet.dart';
 import 'package:chantier_mobile/features/team/presentation/team_format.dart';
@@ -22,12 +24,16 @@ class WorkersScreen extends StatefulWidget {
     required this.user,
     required this.remote,
     required this.siteId,
+    required this.dialer,
     super.key,
   });
 
   final AuthUser user;
   final TeamRemote remote;
   final String siteId;
+
+  /// Appel d'un ouvrier (`tel:` par `url_launcher`).
+  final PhoneDialer dialer;
 
   @override
   State<WorkersScreen> createState() => _WorkersScreenState();
@@ -213,6 +219,13 @@ class _WorkersScreenState extends State<WorkersScreen> {
                           ],
                         ),
                       ),
+                      if (worker.phone != null &&
+                          worker.phone!.trim().isNotEmpty)
+                        PhoneCallButton(
+                          phone: worker.phone!,
+                          name: worker.fullName,
+                          dialer: widget.dialer,
+                        ),
                       if (_canEditSite)
                         IconButton(
                           tooltip: l10n.workerRemove,

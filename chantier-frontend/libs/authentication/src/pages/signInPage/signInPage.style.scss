@@ -1,6 +1,6 @@
-// Connexion : panneau de marque noir, mètre ruban, formulaire sur blanc.
+// Connexion : panneau de marque bleu nuit (logo Bativa360), mètre ruban, formulaire sur blanc.
 // Propriétés logiques uniquement : la mise en page s'inverse seule en arabe.
-// Palette : noir #111111, gris acier #8a939b, jaune #ffc300.
+// Palette : bleu nuit #000c38 (marque), noir #111111, gris acier #8a939b, jaune #ffc300.
 
 // Deux colonnes : grand écran, ou téléphone couché (large mais peu haut).
 $split: "screen and (min-width: 62em), screen and (orientation: landscape) and (min-width: 36em) and (max-height: 34em)";
@@ -18,7 +18,7 @@ $split: "screen and (min-width: 62em), screen and (orientation: landscape) and (
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.25rem 1rem;
-  background-color: #111111;
+  background-color: #000c38;
   color: #ffffff;
 }
 
@@ -28,7 +28,7 @@ $split: "screen and (min-width: 62em), screen and (orientation: landscape) and (
   gap: 0.875rem;
 }
 
-// Le logo est posé sur une pastille blanche, comme dans le menu latéral.
+// Le logo garde son propre fond bleu nuit, celui du panneau.
 .sign-in__mark {
   display: flex;
   flex: none;
@@ -36,12 +36,16 @@ $split: "screen and (min-width: 62em), screen and (orientation: landscape) and (
   justify-content: center;
   inline-size: 4rem;
   block-size: 4rem;
+  overflow: hidden;
   border-radius: var(--mantine-radius-md);
-  background-color: #ffffff;
+
+  picture {
+    display: contents;
+  }
 
   img {
-    inline-size: 88%;
-    block-size: 88%;
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: contain;
   }
 }
@@ -51,7 +55,6 @@ $split: "screen and (min-width: 62em), screen and (orientation: landscape) and (
   font-size: 1.75rem;
   font-weight: 800;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .sign-in__motto {
@@ -223,6 +226,23 @@ $split: "screen and (min-width: 62em), screen and (orientation: landscape) and (
 
   .sign-in__form {
     margin-block: auto;
+  }
+}
+
+// Grand écran : le logo complet porte déjà le nom, qui reste lu par les lecteurs d'écran.
+@media screen and (min-width: 62em) {
+  .sign-in__mark {
+    inline-size: clamp(14rem, 30vw, 26rem);
+    block-size: clamp(14rem, 30vw, 26rem);
+  }
+
+  .sign-in__name {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

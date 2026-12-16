@@ -1,9 +1,9 @@
 {
   "app": {
-    "title": "Chantier",
+    "title": "Bativa360",
     "tagline": "Suivi de chantier",
     "home": {
-      "title": "Back-office Chantier",
+      "title": "Back-office Bativa360",
       "intro": "Gestion des chantiers, des zones et des équipes."
     }
   },

@@ -29,7 +29,7 @@ void main() {
   test('le texte arabe est bien en arabe (sauf les noms de langue)', () {
     final arabicLetters = RegExp(r'[؀-ۿ]');
     for (final entry in ar.entries) {
-      if (entry.key == 'languageFrench') continue;
+      if (entry.key == 'languageFrench' || entry.key == 'appName') continue;
       expect(
         arabicLetters.hasMatch(entry.value),
         isTrue,

@@ -8,6 +8,9 @@ import 'package:flutter/painting.dart';
 abstract final class AppColors {
   static const Color primary = Color(0xFF111111);
   static const Color onPrimary = Color(0xFFFFFFFF);
+
+  /// Bleu nuit du logo Bativa360 : fond de la marque (ecran de connexion).
+  static const Color brand = Color(0xFF000C38);
   static const Color primaryContainer = Color(0xFFE4E7EA);
   static const Color onPrimaryContainer = Color(0xFF111111);
 

@@ -3,6 +3,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
 import { Link, Outlet } from "react-router-dom";
 
+import { UnitsProviderContainer } from "../../../../features/catalog/containers/UnitsProvider.container";
 import { RoomTypesProviderContainer } from "../../../../features/sites/containers/RoomTypesProvider.container";
 import { BACK_OFFICE_ROUTES } from "../../../providers/router/navigationRoutes";
 import { AppHeader } from "../header/AppHeader.component";
@@ -48,7 +49,9 @@ export const DashboardLayout = () => {
       </AppShell.Navbar>
       <AppShell.Main id="main-content" tabIndex={-1}>
         <RoomTypesProviderContainer>
-          <Outlet />
+          <UnitsProviderContainer>
+            <Outlet />
+          </UnitsProviderContainer>
         </RoomTypesProviderContainer>
       </AppShell.Main>
     </AppShell>

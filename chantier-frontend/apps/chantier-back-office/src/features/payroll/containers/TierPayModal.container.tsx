@@ -16,7 +16,7 @@ import {
   type TierPayResponse,
 } from "@chantier-frontend/api-core";
 import { PERMISSIONS_RESOURCES, usePermissions } from "@chantier-frontend/authentication";
-import { pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter } from "@chantier-frontend/i18n";
+import { pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter, useSelectableUnits } from "@chantier-frontend/i18n";
 import { GenericErrorComponent, GenericLoaderComponent, useNotifications } from "@chantier-frontend/user-interface";
 
 import { FormSubmitAlerts } from "../../../shared/components/FormSubmitAlerts";
@@ -55,6 +55,7 @@ const TierPayForm = ({ settings, tasks, monthlySlip, monthlyOnly, onReload, onCl
   const { t } = useTranslation(["team", "common"]);
   const { language } = useLanguage();
   const { unitName } = useQuantityFormatter();
+  const selectable = useSelectableUnits();
   const { showNotification } = useNotifications();
   const { can } = usePermissions();
   const [values, setValues] = useState<TierPayFormValues>(() => settingsToForm(settings, firstOfMonth()));
@@ -187,7 +188,7 @@ const TierPayForm = ({ settings, tasks, monthlySlip, monthlyOnly, onReload, onCl
                   label={t("team:payroll.settings.unit", { line: index + 1 })}
                   allowDeselect={false}
                   w={150}
-                  data={[...new Set([...WORK_UNITS, rate.unit])].map((unit) => ({ value: unit, label: unitName(unit) }))}
+                  data={selectable([...new Set([...WORK_UNITS, rate.unit])], [rate.unit]).map((unit) => ({ value: unit, label: unitName(unit) }))}
                   value={rate.unit}
                   onChange={(value) => changeRate(rate.key, { unit: (value ?? "m2") as MeasureUnit })}
                 />

@@ -72,6 +72,7 @@ Aucun message d'erreur ne contient de nom, d'identifiant de connexion ni de tél
 | `SOUS_STATUT_INACTIF` | 422 | Poser un sous-statut désactivé | statuts |
 | `MODELE_EXISTANT` | 422 | Nom de modèle de demande déjà utilisé (casse, accents et espaces ignorés) | modèles |
 | `TYPE_LOCAL_EXISTANT` | 422 | Nom de type de local déjà utilisé (casse, accents et espaces ignorés) | administration |
+| `UNITE_EXISTANTE` | 422 | Nom d'unité déjà utilisé (casse, accents et espaces ignorés) | administration |
 | `TYPE_LOCAL_UTILISE` | 422 | Supprimer un type de départ ou utilisé par une zone ; désactiver « Autre » | administration |
 | `TYPE_OUVRAGE_EXISTANT` | 422 | Nom de type d'ouvrage déjà utilisé (casse, accents et espaces ignorés) | administration |
 | `TYPE_OUVRAGE_UTILISE` | 422 | Supprimer un type de départ ou utilisé par un chantier ; désactiver « Autre » | administration |

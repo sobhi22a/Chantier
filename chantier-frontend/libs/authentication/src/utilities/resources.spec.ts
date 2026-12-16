@@ -30,6 +30,7 @@ describe("constantes d'authentification", () => {
       "TierPhone",
       "Tiers",
       "Trades",
+      "Units",
       "UserPhone",
       "Users",
       "Zones",

@@ -19,7 +19,7 @@ import type {
 
 export type TestRole = "Admin" | "Direction" | "ConducteurTravaux" | "Achats" | "ChefChantier" | "ChefEquipe";
 
-const VIEW = ["Sites.View", "Zones.View", "SiteMembers.View"];
+const VIEW = ["Sites.View", "Zones.View", "SiteMembers.View", "Units.View"];
 
 /**
  * Matrice des permissions du lot « demandes de matériaux » (contrat `docs/api/demandes-materiaux-livraisons.md`, ADR 0012) :
@@ -118,6 +118,7 @@ export const PERMISSIONS_BY_ROLE: Record<TestRole, string[]> = {
     "Roles.View",
     "Roles.Create",
     "Roles.Update",
+    "Units.Update",
     ...TEAM_MANAGE,
     "Tasks.Approve",
     "Payroll.View",

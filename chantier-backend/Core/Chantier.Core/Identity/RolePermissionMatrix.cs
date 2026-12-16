@@ -17,7 +17,7 @@ public static class RolePermissionMatrix
     // Tous les roles voient le catalogue, les demandes et les livraisons de leurs chantiers (prix, telephone et photos a part).
     private static readonly string[] MaterialsReadOnly =
     [
-        Permissions.ProductsView, Permissions.SuppliersView, Permissions.RequestsView, Permissions.DeliveriesView,
+        Permissions.ProductsView, Permissions.SuppliersView, Permissions.RequestsView, Permissions.DeliveriesView, Permissions.UnitsView,
     ];
 
     // Caisse (ADR 0024) : la direction voit tout, ouvre, alimente et controle. Exception a « Direction lit seulement » (H-ARCH-CAI-09).
@@ -40,6 +40,7 @@ public static class RolePermissionMatrix
             Permissions.RolesView, Permissions.RolesCreate, Permissions.RolesUpdate,
             Permissions.TradesView, Permissions.TradesCreate, Permissions.TradesUpdate,
             Permissions.RoomTypesView, Permissions.RoomTypesCreate, Permissions.RoomTypesUpdate, Permissions.RoomTypesDelete,
+            Permissions.UnitsUpdate,
             Permissions.SiteTypesView, Permissions.SiteTypesCreate, Permissions.SiteTypesUpdate, Permissions.SiteTypesDelete,
             Permissions.TiersView, Permissions.TiersCreate, Permissions.TiersUpdate, Permissions.TierPhoneView,
             Permissions.SiteTiersView, Permissions.SiteTiersUpdate,

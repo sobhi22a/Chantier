@@ -72,6 +72,8 @@ public static class ErrorCatalog
         [ErrorCodes.ModeleExistant] = new(422, "Modèle déjà existant", "Un modèle de même nom existe déjà."),
         [ErrorCodes.TypeLocalExistant] = new(422, "Type de local déjà existant", "Un type de local de même nom existe déjà."),
         [ErrorCodes.TypeLocalUtilise] = new(422, "Type de local conservé", "Ce type de local ne peut pas être retiré : il est utilisé ou fait partie des types de départ."),
+        [ErrorCodes.ZoneUtilisee] = new(422, "Zone utilisée", "Cette zone est utilisée par une tâche ou une demande : archivez-la au lieu de la supprimer."),
+        [ErrorCodes.UniteExistante] = new(422, "Unité déjà existante", "Une unité de même nom existe déjà."),
         [ErrorCodes.TypeOuvrageExistant] = new(422, "Type d'ouvrage déjà existant", "Un type d'ouvrage de même nom existe déjà."),
         [ErrorCodes.TypeOuvrageUtilise] = new(422, "Type d'ouvrage conservé", "Ce type d'ouvrage ne peut pas être retiré : il est utilisé ou fait partie des types de départ."),
         [ErrorCodes.PrixUniteExistant] = new(422, "Prix déjà saisi", "Cette unité a déjà un prix par défaut."),

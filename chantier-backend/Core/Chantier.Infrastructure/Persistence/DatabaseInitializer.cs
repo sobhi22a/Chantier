@@ -60,6 +60,7 @@ public static class DatabaseInitializer
         await provider.GetRequiredService<ReferenceDataSeeder>().SeedAsync(cancellationToken: cancellationToken);
         await provider.GetRequiredService<TradeSeeder>().SeedAsync(cancellationToken);
         await provider.GetRequiredService<RoomTypeSeeder>().SeedAsync(cancellationToken);
+        await provider.GetRequiredService<UnitSeeder>().SeedAsync(cancellationToken);
         await provider.GetRequiredService<SiteTypeSeeder>().SeedAsync(cancellationToken);
         await provider.GetRequiredService<CashCategorySeeder>().SeedAsync(cancellationToken);
 

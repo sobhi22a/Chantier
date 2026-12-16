@@ -14,6 +14,7 @@ import {
   IconChecklist,
   IconPackage,
   IconRulerMeasure,
+  IconRuler2,
   IconShieldLock,
   IconTool,
   IconTruck,
@@ -66,6 +67,7 @@ export const SidebarNavigation = ({ onNavigate }: { onNavigate?: () => void }) =
   const canSeeProducts = can(PERMISSIONS_RESOURCES.PRODUCTS, "View");
   const canSeeSuppliers = can(PERMISSIONS_RESOURCES.SUPPLIERS, "View");
   const canManageStatuses = can("RequestStatuses.Update");
+  const canManageUnits = can(PERMISSIONS_RESOURCES.UNITS, "Update");
   const canSeeTiers = can(PERMISSIONS_RESOURCES.TIERS, "View");
   // La liste des métiers ne s'ouvre au menu qu'à qui la tient ou voit les ouvriers.
   const canSeeTrades = canSeeTiers && can(PERMISSIONS_RESOURCES.TRADES, "View");
@@ -131,7 +133,7 @@ export const SidebarNavigation = ({ onNavigate }: { onNavigate?: () => void }) =
             {canSeeRoles ? item(BACK_OFFICE_ROUTES.ADMIN_ROLES, t("nav.roles"), <IconShieldLock size={20} aria-hidden />) : null}
           </Section>
         ) : null}
-        {canSeeProducts || canSeeSuppliers || canManageStatuses ? (
+        {canSeeProducts || canSeeSuppliers || canManageStatuses || canManageUnits ? (
           <Section title={t("nav.catalog")}>
             {canSeeProducts
               ? item(BACK_OFFICE_ROUTES.CATALOG_PRODUCTS, t("nav.products"), <IconPackage size={20} aria-hidden />)
@@ -142,6 +144,7 @@ export const SidebarNavigation = ({ onNavigate }: { onNavigate?: () => void }) =
             {canManageStatuses
               ? item(BACK_OFFICE_ROUTES.CATALOG_REQUEST_STATUSES, t("nav.requestStatuses"), <IconTags size={20} aria-hidden />)
               : null}
+            {canManageUnits ? item(BACK_OFFICE_ROUTES.CATALOG_UNITS, t("nav.units"), <IconRuler2 size={20} aria-hidden />) : null}
           </Section>
         ) : null}
       </Stack>

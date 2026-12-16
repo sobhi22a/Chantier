@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { useApiErrorMessage, useUnitRatesDeleteMutation, useUnitRatesListQuery, type MeasureUnit, type UnitRateResponse } from "@chantier-frontend/api-core";
 import { PERMISSIONS_RESOURCES, usePermissions } from "@chantier-frontend/authentication";
-import { formatAmount, Ltr, MEASURE_UNITS, useQuantityFormatter } from "@chantier-frontend/i18n";
+import { formatAmount, Ltr, MEASURE_UNITS, useQuantityFormatter, useSelectableUnits } from "@chantier-frontend/i18n";
 import {
   GenericConfirmDialogComponent,
   GenericEmptyComponent,
@@ -22,13 +22,14 @@ export const UnitRatesBrowserContainer = () => {
   const { can } = usePermissions();
   const { describe, getMessage } = useApiErrorMessage();
   const { unitName } = useQuantityFormatter();
+  const selectable = useSelectableUnits();
   const { showNotification } = useNotifications();
   const [editing, setEditing] = useState<UnitRateResponse | "new" | null>(null);
   const [deleting, setDeleting] = useState<UnitRateResponse | null>(null);
   const [remove, removeState] = useUnitRatesDeleteMutation();
   const { data, isLoading, isError, error, refetch } = useUnitRatesListQuery();
   const canUpdate = can(PERMISSIONS_RESOURCES.PAYROLL, "Update");
-  const freeUnits: MeasureUnit[] = MEASURE_UNITS.filter((unit) => !data?.items.some((rate) => rate.unit === unit));
+  const freeUnits: MeasureUnit[] = selectable(MEASURE_UNITS).filter((unit) => !data?.items.some((rate) => rate.unit === unit));
 
   const confirmDelete = async () => {
     if (!deleting) return;

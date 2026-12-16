@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { isApiError, useDeliveriesCreateMutation, useSitesListQuery, type MaterialRequestResponse } from "@chantier-frontend/api-core";
 import { usePermissions } from "@chantier-frontend/authentication";
-import { pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter, type MeasureUnitCode } from "@chantier-frontend/i18n";
+import { pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter, type MeasureUnitCode, useSelectableUnits } from "@chantier-frontend/i18n";
 import { useNotifications } from "@chantier-frontend/user-interface";
 
 import { deliveryUnitOptions } from "../components/DeliveryForm.component";
@@ -82,7 +82,9 @@ const DeliveryLine = ({ number, siteId, line, errors, refusal, withPrice, remova
   const { t, i18n } = useTranslation(["materials", "errors"]);
   const { unitName } = useQuantityFormatter();
   const product = useCatalogProduct(line.request ? line.request.product.productId : line.productId || null);
-  const unitOptions = deliveryUnitOptions(line.request?.quantity.unit ?? null, product, line.request !== null && !line.request.product.productId);
+  const selectable = useSelectableUnits();
+  const requestUnit = line.request?.quantity.unit ?? null;
+  const unitOptions = selectable(deliveryUnitOptions(requestUnit, product, line.request !== null && !line.request.product.productId), [requestUnit, line.unit]);
   const message = (key: string | undefined) => (key ? t(key as "materials:deliveries.form.unitRequired") : undefined);
 
   return (

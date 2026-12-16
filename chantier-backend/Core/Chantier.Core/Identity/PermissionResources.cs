@@ -23,6 +23,7 @@ public static class PermissionResources
     public const string Roles = "Roles";
     public const string Trades = "Trades";
     public const string RoomTypes = "RoomTypes";
+    public const string Units = "Units";
     public const string SiteTypes = "SiteTypes";
     public const string Tiers = "Tiers";
     public const string TierPhone = "TierPhone";
@@ -132,6 +133,8 @@ public static class Permissions
     public const string RoomTypesCreate = "RoomTypes.Create";
     public const string RoomTypesUpdate = "RoomTypes.Update";
     public const string RoomTypesDelete = "RoomTypes.Delete";
+    public const string UnitsView = "Units.View";
+    public const string UnitsUpdate = "Units.Update";
     public const string SiteTypesView = "SiteTypes.View";
     public const string SiteTypesCreate = "SiteTypes.Create";
     public const string SiteTypesUpdate = "SiteTypes.Update";

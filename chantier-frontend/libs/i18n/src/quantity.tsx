@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { formatNumber } from "./formatters";
 import { Ltr } from "./Ltr";
 import { toLanguage } from "./languages";
+import { customUnitName, customUnitSymbol, useUnitNames } from "./unitNames";
 
 /** Unités du référentiel (skill `metier-chantier`) : codes stables du serveur. */
 export const MEASURE_UNITS = ["u", "ml", "m2", "m3", "kg", "t", "sac", "l", "h", "j", "pj", "ft"] as const;
@@ -30,12 +31,14 @@ export const useQuantityFormatter = () => {
   const { t, i18n } = useTranslation("common");
   const translate = t as unknown as (key: string, options?: Record<string, unknown>) => string;
   const isArabic = toLanguage(i18n.resolvedLanguage ?? i18n.language) === "ar";
+  const units = useUnitNames();
 
   /** « sac » ou « sacs » selon la valeur (pluriel de la langue) ; un code inconnu du client s'affiche tel quel. */
   const unitLabel = (unit: string | null | undefined, value = 1): string =>
-    isMeasureUnit(unit) ? translate(`measureUnits.${unit}`, { count: value }) : (unit ?? "?");
+    isMeasureUnit(unit) ? (customUnitSymbol(units, unit, isArabic) ?? translate(`measureUnits.${unit}`, { count: value })) : (unit ?? "?");
 
-  const unitName = (unit: string): string => (isMeasureUnit(unit) ? translate(`measureUnitNames.${unit}`) : unit);
+  const unitName = (unit: string): string =>
+    isMeasureUnit(unit) ? (customUnitName(units, unit, isArabic) ?? translate(`measureUnitNames.${unit}`)) : unit;
 
   const numberText = (value: number | null | undefined): string =>
     value === null || value === undefined ? "?" : formatNumber(value, { maximumFractionDigits: MAX_QUANTITY_DECIMALS });

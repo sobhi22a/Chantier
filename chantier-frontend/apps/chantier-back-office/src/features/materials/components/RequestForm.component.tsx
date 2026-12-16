@@ -7,7 +7,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { isApiError, type ProductResponse, type RequestTemplateResponse, type SiteResponse } from "@chantier-frontend/api-core";
-import { MEASURE_UNITS, pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter } from "@chantier-frontend/i18n";
+import { MEASURE_UNITS, pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter, useSelectableUnits } from "@chantier-frontend/i18n";
 import { applyServerErrors, useFieldError, useNotifications, type CodeToField } from "@chantier-frontend/user-interface";
 
 import { FormSubmitAlerts } from "../../../shared/components/FormSubmitAlerts";
@@ -87,6 +87,7 @@ export const RequestForm = ({
   const { t } = useTranslation(["materials", "common"]);
   const { language } = useLanguage();
   const { quantityText, unitName } = useQuantityFormatter();
+  const selectable = useSelectableUnits();
   const productDisplay = useProductDisplay();
   const { showNotification } = useNotifications();
   const fieldError = useFieldError();
@@ -138,7 +139,8 @@ export const RequestForm = ({
     setValue("unit", product ? product.defaultUnit : "", { shouldValidate: true });
   };
 
-  const unitOptions = productMode === "catalog" ? (catalogProduct?.allowedUnits ?? []) : [...MEASURE_UNITS];
+  // Unité désactivée : plus proposée, sauf si elle est déjà choisie.
+  const unitOptions = selectable(productMode === "catalog" ? (catalogProduct?.allowedUnits ?? []) : [...MEASURE_UNITS], [values.unit]);
 
   // Équivalence indicative (ADR 0014) : jamais un chiffre qui fait foi ; absente quand elle n'a pas de sens.
   const quantityTextValue = normalizeQuantityText(values.quantity ?? "");

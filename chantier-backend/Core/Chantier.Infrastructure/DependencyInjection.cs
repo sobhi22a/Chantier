@@ -92,6 +92,7 @@ public static class DependencyInjection
         services.AddTransient<IRoleAdminService, RoleAdminService>();
         services.AddTransient<ITradeService, TradeService>();
         services.AddTransient<IRoomTypeService, RoomTypeService>();
+        services.AddTransient<IUnitService, UnitService>();
         services.AddTransient<ISiteTypeService, SiteTypeService>();
         services.AddTransient<IUnitRateService, UnitRateService>();
         services.AddTransient<ITierService, TierService>();
@@ -170,6 +171,7 @@ public static class DependencyInjection
         services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<TradeSeeder>();
         services.AddScoped<RoomTypeSeeder>();
+        services.AddScoped<UnitSeeder>();
         services.AddScoped<SiteTypeSeeder>();
         services.AddScoped<CashCategorySeeder>();
         services.AddScoped<DemoDataSeeder>();

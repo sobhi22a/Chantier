@@ -62,6 +62,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Trade> Trades => Set<Trade>();
     public DbSet<RoomTypeDefinition> RoomTypes => Set<RoomTypeDefinition>();
 
+    public DbSet<UnitDefinition> Units => Set<UnitDefinition>();
+
     public DbSet<SiteTypeDefinition> SiteTypes => Set<SiteTypeDefinition>();
 
     public DbSet<UnitRate> UnitRates => Set<UnitRate>();

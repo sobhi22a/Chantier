@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appName => 'ezy-chantier';
+  String get appName => 'Bativa360';
 
   @override
   String get sitesTitle => 'Mes chantiers';
@@ -2883,4 +2883,129 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get attendanceMonthNoMarks =>
       'Aucun signalement ce mois-ci : tout le monde était présent.';
+
+  @override
+  String get cashFollowTitle => 'Suivi des caisses';
+
+  @override
+  String get cashFollowBoxesTab => 'Caisses';
+
+  @override
+  String get cashFollowControlTab => 'À contrôler';
+
+  @override
+  String get cashFollowIncludeClosed => 'Afficher les caisses clôturées';
+
+  @override
+  String get cashFollowEmpty => 'Aucune caisse.';
+
+  @override
+  String get cashFollowNothingToControl => 'Aucune dépense à contrôler.';
+
+  @override
+  String get cashFollowMore => 'Voir plus';
+
+  @override
+  String cashFollowTotals(int count) {
+    return 'Total ($count caisses ouvertes)';
+  }
+
+  @override
+  String get cashFollowReceived => 'Reçu';
+
+  @override
+  String get cashFollowSpent => 'Dépensé';
+
+  @override
+  String get cashFollowReturned => 'Rendu';
+
+  @override
+  String get cashFollowRejected => 'Rejeté';
+
+  @override
+  String cashFollowToControl(int count) {
+    return 'À contrôler ($count)';
+  }
+
+  @override
+  String get cashFollowLastOperation => 'Dernière opération';
+
+  @override
+  String get cashFollowPendingTransfers => 'Remises en cours';
+
+  @override
+  String get cashFollowLedger => 'Journal';
+
+  @override
+  String get cashFollowLedgerEmpty => 'Aucune opération.';
+
+  @override
+  String get cashFollowBalanceAfter => 'Solde après';
+
+  @override
+  String get cashFollowHolder => 'Chef';
+
+  @override
+  String get cashFollowHolderReply => 'Réponse du chef';
+
+  @override
+  String get cashFollowReason => 'Motif';
+
+  @override
+  String get cashFollowReviewNote => 'Remarque du contrôle';
+
+  @override
+  String get cashFollowApprove => 'Approuver';
+
+  @override
+  String get cashFollowApproved => 'Dépense approuvée.';
+
+  @override
+  String get cashFollowRequestInfo => 'Demander un complément';
+
+  @override
+  String get cashFollowRequestInfoNote => 'Que faut-il compléter ?';
+
+  @override
+  String get cashFollowRequestInfoDone => 'Complément demandé.';
+
+  @override
+  String get cashFollowReject => 'Rejeter';
+
+  @override
+  String get cashFollowRejectIntro =>
+      'Le montant revient au solde du chef, qui en reste redevable.';
+
+  @override
+  String get cashFollowRejectDone => 'Dépense rejetée.';
+
+  @override
+  String get cashFollowUndo => 'Annuler le contrôle';
+
+  @override
+  String get cashFollowUndoNote => 'Pourquoi annuler le contrôle ?';
+
+  @override
+  String get cashFollowUndone => 'Contrôle annulé.';
+
+  @override
+  String get cashReasonUnjustified => 'Non justifiée';
+
+  @override
+  String get cashReasonNotAllowed => 'Dépense non autorisée';
+
+  @override
+  String get cashExpenseMarkLargeAmount => 'Gros montant';
+
+  @override
+  String get cashExpenseMarkNoProof => 'Sans reçu';
+
+  @override
+  String get cashExpenseMarkPhotoPending => 'Photo en attente';
+
+  @override
+  String get cashExpenseMarkPossibleDuplicate => 'Doublon possible';
+
+  @override
+  String get cashExpenseMarkOld => 'Ancienne';
 }

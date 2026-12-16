@@ -20,6 +20,7 @@ class SitesScreen extends StatelessWidget {
     required this.onOpenSite,
     required this.onOpenSettings,
     this.onOpenCash,
+    this.onOpenCashFollow,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class SitesScreen extends StatelessWidget {
 
   /// « Mes caisses » : absent sans la permission `CashBoxes.Use`.
   final VoidCallback? onOpenCash;
+
+  /// « Suivi des caisses » (direction) : absent sans `CashBoxes.ViewAll` ni `CashExpenses.Control`.
+  final VoidCallback? onOpenCashFollow;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +46,12 @@ class SitesScreen extends StatelessWidget {
               tooltip: l10n.cashBoxesTitle,
               icon: const Icon(Icons.payments_outlined),
               onPressed: onOpenCash,
+            ),
+          if (onOpenCashFollow != null)
+            IconButton(
+              tooltip: l10n.cashFollowTitle,
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              onPressed: onOpenCashFollow,
             ),
           IconButton(
             tooltip: l10n.settingsTitle,

@@ -44,6 +44,10 @@ abstract final class Permissions {
 
   // Caisse du chef de chantier (ADR 0023, 0026) : le mobile n'agit que pour le titulaire.
   static const String cashBoxesUse = 'CashBoxes.Use';
+
+  // Suivi des caisses par la direction, en ligne seulement.
+  static const String cashBoxesViewAll = 'CashBoxes.ViewAll';
+  static const String cashExpensesControl = 'CashExpenses.Control';
 }
 
 /// Utilisateur connecte, tel que memorise sur le telephone pour la session hors ligne.

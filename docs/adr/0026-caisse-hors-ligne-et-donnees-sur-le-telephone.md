@@ -29,3 +29,8 @@ Le chef saisit une semaine de dépenses sans réseau, sur plusieurs caisses, et 
 - Plus facile : saisie complète hors ligne sans nouvelle bibliothèque.
 - Plus difficile : nouvelles tables à inclure dans chaque purge et cascade ; migration Drift à tester avec une file pleine.
 - À surveiller : volume des dépenses par chef (revoir la fenêtre au-delà de quelques milliers) ; **SQLCipher devient obligatoire** avant tout téléphone, tarif ou évaluation sur mobile.
+
+## Complément (2026-12-16) : suivi des caisses par la direction sur mobile
+- Demande de l'utilisateur : l'administrateur suit les caisses depuis le téléphone (soldes par chef, journal, dépenses à contrôler).
+- **En ligne seulement** (`CashBoxes.ViewAll` ou `CashExpenses.Control`) : lu par l'API REST, **rien n'est écrit dans la base du téléphone** ; les photos restent en mémoire. La règle « aucun solde synchronisé » ci-dessus est donc inchangée.
+- Actions : contrôle des dépenses (approuver, demander un complément, rejeter, annuler le contrôle). Ouvrir, alimenter et clôturer restent sur le web.

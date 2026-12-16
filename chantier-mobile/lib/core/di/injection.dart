@@ -17,6 +17,7 @@ import 'package:chantier_mobile/features/attendance/data/attendance_repository.d
 import 'package:chantier_mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:chantier_mobile/features/auth/domain/auth_repository.dart';
 import 'package:chantier_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:chantier_mobile/features/cash/data/cash_follow_remote.dart';
 import 'package:chantier_mobile/features/cash/data/cash_photo_remote.dart';
 import 'package:chantier_mobile/features/cash/data/cash_photo_upload_service.dart';
 import 'package:chantier_mobile/features/cash/data/cash_photo_viewer.dart';
@@ -162,6 +163,10 @@ Future<void> initializeDependencies({
     // Equipe : ouvriers et travaux par zone, en ligne seulement.
     ..registerLazySingleton<TeamRemote>(() => TeamRemoteSource(sl(), sl()))
     ..registerLazySingleton<UnitsRemote>(() => UnitsRemoteSource(sl()))
+    // Suivi des caisses par la direction, en ligne seulement.
+    ..registerLazySingleton<CashFollowRemote>(
+      () => CashFollowRemoteSource(sl()),
+    )
     // Authentification
     ..registerLazySingleton<AuthRepository>(
       () => AuthRepositoryImpl(

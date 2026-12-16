@@ -20,6 +20,7 @@ import 'package:chantier_mobile/features/auth/presentation/screens/change_passwo
 import 'package:chantier_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:chantier_mobile/features/auth/presentation/screens/logout_screen.dart';
 import 'package:chantier_mobile/features/auth/presentation/screens/splash_screen.dart';
+import 'package:chantier_mobile/features/cash/data/cash_follow_remote.dart';
 import 'package:chantier_mobile/features/cash/data/cash_photo_viewer.dart';
 import 'package:chantier_mobile/features/cash/data/cash_repository.dart';
 import 'package:chantier_mobile/features/cash/domain/cash_expense_overlay.dart';
@@ -32,6 +33,9 @@ import 'package:chantier_mobile/features/cash/presentation/cash_boxes_screen.dar
 import 'package:chantier_mobile/features/cash/presentation/cash_expense_detail_cubit.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_expense_detail_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_expense_form_screen.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_follow_box_screen.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_follow_expense_screen.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_follow_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_return_form_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_review_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_transfer_detail_cubit.dart';
@@ -108,6 +112,14 @@ abstract final class AppRouter {
   static const String sites = '/';
   static const String pending = '/pending';
   static const String cash = '/cash';
+
+  /// Suivi des caisses par la direction (en ligne).
+  static const String cashFollow = '/cash-follow';
+
+  static String cashFollowBox(String cashBoxId) => '/cash-follow/$cashBoxId';
+
+  static String cashFollowExpense(String cashBoxId, String expenseId) =>
+      '/cash-follow/$cashBoxId/$expenseId';
   static const String settings = '/settings';
   static const String units = '/settings/units';
   static const String logout = '/logout';
@@ -234,6 +246,13 @@ abstract final class AppRouter {
                 },
                 onOpenCash: authBloc.state.user!.can(Permissions.cashBoxesUse)
                     ? () => context.push(cash)
+                    : null,
+                onOpenCashFollow:
+                    authBloc.state.user!.can(Permissions.cashBoxesViewAll) ||
+                        authBloc.state.user!.can(
+                          Permissions.cashExpensesControl,
+                        )
+                    ? () => context.push(cashFollow)
                     : null,
                 onOpenSettings: () => context.push(settings),
               ),
@@ -1053,6 +1072,47 @@ abstract final class AppRouter {
                 },
               );
             },
+          ),
+          GoRoute(
+            path: cashFollow,
+            builder: (context, state) => CashFollowScreen(
+              remote: sl<CashFollowRemote>(),
+              canControl: authBloc.state.user!.can(
+                Permissions.cashExpensesControl,
+              ),
+              onOpenBox: (boxId) => context.push(cashFollowBox(boxId)),
+              onOpenExpense: (boxId, expenseId) =>
+                  context.push(cashFollowExpense(boxId, expenseId)),
+            ),
+            routes: [
+              GoRoute(
+                path: ':cashBoxId',
+                builder: (context, state) {
+                  final cashBoxId = state.pathParameters['cashBoxId']!;
+                  return CashFollowBoxScreen(
+                    remote: sl<CashFollowRemote>(),
+                    boxId: cashBoxId,
+                    onOpenExpense: (expenseId) =>
+                        context.push(cashFollowExpense(cashBoxId, expenseId)),
+                  );
+                },
+                routes: [
+                  GoRoute(
+                    path: ':expenseId',
+                    builder: (context, state) => CashFollowExpenseScreen(
+                      remote: sl<CashFollowRemote>(),
+                      viewer: sl<CashPhotoViewer>(),
+                      boxId: state.pathParameters['cashBoxId']!,
+                      expenseId: state.pathParameters['expenseId']!,
+                      userId: authBloc.state.user!.id,
+                      canControl: authBloc.state.user!.can(
+                        Permissions.cashExpensesControl,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
           GoRoute(
             path: settings,

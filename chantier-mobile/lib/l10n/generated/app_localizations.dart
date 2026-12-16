@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Nom de l'application
   ///
   /// In fr, this message translates to:
-  /// **'ezy-chantier'**
+  /// **'Bativa360'**
   String get appName;
 
   /// No description provided for @sitesTitle.
@@ -5155,6 +5155,246 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucun signalement ce mois-ci : tout le monde était présent.'**
   String get attendanceMonthNoMarks;
+
+  /// No description provided for @cashFollowTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi des caisses'**
+  String get cashFollowTitle;
+
+  /// No description provided for @cashFollowBoxesTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisses'**
+  String get cashFollowBoxesTab;
+
+  /// No description provided for @cashFollowControlTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'À contrôler'**
+  String get cashFollowControlTab;
+
+  /// No description provided for @cashFollowIncludeClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher les caisses clôturées'**
+  String get cashFollowIncludeClosed;
+
+  /// No description provided for @cashFollowEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune caisse.'**
+  String get cashFollowEmpty;
+
+  /// No description provided for @cashFollowNothingToControl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune dépense à contrôler.'**
+  String get cashFollowNothingToControl;
+
+  /// No description provided for @cashFollowMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get cashFollowMore;
+
+  /// No description provided for @cashFollowTotals.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total ({count} caisses ouvertes)'**
+  String cashFollowTotals(int count);
+
+  /// No description provided for @cashFollowReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get cashFollowReceived;
+
+  /// No description provided for @cashFollowSpent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépensé'**
+  String get cashFollowSpent;
+
+  /// No description provided for @cashFollowReturned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu'**
+  String get cashFollowReturned;
+
+  /// No description provided for @cashFollowRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejeté'**
+  String get cashFollowRejected;
+
+  /// No description provided for @cashFollowToControl.
+  ///
+  /// In fr, this message translates to:
+  /// **'À contrôler ({count})'**
+  String cashFollowToControl(int count);
+
+  /// No description provided for @cashFollowLastOperation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière opération'**
+  String get cashFollowLastOperation;
+
+  /// No description provided for @cashFollowPendingTransfers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remises en cours'**
+  String get cashFollowPendingTransfers;
+
+  /// No description provided for @cashFollowLedger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal'**
+  String get cashFollowLedger;
+
+  /// No description provided for @cashFollowLedgerEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune opération.'**
+  String get cashFollowLedgerEmpty;
+
+  /// No description provided for @cashFollowBalanceAfter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde après'**
+  String get cashFollowBalanceAfter;
+
+  /// No description provided for @cashFollowHolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chef'**
+  String get cashFollowHolder;
+
+  /// No description provided for @cashFollowHolderReply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse du chef'**
+  String get cashFollowHolderReply;
+
+  /// No description provided for @cashFollowReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get cashFollowReason;
+
+  /// No description provided for @cashFollowReviewNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remarque du contrôle'**
+  String get cashFollowReviewNote;
+
+  /// No description provided for @cashFollowApprove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Approuver'**
+  String get cashFollowApprove;
+
+  /// No description provided for @cashFollowApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense approuvée.'**
+  String get cashFollowApproved;
+
+  /// No description provided for @cashFollowRequestInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander un complément'**
+  String get cashFollowRequestInfo;
+
+  /// No description provided for @cashFollowRequestInfoNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que faut-il compléter ?'**
+  String get cashFollowRequestInfoNote;
+
+  /// No description provided for @cashFollowRequestInfoDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Complément demandé.'**
+  String get cashFollowRequestInfoDone;
+
+  /// No description provided for @cashFollowReject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejeter'**
+  String get cashFollowReject;
+
+  /// No description provided for @cashFollowRejectIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant revient au solde du chef, qui en reste redevable.'**
+  String get cashFollowRejectIntro;
+
+  /// No description provided for @cashFollowRejectDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense rejetée.'**
+  String get cashFollowRejectDone;
+
+  /// No description provided for @cashFollowUndo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le contrôle'**
+  String get cashFollowUndo;
+
+  /// No description provided for @cashFollowUndoNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi annuler le contrôle ?'**
+  String get cashFollowUndoNote;
+
+  /// No description provided for @cashFollowUndone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contrôle annulé.'**
+  String get cashFollowUndone;
+
+  /// No description provided for @cashReasonUnjustified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non justifiée'**
+  String get cashReasonUnjustified;
+
+  /// No description provided for @cashReasonNotAllowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense non autorisée'**
+  String get cashReasonNotAllowed;
+
+  /// No description provided for @cashExpenseMarkLargeAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gros montant'**
+  String get cashExpenseMarkLargeAmount;
+
+  /// No description provided for @cashExpenseMarkNoProof.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans reçu'**
+  String get cashExpenseMarkNoProof;
+
+  /// No description provided for @cashExpenseMarkPhotoPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo en attente'**
+  String get cashExpenseMarkPhotoPending;
+
+  /// No description provided for @cashExpenseMarkPossibleDuplicate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doublon possible'**
+  String get cashExpenseMarkPossibleDuplicate;
+
+  /// No description provided for @cashExpenseMarkOld.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ancienne'**
+  String get cashExpenseMarkOld;
 }
 
 class _AppLocalizationsDelegate

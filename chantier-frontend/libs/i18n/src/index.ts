@@ -35,6 +35,8 @@ export { ROOM_TYPES, ZONE_LABEL_SEPARATOR, buildZoneLabelParts, formatZoneLabel,
 export type { BuiltInRoomType, RoomType, ZoneLabelInput, ZoneLabelParts, ZoneLabelTexts } from "./zoneLabelParts";
 export { RoomTypesContext, useRoomTypeName, useRoomTypes } from "./roomTypeNames";
 export type { RoomTypeName } from "./roomTypeNames";
+export { UnitNamesContext, customUnitName, customUnitSymbol, useSelectableUnits, useUnitNames } from "./unitNames";
+export type { UnitName } from "./unitNames";
 export { Ltr } from "./Ltr";
 export type { LtrProps } from "./Ltr";
 export { ZoneLabel } from "./ZoneLabel";

@@ -10,10 +10,15 @@ Future<String?> showTextPromptDialog(
   required String title,
   required String hint,
   required String confirmLabel,
+  int? maxLength,
 }) => showDialog<String>(
   context: context,
-  builder: (dialogContext) =>
-      _TextPromptDialog(title: title, hint: hint, confirmLabel: confirmLabel),
+  builder: (dialogContext) => _TextPromptDialog(
+    title: title,
+    hint: hint,
+    confirmLabel: confirmLabel,
+    maxLength: maxLength,
+  ),
 );
 
 class _TextPromptDialog extends StatefulWidget {
@@ -21,11 +26,13 @@ class _TextPromptDialog extends StatefulWidget {
     required this.title,
     required this.hint,
     required this.confirmLabel,
+    this.maxLength,
   });
 
   final String title;
   final String hint;
   final String confirmLabel;
+  final int? maxLength;
 
   @override
   State<_TextPromptDialog> createState() => _TextPromptDialogState();
@@ -49,6 +56,7 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
         controller: _controller,
         autofocus: true,
         maxLines: 3,
+        maxLength: widget.maxLength,
         decoration: InputDecoration(hintText: widget.hint),
       ),
       actions: [

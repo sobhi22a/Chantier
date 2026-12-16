@@ -66,6 +66,7 @@ public static class ErrorCodes
     public const string ModeleExistant = "MODELE_EXISTANT";
     public const string TypeLocalExistant = "TYPE_LOCAL_EXISTANT";
     public const string TypeLocalUtilise = "TYPE_LOCAL_UTILISE";
+    public const string UniteExistante = "UNITE_EXISTANTE";
     public const string TypeOuvrageExistant = "TYPE_OUVRAGE_EXISTANT";
     public const string TypeOuvrageUtilise = "TYPE_OUVRAGE_UTILISE";
     public const string PrixUniteExistant = "PRIX_UNITE_EXISTANT";

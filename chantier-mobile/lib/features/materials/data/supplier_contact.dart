@@ -1,4 +1,5 @@
 import 'package:chantier_mobile/core/api/api_clients.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Numero d'un fournisseur, lu **en ligne seulement** (`GET /suppliers/{id}`, permission
@@ -36,8 +37,14 @@ abstract interface class PhoneDialer {
 /// permission `CALL_PHONE` : l'utilisateur confirme l'appel lui-meme.
 class UrlLauncherDialer implements PhoneDialer {
   @override
-  Future<bool> dial(String phone) {
+  Future<bool> dial(String phone) async {
     final number = phone.replaceAll(RegExp(r'[^0-9+]'), '');
-    return launchUrl(Uri(scheme: 'tel', path: number));
+    if (number.isEmpty) return false;
+    try {
+      return await launchUrl(Uri(scheme: 'tel', path: number));
+    } on PlatformException {
+      // Aucune application Telephone : l'ecran l'explique au lieu de planter.
+      return false;
+    }
   }
 }

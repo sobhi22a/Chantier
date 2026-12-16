@@ -132,5 +132,40 @@
     "conflictTitle": "Fournisseur modifié entre-temps",
     "conflictMessage": "{{name}} a modifié ce fournisseur pendant votre saisie.",
     "conflictReload": "Recharger la version actuelle"
+  },
+  "units": {
+    "title": "Unités de mesure",
+    "help": "Modifiez les noms et symboles affichés, ou désactivez une unité. Les codes et les conversions (sac, kg, T) ne changent pas : on n'ajoute ni ne supprime d'unité.",
+    "columns": {
+      "code": "Code",
+      "nameFr": "Nom (français)",
+      "symbolFr": "Symbole",
+      "nameAr": "Nom (arabe)",
+      "symbolAr": "Symbole (arabe)",
+      "state": "État",
+      "actions": "Actions"
+    },
+    "fields": {
+      "nameFr": "Nom en français",
+      "symbolFr": "Symbole en français",
+      "nameAr": "Nom en arabe (facultatif)",
+      "symbolAr": "Symbole en arabe (facultatif)"
+    },
+    "edit": "Modifier {{name}}",
+    "activate": "Activer {{name}}",
+    "deactivate": "Désactiver {{name}}",
+    "editTitle": "Modifier l'unité « {{code}} »",
+    "nameRequired": "Le nom est obligatoire.",
+    "symbolRequired": "Le symbole est obligatoire.",
+    "updated": "Unité modifiée.",
+    "activated": "Unité activée.",
+    "deactivated": "Unité désactivée.",
+    "activateTitle": "Activer l'unité",
+    "activateMessage": "« {{name}} » sera de nouveau proposée à la saisie.",
+    "deactivateTitle": "Désactiver l'unité",
+    "deactivateMessage": "« {{name}} » ne sera plus proposée à la saisie. Les quantités déjà enregistrées ne changent pas.",
+    "generalError": "L'unité n'a pas été modifiée.",
+    "conflictTitle": "Unité modifiée entre-temps",
+    "conflictMessage": "Quelqu'un a modifié cette unité. Rechargez-la puis refaites votre changement."
   }
 }

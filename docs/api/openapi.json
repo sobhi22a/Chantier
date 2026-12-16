@@ -22369,6 +22369,436 @@
         ]
       }
     },
+    "/api/v1/units": {
+      "get": {
+        "tags": [
+          "Units"
+        ],
+        "summary": "Unités, dans l'ordre du contrat.",
+        "operationId": "Units_List",
+        "parameters": [
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "description": "Inclure les unités désactivées.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfUnitResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/units/{unitId}": {
+      "put": {
+        "tags": [
+          "Units"
+        ],
+        "summary": "Modifier les noms et symboles d'une unité. 422 `UNITE_EXISTANTE` si le nom est pris.",
+        "operationId": "Units_Update",
+        "parameters": [
+          {
+            "name": "unitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUnitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Données invalides (`VALIDATION`, `DATE_INVALIDE`, `CURSEUR_INVALIDE`) ; le détail par champ est dans `errors`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version périmée (`CONFLIT_VERSION`) ; `current` contient l'état actuel de la ressource.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Règle métier non respectée ; `code` donne la raison (voir le catalogue des codes d'erreur).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/units/{unitId}/activate": {
+      "post": {
+        "tags": [
+          "Units"
+        ],
+        "summary": "Réactiver une unité. Idempotent.",
+        "operationId": "Units_Activate",
+        "parameters": [
+          {
+            "name": "unitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/units/{unitId}/deactivate": {
+      "post": {
+        "tags": [
+          "Units"
+        ],
+        "summary": "Désactiver une unité : elle n'est plus proposée à la saisie, les quantités existantes la gardent. Idempotent.",
+        "operationId": "Units_Deactivate",
+        "parameters": [
+          {
+            "name": "unitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié, session expirée ou accès retiré (`NON_AUTHENTIFIE`, `ACCES_RETIRE`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rôle sans la permission requise (`INTERDIT`) ou mot de passe provisoire à changer (`MOT_DE_PASSE_A_CHANGER`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable **ou chantier non affecté** (`INTROUVABLE`) : la réponse est identique.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de débit dépassée (`TROP_DE_REQUETES`) ; l'en-tête `Retry-After` donne l'attente en secondes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur inattendue (`ERREUR_INTERNE`) ; aucun détail technique, seulement `traceId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Échec momentané de la base (`ERREUR_TEMPORAIRE`) : rien n'a été enregistré, la requête peut être renvoyée telle quelle (`Retry-After`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          },
+          {
+            "cookieAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/users": {
       "get": {
         "tags": [
@@ -28581,6 +29011,21 @@
         },
         "description": "Liste sans pagination (petite liste bornee, par exemple les personnes affectees a un chantier)."
       },
+      "ItemsResponseOfUnitResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitResponse"
+            }
+          }
+        },
+        "description": "Liste sans pagination (petite liste bornee, par exemple les personnes affectees a un chantier)."
+      },
       "ItemsResponseOfWorkTaskResponse": {
         "required": [
           "items"
@@ -34550,6 +34995,55 @@
         },
         "description": "Prix par défaut d'une unité, en DZD."
       },
+      "UnitResponse": {
+        "required": [
+          "id",
+          "code",
+          "nameFr",
+          "nameAr",
+          "symbolFr",
+          "symbolAr",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "description": "Code du contrat (`m2`, `t`...) ; ne change jamais."
+          },
+          "nameFr": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "symbolFr": {
+            "type": "string",
+            "description": "Symbole à côté d'une quantité (`m²`, `T`)."
+          },
+          "symbolAr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "description": "Unite de mesure : code stable, noms et symboles affiches."
+      },
       "UpdateCashExpenseRequest": {
         "required": [
           "version",
@@ -35530,6 +36024,65 @@
           }
         },
         "description": "Changer le prix par défaut d'une unité."
+      },
+      "UpdateUnitRequest": {
+        "required": [
+          "version",
+          "nameFr",
+          "symbolFr"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string",
+            "description": "Version lue avec l'unité ; une version périmée donne 409 `CONFLIT_VERSION`."
+          },
+          "nameFr": {
+            "examples": [
+              "Mètre carré"
+            ],
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string",
+            "description": "Nom en français."
+          },
+          "nameAr": {
+            "examples": [
+              "متر مربع"
+            ],
+            "maxLength": 50,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Nom en arabe (facultatif)."
+          },
+          "symbolFr": {
+            "examples": [
+              "m²"
+            ],
+            "maxLength": 12,
+            "minLength": 0,
+            "type": "string",
+            "description": "Symbole affiché à côté d'une quantité."
+          },
+          "symbolAr": {
+            "examples": [
+              "م²"
+            ],
+            "maxLength": 12,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Symbole en arabe (facultatif)."
+          }
+        },
+        "description": "Noms et symboles d'une unité."
       },
       "UpdateUserRequest": {
         "required": [
@@ -36730,6 +37283,9 @@
     },
     {
       "name": "UnitRates"
+    },
+    {
+      "name": "Units"
     },
     {
       "name": "Users"

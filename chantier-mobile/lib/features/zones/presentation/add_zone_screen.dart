@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:chantier_mobile/core/l10n/error_messages.dart';
 import 'package:chantier_mobile/core/l10n/labels.dart';
 import 'package:chantier_mobile/core/theme/app_sizes.dart';
 import 'package:chantier_mobile/core/utils/client_id.dart';
@@ -32,6 +33,7 @@ class AddZoneScreen extends StatefulWidget {
     required this.userId,
     required this.repository,
     this.replacing,
+    this.editing,
     this.remote,
     this.canCreateRoomType = false,
     super.key,
@@ -43,6 +45,10 @@ class AddZoneScreen extends StatefulWidget {
 
   /// « Corriger » : l'operation refusee a remplacer ; le formulaire reprend ses valeurs.
   final OutboxRow? replacing;
+
+  /// « Modifier » : la zone du serveur a corriger. L'enregistrement se fait **en ligne**
+  /// (`PUT /zones/{id}`, `version` contre une modification concurrente) et exige [remote].
+  final ZoneRow? editing;
 
   /// Types de local du serveur (en ligne) : mise a jour de la liste a l'ouverture et creation
   /// d'un nouveau type. Absent : liste memorisee seulement.
@@ -139,7 +145,9 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
     setState(() {
       _zones = zones;
       _loaded = true;
-      if (replacing != null) {
+      if (widget.editing != null) {
+        _applyZone(widget.editing!);
+      } else if (replacing != null) {
         _applyPayload(replacing);
       } else if (last != null && last.siteId == widget.siteId) {
         // Derniere zone utilisee : bloc et cote preselectionnes (CA-011.1).
@@ -158,8 +166,25 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
         _newBlock = true;
         _elevationMode = _ElevationMode.custom;
       }
-      _roomNumber = _nextRoomNumber();
+      if (widget.editing == null) _roomNumber = _nextRoomNumber();
     });
+  }
+
+  /// « Modifier » : reprend les valeurs de la zone.
+  void _applyZone(ZoneRow zone) {
+    _block = zone.block;
+    _elevation = zone.elevation;
+    _elevationMode = zone.elevation == null
+        ? _ElevationMode.none
+        : _ElevationMode.chip;
+    _roomType = zone.roomType;
+    _roomNumber = zone.roomNumber ?? 1;
+    _numberTouched = true;
+    _roomLabelController.text = zone.roomLabel ?? '';
+    final area = zone.area;
+    if (area != null) {
+      _areaController.text = area.toStringAsFixed(2).replaceAll('.', ',');
+    }
   }
 
   /// « Corriger » : reprend les valeurs de la saisie refusee.
@@ -208,7 +233,8 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
     if (_roomType == null) return 1;
     final used = [
       for (final z in _zones)
-        if (z.block == _effectiveBlock &&
+        if (z.id != widget.editing?.id &&
+            z.block == _effectiveBlock &&
             z.elevation == _effectiveElevation &&
             z.roomType == _roomType &&
             z.roomNumber != null)
@@ -320,6 +346,18 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
       _blockError = _elevationError = _roomLabelError = _areaError = null;
     });
 
+    final editing = widget.editing;
+    if (editing != null) {
+      await _saveEdit(
+        editing,
+        block: block,
+        elevation: elevation,
+        roomLabel: roomLabel,
+        area: area.value,
+      );
+      return;
+    }
+
     final preview = ZoneRow(
       id: _clientId,
       siteId: widget.siteId,
@@ -371,6 +409,56 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
     }
   }
 
+  /// « Modifier » : envoi au serveur (en ligne), puis la zone du serveur remplace la locale.
+  Future<void> _saveEdit(
+    ZoneRow zone, {
+    required String block,
+    required Decimal? elevation,
+    required String roomLabel,
+    required Decimal? area,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final remote = widget.remote;
+    if (remote == null) {
+      setState(() => _saving = false);
+      return;
+    }
+    final other = _roomType == 'Other';
+    try {
+      final updated = await remote.updateZone(
+        siteId: widget.siteId,
+        zone: zone,
+        block: block,
+        roomType: _roomType,
+        roomNumber: (_roomType == null || other) ? null : _roomNumber,
+        roomLabel: other ? roomLabel : null,
+        elevation: elevation == null
+            ? null
+            : double.parse(elevation.toStringAsFixed(2)),
+        area: area == null ? null : double.parse(area.toStringAsFixed(2)),
+      );
+      await widget.repository.applyServerZones([updated]);
+      if (!mounted) return;
+      unawaited(HapticFeedback.mediumImpact());
+      messenger.showSnackBar(SnackBar(content: Text(l10n.zoneUpdated)));
+      Navigator.of(context).pop(true);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      unawaited(HapticFeedback.heavyImpact());
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            error is NetworkApiException || error is TimeoutApiException
+                ? l10n.teamNeedsNetwork
+                : apiErrorMessage(l10n, error),
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -393,7 +481,11 @@ class _AddZoneScreenState extends State<AddZoneScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.zoneAddTitle)),
+      appBar: AppBar(
+        title: Text(
+          widget.editing == null ? l10n.zoneAddTitle : l10n.zoneEditTitle,
+        ),
+      ),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(

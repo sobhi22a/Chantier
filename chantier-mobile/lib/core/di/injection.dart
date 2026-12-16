@@ -1,6 +1,7 @@
 import 'package:chantier_mobile/core/api/api_clients.dart';
 import 'package:chantier_mobile/core/config/app_config.dart';
 import 'package:chantier_mobile/core/l10n/labels.dart';
+import 'package:chantier_mobile/core/l10n/unit_names.dart';
 import 'package:chantier_mobile/core/l10n/locale_cubit.dart';
 import 'package:chantier_mobile/core/network/connectivity_monitor.dart';
 import 'package:chantier_mobile/core/network/dio_client.dart';
@@ -30,6 +31,7 @@ import 'package:chantier_mobile/features/materials/data/photo_upload_service.dar
 import 'package:chantier_mobile/features/materials/data/supplier_contact.dart';
 import 'package:chantier_mobile/features/sites/data/sites_remote_source.dart';
 import 'package:chantier_mobile/features/sites/data/sites_repository.dart';
+import 'package:chantier_mobile/features/settings/data/units_remote.dart';
 import 'package:chantier_mobile/features/team/data/team_remote.dart';
 import 'package:chantier_mobile/features/zones/data/zones_repository.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -50,6 +52,7 @@ Future<void> initializeDependencies({
 }) async {
   final preferences = await SharedPreferences.getInstance();
   RoomTypeNames.attach(preferences);
+  UnitNames.attach(preferences);
 
   sl
     ..registerSingleton<AppConfig>(config)
@@ -158,6 +161,7 @@ Future<void> initializeDependencies({
     ..registerLazySingleton<PhoneDialer>(UrlLauncherDialer.new)
     // Equipe : ouvriers et travaux par zone, en ligne seulement.
     ..registerLazySingleton<TeamRemote>(() => TeamRemoteSource(sl(), sl()))
+    ..registerLazySingleton<UnitsRemote>(() => UnitsRemoteSource(sl()))
     // Authentification
     ..registerLazySingleton<AuthRepository>(
       () => AuthRepositoryImpl(

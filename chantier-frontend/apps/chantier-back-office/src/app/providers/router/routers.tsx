@@ -261,6 +261,15 @@ export const backOfficeRoutes: RouteObject[] = [
             children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/catalog/sections/RequestStatuses.section")).default }) }],
           },
           {
+            path: BACK_OFFICE_ROUTES.CATALOG_UNITS,
+            element: (
+              <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.UNITS} action="Update">
+                <Outlet />
+              </PermissionsGuardComponent>
+            ),
+            children: [{ index: true, lazy: async () => ({ Component: (await import("../../../features/catalog/sections/Units.section")).default }) }],
+          },
+          {
             path: BACK_OFFICE_ROUTES.TEAM_TIERS,
             element: (
               <PermissionsGuardComponent resourceKey={PERMISSIONS_RESOURCES.TIERS}>

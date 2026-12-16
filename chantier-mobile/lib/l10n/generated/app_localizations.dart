@@ -4609,6 +4609,552 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pointage'**
   String get pendingEntityAttendance;
+
+  /// No description provided for @zoneEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get zoneEdit;
+
+  /// No description provided for @zoneEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la zone'**
+  String get zoneEditTitle;
+
+  /// No description provided for @zoneUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zone modifiée.'**
+  String get zoneUpdated;
+
+  /// No description provided for @phoneCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get phoneCall;
+
+  /// No description provided for @phoneCallTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler {name}'**
+  String phoneCallTooltip(String name);
+
+  /// No description provided for @phoneCallNoApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune application ne peut passer l\'appel.'**
+  String get phoneCallNoApp;
+
+  /// No description provided for @tasksTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâches et travail'**
+  String get tasksTitle;
+
+  /// No description provided for @tasksTabTasks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâches'**
+  String get tasksTabTasks;
+
+  /// No description provided for @tasksTabReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail par ouvrier'**
+  String get tasksTabReport;
+
+  /// No description provided for @taskNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle tâche'**
+  String get taskNew;
+
+  /// No description provided for @taskEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la tâche {number}'**
+  String taskEditTitle(String number);
+
+  /// No description provided for @taskEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune tâche.'**
+  String get taskEmpty;
+
+  /// No description provided for @taskNoResults.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune tâche ne correspond aux filtres.'**
+  String get taskNoResults;
+
+  /// No description provided for @taskFilterZone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zone'**
+  String get taskFilterZone;
+
+  /// No description provided for @taskFilterAllZones.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les zones'**
+  String get taskFilterAllZones;
+
+  /// No description provided for @taskFilterWorker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrier'**
+  String get taskFilterWorker;
+
+  /// No description provided for @taskFilterAllWorkers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les ouvriers'**
+  String get taskFilterAllWorkers;
+
+  /// No description provided for @taskFilterAllStatuses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get taskFilterAllStatuses;
+
+  /// No description provided for @taskFiltersReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser les filtres'**
+  String get taskFiltersReset;
+
+  /// No description provided for @taskPlannedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévue le {date}'**
+  String taskPlannedOn(String date);
+
+  /// No description provided for @taskDoneOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée le {date}'**
+  String taskDoneOn(String date);
+
+  /// No description provided for @taskActionStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer'**
+  String get taskActionStart;
+
+  /// No description provided for @taskActionAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réceptionner'**
+  String get taskActionAccept;
+
+  /// No description provided for @taskActionCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la tâche'**
+  String get taskActionCancel;
+
+  /// No description provided for @taskActionRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer l\'ouvrier'**
+  String get taskActionRemove;
+
+  /// No description provided for @taskActionStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter'**
+  String get taskActionStop;
+
+  /// No description provided for @taskActionEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get taskActionEdit;
+
+  /// No description provided for @taskLoadMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher plus'**
+  String get taskLoadMore;
+
+  /// No description provided for @taskPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payée'**
+  String get taskPaid;
+
+  /// No description provided for @taskPaidPartial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payée à {value} %'**
+  String taskPaidPartial(int value);
+
+  /// No description provided for @taskInPayslip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur une fiche de paie'**
+  String get taskInPayslip;
+
+  /// No description provided for @taskZonesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zones (plusieurs possibles)'**
+  String get taskZonesLabel;
+
+  /// No description provided for @taskZoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zone'**
+  String get taskZoneLabel;
+
+  /// No description provided for @taskZonesPick.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir les zones'**
+  String get taskZonesPick;
+
+  /// No description provided for @taskZonesSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une zone'**
+  String get taskZonesSearch;
+
+  /// No description provided for @taskZonesNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune zone'**
+  String get taskZonesNone;
+
+  /// No description provided for @taskZonesChosen.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 zone choisie} other{{count} zones choisies}}'**
+  String taskZonesChosen(int count);
+
+  /// No description provided for @taskZonesRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins une zone.'**
+  String get taskZonesRequired;
+
+  /// No description provided for @taskQuantityFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité · {zone}'**
+  String taskQuantityFor(String zone);
+
+  /// No description provided for @taskAreaHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Superficie de la zone : {area} m²'**
+  String taskAreaHint(String area);
+
+  /// No description provided for @taskAlreadyDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le travail est déjà terminé'**
+  String get taskAlreadyDone;
+
+  /// No description provided for @taskCompletedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de fin'**
+  String get taskCompletedOn;
+
+  /// No description provided for @taskNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remarque (facultative)'**
+  String get taskNote;
+
+  /// No description provided for @taskWorkerWillJoin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne sera ajoutée à ce chantier.'**
+  String get taskWorkerWillJoin;
+
+  /// No description provided for @taskOtherWorkers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres ouvriers'**
+  String get taskOtherWorkers;
+
+  /// No description provided for @taskSiteWorkers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà sur ce chantier'**
+  String get taskSiteWorkers;
+
+  /// No description provided for @taskSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 tâche enregistrée.} other{{count} tâches enregistrées.}}'**
+  String taskSaved(int count);
+
+  /// No description provided for @taskUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâche modifiée.'**
+  String get taskUpdated;
+
+  /// No description provided for @taskStarted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâche démarrée.'**
+  String get taskStarted;
+
+  /// No description provided for @taskCompletedMsg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâche terminée.'**
+  String get taskCompletedMsg;
+
+  /// No description provided for @taskAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâche réceptionnée.'**
+  String get taskAccepted;
+
+  /// No description provided for @taskCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâche annulée.'**
+  String get taskCancelled;
+
+  /// No description provided for @taskRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrier retiré de la tâche.'**
+  String get taskRemoved;
+
+  /// No description provided for @taskCompleteDateHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de fin de la tâche {number}'**
+  String taskCompleteDateHelp(String number);
+
+  /// No description provided for @taskAcceptTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réceptionner la tâche ?'**
+  String get taskAcceptTitle;
+
+  /// No description provided for @taskAcceptBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'La tâche {number} ne pourra plus être modifiée.'**
+  String taskAcceptBody(String number);
+
+  /// No description provided for @taskCancelTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la tâche {number}'**
+  String taskCancelTitle(String number);
+
+  /// No description provided for @taskStopTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter la tâche {number}'**
+  String taskStopTitle(String number);
+
+  /// No description provided for @taskCancelReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif (obligatoire)'**
+  String get taskCancelReason;
+
+  /// No description provided for @taskRemoveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} de la tâche ?'**
+  String taskRemoveTitle(String name);
+
+  /// No description provided for @taskRemoveBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'La tâche {number} n\'a pas commencé : l\'ouvrier est retiré de la zone. Elle reste visible comme annulée.'**
+  String taskRemoveBody(String number);
+
+  /// No description provided for @taskRemoveReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrier retiré avant le début'**
+  String get taskRemoveReason;
+
+  /// No description provided for @taskOnlineOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les tâches se lisent et se saisissent avec une connexion.'**
+  String get taskOnlineOnly;
+
+  /// No description provided for @reportAllSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le chantier'**
+  String get reportAllSite;
+
+  /// No description provided for @reportMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois'**
+  String get reportMonth;
+
+  /// No description provided for @reportHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seules les tâches terminées ou réceptionnées comptent, à leur date de fin.'**
+  String get reportHelp;
+
+  /// No description provided for @reportEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun travail terminé sur cette période.'**
+  String get reportEmpty;
+
+  /// No description provided for @reportTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total du chantier sur la période'**
+  String get reportTotal;
+
+  /// No description provided for @reportDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réalisé'**
+  String get reportDone;
+
+  /// No description provided for @reportAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dont réceptionné {value}'**
+  String reportAccepted(String value);
+
+  /// No description provided for @reportTaskZoneCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{tasks} tâches · {zones} zones'**
+  String reportTaskZoneCount(int tasks, int zones);
+
+  /// No description provided for @reportPickMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le mois'**
+  String get reportPickMonth;
+
+  /// No description provided for @unitsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unités de mesure'**
+  String get unitsTitle;
+
+  /// No description provided for @unitsHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifiez les noms et symboles affichés. Les codes et les conversions (sac, kg, T) ne changent pas.'**
+  String get unitsHelp;
+
+  /// No description provided for @unitsOnlineOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion requise pour gérer les unités.'**
+  String get unitsOnlineOnly;
+
+  /// No description provided for @unitEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'unité'**
+  String get unitEditTitle;
+
+  /// No description provided for @unitNameFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom (français)'**
+  String get unitNameFr;
+
+  /// No description provided for @unitNameAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom (arabe, facultatif)'**
+  String get unitNameAr;
+
+  /// No description provided for @unitSymbolFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Symbole (français)'**
+  String get unitSymbolFr;
+
+  /// No description provided for @unitSymbolAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Symbole (arabe, facultatif)'**
+  String get unitSymbolAr;
+
+  /// No description provided for @unitNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom est obligatoire.'**
+  String get unitNameRequired;
+
+  /// No description provided for @unitSymbolRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le symbole est obligatoire.'**
+  String get unitSymbolRequired;
+
+  /// No description provided for @unitSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unité modifiée.'**
+  String get unitSaved;
+
+  /// No description provided for @unitActivated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unité activée.'**
+  String get unitActivated;
+
+  /// No description provided for @unitDeactivated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unité désactivée : elle n\'est plus proposée à la saisie.'**
+  String get unitDeactivated;
+
+  /// No description provided for @unitInactiveBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivée'**
+  String get unitInactiveBadge;
+
+  /// No description provided for @errorUniteExistante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une unité porte déjà ce nom.'**
+  String get errorUniteExistante;
+
+  /// No description provided for @attendanceMonthTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récapitulatif du mois'**
+  String get attendanceMonthTitle;
+
+  /// No description provided for @attendancePreviousMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois précédent'**
+  String get attendancePreviousMonth;
+
+  /// No description provided for @attendanceNextMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois suivant'**
+  String get attendanceNextMonth;
+
+  /// No description provided for @attendanceMonthNoMarks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun signalement ce mois-ci : tout le monde était présent.'**
+  String get attendanceMonthNoMarks;
 }
 
 class _AppLocalizationsDelegate

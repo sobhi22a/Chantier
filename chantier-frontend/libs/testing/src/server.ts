@@ -17,6 +17,8 @@ export const problem = (status: number, code: string, extra: Record<string, unkn
 /** Lue par la mise en page pour nommer les types de local ; vide : les noms embarqués servent. */
 export const server = setupServer(
   http.get(apiUrl("/room-types"), () => HttpResponse.json({ items: [] })),
+  // Lue par la mise en page pour les libellés d'unités ; vide : libellés de l'application, tout est proposé.
+  http.get(apiUrl("/units"), () => HttpResponse.json({ items: [] })),
   http.get(apiUrl("/site-types"), () => HttpResponse.json({ items: [] })),
   // Lue par les badges de statut ; vide : libellés et couleurs de l'application.
   http.get(apiUrl("/request-statuses"), () => HttpResponse.json({ statuses: [], subStatuses: [] })),

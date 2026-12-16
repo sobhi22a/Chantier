@@ -1693,6 +1693,39 @@ const injectedRtkApi = api.injectEndpoints({
         method: "POST",
       }),
     }),
+    unitsList: build.query<UnitsListApiResponse, UnitsListApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/units`,
+        params: {
+          includeInactive: queryArg.includeInactive,
+        },
+      }),
+    }),
+    unitsUpdate: build.mutation<UnitsUpdateApiResponse, UnitsUpdateApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/units/${queryArg.unitId}`,
+        method: "PUT",
+        body: queryArg.updateUnitRequest,
+      }),
+    }),
+    unitsActivate: build.mutation<
+      UnitsActivateApiResponse,
+      UnitsActivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/units/${queryArg.unitId}/activate`,
+        method: "POST",
+      }),
+    }),
+    unitsDeactivate: build.mutation<
+      UnitsDeactivateApiResponse,
+      UnitsDeactivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/units/${queryArg.unitId}/deactivate`,
+        method: "POST",
+      }),
+    }),
     usersList: build.query<UsersListApiResponse, UsersListApiArg>({
       query: (queryArg) => ({
         url: `/api/v1/users`,
@@ -2988,6 +3021,25 @@ export type TradesActivateApiArg = {
 export type TradesDeactivateApiResponse = /** status 200 OK */ TradeResponse;
 export type TradesDeactivateApiArg = {
   tradeId: string;
+};
+export type UnitsListApiResponse =
+  /** status 200 OK */ ItemsResponseOfUnitResponse;
+export type UnitsListApiArg = {
+  /** Inclure les unités désactivées. */
+  includeInactive?: boolean;
+};
+export type UnitsUpdateApiResponse = /** status 200 OK */ UnitResponse;
+export type UnitsUpdateApiArg = {
+  unitId: string;
+  updateUnitRequest: UpdateUnitRequest;
+};
+export type UnitsActivateApiResponse = /** status 200 OK */ UnitResponse;
+export type UnitsActivateApiArg = {
+  unitId: string;
+};
+export type UnitsDeactivateApiResponse = /** status 200 OK */ UnitResponse;
+export type UnitsDeactivateApiArg = {
+  unitId: string;
 };
 export type UsersListApiResponse =
   /** status 200 OK */ PagedResultOfUserResponse;
@@ -5575,6 +5627,33 @@ export type UpdateTradeRequest = {
   /** Nom en arabe (facultatif). */
   nameAr?: null | string;
 };
+export type UnitResponse = {
+  id: string;
+  /** Code du contrat (`m2`, `t`...) ; ne change jamais. */
+  code: string;
+  nameFr: string;
+  nameAr: null | string;
+  /** Symbole à côté d'une quantité (`m²`, `T`). */
+  symbolFr: string;
+  symbolAr: null | string;
+  isActive: boolean;
+  version: string;
+};
+export type ItemsResponseOfUnitResponse = {
+  items: UnitResponse[];
+};
+export type UpdateUnitRequest = {
+  /** Version lue avec l'unité ; une version périmée donne 409 `CONFLIT_VERSION`. */
+  version: string;
+  /** Nom en français. */
+  nameFr: string;
+  /** Nom en arabe (facultatif). */
+  nameAr?: null | string;
+  /** Symbole affiché à côté d'une quantité. */
+  symbolFr: string;
+  /** Symbole en arabe (facultatif). */
+  symbolAr?: null | string;
+};
 export type UserResponse = {
   id: string;
   userName: string;
@@ -5872,6 +5951,11 @@ export const {
   useTradesUpdateMutation,
   useTradesActivateMutation,
   useTradesDeactivateMutation,
+  useUnitsListQuery,
+  useLazyUnitsListQuery,
+  useUnitsUpdateMutation,
+  useUnitsActivateMutation,
+  useUnitsDeactivateMutation,
   useUsersListQuery,
   useLazyUsersListQuery,
   useUsersCreateMutation,

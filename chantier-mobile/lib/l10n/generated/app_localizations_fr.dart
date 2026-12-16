@@ -2559,4 +2559,328 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pendingEntityAttendance => 'Pointage';
+
+  @override
+  String get zoneEdit => 'Modifier';
+
+  @override
+  String get zoneEditTitle => 'Modifier la zone';
+
+  @override
+  String get zoneUpdated => 'Zone modifiée.';
+
+  @override
+  String get phoneCall => 'Appeler';
+
+  @override
+  String phoneCallTooltip(String name) {
+    return 'Appeler $name';
+  }
+
+  @override
+  String get phoneCallNoApp => 'Aucune application ne peut passer l\'appel.';
+
+  @override
+  String get tasksTitle => 'Tâches et travail';
+
+  @override
+  String get tasksTabTasks => 'Tâches';
+
+  @override
+  String get tasksTabReport => 'Travail par ouvrier';
+
+  @override
+  String get taskNew => 'Nouvelle tâche';
+
+  @override
+  String taskEditTitle(String number) {
+    return 'Modifier la tâche $number';
+  }
+
+  @override
+  String get taskEmpty => 'Aucune tâche.';
+
+  @override
+  String get taskNoResults => 'Aucune tâche ne correspond aux filtres.';
+
+  @override
+  String get taskFilterZone => 'Zone';
+
+  @override
+  String get taskFilterAllZones => 'Toutes les zones';
+
+  @override
+  String get taskFilterWorker => 'Ouvrier';
+
+  @override
+  String get taskFilterAllWorkers => 'Tous les ouvriers';
+
+  @override
+  String get taskFilterAllStatuses => 'Tous';
+
+  @override
+  String get taskFiltersReset => 'Réinitialiser les filtres';
+
+  @override
+  String taskPlannedOn(String date) {
+    return 'Prévue le $date';
+  }
+
+  @override
+  String taskDoneOn(String date) {
+    return 'Terminée le $date';
+  }
+
+  @override
+  String get taskActionStart => 'Démarrer';
+
+  @override
+  String get taskActionAccept => 'Réceptionner';
+
+  @override
+  String get taskActionCancel => 'Annuler la tâche';
+
+  @override
+  String get taskActionRemove => 'Retirer l\'ouvrier';
+
+  @override
+  String get taskActionStop => 'Arrêter';
+
+  @override
+  String get taskActionEdit => 'Modifier';
+
+  @override
+  String get taskLoadMore => 'Afficher plus';
+
+  @override
+  String get taskPaid => 'Payée';
+
+  @override
+  String taskPaidPartial(int value) {
+    return 'Payée à $value %';
+  }
+
+  @override
+  String get taskInPayslip => 'Sur une fiche de paie';
+
+  @override
+  String get taskZonesLabel => 'Zones (plusieurs possibles)';
+
+  @override
+  String get taskZoneLabel => 'Zone';
+
+  @override
+  String get taskZonesPick => 'Choisir les zones';
+
+  @override
+  String get taskZonesSearch => 'Rechercher une zone';
+
+  @override
+  String get taskZonesNone => 'Aucune zone';
+
+  @override
+  String taskZonesChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zones choisies',
+      one: '1 zone choisie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskZonesRequired => 'Choisissez au moins une zone.';
+
+  @override
+  String taskQuantityFor(String zone) {
+    return 'Quantité · $zone';
+  }
+
+  @override
+  String taskAreaHint(String area) {
+    return 'Superficie de la zone : $area m²';
+  }
+
+  @override
+  String get taskAlreadyDone => 'Le travail est déjà terminé';
+
+  @override
+  String get taskCompletedOn => 'Date de fin';
+
+  @override
+  String get taskNote => 'Remarque (facultative)';
+
+  @override
+  String get taskWorkerWillJoin => 'Cette personne sera ajoutée à ce chantier.';
+
+  @override
+  String get taskOtherWorkers => 'Autres ouvriers';
+
+  @override
+  String get taskSiteWorkers => 'Déjà sur ce chantier';
+
+  @override
+  String taskSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tâches enregistrées.',
+      one: '1 tâche enregistrée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskUpdated => 'Tâche modifiée.';
+
+  @override
+  String get taskStarted => 'Tâche démarrée.';
+
+  @override
+  String get taskCompletedMsg => 'Tâche terminée.';
+
+  @override
+  String get taskAccepted => 'Tâche réceptionnée.';
+
+  @override
+  String get taskCancelled => 'Tâche annulée.';
+
+  @override
+  String get taskRemoved => 'Ouvrier retiré de la tâche.';
+
+  @override
+  String taskCompleteDateHelp(String number) {
+    return 'Date de fin de la tâche $number';
+  }
+
+  @override
+  String get taskAcceptTitle => 'Réceptionner la tâche ?';
+
+  @override
+  String taskAcceptBody(String number) {
+    return 'La tâche $number ne pourra plus être modifiée.';
+  }
+
+  @override
+  String taskCancelTitle(String number) {
+    return 'Annuler la tâche $number';
+  }
+
+  @override
+  String taskStopTitle(String number) {
+    return 'Arrêter la tâche $number';
+  }
+
+  @override
+  String get taskCancelReason => 'Motif (obligatoire)';
+
+  @override
+  String taskRemoveTitle(String name) {
+    return 'Retirer $name de la tâche ?';
+  }
+
+  @override
+  String taskRemoveBody(String number) {
+    return 'La tâche $number n\'a pas commencé : l\'ouvrier est retiré de la zone. Elle reste visible comme annulée.';
+  }
+
+  @override
+  String get taskRemoveReason => 'Ouvrier retiré avant le début';
+
+  @override
+  String get taskOnlineOnly =>
+      'Les tâches se lisent et se saisissent avec une connexion.';
+
+  @override
+  String get reportAllSite => 'Tout le chantier';
+
+  @override
+  String get reportMonth => 'Mois';
+
+  @override
+  String get reportHelp =>
+      'Seules les tâches terminées ou réceptionnées comptent, à leur date de fin.';
+
+  @override
+  String get reportEmpty => 'Aucun travail terminé sur cette période.';
+
+  @override
+  String get reportTotal => 'Total du chantier sur la période';
+
+  @override
+  String get reportDone => 'Réalisé';
+
+  @override
+  String reportAccepted(String value) {
+    return 'Dont réceptionné $value';
+  }
+
+  @override
+  String reportTaskZoneCount(int tasks, int zones) {
+    return '$tasks tâches · $zones zones';
+  }
+
+  @override
+  String get reportPickMonth => 'Choisir le mois';
+
+  @override
+  String get unitsTitle => 'Unités de mesure';
+
+  @override
+  String get unitsHelp =>
+      'Modifiez les noms et symboles affichés. Les codes et les conversions (sac, kg, T) ne changent pas.';
+
+  @override
+  String get unitsOnlineOnly => 'Connexion requise pour gérer les unités.';
+
+  @override
+  String get unitEditTitle => 'Modifier l\'unité';
+
+  @override
+  String get unitNameFr => 'Nom (français)';
+
+  @override
+  String get unitNameAr => 'Nom (arabe, facultatif)';
+
+  @override
+  String get unitSymbolFr => 'Symbole (français)';
+
+  @override
+  String get unitSymbolAr => 'Symbole (arabe, facultatif)';
+
+  @override
+  String get unitNameRequired => 'Le nom est obligatoire.';
+
+  @override
+  String get unitSymbolRequired => 'Le symbole est obligatoire.';
+
+  @override
+  String get unitSaved => 'Unité modifiée.';
+
+  @override
+  String get unitActivated => 'Unité activée.';
+
+  @override
+  String get unitDeactivated =>
+      'Unité désactivée : elle n\'est plus proposée à la saisie.';
+
+  @override
+  String get unitInactiveBadge => 'Désactivée';
+
+  @override
+  String get errorUniteExistante => 'Une unité porte déjà ce nom.';
+
+  @override
+  String get attendanceMonthTitle => 'Récapitulatif du mois';
+
+  @override
+  String get attendancePreviousMonth => 'Mois précédent';
+
+  @override
+  String get attendanceNextMonth => 'Mois suivant';
+
+  @override
+  String get attendanceMonthNoMarks =>
+      'Aucun signalement ce mois-ci : tout le monde était présent.';
 }

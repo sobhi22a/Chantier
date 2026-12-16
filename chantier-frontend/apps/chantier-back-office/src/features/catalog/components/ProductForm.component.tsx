@@ -5,7 +5,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { isApiError, type ProductResponse } from "@chantier-frontend/api-core";
-import { CURRENCY, MEASURE_UNITS, useQuantityFormatter } from "@chantier-frontend/i18n";
+import { CURRENCY, MEASURE_UNITS, useQuantityFormatter, useSelectableUnits } from "@chantier-frontend/i18n";
 import { applyServerErrors, useFieldError, type CodeToField } from "@chantier-frontend/user-interface";
 
 import { FormSubmitAlerts } from "../../../shared/components/FormSubmitAlerts";
@@ -37,6 +37,7 @@ const CODE_TO_FIELD: CodeToField<ProductFormValues> = {
 export const ProductForm = ({ mode, initialValues, onSubmit, onCancel, onConflictReload }: ProductFormProps) => {
   const { t } = useTranslation(["catalog", "common"]);
   const { unitLabel, unitName } = useQuantityFormatter();
+  const selectable = useSelectableUnits();
   const fieldError = useFieldError();
   const [submitError, setSubmitError] = useState<unknown>(null);
 
@@ -126,7 +127,7 @@ export const ProductForm = ({ mode, initialValues, onSubmit, onCancel, onConflic
           error={fieldError(errors.allowedUnits)}
         >
           <Group mt="xs" gap="md" role="group" aria-label={t("catalog:productForm.allowedUnits")}>
-            {MEASURE_UNITS.map((unit) => (
+            {selectable(MEASURE_UNITS, allowedUnits).map((unit) => (
               <Checkbox
                 key={unit}
                 label={unitName(unit)}

@@ -38,6 +38,20 @@ abstract interface class TeamRemote {
     double? elevation,
   });
 
+  /// Modifie une zone (bloc, cote, local, superficie). `version` detecte une modification
+  /// concurrente (409 `CONFLIT_VERSION`) ; 422 `ZONE_EXISTANTE` si la position est deja prise.
+  /// Renvoie la zone du serveur, prete a ranger dans la base locale.
+  Future<ZoneRow> updateZone({
+    required String siteId,
+    required ZoneRow zone,
+    required String block,
+    String? roomType,
+    int? roomNumber,
+    String? roomLabel,
+    double? elevation,
+    double? area,
+  });
+
   /// Supprime une zone et son contenu avant que le travail commence (422 `ZONE_UTILISEE` sinon :
   /// on archive).
   Future<void> deleteZone(String siteId, String zoneId);
@@ -87,6 +101,68 @@ abstract interface class TeamRemote {
   Future<void> setProgress(String siteId, String taskId, int progress);
 
   Future<void> complete(String siteId, String taskId, DateTime completedOn);
+
+  /// Travaux du chantier, les plus recents d'abord, par page de [pageSize].
+  Future<PagedResultOfWorkTaskResponse> tasks(
+    String siteId, {
+    int page = 1,
+    int pageSize = 50,
+    String? zoneId,
+    String? tierId,
+    WorkTaskStatus? status,
+  });
+
+  /// Confie un meme metier a un ouvrier sur une ou plusieurs zones (une tache par zone).
+  /// Chaque ligne porte son `clientId` : un renvoi ne cree rien de plus. Renvoie le nombre de
+  /// taches du serveur.
+  Future<int> createTasks({
+    required String siteId,
+    required String tierId,
+    required String tradeId,
+    required MeasureUnit unit,
+    required DateTime plannedDate,
+    required List<TaskLineInput> lines,
+    DateTime? completedOn,
+    String? note,
+  });
+
+  /// Modifie une tache non receptionnee ni annulee (`version` : 409 `CONFLIT_VERSION`).
+  Future<WorkTaskResponse> updateTask({
+    required String siteId,
+    required WorkTaskResponse task,
+    required String zoneId,
+    required String tierId,
+    required String tradeId,
+    required MeasureUnit unit,
+    required double quantity,
+    required DateTime plannedDate,
+    DateTime? completedOn,
+    String? note,
+  });
+
+  Future<void> startTask(String siteId, String taskId);
+
+  /// Reception d'une tache terminee (conducteur de travaux).
+  Future<void> acceptTask(String siteId, String taskId);
+
+  /// Annule une tache (motif obligatoire, 200 caracteres au plus) : elle reste visible.
+  Future<void> cancelTask(String siteId, String taskId, String reason);
+
+  /// Travail realise par ouvrier, pour un mois (`AAAA-MM`) ou tout le chantier.
+  Future<WorkReportResponse> workReport(String siteId, {String? month});
+}
+
+/// Une zone et sa quantite, dans une creation de taches.
+class TaskLineInput {
+  const TaskLineInput({
+    required this.clientId,
+    required this.zoneId,
+    required this.quantity,
+  });
+
+  final String clientId;
+  final String zoneId;
+  final double quantity;
 }
 
 class TeamRemoteSource implements TeamRemote {
@@ -180,6 +256,35 @@ class TeamRemoteSource implements TeamRemote {
       ),
     );
     return [for (final zone in result.zones) decodeZoneResource(zone.toJson())];
+  }
+
+  @override
+  Future<ZoneRow> updateZone({
+    required String siteId,
+    required ZoneRow zone,
+    required String block,
+    String? roomType,
+    int? roomNumber,
+    String? roomLabel,
+    double? elevation,
+    double? area,
+  }) async {
+    final result = await ApiClients.guard(
+      () => _clients.zones.zonesUpdate(
+        siteId: siteId,
+        zoneId: zone.id,
+        body: UpdateZoneRequest(
+          version: zone.version.toString(),
+          block: block.trim(),
+          roomType: roomType,
+          roomNumber: roomNumber,
+          roomLabel: roomLabel,
+          elevation: elevation,
+          area: area,
+        ),
+      ),
+    );
+    return decodeZoneResource(result.toJson());
   }
 
   @override
@@ -325,4 +430,121 @@ class TeamRemoteSource implements TeamRemote {
       data: {'completedOn': _dateOnly(completedOn)},
     );
   }
+
+  @override
+  Future<PagedResultOfWorkTaskResponse> tasks(
+    String siteId, {
+    int page = 1,
+    int pageSize = 50,
+    String? zoneId,
+    String? tierId,
+    WorkTaskStatus? status,
+  }) => ApiClients.guard(
+    () => _clients.workTasks.workTasksList(
+      siteId: siteId,
+      page: page,
+      pageSize: pageSize,
+      zoneId: zoneId,
+      tierId: tierId,
+      taskStatus: status,
+    ),
+  );
+
+  @override
+  Future<int> createTasks({
+    required String siteId,
+    required String tierId,
+    required String tradeId,
+    required MeasureUnit unit,
+    required DateTime plannedDate,
+    required List<TaskLineInput> lines,
+    DateTime? completedOn,
+    String? note,
+  }) async {
+    final trimmed = note?.trim();
+    final response = await _http.post<Object?>(
+      '/sites/$siteId/tasks',
+      data: {
+        'tierId': tierId,
+        'tradeId': tradeId,
+        'unit': unit.json,
+        'plannedDate': _dateOnly(plannedDate),
+        if (completedOn != null) 'completedOn': _dateOnly(completedOn),
+        if (trimmed != null && trimmed.isNotEmpty) 'note': trimmed,
+        'lines': [
+          for (final line in lines)
+            {
+              'clientId': line.clientId,
+              'zoneId': line.zoneId,
+              'quantity': line.quantity,
+            },
+        ],
+      },
+    );
+    final data = response.data;
+    final items = data is Map ? data['items'] : null;
+    return items is List ? items.length : lines.length;
+  }
+
+  @override
+  Future<WorkTaskResponse> updateTask({
+    required String siteId,
+    required WorkTaskResponse task,
+    required String zoneId,
+    required String tierId,
+    required String tradeId,
+    required MeasureUnit unit,
+    required double quantity,
+    required DateTime plannedDate,
+    DateTime? completedOn,
+    String? note,
+  }) async {
+    final trimmed = note?.trim();
+    final response = await _http.put<Map<String, Object?>>(
+      '/sites/$siteId/tasks/${task.id}',
+      data: {
+        'version': task.version,
+        'zoneId': zoneId,
+        'tierId': tierId,
+        'tradeId': tradeId,
+        'unit': unit.json,
+        'quantity': quantity,
+        'plannedDate': _dateOnly(plannedDate),
+        if (completedOn != null) 'completedOn': _dateOnly(completedOn),
+        'note': trimmed == null || trimmed.isEmpty ? null : trimmed,
+      },
+    );
+    return WorkTaskResponse.fromJson(response.data!);
+  }
+
+  @override
+  Future<void> startTask(String siteId, String taskId) async {
+    await ApiClients.guard(
+      () => _clients.workTasks.workTasksStart(siteId: siteId, taskId: taskId),
+    );
+  }
+
+  @override
+  Future<void> acceptTask(String siteId, String taskId) async {
+    await ApiClients.guard(
+      () => _clients.workTasks.workTasksAccept(siteId: siteId, taskId: taskId),
+    );
+  }
+
+  @override
+  Future<void> cancelTask(String siteId, String taskId, String reason) async {
+    await ApiClients.guard(
+      () => _clients.workTasks.workTasksCancel(
+        siteId: siteId,
+        taskId: taskId,
+        body: CancelTaskBody(reason: reason.trim()),
+      ),
+    );
+  }
+
+  @override
+  Future<WorkReportResponse> workReport(String siteId, {String? month}) =>
+      ApiClients.guard(
+        () => _clients.workTasks.workTasksReport(siteId: siteId, month: month),
+      );
 }

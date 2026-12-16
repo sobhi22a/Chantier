@@ -29,6 +29,7 @@ export const PERMISSIONS_RESOURCES = {
   TRADES: "Trades",
   ROOM_TYPES: "RoomTypes",
   SITE_TYPES: "SiteTypes",
+  UNITS: "Units",
   TIERS: "Tiers",
   TIER_PHONE: "TierPhone",
   SITE_TIERS: "SiteTiers",

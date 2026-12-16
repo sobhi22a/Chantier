@@ -6,6 +6,7 @@ import 'package:chantier_mobile/core/l10n/labels.dart';
 import 'package:chantier_mobile/core/theme/app_sizes.dart';
 import 'package:chantier_mobile/core/widgets/ltr_text.dart';
 import 'package:chantier_mobile/features/auth/domain/auth_repository.dart';
+import 'package:chantier_mobile/features/auth/domain/auth_user.dart';
 import 'package:chantier_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:chantier_mobile/features/settings/presentation/language_selector.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
@@ -17,6 +18,7 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     required this.authRepository,
     required this.onLogout,
+    this.onOpenUnits,
     super.key,
   });
 
@@ -24,6 +26,9 @@ class SettingsScreen extends StatelessWidget {
 
   /// Ouvre la confirmation de deconnexion (en deux temps si des saisies sont en attente).
   final VoidCallback onLogout;
+
+  /// « Unites de mesure » : proposee seulement avec `Units.Update`.
+  final VoidCallback? onOpenUnits;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +59,16 @@ class SettingsScreen extends StatelessWidget {
                 trailing: LtrText(user.userName),
               ),
               const SizedBox(height: 24),
+              if (onOpenUnits != null && user.can(Permissions.unitsUpdate)) ...[
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.straighten),
+                  title: Text(l10n.unitsTitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: onOpenUnits,
+                ),
+                const SizedBox(height: 24),
+              ],
             ],
             Text(
               l10n.settingsVersion(appVersion),

@@ -9,7 +9,7 @@ import {
   useWorkTasksUpdateMutation,
   type WorkTaskResponse,
 } from "@chantier-frontend/api-core";
-import { formatNumber, pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter } from "@chantier-frontend/i18n";
+import { formatNumber, pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter, useSelectableUnits } from "@chantier-frontend/i18n";
 import { useNotifications } from "@chantier-frontend/user-interface";
 
 import { FormSubmitAlerts } from "../../../shared/components/FormSubmitAlerts";
@@ -45,6 +45,7 @@ export const TaskFormModalContainer = ({ siteId, task, initialZoneId, onClose }:
   const { t } = useTranslation(["team", "common", "errors"]);
   const { language } = useLanguage();
   const { unitName } = useQuantityFormatter();
+  const selectable = useSelectableUnits();
   const { showNotification } = useNotifications();
   const [edited, setEdited] = useState(task);
   const [values, setValues] = useState<TaskFormValues>(() =>
@@ -186,7 +187,7 @@ export const TaskFormModalContainer = ({ siteId, task, initialZoneId, onClose }:
             label={t("team:tasks.fields.unit")}
             required
             allowDeselect={false}
-            data={WORK_UNITS.map((unit) => ({ value: unit, label: unitName(unit) }))}
+            data={selectable(WORK_UNITS, [values.unit]).map((unit) => ({ value: unit, label: unitName(unit) }))}
             value={values.unit}
             // Les quantités saisies dans une autre unité n'ont plus de sens.
             onChange={(value) => change({ unit: (value ?? "m2") as TaskFormValues["unit"], quantities: {} })}

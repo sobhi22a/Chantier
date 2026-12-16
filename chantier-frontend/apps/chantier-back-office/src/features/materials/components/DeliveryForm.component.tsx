@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import { isApiError, type MaterialRequestResponse, type ProductResponse, type SiteResponse } from "@chantier-frontend/api-core";
 import { usePermissions } from "@chantier-frontend/authentication";
-import { formatPercent, MEASURE_UNITS, pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter, type MeasureUnitCode } from "@chantier-frontend/i18n";
+import { formatPercent, MEASURE_UNITS, pickLocalizedName, todayDateOnly, useLanguage, useQuantityFormatter, type MeasureUnitCode, useSelectableUnits } from "@chantier-frontend/i18n";
 import { applyServerErrors, useFieldError, type CodeToField } from "@chantier-frontend/user-interface";
 
 import { FormSubmitAlerts } from "../../../shared/components/FormSubmitAlerts";
@@ -99,6 +99,7 @@ export const DeliveryForm = ({
   const { t, i18n } = useTranslation(["materials", "common"]);
   const { language } = useLanguage();
   const { quantityText, unitName } = useQuantityFormatter();
+  const selectable = useSelectableUnits();
   const fieldError = useFieldError();
   const { can } = usePermissions();
   const [submitError, setSubmitError] = useState<unknown>(null);
@@ -126,7 +127,9 @@ export const DeliveryForm = ({
   // Produit pour l'unité et la masse du sac : celui de la demande liée, sinon celui qu'on choisit.
   const catalogProductId = hasRequest ? (selectedRequest?.product.productId ?? null) : productMode === "catalog" ? (values.productId ?? null) : null;
   const catalogProduct = useCatalogProduct(catalogProductId);
-  const unitOptions = deliveryUnitOptions(hasRequest ? (selectedRequest?.quantity.unit ?? null) : null, catalogProduct, !hasRequest && productMode === "free");
+  const requestUnit = hasRequest ? (selectedRequest?.quantity.unit ?? null) : null;
+  // Unité désactivée : plus proposée, sauf celle de la demande ou déjà choisie.
+  const unitOptions = selectable(deliveryUnitOptions(requestUnit, catalogProduct, !hasRequest && productMode === "free"), [requestUnit, unit]);
 
   const submit = async (formValues: DeliveryFormValues) => {
     setSubmitError(null);

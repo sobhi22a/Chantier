@@ -23,6 +23,7 @@ export const BACK_OFFICE_ROUTES = {
   CATALOG_PRODUCTS: "/catalog/products",
   CATALOG_SUPPLIERS: "/catalog/suppliers",
   CATALOG_REQUEST_STATUSES: "/catalog/request-statuses",
+  CATALOG_UNITS: "/catalog/units",
   TEAM_TIERS: "/team/workers",
   TEAM_TRADES: "/team/trades",
   TEAM_PAYROLL: "/team/payroll",

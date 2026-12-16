@@ -11,7 +11,7 @@ import 'package:chantier_mobile/features/auth/domain/auth_user.dart';
 import 'package:chantier_mobile/features/sites/presentation/site_detail_cubit.dart';
 import 'package:chantier_mobile/features/team/data/team_remote.dart';
 import 'package:chantier_mobile/features/team/domain/zone_structure.dart';
-import 'package:chantier_mobile/features/team/presentation/assign_worker_sheet.dart';
+import 'package:chantier_mobile/features/team/presentation/task_form_sheet.dart';
 import 'package:chantier_mobile/features/team/presentation/team_format.dart';
 import 'package:chantier_mobile/features/team/presentation/zone_duplicate_sheet.dart';
 import 'package:chantier_mobile/features/team/presentation/zone_structure_sheet.dart';
@@ -49,6 +49,14 @@ class ZoneActions {
   /// Dupliquer : droit de creation, zone deja connue du serveur (pas en attente d'envoi).
   bool canDuplicate(ZoneRow zone, {required bool siteActive}) =>
       canCreateZones(siteActive: siteActive) &&
+      zone.archivedAt == null &&
+      !zone.isPending;
+
+  /// Modifier : droit `Zones.Update`, zone deja connue du serveur (pas en attente d'envoi).
+  /// La modification se fait en ligne (version du serveur).
+  bool canEdit(ZoneRow zone, {required bool siteActive}) =>
+      siteActive &&
+      user.can(Permissions.zonesUpdate) &&
       zone.archivedAt == null &&
       !zone.isPending;
 
@@ -167,20 +175,22 @@ class ZoneActions {
   Future<void> assign(BuildContext context, ZoneRow zone, double? area) async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<ZoneTeamCubit>();
-    final created = await showAssignWorkerSheet(
+    final created = await showTaskFormSheet(
       context,
       remote: remote,
       siteId: siteId,
-      zoneId: zone.id,
-      zoneTitle: zoneTitle(l10n, zone),
-      area: area,
+      initialZoneId: zone.id,
+      lockZone: true,
+      zones: [
+        TaskZoneOption(id: zone.id, label: zoneTitle(l10n, zone), area: area),
+      ],
       canBrowseDirectory:
           user.can(Permissions.tiersView) &&
           user.can(Permissions.siteTiersUpdate),
       canCreateWorker: user.can(Permissions.tiersCreate),
       canAssignToSite: user.can(Permissions.siteTiersUpdate),
     );
-    if (created == true && context.mounted) {
+    if (created != null && context.mounted) {
       _toast(context, l10n.taskCreated);
       await cubit.load();
     }
@@ -192,7 +202,10 @@ class ZoneActions {
     final value = await showModalBottomSheet<int>(
       context: context,
       showDragHandle: true,
-      builder: (_) => _ProgressSheet(worker: worker),
+      builder: (_) => TaskProgressSheet(
+        workerName: worker.workerName,
+        progress: worker.progress,
+      ),
     );
     if (value == null || !context.mounted) return;
     await _run(
@@ -272,6 +285,7 @@ class ZonesScreen extends StatelessWidget {
     required this.siteId,
     required this.onAddZone,
     required this.onOpenZone,
+    required this.onEditZone,
     super.key,
   });
 
@@ -281,6 +295,9 @@ class ZonesScreen extends StatelessWidget {
   final String siteId;
   final void Function(SiteRow site) onAddZone;
   final void Function(ZoneRow zone) onOpenZone;
+
+  /// Ouvre « Modifier la zone » ; au retour, les ouvriers et surfaces sont relus.
+  final Future<void> Function(ZoneRow zone) onEditZone;
 
   ZoneActions get _actions => ZoneActions(
     user: user,
@@ -396,6 +413,14 @@ class ZonesScreen extends StatelessWidget {
               workers: team.workersByZone[zone.id] ?? const [],
               childCount: tree.childCount(zone.id),
               onOpen: () => onOpenZone(zone),
+              onEdit: _actions.canEdit(zone, siteActive: active)
+                  ? () async {
+                      await onEditZone(zone);
+                      if (context.mounted) {
+                        await context.read<ZoneTeamCubit>().load();
+                      }
+                    }
+                  : null,
               onDuplicate: _actions.canDuplicate(zone, siteActive: active)
                   ? () => _actions.duplicate(
                       context,
@@ -416,9 +441,7 @@ class ZonesScreen extends StatelessWidget {
                       containedCount: tree.descendantCount(zone.id),
                     )
                   : null,
-              onAssign:
-                  tree.childCount(zone.id) == 0 &&
-                      _actions.canAssign(zone, siteActive: active)
+              onAssign: _actions.canAssign(zone, siteActive: active)
                   ? () => _actions.assign(
                       context,
                       zone,
@@ -548,6 +571,7 @@ class ZoneCard extends StatelessWidget {
     this.childCount = 0,
     this.onOpen,
     this.onAssign,
+    this.onEdit,
     this.onDuplicate,
     this.onDelete,
     this.onProgress,
@@ -565,6 +589,7 @@ class ZoneCard extends StatelessWidget {
   final VoidCallback? onAssign;
 
   /// Boutons presents seulement si l'utilisateur en a le droit (jamais grises).
+  final VoidCallback? onEdit;
   final VoidCallback? onDuplicate;
   final VoidCallback? onDelete;
   final void Function(ZoneWorkerResponse worker)? onProgress;
@@ -665,8 +690,12 @@ class ZoneCard extends StatelessWidget {
                   ),
                 ),
               ],
-              if (onDuplicate != null || onDelete != null)
-                ZoneManageButtons(onDuplicate: onDuplicate, onDelete: onDelete),
+              if (onEdit != null || onDuplicate != null || onDelete != null)
+                ZoneManageButtons(
+                  onEdit: onEdit,
+                  onDuplicate: onDuplicate,
+                  onDelete: onDelete,
+                ),
             ],
           ),
         ),
@@ -675,10 +704,16 @@ class ZoneCard extends StatelessWidget {
   }
 }
 
-/// « Dupliquer » et « Supprimer » : deux boutons de la hauteur d'un doigt ganté.
+/// « Modifier », « Dupliquer » et « Supprimer » : boutons de la hauteur d'un doigt ganté.
 class ZoneManageButtons extends StatelessWidget {
-  const ZoneManageButtons({this.onDuplicate, this.onDelete, super.key});
+  const ZoneManageButtons({
+    this.onEdit,
+    this.onDuplicate,
+    this.onDelete,
+    super.key,
+  });
 
+  final VoidCallback? onEdit;
   final VoidCallback? onDuplicate;
   final VoidCallback? onDelete;
 
@@ -692,6 +727,15 @@ class ZoneManageButtons extends StatelessWidget {
         spacing: 8,
         runSpacing: 4,
         children: [
+          if (onEdit != null)
+            TextButton.icon(
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(l10n.zoneEdit),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, AppSizes.minTapTarget),
+              ),
+            ),
           if (onDuplicate != null)
             TextButton.icon(
               onPressed: onDuplicate,
@@ -843,18 +887,23 @@ class _WorkerRow extends StatelessWidget {
   }
 }
 
-/// Avancement en % : curseur par pas de 5, gros chiffre, un seul bouton.
-class _ProgressSheet extends StatefulWidget {
-  const _ProgressSheet({required this.worker});
+/// Avancement en % : curseur par pas de 5, gros chiffre, un seul bouton. Renvoie le pourcentage.
+class TaskProgressSheet extends StatefulWidget {
+  const TaskProgressSheet({
+    required this.workerName,
+    required this.progress,
+    super.key,
+  });
 
-  final ZoneWorkerResponse worker;
+  final String workerName;
+  final int progress;
 
   @override
-  State<_ProgressSheet> createState() => _ProgressSheetState();
+  State<TaskProgressSheet> createState() => _TaskProgressSheetState();
 }
 
-class _ProgressSheetState extends State<_ProgressSheet> {
-  late double _value = widget.worker.progress.toDouble();
+class _TaskProgressSheetState extends State<TaskProgressSheet> {
+  late double _value = widget.progress.toDouble();
 
   @override
   Widget build(BuildContext context) {
@@ -874,7 +923,7 @@ class _ProgressSheetState extends State<_ProgressSheet> {
           Text(l10n.taskProgressTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
-            Formatters.isolateName(widget.worker.workerName),
+            Formatters.isolateName(widget.workerName),
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),

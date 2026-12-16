@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:chantier_mobile/core/l10n/unit_names.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -186,7 +187,10 @@ String conformityLabel(AppLocalizations l10n, String value) => switch (value) {
 };
 
 /// Libelle court d'une unite du referentiel (`sac`, `t`, `m2`...) ; code inconnu : tel que recu.
-String unitLabel(AppLocalizations l10n, String code) => switch (code) {
+String unitLabel(AppLocalizations l10n, String code) =>
+    UnitNames.symbol(l10n.localeName, code) ?? _builtInUnitLabel(l10n, code);
+
+String _builtInUnitLabel(AppLocalizations l10n, String code) => switch (code) {
   'u' => l10n.unitPiece,
   'ml' => l10n.unitLinearMeter,
   'm2' => l10n.unitSquareMeter,

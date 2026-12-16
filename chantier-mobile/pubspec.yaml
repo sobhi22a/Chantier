@@ -1,7 +1,7 @@
 name: chantier_mobile
 description: "Chantier : saisie terrain hors ligne (chef de chantier, chefs d'equipe)."
 publish_to: 'none'
-version: 1.0.4+6
+version: 1.0.5+7
 
 environment:
   sdk: ^3.9.2
@@ -67,6 +67,7 @@ flutter:
 
   assets:
     - assets/logo-512.png
+    - assets/logo-mark.png
 
   # Police Cairo (SIL OFL, voir assets/fonts/OFL.txt) embarquee : aucun telechargement a l'execution.
   # Une seule police variable ; les graisses grasses sont obtenues par Flutter.

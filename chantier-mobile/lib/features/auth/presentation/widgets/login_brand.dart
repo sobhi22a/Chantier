@@ -6,8 +6,9 @@ import 'package:chantier_mobile/core/theme/app_theme.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// Marque de l'ecran de connexion, sur fond noir : logo, nom et devise du metier.
-/// [expanded] : panneau lateral (tablette, telephone couche) ; sinon bandeau compact.
+/// Marque de l'ecran de connexion, sur le bleu nuit du logo, et devise du metier.
+/// [expanded] : panneau lateral (tablette, telephone couche) avec le logo complet, qui porte deja
+/// le nom ; sinon bandeau compact avec l'embleme et le nom.
 class LoginBrand extends StatelessWidget {
   const LoginBrand({this.expanded = false, super.key});
 
@@ -18,8 +19,8 @@ class LoginBrand extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final name = Text(
-      l10n.appName.toUpperCase(),
-      style: (expanded ? text.displaySmall : text.headlineSmall)?.copyWith(
+      l10n.appName,
+      style: text.headlineSmall?.copyWith(
         color: AppColors.onPrimary,
         fontWeight: FontWeight.w800,
       ),
@@ -33,14 +34,14 @@ class LoginBrand extends StatelessWidget {
 
     if (!expanded) {
       return ColoredBox(
-        color: AppColors.primary,
+        color: AppColors.brand,
         child: Padding(
           padding: const EdgeInsets.all(
             AppSizes.screenPadding,
           ).copyWith(top: 4),
           child: Row(
             children: [
-              const _LogoTile(size: 72),
+              const _Logo('assets/logo-mark.png', size: 72),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -67,18 +68,13 @@ class LoginBrand extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _LogoTile(
-                      size: math.min(
-                        constraints.maxWidth * 0.55,
-                        constraints.maxHeight * 0.34,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    name,
-                  ],
+                _Logo(
+                  'assets/logo-512.png',
+                  label: l10n.appName,
+                  size: math.min(
+                    constraints.maxWidth * 0.85,
+                    constraints.maxHeight * 0.55,
+                  ),
                 ),
                 Padding(padding: const EdgeInsets.only(top: 24), child: motto),
               ],
@@ -90,22 +86,21 @@ class LoginBrand extends StatelessWidget {
   }
 }
 
-/// Logo pose sur une pastille blanche : lisible sur le noir.
-class _LogoTile extends StatelessWidget {
-  const _LogoTile({required this.size});
+/// Image de la marque sur son fond bleu nuit ; [label] la decrit quand le nom n'est pas ecrit a cote.
+class _Logo extends StatelessWidget {
+  const _Logo(this.asset, {required this.size, this.label});
 
+  final String asset;
   final double size;
+  final String? label;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Image.asset(
+    asset,
     width: size,
     height: size,
-    padding: EdgeInsets.all(size * 0.06),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppSizes.radius),
-    ),
-    child: Image.asset('assets/logo-512.png', excludeFromSemantics: true),
+    semanticLabel: label,
+    excludeFromSemantics: label == null,
   );
 }
 

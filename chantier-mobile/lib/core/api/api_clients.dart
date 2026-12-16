@@ -26,6 +26,19 @@ class ApiClients {
         dioClient.dio,
         baseUrl: config.serverRootUrl,
       ),
+      cashHolders = CashHoldersClient(
+        dioClient.dio,
+        baseUrl: config.serverRootUrl,
+      ),
+      cashBoxes = CashBoxesClient(dioClient.dio, baseUrl: config.serverRootUrl),
+      cashExpenses = CashExpensesClient(
+        dioClient.dio,
+        baseUrl: config.serverRootUrl,
+      ),
+      cashControl = CashControlClient(
+        dioClient.dio,
+        baseUrl: config.serverRootUrl,
+      ),
       cashSettings = CashSettingsClient(
         dioClient.dio,
         baseUrl: config.serverRootUrl,
@@ -57,6 +70,12 @@ class ApiClients {
 
   /// Reglages des demandes de materiaux (`GET /settings/materials`).
   final MaterialSettingsClient materialSettings;
+
+  /// Suivi des caisses par la direction (en ligne seulement).
+  final CashHoldersClient cashHolders;
+  final CashBoxesClient cashBoxes;
+  final CashExpensesClient cashExpenses;
+  final CashControlClient cashControl;
 
   /// Reglages de la caisse (`GET /settings/cash`).
   final CashSettingsClient cashSettings;

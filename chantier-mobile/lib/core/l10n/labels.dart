@@ -336,6 +336,18 @@ String? cashBoxMarkLabel(AppLocalizations l10n, String value) =>
       _ => null,
     };
 
+/// Alerte d'une depense de caisse ; valeur inconnue : masquee par l'appelant.
+String? cashExpenseMarkLabel(AppLocalizations l10n, String value) =>
+    switch (value) {
+      'Overdraft' => l10n.cashMarkOverdraft,
+      'LargeAmount' => l10n.cashExpenseMarkLargeAmount,
+      'NoProof' => l10n.cashExpenseMarkNoProof,
+      'PhotoPending' => l10n.cashExpenseMarkPhotoPending,
+      'PossibleDuplicate' => l10n.cashExpenseMarkPossibleDuplicate,
+      'Old' => l10n.cashExpenseMarkOld,
+      _ => null,
+    };
+
 /// Statut d'une depense de caisse (`cashExpense.status`, ADR 0023, 0026).
 String cashExpenseStatusLabel(AppLocalizations l10n, String value) =>
     switch (value) {
@@ -377,6 +389,8 @@ String cashPaymentModeLabel(AppLocalizations l10n, String value) =>
 /// Motif d'une depense sans justificatif, d'annulation ou de contestation (codes partages par
 /// cas, ADR 0023, 0026) ; code inconnu : affiche tel quel.
 String cashReasonLabel(AppLocalizations l10n, String code) => switch (code) {
+  'Unjustified' => l10n.cashReasonUnjustified,
+  'NotAllowed' => l10n.cashReasonNotAllowed,
   'VendorWithoutReceipt' => l10n.cashReasonVendorWithoutReceipt,
   'PrivateTransporter' => l10n.cashReasonPrivateTransporter,
   'ReceiptLost' => l10n.cashReasonReceiptLost,

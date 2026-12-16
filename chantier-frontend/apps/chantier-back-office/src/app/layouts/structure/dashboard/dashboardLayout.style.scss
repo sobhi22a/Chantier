@@ -39,12 +39,14 @@
   justify-content: center;
   inline-size: 2.5rem;
   block-size: 2.5rem;
+  overflow: hidden;
   border-radius: var(--mantine-radius-md);
-  background-color: #ffffff;
+  // Bleu nuit du logo.
+  background-color: #000c38;
 
   img {
-    inline-size: 90%;
-    block-size: 90%;
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: contain;
   }
 }
@@ -52,8 +54,7 @@
 .sidebar-brand__name {
   font-size: 1.25rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 // Entrées du menu : défilent seules quand elles dépassent la hauteur de l'écran, sans entraîner la page.

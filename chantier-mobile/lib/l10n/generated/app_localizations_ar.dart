@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'ezy-chantier';
+  String get appName => 'Bativa360';
 
   @override
   String get sitesTitle => 'ورشاتي';
@@ -2888,4 +2888,129 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get attendanceMonthNoMarks =>
       'لا توجد إشعارات هذا الشهر: الجميع حاضرون.';
+
+  @override
+  String get cashFollowTitle => 'متابعة الصناديق';
+
+  @override
+  String get cashFollowBoxesTab => 'الصناديق';
+
+  @override
+  String get cashFollowControlTab => 'للمراقبة';
+
+  @override
+  String get cashFollowIncludeClosed => 'إظهار الصناديق المغلقة';
+
+  @override
+  String get cashFollowEmpty => 'لا يوجد صندوق.';
+
+  @override
+  String get cashFollowNothingToControl => 'لا يوجد مصروف للمراقبة.';
+
+  @override
+  String get cashFollowMore => 'عرض المزيد';
+
+  @override
+  String cashFollowTotals(int count) {
+    return 'المجموع ($count صندوق مفتوح)';
+  }
+
+  @override
+  String get cashFollowReceived => 'المستلم';
+
+  @override
+  String get cashFollowSpent => 'المصروف';
+
+  @override
+  String get cashFollowReturned => 'المُرجَع';
+
+  @override
+  String get cashFollowRejected => 'المرفوض';
+
+  @override
+  String cashFollowToControl(int count) {
+    return 'للمراقبة ($count)';
+  }
+
+  @override
+  String get cashFollowLastOperation => 'آخر عملية';
+
+  @override
+  String get cashFollowPendingTransfers => 'التسليمات الجارية';
+
+  @override
+  String get cashFollowLedger => 'السجل';
+
+  @override
+  String get cashFollowLedgerEmpty => 'لا توجد عملية.';
+
+  @override
+  String get cashFollowBalanceAfter => 'الرصيد بعدها';
+
+  @override
+  String get cashFollowHolder => 'رئيس الورشة';
+
+  @override
+  String get cashFollowHolderReply => 'رد رئيس الورشة';
+
+  @override
+  String get cashFollowReason => 'السبب';
+
+  @override
+  String get cashFollowReviewNote => 'ملاحظة المراقبة';
+
+  @override
+  String get cashFollowApprove => 'قبول';
+
+  @override
+  String get cashFollowApproved => 'تم قبول المصروف.';
+
+  @override
+  String get cashFollowRequestInfo => 'طلب استكمال';
+
+  @override
+  String get cashFollowRequestInfoNote => 'ما الذي يجب استكماله؟';
+
+  @override
+  String get cashFollowRequestInfoDone => 'تم طلب الاستكمال.';
+
+  @override
+  String get cashFollowReject => 'رفض';
+
+  @override
+  String get cashFollowRejectIntro =>
+      'يعود المبلغ إلى رصيد رئيس الورشة ويبقى مسؤولًا عنه.';
+
+  @override
+  String get cashFollowRejectDone => 'تم رفض المصروف.';
+
+  @override
+  String get cashFollowUndo => 'إلغاء المراقبة';
+
+  @override
+  String get cashFollowUndoNote => 'لماذا تلغي المراقبة؟';
+
+  @override
+  String get cashFollowUndone => 'أُلغيت المراقبة.';
+
+  @override
+  String get cashReasonUnjustified => 'غير مبرَّر';
+
+  @override
+  String get cashReasonNotAllowed => 'مصروف غير مسموح به';
+
+  @override
+  String get cashExpenseMarkLargeAmount => 'مبلغ كبير';
+
+  @override
+  String get cashExpenseMarkNoProof => 'بدون وصل';
+
+  @override
+  String get cashExpenseMarkPhotoPending => 'الصورة قيد الانتظار';
+
+  @override
+  String get cashExpenseMarkPossibleDuplicate => 'تكرار محتمل';
+
+  @override
+  String get cashExpenseMarkOld => 'قديم';
 }

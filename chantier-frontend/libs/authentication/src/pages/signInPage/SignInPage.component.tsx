@@ -52,7 +52,11 @@ const SignInPageComponent = () => {
       <div className="sign-in__brand">
         <div className="sign-in__identity">
           <span className="sign-in__mark">
-            <img src="/logo-256.png" alt="" />
+            {/* Grand écran : le logo complet ; sinon l'emblème, à côté du nom. */}
+            <picture>
+              <source media="(min-width: 62em)" srcSet="/logo-full-512.png" />
+              <img src="/logo-256.png" alt="" />
+            </picture>
           </span>
           <p className="sign-in__name">{t("app.title", { ns: "common" })}</p>
         </div>

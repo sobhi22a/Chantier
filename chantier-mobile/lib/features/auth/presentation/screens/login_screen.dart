@@ -204,7 +204,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Expanded(
                     flex: 5,
                     child: ColoredBox(
-                      color: AppColors.primary,
+                      color: AppColors.brand,
                       child: SafeArea(
                         child: Column(
                           children: [
@@ -234,7 +234,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   // Barre noire fixe : barre d'etat et choix de la langue.
                   const ColoredBox(
-                    color: AppColors.primary,
+                    color: AppColors.brand,
                     child: SafeArea(bottom: false, child: language),
                   ),
                   Expanded(

@@ -12,6 +12,7 @@ class AppConfig extends Equatable {
     this.reachabilityTimeout = const Duration(seconds: 5),
     this.offlineSessionDays = defaultOfflineSessionDays,
     this.fullReloadAfterDays = defaultFullReloadAfterDays,
+    this.pinnedCertDerBase64 = '',
   });
 
   /// Valeurs lues depuis `--dart-define` (defaut de developpement : emulateur Android).
@@ -29,6 +30,7 @@ class AppConfig extends Equatable {
           'FULL_RELOAD_AFTER_DAYS',
           defaultValue: defaultFullReloadAfterDays,
         ),
+        pinnedCertDerBase64: const String.fromEnvironment('PINNED_CERT_DER_B64'),
       );
 
   /// Fenetre de synchronisation du serveur (`Sync:ClosedRetentionDays`, 60 jours) : au-dela, les
@@ -56,6 +58,11 @@ class AppConfig extends Equatable {
   /// **tout** (R3-05, `--dart-define=FULL_RELOAD_AFTER_DAYS`) ; ses saisies en attente sont gardees.
   /// `0` : jamais (le signal `resetRequired` du serveur reste suivi).
   final int fullReloadAfterDays;
+
+  /// Certificat DER (base64) du serveur du reseau local, auto-signe : seul ce certificat exact est
+  /// accepte, et seulement pour l'hote de [apiBaseUrl] (`--dart-define=PINNED_CERT_DER_B64`).
+  /// Vide : validation normale par les autorites du telephone.
+  final String pinnedCertDerBase64;
 
   /// Delai de l'appel leger qui confirme que le serveur est joignable.
   final Duration reachabilityTimeout;
@@ -99,5 +106,6 @@ class AppConfig extends Equatable {
     reachabilityTimeout,
     offlineSessionDays,
     fullReloadAfterDays,
+    pinnedCertDerBase64,
   ];
 }

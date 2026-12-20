@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:chantier_mobile/core/api/generated/export.dart';
 import 'package:chantier_mobile/core/config/app_config.dart';
 import 'package:chantier_mobile/core/network/api_exception.dart';
@@ -7,6 +10,8 @@ import 'package:chantier_mobile/core/network/session_events.dart';
 import 'package:chantier_mobile/core/network/token_refresher.dart';
 import 'package:chantier_mobile/core/storage/token_store.dart';
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 
 /// Client HTTP unique de l'application (comme `DioClient` de Kardinal, defauts corriges).
 ///
@@ -63,11 +68,27 @@ class DioClient {
         responseType: ResponseType.json,
       ),
     );
-    if (adapter != null) dio.httpClientAdapter = adapter;
+    if (adapter != null) {
+      dio.httpClientAdapter = adapter;
+    } else if (config.pinnedCertDerBase64.isNotEmpty) {
+      dio.httpClientAdapter = _pinnedAdapter(config);
+    }
     dio.interceptors
       ..add(AcceptLanguageInterceptor(languageCode))
       ..add(SafeLogInterceptor());
     return dio;
+  }
+
+  /// Serveur du reseau local a certificat auto-signe : accepte uniquement le certificat epingle,
+  /// uniquement pour l'hote de l'API ; tout autre certificat reste refuse.
+  static HttpClientAdapter _pinnedAdapter(AppConfig config) {
+    final pinned = base64Decode(config.pinnedCertDerBase64);
+    final host = Uri.parse(config.apiBaseUrl).host;
+    return IOHttpClientAdapter(
+      createHttpClient: () => HttpClient()
+        ..badCertificateCallback = (cert, certHost, port) =>
+            certHost == host && listEquals(cert.der, pinned),
+    );
   }
 
   /// [authenticated] = `false` pour les appels anonymes (connexion) : ni Bearer ni rejeu.

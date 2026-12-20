@@ -5,7 +5,7 @@
 # pubspec.yaml n'est modifie que si le build et la signature reussissent.
 set -euo pipefail
 
-API_URL=${API_BASE_URL:-https://chantier-app.online/api/v1}
+API_URL=${API_BASE_URL:-https://bativa360.online/api/v1}
 [[ $API_URL == https://*/api/v1 ]] || { echo "API_BASE_URL doit etre https://.../api/v1 : $API_URL"; exit 2; }
 
 cd "$(dirname "$0")/../chantier-mobile"

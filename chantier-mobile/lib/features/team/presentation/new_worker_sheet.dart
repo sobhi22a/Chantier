@@ -27,16 +27,38 @@ Future<TierResponse?> showNewWorkerSheet(
   ),
 );
 
+/// « Modifier l'ouvrier » : nom, telephone et metiers d'un ouvrier existant. Renvoie l'ouvrier
+/// modifie (ou `null` si la feuille est fermee).
+Future<TierResponse?> showEditWorkerSheet(
+  BuildContext context, {
+  required TeamRemote remote,
+  required String tierId,
+}) => showModalBottomSheet<TierResponse>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (_) => _NewWorkerSheet(
+    remote: remote,
+    siteId: '',
+    canAssignToSite: false,
+    editTierId: tierId,
+  ),
+);
+
 class _NewWorkerSheet extends StatefulWidget {
   const _NewWorkerSheet({
     required this.remote,
     required this.siteId,
     required this.canAssignToSite,
+    this.editTierId,
   });
 
   final TeamRemote remote;
   final String siteId;
   final bool canAssignToSite;
+
+  /// Renseigne : la feuille modifie cet ouvrier au lieu d'en creer un.
+  final String? editTierId;
 
   @override
   State<_NewWorkerSheet> createState() => _NewWorkerSheetState();
@@ -48,14 +70,18 @@ class _NewWorkerSheetState extends State<_NewWorkerSheet> {
   final _phone = TextEditingController();
   final _selected = <String>{};
   List<TradeResponse>? _trades;
+  TierResponse? _current;
   String? _error;
   var _saving = false;
   var _submitted = false;
+
+  bool get _editing => widget.editTierId != null;
 
   @override
   void initState() {
     super.initState();
     _loadTrades();
+    if (_editing) _loadWorker();
   }
 
   @override
@@ -79,22 +105,55 @@ class _NewWorkerSheetState extends State<_NewWorkerSheet> {
     }
   }
 
+  Future<void> _loadWorker() async {
+    try {
+      final tier = await widget.remote.worker(widget.editTierId!);
+      if (!mounted) return;
+      setState(() {
+        _current = tier;
+        _name.text = tier.fullName;
+        _phone.text = tier.phone ?? '';
+        _selected
+          ..clear()
+          ..addAll(tier.trades.map((trade) => trade.tradeId));
+      });
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(
+          () => _error = apiErrorMessage(AppLocalizations.of(context), error),
+        );
+      }
+    }
+  }
+
   Future<void> _save() async {
     setState(() {
       _submitted = true;
       _error = null;
     });
     if (_name.text.trim().isEmpty || _selected.isEmpty) return;
+    final current = _current;
+    if (_editing && current == null) return;
     setState(() => _saving = true);
     try {
-      final tier = await widget.remote.createWorker(
-        clientId: _clientId,
-        fullName: _name.text,
-        tradeIds: _selected.toList(),
-        phone: _phone.text,
-      );
-      if (widget.canAssignToSite) {
-        await widget.remote.assignToSite(widget.siteId, tier.id);
+      final TierResponse tier;
+      if (current != null) {
+        tier = await widget.remote.updateWorker(
+          current: current,
+          fullName: _name.text,
+          tradeIds: _selected.toList(),
+          phone: _phone.text,
+        );
+      } else {
+        tier = await widget.remote.createWorker(
+          clientId: _clientId,
+          fullName: _name.text,
+          tradeIds: _selected.toList(),
+          phone: _phone.text,
+        );
+        if (widget.canAssignToSite) {
+          await widget.remote.assignToSite(widget.siteId, tier.id);
+        }
       }
       if (mounted) Navigator.of(context).pop(tier);
     } on ApiException catch (error) {
@@ -125,7 +184,10 @@ class _NewWorkerSheetState extends State<_NewWorkerSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.workerNew, style: theme.textTheme.titleLarge),
+            Text(
+              _editing ? l10n.workerEdit : l10n.workerNew,
+              style: theme.textTheme.titleLarge,
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: _name,
@@ -186,7 +248,9 @@ class _NewWorkerSheetState extends State<_NewWorkerSheet> {
               ),
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: _saving ? null : _save,
+              onPressed: _saving || (_editing && _current == null)
+                  ? null
+                  : _save,
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(
                   AppSizes.primaryButtonHeight,

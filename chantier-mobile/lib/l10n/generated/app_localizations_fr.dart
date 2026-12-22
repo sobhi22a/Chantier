@@ -2241,6 +2241,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get workerCreated => 'Ouvrier créé et affecté au chantier.';
 
   @override
+  String get workerEdit => 'Modifier l\'ouvrier';
+
+  @override
+  String get workerUpdated => 'Ouvrier modifié.';
+
+  @override
   String get workerRemove => 'Retirer';
 
   @override

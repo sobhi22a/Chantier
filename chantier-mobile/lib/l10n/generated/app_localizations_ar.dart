@@ -2227,6 +2227,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get workerCreated => 'تم إنشاء العامل وتعيينه في الورشة.';
 
   @override
+  String get workerEdit => 'تعديل العامل';
+
+  @override
+  String get workerUpdated => 'تم تعديل العامل.';
+
+  @override
   String get workerRemove => 'إزالة';
 
   @override

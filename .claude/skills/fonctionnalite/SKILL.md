@@ -39,7 +39,8 @@ Tu t'arrêtes dès qu'une décision revient à l'utilisateur.
 - Sinon, faire corriger avant d'aller plus loin.
 
 ## Étape 4 : clients (`frontend-react` et `mobile-flutter`)
-- Les lancer en parallèle si les deux sont concernés, puis attendre leurs deux rapports.
+- Les lancer **toujours tous les deux** en parallèle (règle n°2 de `CLAUDE.md` : toute fonctionnalité existe aussi sur mobile),
+  puis attendre leurs deux rapports. Un plan sans volet mobile est refusé : le faire compléter par l'architecte.
 - Chacun reçoit le plan, le contrat et le rapport du backend.
 
 ## Étape 5 : vérification (`qa-tests` et `revue-securite-perf`)
@@ -66,5 +67,6 @@ Proposer un commit. Si la CI ou le déploiement doivent changer, proposer `devop
 
 ## Règles
 - Ne jamais sauter la QA.
+- Ne jamais clôturer une fonctionnalité sans son équivalent mobile (écran, libellés fr/ar, droits, tests), sauf accord explicite de l'utilisateur.
 - Ne jamais annoncer un résultat qu'un agent n'a pas réellement vérifié.
 - Si un agent rend un rapport « Bloqué », s'arrêter et demander à l'utilisateur.

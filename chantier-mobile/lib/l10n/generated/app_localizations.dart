@@ -4112,6 +4112,18 @@ abstract class AppLocalizations {
   /// **'Ouvrier créé et affecté au chantier.'**
   String get workerCreated;
 
+  /// No description provided for @workerEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'ouvrier'**
+  String get workerEdit;
+
+  /// No description provided for @workerUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrier modifié.'**
+  String get workerUpdated;
+
   /// No description provided for @workerRemove.
   ///
   /// In fr, this message translates to:

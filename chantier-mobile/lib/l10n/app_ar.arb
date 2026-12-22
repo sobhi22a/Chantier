@@ -711,6 +711,8 @@
   "workerNameRequired": "أدخل الاسم.",
   "workerTradesRequired": "اختر مهنة واحدة على الأقل.",
   "workerCreated": "تم إنشاء العامل وتعيينه في الورشة.",
+  "workerEdit": "تعديل العامل",
+  "workerUpdated": "تم تعديل العامل.",
   "workerRemove": "إزالة",
   "workerRemoved": "تمت إزالة العامل من الورشة.",
   "teamSave": "حفظ",

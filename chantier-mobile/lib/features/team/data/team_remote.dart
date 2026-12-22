@@ -81,6 +81,18 @@ abstract interface class TeamRemote {
     String? phone,
   });
 
+  /// Un ouvrier de l'annuaire, avec sa version (necessaire pour le modifier).
+  Future<TierResponse> worker(String tierId);
+
+  /// Modifie un ouvrier (nom, telephone, metiers). `version` detecte une modification concurrente
+  /// (409 `CONFLIT_VERSION`) ; adresse, wilaya, commune et remarque sont conservees telles quelles.
+  Future<TierResponse> updateWorker({
+    required TierResponse current,
+    required String fullName,
+    required List<String> tradeIds,
+    String? phone,
+  });
+
   /// Affecte (ou re-affecte, idempotent) un ouvrier au chantier.
   Future<SiteTierResponse> assignToSite(String siteId, String tierId);
 
@@ -367,6 +379,32 @@ class TeamRemoteSource implements TeamRemote {
         fullName: fullName.trim(),
         tradeIds: tradeIds,
         phone: phone == null || phone.trim().isEmpty ? null : phone.trim(),
+      ),
+    ),
+  );
+
+  @override
+  Future<TierResponse> worker(String tierId) =>
+      ApiClients.guard(() => _clients.tiers.tiersGet(tierId: tierId));
+
+  @override
+  Future<TierResponse> updateWorker({
+    required TierResponse current,
+    required String fullName,
+    required List<String> tradeIds,
+    String? phone,
+  }) => ApiClients.guard(
+    () => _clients.tiers.tiersUpdate(
+      tierId: current.id,
+      body: UpdateTierRequest(
+        version: current.version,
+        fullName: fullName.trim(),
+        tradeIds: tradeIds,
+        phone: phone == null || phone.trim().isEmpty ? null : phone.trim(),
+        wilaya: current.wilaya,
+        commune: current.commune,
+        address: current.address,
+        note: current.note,
       ),
     ),
   );

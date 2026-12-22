@@ -20,6 +20,16 @@ Le projet existe déjà. Avant d'écrire : lire la structure, puis 2 ou 3 fichie
 et **imiter les conventions en place** (architecture, nommage, langue du code, bibliothèques, style de tests).
 Aucune réorganisation, aucun renommage massif, aucune réécriture « parce que c'est mieux » sans ADR.
 
+## Règle n°2 : parité mobile (décision de l'utilisateur, 2026-12-22)
+**Toute fonctionnalité qui existe dans le projet (backend ou web) doit aussi exister dans l'application mobile.**
+- À chaque ajout ou modification d'une fonctionnalité (écran, formulaire, action, règle, champ), faire **dans la même tâche**
+  le changement équivalent côté Flutter (`chantier-mobile/`) : écran ou formulaire, libellés français + arabe, droits, tests.
+  Ne jamais livrer une fonctionnalité « web seulement » ni la reporter à plus tard sans l'accord explicite de l'utilisateur.
+- Pas d'exception de principe (administration, rapports, gestion des données de référence : tout y passe). Si un cas semble
+  impossible ou absurde sur téléphone, le dire à l'utilisateur et attendre sa décision ; ne pas décider seul de l'omettre.
+- Le mobile peut être en ligne seulement pour une fonctionnalité qui ne s'y prête pas hors ligne, comme les écrans d'équipe actuels.
+- Avant de conclure, comparer la liste des écrans/actions web avec le mobile pour la zone touchée et signaler tout écart restant.
+
 ## Le métier en une phrase
 « Ce qui n'est pas écrit n'existe pas » : chaque besoin, tâche, problème, livraison ou décision devient
 **une ligne numérotée, datée, avec un responsable, une unité et un statut**.
@@ -53,7 +63,7 @@ Un utilisateur ne voit que les chantiers auxquels il est affecté.
 | `revue-securite-perf` | Revue sécurité et performance (ne modifie pas le code) |
 | `devops-ci` | Build, CI/CD, Docker, environnements, sauvegardes |
 
-Chaîne standard (`/fonctionnalite <nom>`) : expert-metier → architecte → backend → frontend ∥ mobile
+Chaîne standard (`/fonctionnalite <nom>`) : expert-metier → architecte → backend → frontend ∥ mobile (**le mobile n'est jamais optionnel**, règle n°2)
 → qa-tests ∥ revue-securite-perf → corrections → validation métier.
 Connaissances partagées : skills `metier-chantier`, `contrat-api`, `qualite-passation` (préchargés dans les agents).
 

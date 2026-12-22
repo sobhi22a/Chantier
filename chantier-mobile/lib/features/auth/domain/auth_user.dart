@@ -22,6 +22,7 @@ abstract final class Permissions {
   static const String siteTiersUpdate = 'SiteTiers.Update';
   static const String tiersView = 'Tiers.View';
   static const String tiersCreate = 'Tiers.Create';
+  static const String tiersUpdate = 'Tiers.Update';
 
   // Demandes de materiaux (ADR 0012) : le serveur refuse de toute facon, l'interface masque.
   static const String requestsView = 'Requests.View';

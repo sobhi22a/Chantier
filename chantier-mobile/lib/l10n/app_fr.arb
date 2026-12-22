@@ -1049,6 +1049,8 @@
   "workerNameRequired": "Saisissez le nom.",
   "workerTradesRequired": "Choisissez au moins un métier.",
   "workerCreated": "Ouvrier créé et affecté au chantier.",
+  "workerEdit": "Modifier l'ouvrier",
+  "workerUpdated": "Ouvrier modifié.",
   "workerRemove": "Retirer",
   "workerRemoved": "Ouvrier retiré du chantier.",
   "teamSave": "Enregistrer",

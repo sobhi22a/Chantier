@@ -43,6 +43,7 @@ class _WorkersScreenState extends State<WorkersScreen> {
   Timer? _debounce;
 
   bool get _canEditSite => widget.user.can(Permissions.siteTiersUpdate);
+  bool get _canEditWorker => widget.user.can(Permissions.tiersUpdate);
 
   @override
   void dispose() {
@@ -85,6 +86,20 @@ class _WorkersScreenState extends State<WorkersScreen> {
     );
     if (tier == null) return;
     messenger.showSnackBar(SnackBar(content: Text(l10n.workerCreated)));
+    await cubit.load();
+  }
+
+  Future<void> _edit(String tierId) async {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<WorkersCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final tier = await showEditWorkerSheet(
+      context,
+      remote: widget.remote,
+      tierId: tierId,
+    );
+    if (tier == null) return;
+    messenger.showSnackBar(SnackBar(content: Text(l10n.workerUpdated)));
     await cubit.load();
   }
 
@@ -226,6 +241,12 @@ class _WorkersScreenState extends State<WorkersScreen> {
                           name: worker.fullName,
                           dialer: widget.dialer,
                         ),
+                      if (_canEditWorker)
+                        IconButton(
+                          tooltip: l10n.workerEdit,
+                          icon: const Icon(Icons.edit),
+                          onPressed: () => _edit(worker.tierId),
+                        ),
                       if (_canEditSite)
                         IconButton(
                           tooltip: l10n.workerRemove,
@@ -285,6 +306,12 @@ class _WorkersScreenState extends State<WorkersScreen> {
                             ],
                           ),
                         ),
+                        if (_canEditWorker)
+                          IconButton(
+                            tooltip: l10n.workerEdit,
+                            icon: const Icon(Icons.edit),
+                            onPressed: () => _edit(tier.id),
+                          ),
                         if (_canEditSite)
                           FilledButton.tonal(
                             onPressed: () => _run(

@@ -59,23 +59,24 @@ void main() {
     expect(await queue(), isEmpty);
   });
 
-  screenTest('montant et mode de paiement : enregistree et en attente d envoi', (
-    tester,
-  ) async {
-    await pumpForm(tester);
+  screenTest(
+    'montant et mode de paiement : enregistree et en attente d envoi',
+    (tester) async {
+      await pumpForm(tester);
 
-    await tester.enterText(find.byType(TextField).first, '5000');
-    await tester.tap(find.text('Espèces'));
-    await tester.tap(find.text('Enregistrer'));
-    await tester.pump();
-    await tester.pump();
+      await tester.enterText(find.byType(TextField).first, '5000');
+      await tester.tap(find.text('Espèces'));
+      await tester.tap(find.text('Enregistrer'));
+      await tester.pump();
+      await tester.pump();
 
-    final ops = await queue();
-    expect(ops, hasLength(1));
-    expect(ops.single.entity, 'cashTransfer');
-    expect(ops.single.operation, 'create');
-    expect(ops.single.cashPayload['kind'], 'Return');
-    expect(ops.single.cashPayload['paymentMode'], 'Cash');
-    expect(ops.single.cashPayload['amount'], 5000);
-  });
+      final ops = await queue();
+      expect(ops, hasLength(1));
+      expect(ops.single.entity, 'cashTransfer');
+      expect(ops.single.operation, 'create');
+      expect(ops.single.cashPayload['kind'], 'Return');
+      expect(ops.single.cashPayload['paymentMode'], 'Cash');
+      expect(ops.single.cashPayload['amount'], 5000);
+    },
+  );
 }

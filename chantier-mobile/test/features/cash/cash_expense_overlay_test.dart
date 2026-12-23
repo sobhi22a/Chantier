@@ -39,15 +39,18 @@ void main() {
       expect(shown.stored.status, 'Submitted');
     });
 
-    test('resubmit depuis NeedsInfo seulement : aucun effet depuis Submitted', () {
-      final row = cashExpenseRow(status: 'Submitted');
-      final op = _op(
-        payloadJson:
-            '{"cashBoxId":"box-1","expenseId":"${row.id}","action":"resubmit","reply":"Facture jointe"}',
-      );
+    test(
+      'resubmit depuis NeedsInfo seulement : aucun effet depuis Submitted',
+      () {
+        final row = cashExpenseRow(status: 'Submitted');
+        final op = _op(
+          payloadJson:
+              '{"cashBoxId":"box-1","expenseId":"${row.id}","action":"resubmit","reply":"Facture jointe"}',
+        );
 
-      expect(overlayCashExpense(row, [op]).isStatusProvisional, isFalse);
-    });
+        expect(overlayCashExpense(row, [op]).isStatusProvisional, isFalse);
+      },
+    );
 
     test('resubmit depuis NeedsInfo : Submitted avec la reponse', () {
       final row = cashExpenseRow(status: 'NeedsInfo');
@@ -62,20 +65,26 @@ void main() {
       expect(shown.row.holderReply, 'Facture jointe');
     });
 
-    test('move depuis Submitted : annulee ici, la nouvelle depense suit la confirmation', () {
-      final row = cashExpenseRow(status: 'Submitted');
-      final op = _op(
-        payloadJson:
-            '{"cashBoxId":"box-1","expenseId":"${row.id}","action":"move","targetCashBoxId":"box-2","newExpenseClientId":"c-2"}',
-      );
+    test(
+      'move depuis Submitted : annulee ici, la nouvelle depense suit la confirmation',
+      () {
+        final row = cashExpenseRow(status: 'Submitted');
+        final op = _op(
+          payloadJson:
+              '{"cashBoxId":"box-1","expenseId":"${row.id}","action":"move","targetCashBoxId":"box-2","newExpenseClientId":"c-2"}',
+        );
 
-      final shown = overlayCashExpense(row, [op]);
+        final shown = overlayCashExpense(row, [op]);
 
-      expect(shown.row.status, 'Cancelled');
-    });
+        expect(shown.row.status, 'Cancelled');
+      },
+    );
 
     test('correction (update) : montant et categorie provisoires', () {
-      final row = cashExpenseRow(amount: '3500.00', categoryId: 'cat-materiaux');
+      final row = cashExpenseRow(
+        amount: '3500.00',
+        categoryId: 'cat-materiaux',
+      );
       final op = _op(
         operation: 'update',
         payloadJson:

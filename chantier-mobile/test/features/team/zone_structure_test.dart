@@ -1,4 +1,6 @@
+import 'package:chantier_mobile/core/l10n/labels.dart';
 import 'package:chantier_mobile/features/team/domain/zone_structure.dart';
+import 'package:chantier_mobile/features/team/presentation/zone_structure_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fixtures.dart';
@@ -38,6 +40,34 @@ void main() {
       expect(parseElevationInput('0'), 0);
       expect(parseElevationInput('1000'), isNull);
     });
+  });
+
+  group('niveaux au meme niveau', () {
+    test('3 chambres + couloir + douche dans 4 appartements : 4 + 4 x 5', () {
+      expect(
+        structureZoneCount([4, 3, 1, 1], sameLevel: [false, false, true, true]),
+        4 + 4 * 5,
+      );
+    });
+
+    test('la profondeur ignore les niveaux au meme niveau', () {
+      expect(structureDepth([false, false, true, true]), 2);
+      expect(structureDepth([false, true]), 1);
+      expect(structureDepth([false, false, false]), 3);
+    });
+  });
+
+  group('types proposes', () {
+    test(
+      'tous les types du contrat sont proposes (cantine, refectoire, facade)',
+      () {
+        expect(structureRoomTypes, containsAll(roomTypeValues));
+        expect(
+          structureRoomTypes,
+          containsAll(['Canteen', 'Refectory', 'Facade']),
+        );
+      },
+    );
   });
 
   group('niveaux proposes', () {

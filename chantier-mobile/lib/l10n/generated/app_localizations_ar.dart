@@ -2306,7 +2306,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get structureMoreOptions => 'الأرقام والمناسيب';
 
   @override
-  String get structureAddLevel => 'إضافة مستوى';
+  String get structureAddLevel => 'إضافة مستوى بالداخل';
+
+  @override
+  String get structureAddSibling => 'إضافة منطقة في نفس المستوى (رواق، دش…)';
+
+  @override
+  String get structureSameLevel => 'في نفس مستوى السابق';
+
+  @override
+  String get structureNewType => 'نوع منطقة جديد (رواق، دش، مراحيض…)';
 
   @override
   String get structureRemoveLevel => 'حذف هذا المستوى';

@@ -4265,8 +4265,26 @@ abstract class AppLocalizations {
   /// No description provided for @structureAddLevel.
   ///
   /// In fr, this message translates to:
-  /// **'Ajouter un niveau'**
+  /// **'Ajouter un niveau à l\'intérieur'**
   String get structureAddLevel;
+
+  /// No description provided for @structureAddSibling.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une zone au même niveau (couloir, douche…)'**
+  String get structureAddSibling;
+
+  /// No description provided for @structureSameLevel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au même niveau que le précédent'**
+  String get structureSameLevel;
+
+  /// No description provided for @structureNewType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau type de zone (couloir, douche, toilettes…)'**
+  String get structureNewType;
 
   /// No description provided for @structureRemoveLevel.
   ///

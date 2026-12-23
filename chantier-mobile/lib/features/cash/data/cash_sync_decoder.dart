@@ -12,7 +12,10 @@ import 'package:decimal/decimal.dart';
 // montants presents), reduite pour la direction (`CashBoxOverviewSyncData`, aucun montant) ;
 // la forme est detectee par la presence de la cle `balance`, propre a la forme complete.
 
-CashCategoryRow cashCategoryRowFromJson(Map<String, Object?> json, int version) {
+CashCategoryRow cashCategoryRowFromJson(
+  Map<String, Object?> json,
+  int version,
+) {
   try {
     return CashCategoryRow(
       id: _requiredString(json, 'id', 'cashCategory'),
@@ -82,18 +85,26 @@ CashBoxRow cashBoxRowFromJson(Map<String, Object?> json, int version) {
       openedOn: full ? _optionalString(json, 'openedOn') : null,
       closedAt: full ? _dateTime(json['closedAt']) : null,
       closedByName: full ? _optionalString(json, 'closedByName') : null,
-      lowBalanceThreshold: full ? _decimal(json['lowBalanceThreshold'], 2) : null,
+      lowBalanceThreshold: full
+          ? _decimal(json['lowBalanceThreshold'], 2)
+          : null,
       balance: full ? _decimal(json['balance'], 2) : null,
       available: full ? _decimal(json['available'], 2) : null,
-      pendingFundingAmount: full ? _decimal(json['pendingFundingAmount'], 2) : null,
-      pendingReturnAmount: full ? _decimal(json['pendingReturnAmount'], 2) : null,
+      pendingFundingAmount: full
+          ? _decimal(json['pendingFundingAmount'], 2)
+          : null,
+      pendingReturnAmount: full
+          ? _decimal(json['pendingReturnAmount'], 2)
+          : null,
       receivedAmount: full ? _decimal(json['receivedAmount'], 2) : null,
       returnedAmount: full ? _decimal(json['returnedAmount'], 2) : null,
       spentAmount: full ? _decimal(json['spentAmount'], 2) : null,
       toControlCount: full ? json['toControlCount'] as int? : null,
       toControlAmount: full ? _decimal(json['toControlAmount'], 2) : null,
       rejectedAmount: full ? _decimal(json['rejectedAmount'], 2) : null,
-      lastHolderOperationAt: full ? _dateTime(json['lastHolderOperationAt']) : null,
+      lastHolderOperationAt: full
+          ? _dateTime(json['lastHolderOperationAt'])
+          : null,
       marks: full ? (_stringList(json['marks']) ?? const []) : const [],
       version: version,
       createdAt: full ? _dateTime(json['createdAt']) : null,
@@ -116,7 +127,10 @@ CashBoxRow decodeCashBoxResource(Object? resource) {
 }
 
 /// Remise (`CashTransferResponse`).
-CashTransferRow cashTransferRowFromJson(Map<String, Object?> json, int version) {
+CashTransferRow cashTransferRowFromJson(
+  Map<String, Object?> json,
+  int version,
+) {
   try {
     final dispute = _map(json['dispute']);
     final cancellation = _map(json['cancellation']);

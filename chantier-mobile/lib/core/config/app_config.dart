@@ -30,7 +30,9 @@ class AppConfig extends Equatable {
           'FULL_RELOAD_AFTER_DAYS',
           defaultValue: defaultFullReloadAfterDays,
         ),
-        pinnedCertDerBase64: const String.fromEnvironment('PINNED_CERT_DER_B64'),
+        pinnedCertDerBase64: const String.fromEnvironment(
+          'PINNED_CERT_DER_B64',
+        ),
       );
 
   /// Fenetre de synchronisation du serveur (`Sync:ClosedRetentionDays`, 60 jours) : au-dela, les

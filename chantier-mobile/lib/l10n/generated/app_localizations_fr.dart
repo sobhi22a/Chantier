@@ -2320,7 +2320,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get structureMoreOptions => 'Numéros et cotes';
 
   @override
-  String get structureAddLevel => 'Ajouter un niveau';
+  String get structureAddLevel => 'Ajouter un niveau à l\'intérieur';
+
+  @override
+  String get structureAddSibling =>
+      'Ajouter une zone au même niveau (couloir, douche…)';
+
+  @override
+  String get structureSameLevel => 'Au même niveau que le précédent';
+
+  @override
+  String get structureNewType =>
+      'Nouveau type de zone (couloir, douche, toilettes…)';
 
   @override
   String get structureRemoveLevel => 'Retirer ce niveau';

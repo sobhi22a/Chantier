@@ -89,26 +89,23 @@ class CashRepository {
 
   /// Depenses d'une caisse avec leurs saisies en attente (surcouche provisoire), les plus
   /// recentes en premier.
-  Stream<List<CashExpenseView>> watchExpenses(String cashBoxId, String userId) =>
-      throttleLatest(
-        combineLatestAll<List<CashExpenseView>>(
-          [
-            _db.cashExpensesDao.watchByBox(cashBoxId),
-            _outbox.watch(userId),
-          ],
-          (values) {
-            final rows = values[0]! as List<CashExpenseRow>;
-            final operations = [
-              for (final op in values[1]! as List<OutboxRow>)
-                if (op.isCashExpenseOperation) op,
-            ];
-            return [
-              for (final row in rows) overlayCashExpense(row, operations),
-            ];
-          },
-        ),
-        listThrottle,
-      );
+  Stream<List<CashExpenseView>> watchExpenses(
+    String cashBoxId,
+    String userId,
+  ) => throttleLatest(
+    combineLatestAll<List<CashExpenseView>>(
+      [_db.cashExpensesDao.watchByBox(cashBoxId), _outbox.watch(userId)],
+      (values) {
+        final rows = values[0]! as List<CashExpenseRow>;
+        final operations = [
+          for (final op in values[1]! as List<OutboxRow>)
+            if (op.isCashExpenseOperation) op,
+        ];
+        return [for (final row in rows) overlayCashExpense(row, operations)];
+      },
+    ),
+    listThrottle,
+  );
 
   /// Une depense avec ses saisies en attente ; `null` si elle n'existe plus sur le telephone.
   Stream<CashExpenseView?> watchExpense(String id, String userId) =>
@@ -132,19 +129,14 @@ class CashRepository {
     String userId,
   ) => throttleLatest(
     combineLatestAll<List<CashTransferView>>(
-      [
-        _db.cashTransfersDao.watchByBox(cashBoxId),
-        _outbox.watch(userId),
-      ],
+      [_db.cashTransfersDao.watchByBox(cashBoxId), _outbox.watch(userId)],
       (values) {
         final rows = values[0]! as List<CashTransferRow>;
         final operations = [
           for (final op in values[1]! as List<OutboxRow>)
             if (op.isCashTransferOperation) op,
         ];
-        return [
-          for (final row in rows) overlayCashTransfer(row, operations),
-        ];
+        return [for (final row in rows) overlayCashTransfer(row, operations)];
       },
     ),
     listThrottle,
@@ -190,11 +182,13 @@ class CashRepository {
 
   /// Reglages de la caisse (derniere copie), ou valeurs par defaut avant la premiere
   /// synchronisation.
-  Stream<CashSettings> watchSettings() =>
-      _db.appSettingsDao.watch(CashSettings.storageKey).map(CashSettings.fromStorage);
+  Stream<CashSettings> watchSettings() => _db.appSettingsDao
+      .watch(CashSettings.storageKey)
+      .map(CashSettings.fromStorage);
 
-  Future<CashSettings> settings() async =>
-      CashSettings.fromStorage(await _db.appSettingsDao.get(CashSettings.storageKey));
+  Future<CashSettings> settings() async => CashSettings.fromStorage(
+    await _db.appSettingsDao.get(CashSettings.storageKey),
+  );
 
   /// Reglages recus de `GET /settings/cash` : derniere copie gardee pour le hors ligne.
   Future<void> saveSettings(CashSettings settings) =>
@@ -283,7 +277,11 @@ class CashRepository {
         siteId: Value(siteId),
         label: label,
         payloadJson: jsonEncode(
-          CashExpensePayloads.create(cashBoxId: cashBoxId, draft: draft, now: now),
+          CashExpensePayloads.create(
+            cashBoxId: cashBoxId,
+            draft: draft,
+            now: now,
+          ),
         ),
         createdAt: now,
       ),

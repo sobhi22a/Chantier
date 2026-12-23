@@ -103,7 +103,8 @@ class OutboxRepository {
         }
       }
     }
-    if (row.isCashExpenseOperation && row.operation == CashExpenseEntity.create) {
+    if (row.isCashExpenseOperation &&
+        row.operation == CashExpenseEntity.create) {
       final local = await _db.cashExpensesDao.getById(row.clientId);
       if (local != null && local.isPending) {
         await _db.cashExpensesDao.deleteExpense(row.clientId);
@@ -122,7 +123,8 @@ class OutboxRepository {
         }
       }
     }
-    if (row.isCashTransferOperation && row.operation == CashTransferEntity.create) {
+    if (row.isCashTransferOperation &&
+        row.operation == CashTransferEntity.create) {
       final local = await _db.cashTransfersDao.getById(row.clientId);
       if (local != null && local.isPending) {
         await _db.cashTransfersDao.deleteTransfer(row.clientId);

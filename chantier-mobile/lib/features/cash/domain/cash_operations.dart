@@ -548,7 +548,8 @@ CashExpenseDraft draftFromExpenseRow(
   return CashExpenseDraft(
     amount: amount == null ? row.amount : Decimal.parse('$amount'),
     date: date is String ? DateOnlyTextConverter.parse(date) : row.date,
-    categoryId: changes[CashExpenseFieldNames.categoryId] as String? ?? row.categoryId,
+    categoryId:
+        changes[CashExpenseFieldNames.categoryId] as String? ?? row.categoryId,
     tierId: changes.containsKey(CashExpenseFieldNames.tierId)
         ? changes[CashExpenseFieldNames.tierId] as String?
         : row.tierId,
@@ -558,7 +559,8 @@ CashExpenseDraft draftFromExpenseRow(
     note: changes.containsKey(CashExpenseFieldNames.note)
         ? changes[CashExpenseFieldNames.note] as String?
         : row.note,
-    noProofReasonCode: changes.containsKey(CashExpenseFieldNames.noProofReasonCode)
+    noProofReasonCode:
+        changes.containsKey(CashExpenseFieldNames.noProofReasonCode)
         ? changes[CashExpenseFieldNames.noProofReasonCode] as String?
         : row.noProofReasonCode,
     withPhoto: row.photoCount + row.pendingPhotoCount > 0,
@@ -579,7 +581,8 @@ CashExpenseDraft? draftFromExpenseCreatePayload(Map<String, Object?> payload) {
     tierId: payload[CashExpenseFieldNames.tierId] as String?,
     beneficiaryName: payload[CashExpenseFieldNames.beneficiaryName] as String?,
     note: payload[CashExpenseFieldNames.note] as String?,
-    noProofReasonCode: payload[CashExpenseFieldNames.noProofReasonCode] as String?,
+    noProofReasonCode:
+        payload[CashExpenseFieldNames.noProofReasonCode] as String?,
     withPhoto: payload['withPhoto'] == true,
   );
 }

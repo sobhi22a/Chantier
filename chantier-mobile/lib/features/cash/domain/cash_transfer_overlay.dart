@@ -96,9 +96,7 @@ CashTransferRow? _applyTransition(CashTransferRow row, OutboxRow op) {
         disputeReasonCode: Value(payload['reasonCode'] as String?),
         disputeNote: Value(payload['reasonNote'] as String?),
         disputeReceivedAmount: Value(
-          receivedAmount == null
-              ? null
-              : Decimal.tryParse('$receivedAmount'),
+          receivedAmount == null ? null : Decimal.tryParse('$receivedAmount'),
         ),
       );
     case CashTransferEntity.cancel:

@@ -63,7 +63,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<List<ZoneRow>> answerCopy(Invocation _) async => [zoneRow(id: 'copie')];
+  Future<List<ZoneRow>> answerCopy(Invocation _) async => [
+    zoneRow(id: 'copie'),
+  ];
 
   void stubDuplicate() => when(
     () => remote.duplicateZone(

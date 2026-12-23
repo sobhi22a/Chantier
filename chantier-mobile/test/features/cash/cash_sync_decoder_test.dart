@@ -48,9 +48,7 @@ void main() {
 
     test('sitePerson : aucun metier -> texte vide, arabe absent', () {
       final row =
-          (decodeChange(
-                    _change('sitePerson', sitePersonJson(trades: []), '1'),
-                  )
+          (decodeChange(_change('sitePerson', sitePersonJson(trades: []), '1'))
                   as SitePersonChange)
               .row;
 
@@ -58,37 +56,37 @@ void main() {
       expect(row.tradeNamesAr, isNull);
     });
 
-    test('cashBox : forme complete (titulaire), tous les montants presents', () {
-      final decoded = decodeChange(
-        _change('cashBox', cashBoxJson(balance: 15000), '52100'),
-      );
-
-      expect(decoded, isA<CashBoxChange>());
-      final row = (decoded as CashBoxChange).row;
-      expect(row.status, 'Open');
-      expect(row.balance, Decimal.parse('15000.00'));
-      expect(row.available, Decimal.parse('15000.00'));
-      expect(row.openedOn, '2026-11-01');
-      expect(row.version, 52100);
-    });
-
     test(
-      'cashBox : forme reduite (direction), aucun montant (contrat §7)',
+      'cashBox : forme complete (titulaire), tous les montants presents',
       () {
-        final row =
-            (decodeChange(_change('cashBox', cashBoxOverviewJson(), '52100'))
-                    as CashBoxChange)
-                .row;
+        final decoded = decodeChange(
+          _change('cashBox', cashBoxJson(balance: 15000), '52100'),
+        );
 
+        expect(decoded, isA<CashBoxChange>());
+        final row = (decoded as CashBoxChange).row;
         expect(row.status, 'Open');
-        expect(row.balance, isNull);
-        expect(row.available, isNull);
-        expect(row.pendingFundingAmount, isNull);
-        expect(row.openedOn, isNull);
-        expect(row.marks, isEmpty);
-        expect(row.clientId, isNull);
+        expect(row.balance, Decimal.parse('15000.00'));
+        expect(row.available, Decimal.parse('15000.00'));
+        expect(row.openedOn, '2026-11-01');
+        expect(row.version, 52100);
       },
     );
+
+    test('cashBox : forme reduite (direction), aucun montant (contrat §7)', () {
+      final row =
+          (decodeChange(_change('cashBox', cashBoxOverviewJson(), '52100'))
+                  as CashBoxChange)
+              .row;
+
+      expect(row.status, 'Open');
+      expect(row.balance, isNull);
+      expect(row.available, isNull);
+      expect(row.pendingFundingAmount, isNull);
+      expect(row.openedOn, isNull);
+      expect(row.marks, isEmpty);
+      expect(row.clientId, isNull);
+    });
 
     test('cashTransfer : alimentation confirmee', () {
       final decoded = decodeChange(

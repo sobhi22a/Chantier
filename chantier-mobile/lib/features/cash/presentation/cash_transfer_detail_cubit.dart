@@ -22,9 +22,7 @@ class CashTransferDetailCubit extends Cubit<CashTransferDetailState> {
     required String transferId,
     required String userId,
   }) : super(const CashTransferDetailState()) {
-    _subscription = repository.watchTransfer(transferId, userId).listen((
-      view,
-    ) {
+    _subscription = repository.watchTransfer(transferId, userId).listen((view) {
       if (!isClosed) emit(CashTransferDetailState(view: view, loaded: true));
     });
   }

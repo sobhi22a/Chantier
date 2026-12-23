@@ -121,7 +121,9 @@ CashExpenseRow? _applyChanges(CashExpenseRow row, Object? raw) {
   if (date is String) {
     final parsed = DateTime.tryParse(date);
     if (parsed != null) {
-      next = next.copyWith(date: DateTime.utc(parsed.year, parsed.month, parsed.day));
+      next = next.copyWith(
+        date: DateTime.utc(parsed.year, parsed.month, parsed.day),
+      );
       touched = true;
     }
   }

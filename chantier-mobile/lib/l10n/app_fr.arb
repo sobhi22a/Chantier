@@ -1088,7 +1088,10 @@
   "structureElevationStart": "Cote de la première (m)",
   "structureElevationStep": "Écart entre deux (m)",
   "structureMoreOptions": "Numéros et cotes",
-  "structureAddLevel": "Ajouter un niveau",
+  "structureAddLevel": "Ajouter un niveau à l'intérieur",
+  "structureAddSibling": "Ajouter une zone au même niveau (couloir, douche…)",
+  "structureSameLevel": "Au même niveau que le précédent",
+  "structureNewType": "Nouveau type de zone (couloir, douche, toilettes…)",
   "structureRemoveLevel": "Retirer ce niveau",
   "structureTotal": "{count, plural, =1{1 zone sera créée} other{{count} zones seront créées}}",
   "@structureTotal": {

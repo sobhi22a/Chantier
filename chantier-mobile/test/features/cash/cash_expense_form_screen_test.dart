@@ -39,21 +39,28 @@ void main() {
   });
 
   Future<void> seedCategories() async {
-    await db.into(db.cashCategories).insert(
-      cashCategoryRow(id: 'cat-materiaux', nameFr: 'Matériaux').toCompanion(
-        true,
-      ),
-    );
-    await db.into(db.cashCategories).insert(
-      cashCategoryRow(
-        id: 'cat-avance',
-        nameFr: 'Avance ouvrier',
-        requiresPerson: true,
-      ).toCompanion(true),
-    );
-    await db.into(db.sitePeople).insert(
-      sitePersonRow(id: 'sp-1', fullName: 'Yacine T.').toCompanion(true),
-    );
+    await db
+        .into(db.cashCategories)
+        .insert(
+          cashCategoryRow(
+            id: 'cat-materiaux',
+            nameFr: 'Matériaux',
+          ).toCompanion(true),
+        );
+    await db
+        .into(db.cashCategories)
+        .insert(
+          cashCategoryRow(
+            id: 'cat-avance',
+            nameFr: 'Avance ouvrier',
+            requiresPerson: true,
+          ).toCompanion(true),
+        );
+    await db
+        .into(db.sitePeople)
+        .insert(
+          sitePersonRow(id: 'sp-1', fullName: 'Yacine T.').toCompanion(true),
+        );
   }
 
   Future<void> waitFor(WidgetTester tester, Finder finder) async {
@@ -114,7 +121,10 @@ void main() {
     await tester.tap(find.text('Enregistrer'));
     await tester.pump();
 
-    expect(find.text('Ajoutez une photo ou choisissez un motif.'), findsOneWidget);
+    expect(
+      find.text('Ajoutez une photo ou choisissez un motif.'),
+      findsOneWidget,
+    );
     expect(await queue(), isEmpty);
   });
 

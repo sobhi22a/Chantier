@@ -44,13 +44,19 @@ class CashExpenseTile extends StatelessWidget {
                 children: [
                   Expanded(
                     child: row.number != null
-                        ? LtrText(row.number!, style: theme.textTheme.titleSmall)
+                        ? LtrText(
+                            row.number!,
+                            style: theme.textTheme.titleSmall,
+                          )
                         : Text(
                             l10n.requestPendingSend,
                             style: theme.textTheme.titleSmall,
                           ),
                   ),
-                  Text(cashAmountText(row.amount), style: theme.textTheme.titleMedium),
+                  Text(
+                    cashAmountText(row.amount),
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ],
               ),
               const SizedBox(height: 4),

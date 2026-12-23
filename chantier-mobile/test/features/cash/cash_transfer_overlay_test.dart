@@ -25,7 +25,10 @@ OutboxRow _op({
 void main() {
   group('overlayCashTransfer', () {
     test('confirm depuis AwaitingConfirmation : statut provisoire Confirmed', () {
-      final row = cashTransferRow(kind: 'Funding', status: 'AwaitingConfirmation');
+      final row = cashTransferRow(
+        kind: 'Funding',
+        status: 'AwaitingConfirmation',
+      );
       final op = _op(
         payloadJson:
             '{"cashBoxId":"box-1","transferId":"${row.id}","action":"confirm"}',
@@ -48,32 +51,44 @@ void main() {
       expect(overlayCashTransfer(row, [op]).isStatusProvisional, isFalse);
     });
 
-    test('dispute depuis AwaitingConfirmation : statut provisoire Disputed avec le motif', () {
-      final row = cashTransferRow(kind: 'Funding', status: 'AwaitingConfirmation');
-      final op = _op(
-        payloadJson:
-            '{"cashBoxId":"box-1","transferId":"${row.id}","action":"dispute","reasonCode":"AmountMismatch","reasonNote":"Montant recu different","receivedAmount":18000}',
-      );
+    test(
+      'dispute depuis AwaitingConfirmation : statut provisoire Disputed avec le motif',
+      () {
+        final row = cashTransferRow(
+          kind: 'Funding',
+          status: 'AwaitingConfirmation',
+        );
+        final op = _op(
+          payloadJson:
+              '{"cashBoxId":"box-1","transferId":"${row.id}","action":"dispute","reasonCode":"AmountMismatch","reasonNote":"Montant recu different","receivedAmount":18000}',
+        );
 
-      final shown = overlayCashTransfer(row, [op]);
+        final shown = overlayCashTransfer(row, [op]);
 
-      expect(shown.row.status, 'Disputed');
-      expect(shown.row.disputeReasonCode, 'AmountMismatch');
-      expect(shown.row.disputeReceivedAmount?.toString(), '18000');
-    });
+        expect(shown.row.status, 'Disputed');
+        expect(shown.row.disputeReasonCode, 'AmountMismatch');
+        expect(shown.row.disputeReceivedAmount?.toString(), '18000');
+      },
+    );
 
-    test('cancel (restitution) depuis AwaitingConfirmation : statut provisoire Cancelled', () {
-      final row = cashTransferRow(kind: 'Restitution', status: 'AwaitingConfirmation');
-      final op = _op(
-        payloadJson:
-            '{"cashBoxId":"box-1","transferId":"${row.id}","action":"cancel","reasonNote":"Erreur de saisie"}',
-      );
+    test(
+      'cancel (restitution) depuis AwaitingConfirmation : statut provisoire Cancelled',
+      () {
+        final row = cashTransferRow(
+          kind: 'Restitution',
+          status: 'AwaitingConfirmation',
+        );
+        final op = _op(
+          payloadJson:
+              '{"cashBoxId":"box-1","transferId":"${row.id}","action":"cancel","reasonNote":"Erreur de saisie"}',
+        );
 
-      final shown = overlayCashTransfer(row, [op]);
+        final shown = overlayCashTransfer(row, [op]);
 
-      expect(shown.row.status, 'Cancelled');
-      expect(shown.row.cancelNote, 'Erreur de saisie');
-    });
+        expect(shown.row.status, 'Cancelled');
+        expect(shown.row.cancelNote, 'Erreur de saisie');
+      },
+    );
 
     test('cancel (restitution) depuis Disputed : aussi autorise', () {
       final row = cashTransferRow(kind: 'Restitution', status: 'Disputed');
@@ -96,7 +111,10 @@ void main() {
     });
 
     test('operation refusee ou en conflit : jamais appliquee, needsCheck', () {
-      final row = cashTransferRow(kind: 'Funding', status: 'AwaitingConfirmation');
+      final row = cashTransferRow(
+        kind: 'Funding',
+        status: 'AwaitingConfirmation',
+      );
       final op = _op(
         payloadJson:
             '{"cashBoxId":"box-1","transferId":"${row.id}","action":"confirm"}',
@@ -110,7 +128,10 @@ void main() {
     });
 
     test('une operation visant une autre remise est ignoree', () {
-      final row = cashTransferRow(kind: 'Funding', status: 'AwaitingConfirmation');
+      final row = cashTransferRow(
+        kind: 'Funding',
+        status: 'AwaitingConfirmation',
+      );
       final op = _op(
         payloadJson:
             '{"cashBoxId":"box-1","transferId":"autre-remise","action":"confirm"}',

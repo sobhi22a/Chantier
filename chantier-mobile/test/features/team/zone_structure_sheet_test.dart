@@ -29,6 +29,7 @@ void main() {
     ZoneRow? parent,
     Locale locale = const Locale('fr'),
     ValueChanged<int?>? onResult,
+    bool canCreateRoomType = false,
   }) async {
     tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1;
@@ -48,6 +49,7 @@ void main() {
                     siteId: 'site-uv18',
                     parent: parent,
                     parentTitle: parent == null ? null : 'Bloc 01 › Étage 01',
+                    canCreateRoomType: canCreateRoomType,
                   );
                   onResult?.call(result);
                 },
@@ -72,6 +74,73 @@ void main() {
     expect(find.text('Niveau 3'), findsOneWidget);
     // 1 bloc + 6 + 24 + 72.
     expect(find.text('103 zones seront créées'), findsOneWidget);
+  });
+
+  testWidgets('les trois ajouts du back-office sont proposes', (tester) async {
+    await open(tester, parent: zoneRow(id: 'z-1'), canCreateRoomType: true);
+
+    expect(
+      find.text('Ajouter une zone au même niveau (couloir, douche…)'),
+      findsOneWidget,
+    );
+    expect(find.text("Ajouter un niveau à l'intérieur"), findsOneWidget);
+    expect(
+      find.text('Nouveau type de zone (couloir, douche, toilettes…)'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sans le droit, pas de nouveau type de zone', (tester) async {
+    await open(tester, parent: zoneRow(id: 'z-1'));
+
+    expect(
+      find.text('Nouveau type de zone (couloir, douche, toilettes…)'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('une zone au meme niveau est envoyee avec sameLevel', (
+    tester,
+  ) async {
+    when(
+      () => remote.createStructure(
+        siteId: any(named: 'siteId'),
+        clientId: any(named: 'clientId'),
+        levels: any(named: 'levels'),
+        parentId: any(named: 'parentId'),
+        block: any(named: 'block'),
+      ),
+    ).thenAnswer((_) async => [zoneRow(id: 'z-9')]);
+    await open(tester, parent: zoneRow(id: 'z-1'));
+
+    await tester.tap(
+      find.text('Ajouter une zone au même niveau (couloir, douche…)'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Niveau 1'), findsOneWidget);
+    expect(find.text('Au même niveau que le précédent'), findsOneWidget);
+    // 1 chambre + 1 couloir dans la zone : 2 zones, pas 1 + 1 x 1.
+    expect(find.text('2 zones seront créées'), findsOneWidget);
+
+    await tester.tap(find.text('Créer les zones'));
+    await tester.pumpAndSettle();
+
+    final captured =
+        verify(
+              () => remote.createStructure(
+                siteId: 'site-uv18',
+                clientId: any(named: 'clientId'),
+                levels: captureAny(named: 'levels'),
+                parentId: 'z-1',
+                block: null,
+              ),
+            ).captured.single
+            as List<ZoneLevelSpec>;
+    expect(captured.map((l) => (l.roomType, l.sameLevel)), [
+      ('Bedroom', false),
+      ('Corridor', true),
+    ]);
   });
 
   testWidgets('le nom du bloc est obligatoire', (tester) async {

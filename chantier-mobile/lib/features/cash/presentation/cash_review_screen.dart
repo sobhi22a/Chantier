@@ -269,12 +269,21 @@ class _ReviewState extends State<_Review> {
     return [_Line(null, l10n.conflictYourPhoto(''))];
   }
 
-  List<_Line> _transitionLines(AppLocalizations l10n, Map<String, Object?> payload) {
+  List<_Line> _transitionLines(
+    AppLocalizations l10n,
+    Map<String, Object?> payload,
+  ) {
     final action = '${payload['action']}';
     return [
-      _Line(null, l10n.conflictYourAction(cashConflictActionLabel(l10n, action))),
+      _Line(
+        null,
+        l10n.conflictYourAction(cashConflictActionLabel(l10n, action)),
+      ),
       if (payload['reasonCode'] is String)
-        _Line(l10n.requestDetailReason, cashReasonLabel(l10n, payload['reasonCode']! as String)),
+        _Line(
+          l10n.requestDetailReason,
+          cashReasonLabel(l10n, payload['reasonCode']! as String),
+        ),
       if (payload['reasonNote'] is String)
         _Line(l10n.fieldNote, payload['reasonNote']! as String),
       if (payload['reply'] is String)
@@ -293,12 +302,14 @@ class _ReviewState extends State<_Review> {
         : cashExpenseStatusLabel(l10n, status);
     final fields = _op.operation == CashExpenseEntity.update
         ? [
-            for (final entry in (_op.cashPayload['changes'] as Map? ?? const {}).keys)
+            for (final entry
+                in (_op.cashPayload['changes'] as Map? ?? const {}).keys)
               '$entry',
           ]
         : const <String>[];
     return [
-      if (statusLabel != null) _Line(null, l10n.conflictServerStatus(statusLabel)),
+      if (statusLabel != null)
+        _Line(null, l10n.conflictServerStatus(statusLabel)),
       for (final field in fields)
         _Line(
           cashExpenseFieldLabel(l10n, field),
@@ -353,7 +364,9 @@ class _ReviewState extends State<_Review> {
           const SizedBox(height: 8),
           Text(
             l10n.conflictFieldsInDisagreement(
-              _conflictFields.map((field) => cashExpenseFieldLabel(l10n, field)).join(', '),
+              _conflictFields
+                  .map((field) => cashExpenseFieldLabel(l10n, field))
+                  .join(', '),
             ),
             style: theme.textTheme.titleSmall,
           ),
@@ -361,14 +374,23 @@ class _ReviewState extends State<_Review> {
         const SizedBox(height: 16),
         LayoutBuilder(
           builder: (context, box) {
-            final yourCard = _VersionCard(title: l10n.conflictYourVersion, lines: yours);
-            final serverCard = _VersionCard(title: l10n.conflictServerVersion, lines: servers);
+            final yourCard = _VersionCard(
+              title: l10n.conflictYourVersion,
+              lines: yours,
+            );
+            final serverCard = _VersionCard(
+              title: l10n.conflictServerVersion,
+              lines: servers,
+            );
             if (box.maxWidth < 400 || servers.isEmpty) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   yourCard,
-                  if (servers.isNotEmpty) ...[const SizedBox(height: 12), serverCard],
+                  if (servers.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    serverCard,
+                  ],
                 ],
               );
             }
@@ -457,11 +479,17 @@ class _VersionCard extends StatelessWidget {
                     if (line.flagged)
                       const Padding(
                         padding: EdgeInsetsDirectional.only(end: 4),
-                        child: Icon(Icons.warning_amber, size: 18, color: AppColors.warning),
+                        child: Icon(
+                          Icons.warning_amber,
+                          size: 18,
+                          color: AppColors.warning,
+                        ),
                       ),
                     Expanded(
                       child: Text(
-                        line.label == null ? line.value : '${line.label} : ${line.value}',
+                        line.label == null
+                            ? line.value
+                            : '${line.label} : ${line.value}',
                         style: theme.textTheme.bodyLarge,
                       ),
                     ),

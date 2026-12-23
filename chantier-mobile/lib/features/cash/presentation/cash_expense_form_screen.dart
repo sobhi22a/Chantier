@@ -146,11 +146,15 @@ class _CashExpenseFormScreenState extends State<CashExpenseFormScreen> {
     final categories = await widget.repository.watchCategories().first;
     final people = await widget.repository.watchSitePeople(widget.siteId).first;
     if (!mounted) return;
-    final categoryId = widget.initial?.categoryId ?? widget.existing?.row.categoryId;
+    final categoryId =
+        widget.initial?.categoryId ?? widget.existing?.row.categoryId;
     final tierId = widget.initial?.tierId ?? widget.existing?.row.tierId;
     setState(() {
       _settings = settings;
-      _categories = [for (final c in categories) if (c.isActive) c];
+      _categories = [
+        for (final c in categories)
+          if (c.isActive) c,
+      ];
       _people = people;
       if (categoryId != null) {
         for (final c in _categories) {
@@ -310,7 +314,9 @@ class _CashExpenseFormScreenState extends State<CashExpenseFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? l10n.cashExpenseFormEditTitle : l10n.cashExpenseFormTitle),
+        title: Text(
+          _isEdit ? l10n.cashExpenseFormEditTitle : l10n.cashExpenseFormTitle,
+        ),
       ),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
@@ -327,9 +333,10 @@ class _CashExpenseFormScreenState extends State<CashExpenseFormScreen> {
                             l10n.cashExpenseFormAmount,
                             TextField(
                               controller: _amountController,
-                              keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
                               inputFormatters: [
                                 FilteringTextInputFormatter.allow(
                                   RegExp(r'[0-9.,]'),

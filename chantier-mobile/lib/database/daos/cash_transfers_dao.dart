@@ -26,8 +26,9 @@ class CashTransfersDao extends DatabaseAccessor<AppDatabase>
           ))
           .watch();
 
-  Stream<CashTransferRow?> watchById(String id) =>
-      (select(cashTransfers)..where((t) => t.id.equals(id))).watchSingleOrNull();
+  Stream<CashTransferRow?> watchById(String id) => (select(
+    cashTransfers,
+  )..where((t) => t.id.equals(id))).watchSingleOrNull();
 
   Future<CashTransferRow?> getById(String id) =>
       (select(cashTransfers)..where((t) => t.id.equals(id))).getSingleOrNull();

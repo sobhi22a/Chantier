@@ -96,6 +96,7 @@ class ZoneActions {
       siteId: siteId,
       parent: parent,
       parentTitle: parentTitle,
+      canCreateRoomType: user.can(Permissions.roomTypesCreate),
     );
     if (created == null || !context.mounted) return;
     _toast(

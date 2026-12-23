@@ -146,9 +146,9 @@ class _CashReturnFormScreenState extends State<CashReturnFormScreen> {
       case CashSaved():
       case CashAlreadySaved():
         unawaited(HapticFeedback.mediumImpact());
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.cashReturnSavedPending)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.cashReturnSavedPending)));
         Navigator.of(context).pop(true);
       case CashTooManyPhotos():
       case CashUnchanged():
@@ -227,8 +227,10 @@ class _CashReturnFormScreenState extends State<CashReturnFormScreen> {
                             selected: _paymentMode,
                             searchThreshold: 99,
                             searchText: (code) => code,
-                            labelBuilder: (context, code, style) =>
-                                Text(cashPaymentModeLabel(l10n, code), style: style),
+                            labelBuilder: (context, code, style) => Text(
+                              cashPaymentModeLabel(l10n, code),
+                              style: style,
+                            ),
                             onSelected: (code) => setState(() {
                               _paymentMode = code;
                               _paymentModeError = null;

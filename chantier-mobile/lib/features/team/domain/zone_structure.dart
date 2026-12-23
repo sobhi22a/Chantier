@@ -13,6 +13,7 @@ class ZoneLevelSpec {
     this.area,
     this.elevationStart,
     this.elevationStep,
+    this.sameLevel = false,
   });
 
   final String roomType;
@@ -21,26 +22,49 @@ class ZoneLevelSpec {
   final double? area;
   final double? elevationStart;
   final double? elevationStep;
+
+  /// Cree au meme niveau que le niveau precedent (memes parents), et non a l'interieur.
+  final bool sameLevel;
 }
 
 /// Nombre maximal de niveaux d'une structure (le serveur refuse au-dela).
 const int maxStructureLevels = 4;
+
+/// Nombre maximal de lignes de niveaux (comme le back-office).
+const int maxStructureEntries = 12;
 
 /// Nombre maximal de zones creees d'un coup (le serveur refuse au-dela).
 const int maxStructureZones = 1000;
 
 /// Nombre de zones qu'une structure va creer : 6 etages x 4 appartements x 3 chambres ->
 /// 6 + 24 + 72 = 102. Simple denombrement pour prevenir l'utilisateur ; le serveur fait foi.
-int structureZoneCount(List<int> counts) {
+///
+/// [sameLevel] (meme longueur que [counts]) : un niveau « au meme niveau » s'ajoute a la
+/// profondeur du precedent (3 chambres + 1 couloir par appartement = 4 zones par appartement).
+int structureZoneCount(List<int> counts, {List<bool>? sameLevel}) {
+  final depths = <int>[];
+  for (var i = 0; i < counts.length; i++) {
+    if (i > 0 && (sameLevel?[i] ?? false)) {
+      depths[depths.length - 1] += counts[i];
+    } else {
+      depths.add(counts[i]);
+    }
+  }
   var perParent = 1;
   var total = 0;
-  for (final count in counts) {
+  for (final count in depths) {
     perParent *= count;
     total += perParent;
     if (total > maxStructureZones) return total;
   }
   return total;
 }
+
+/// Nombre de profondeurs : les niveaux « au meme niveau » n'en ajoutent pas.
+int structureDepth(List<bool> sameLevel) => [
+  for (var i = 0; i < sameLevel.length; i++)
+    if (i == 0 || !sameLevel[i]) i,
+].length;
 
 /// Types proposes par niveau, du plus haut au plus bas : bloc -> etage -> appartement -> chambre.
 const String roomTypeFloor = 'Floor';

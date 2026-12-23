@@ -207,17 +207,19 @@ class _CashExpenseDetailScreenState extends State<CashExpenseDetailScreen> {
     final row = view.row;
     final editable = cashExpenseIsEditable(row.status);
     final canAddPhoto =
-        editable && row.photoCount + row.pendingPhotoCount < _settings.maxPhotosPerExpense;
+        editable &&
+        row.photoCount + row.pendingPhotoCount < _settings.maxPhotosPerExpense;
 
     return Scaffold(
-      appBar: AppBar(
-        title: LtrText(row.number ?? l10n.requestPendingSend),
-      ),
+      appBar: AppBar(title: LtrText(row.number ?? l10n.requestPendingSend)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppSizes.screenPadding),
           children: [
-            Text(cashAmountText(row.amount), style: theme.textTheme.headlineSmall),
+            Text(
+              cashAmountText(row.amount),
+              style: theme.textTheme.headlineSmall,
+            ),
             const SizedBox(height: 8),
             Text(row.categoryNameFr, style: theme.textTheme.bodyLarge),
             Text(Formatters.isolateLtr(Formatters.date(row.date))),
@@ -257,7 +259,10 @@ class _CashExpenseDetailScreenState extends State<CashExpenseDetailScreen> {
               Text(row.holderReply!),
             ],
             const SizedBox(height: 16),
-            Text(l10n.cashExpensePhotosTitle, style: theme.textTheme.titleMedium),
+            Text(
+              l10n.cashExpensePhotosTitle,
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             if (state.photos.isEmpty)
               Text(l10n.cashExpenseNoPhotos)

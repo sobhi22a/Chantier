@@ -78,9 +78,9 @@ void main() {
   screenTest('bouton « Nouvelle depense » absent sur une caisse fermee', (
     tester,
   ) async {
-    await db.into(db.cashBoxes).insert(
-      cashBoxRow(status: 'Closed').toCompanion(true),
-    );
+    await db
+        .into(db.cashBoxes)
+        .insert(cashBoxRow(status: 'Closed').toCompanion(true));
 
     // Meme fourni par l'appelant : la caisse fermee ne propose jamais de nouvelle depense.
     await pumpScreen(tester, onNewExpense: () {});
@@ -103,9 +103,9 @@ void main() {
   screenTest('bouton « Nouvelle restitution » absent sur une caisse fermee', (
     tester,
   ) async {
-    await db.into(db.cashBoxes).insert(
-      cashBoxRow(status: 'Closed').toCompanion(true),
-    );
+    await db
+        .into(db.cashBoxes)
+        .insert(cashBoxRow(status: 'Closed').toCompanion(true));
 
     await pumpScreen(tester, onNewReturn: () {});
 
@@ -114,9 +114,7 @@ void main() {
 
   screenTest('un appui sur une remise ouvre son detail', (tester) async {
     await db.into(db.cashBoxes).insert(cashBoxRow().toCompanion(true));
-    await db.into(
-      db.cashTransfers,
-    ).insert(cashTransferRow().toCompanion(true));
+    await db.into(db.cashTransfers).insert(cashTransferRow().toCompanion(true));
     CashTransferView? opened;
 
     await pumpScreen(tester, onOpenTransfer: (view) => opened = view);

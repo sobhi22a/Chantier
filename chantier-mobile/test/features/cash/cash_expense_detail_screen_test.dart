@@ -92,9 +92,11 @@ void main() {
   screenTest('affiche montant, categorie, statut et aucun justificatif', (
     tester,
   ) async {
-    await db.into(db.cashExpenses).insert(
-      cashExpenseRow(status: 'Submitted', photoCount: 0).toCompanion(true),
-    );
+    await db
+        .into(db.cashExpenses)
+        .insert(
+          cashExpenseRow(status: 'Submitted', photoCount: 0).toCompanion(true),
+        );
 
     await pumpDetail(tester);
 
@@ -105,9 +107,9 @@ void main() {
   });
 
   screenTest('annuler : motif puis en attente d envoi', (tester) async {
-    await db.into(db.cashExpenses).insert(
-      cashExpenseRow(status: 'Submitted').toCompanion(true),
-    );
+    await db
+        .into(db.cashExpenses)
+        .insert(cashExpenseRow(status: 'Submitted').toCompanion(true));
 
     await pumpDetail(tester);
     await tester.tap(find.text('Annuler'));
@@ -124,12 +126,10 @@ void main() {
     expect(ops.single.operation, 'transition');
   });
 
-  screenTest('ni corriger ni annuler sur une depense validee', (
-    tester,
-  ) async {
-    await db.into(db.cashExpenses).insert(
-      cashExpenseRow(status: 'Approved').toCompanion(true),
-    );
+  screenTest('ni corriger ni annuler sur une depense validee', (tester) async {
+    await db
+        .into(db.cashExpenses)
+        .insert(cashExpenseRow(status: 'Approved').toCompanion(true));
 
     await pumpDetail(tester);
 
@@ -138,9 +138,9 @@ void main() {
   });
 
   screenTest('renvoyer visible seulement si a corriger', (tester) async {
-    await db.into(db.cashExpenses).insert(
-      cashExpenseRow(status: 'NeedsInfo').toCompanion(true),
-    );
+    await db
+        .into(db.cashExpenses)
+        .insert(cashExpenseRow(status: 'NeedsInfo').toCompanion(true));
 
     await pumpDetail(tester);
 

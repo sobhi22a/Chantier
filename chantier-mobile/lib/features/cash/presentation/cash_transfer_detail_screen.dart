@@ -183,7 +183,10 @@ class _CashTransferDetailScreenState extends State<CashTransferDetailScreen> {
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            Text(cashAmountText(row.amount), style: theme.textTheme.headlineSmall),
+            Text(
+              cashAmountText(row.amount),
+              style: theme.textTheme.headlineSmall,
+            ),
             const SizedBox(height: 8),
             Text(Formatters.isolateLtr(Formatters.date(row.date))),
             const SizedBox(height: 8),

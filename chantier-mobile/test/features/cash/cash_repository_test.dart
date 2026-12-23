@@ -78,33 +78,36 @@ void main() {
       expect(localWrites, 1);
     });
 
-    test('double appui (meme clientId) : rien ecrit une seconde fois', () async {
-      await repository.createExpense(
-        clientId: 'c-1',
-        cashBoxId: 'box-1',
-        siteId: 'site-uv18',
-        userId: 'user-chef',
-        holderName: 'Mourad B.',
-        draft: draft(),
-        label: 'x',
-        photoLabel: 'Justificatif',
-        maxPhotos: 5,
-      );
-      final second = await repository.createExpense(
-        clientId: 'c-1',
-        cashBoxId: 'box-1',
-        siteId: 'site-uv18',
-        userId: 'user-chef',
-        holderName: 'Mourad B.',
-        draft: draft(),
-        label: 'x',
-        photoLabel: 'Justificatif',
-        maxPhotos: 5,
-      );
+    test(
+      'double appui (meme clientId) : rien ecrit une seconde fois',
+      () async {
+        await repository.createExpense(
+          clientId: 'c-1',
+          cashBoxId: 'box-1',
+          siteId: 'site-uv18',
+          userId: 'user-chef',
+          holderName: 'Mourad B.',
+          draft: draft(),
+          label: 'x',
+          photoLabel: 'Justificatif',
+          maxPhotos: 5,
+        );
+        final second = await repository.createExpense(
+          clientId: 'c-1',
+          cashBoxId: 'box-1',
+          siteId: 'site-uv18',
+          userId: 'user-chef',
+          holderName: 'Mourad B.',
+          draft: draft(),
+          label: 'x',
+          photoLabel: 'Justificatif',
+          maxPhotos: 5,
+        );
 
-      expect(second, isA<CashAlreadySaved>());
-      expect(localWrites, 1);
-    });
+        expect(second, isA<CashAlreadySaved>());
+        expect(localWrites, 1);
+      },
+    );
   });
 
   group('editExpense', () {
@@ -137,34 +140,42 @@ void main() {
       expect(await db.outboxDao.getByClientId('c-1-edit'), isNull);
     });
 
-    test('depense connue du serveur : operation cashExpense/update avec diff', () async {
-      final stored = cashExpenseRow(
-        id: 'srv-1',
-        status: 'Submitted',
-        amount: '3500.00',
-        categoryId: 'cat-materiaux',
-        isPending: false,
-        version: 5,
-      );
-      await db.cashExpensesDao.upsertIfNewer(stored);
-      final view = (await repository.watchExpense('srv-1', 'user-chef').first)!;
+    test(
+      'depense connue du serveur : operation cashExpense/update avec diff',
+      () async {
+        final stored = cashExpenseRow(
+          id: 'srv-1',
+          status: 'Submitted',
+          amount: '3500.00',
+          categoryId: 'cat-materiaux',
+          isPending: false,
+          version: 5,
+        );
+        await db.cashExpensesDao.upsertIfNewer(stored);
+        final view = (await repository
+            .watchExpense('srv-1', 'user-chef')
+            .first)!;
 
-      final result = await repository.editExpense(
-        view: view,
-        draft: draft(amount: '4200.00', categoryId: 'cat-autre'),
-        userId: 'user-chef',
-        clientId: 'c-edit-1',
-        label: 'x',
-      );
+        final result = await repository.editExpense(
+          view: view,
+          draft: draft(amount: '4200.00', categoryId: 'cat-autre'),
+          userId: 'user-chef',
+          clientId: 'c-edit-1',
+          label: 'x',
+        );
 
-      expect(result, isA<CashSaved>());
-      final op = (await db.outboxDao.getByClientId('c-edit-1'))!;
-      expect(op.operation, CashExpenseEntity.update);
-      expect(op.baseVersion, 5);
-      final payload = op.cashPayload;
-      expect(payload['changes'], {'amount': 4200, 'categoryId': 'cat-autre'});
-      expect(payload['base'], {'amount': 3500, 'categoryId': 'cat-materiaux'});
-    });
+        expect(result, isA<CashSaved>());
+        final op = (await db.outboxDao.getByClientId('c-edit-1'))!;
+        expect(op.operation, CashExpenseEntity.update);
+        expect(op.baseVersion, 5);
+        final payload = op.cashPayload;
+        expect(payload['changes'], {'amount': 4200, 'categoryId': 'cat-autre'});
+        expect(payload['base'], {
+          'amount': 3500,
+          'categoryId': 'cat-materiaux',
+        });
+      },
+    );
 
     test('aucun changement : CashUnchanged, rien ajoute', () async {
       final stored = cashExpenseRow(id: 'srv-1', isPending: false);
@@ -207,29 +218,34 @@ void main() {
       expect(op.cashPayload['reasonCode'], 'EntryError');
     });
 
-    test('double appui : la deuxieme annulation en attente n\'est pas ajoutee', () async {
-      final stored = cashExpenseRow(id: 'srv-2', status: 'Submitted');
-      await db.cashExpensesDao.upsertIfNewer(stored);
-      final view = (await repository.watchExpense('srv-2', 'user-chef').first)!;
+    test(
+      'double appui : la deuxieme annulation en attente n\'est pas ajoutee',
+      () async {
+        final stored = cashExpenseRow(id: 'srv-2', status: 'Submitted');
+        await db.cashExpensesDao.upsertIfNewer(stored);
+        final view = (await repository
+            .watchExpense('srv-2', 'user-chef')
+            .first)!;
 
-      await repository.cancelExpense(
-        view: view,
-        userId: 'user-chef',
-        clientId: 'c-cancel-a',
-        label: 'x',
-        reasonCode: 'EntryError',
-      );
-      final second = await repository.cancelExpense(
-        view: view,
-        userId: 'user-chef',
-        clientId: 'c-cancel-b',
-        label: 'x',
-        reasonCode: 'EntryError',
-      );
+        await repository.cancelExpense(
+          view: view,
+          userId: 'user-chef',
+          clientId: 'c-cancel-a',
+          label: 'x',
+          reasonCode: 'EntryError',
+        );
+        final second = await repository.cancelExpense(
+          view: view,
+          userId: 'user-chef',
+          clientId: 'c-cancel-b',
+          label: 'x',
+          reasonCode: 'EntryError',
+        );
 
-      expect(second, QueueResult.alreadyQueued);
-      expect(await db.outboxDao.getByClientId('c-cancel-b'), isNull);
-    });
+        expect(second, QueueResult.alreadyQueued);
+        expect(await db.outboxDao.getByClientId('c-cancel-b'), isNull);
+      },
+    );
 
     test('renvoi (resubmit) : operation transition avec la reponse', () async {
       final stored = cashExpenseRow(id: 'srv-3', status: 'NeedsInfo');
@@ -275,26 +291,29 @@ void main() {
   });
 
   group('confirmFunding / disputeFunding / cancelReturn', () {
-    test('confirm depuis AwaitingConfirmation : operation transition', () async {
-      final stored = cashTransferRow(
-        id: 'tr-1',
-        kind: 'Funding',
-        status: 'AwaitingConfirmation',
-      );
-      await db.cashTransfersDao.upsertIfNewer(stored);
-      final view = (await repository.watchTransfers('box-1', 'user-chef').first)
-          .first;
+    test(
+      'confirm depuis AwaitingConfirmation : operation transition',
+      () async {
+        final stored = cashTransferRow(
+          id: 'tr-1',
+          kind: 'Funding',
+          status: 'AwaitingConfirmation',
+        );
+        await db.cashTransfersDao.upsertIfNewer(stored);
+        final view =
+            (await repository.watchTransfers('box-1', 'user-chef').first).first;
 
-      await repository.confirmFunding(
-        view: view,
-        userId: 'user-chef',
-        clientId: 'c-confirm-1',
-        label: 'x',
-      );
+        await repository.confirmFunding(
+          view: view,
+          userId: 'user-chef',
+          clientId: 'c-confirm-1',
+          label: 'x',
+        );
 
-      final op = (await db.outboxDao.getByClientId('c-confirm-1'))!;
-      expect(op.cashTransitionAction, CashTransferEntity.confirm);
-    });
+        final op = (await db.outboxDao.getByClientId('c-confirm-1'))!;
+        expect(op.cashTransitionAction, CashTransferEntity.confirm);
+      },
+    );
 
     test('dispute : motif et montant recu dans le payload', () async {
       final stored = cashTransferRow(
@@ -303,8 +322,8 @@ void main() {
         status: 'AwaitingConfirmation',
       );
       await db.cashTransfersDao.upsertIfNewer(stored);
-      final view = (await repository.watchTransfers('box-1', 'user-chef').first)
-          .first;
+      final view =
+          (await repository.watchTransfers('box-1', 'user-chef').first).first;
 
       await repository.disputeFunding(
         view: view,
@@ -322,18 +341,21 @@ void main() {
   });
 
   group('applyPushedCashResource', () {
-    test('depense confirmee et caisses impactees remplacent les lignes locales', () async {
-      final resource = {
-        'expense': cashExpenseJson(id: 'srv-exp-1', status: 'Submitted'),
-        'cashBoxes': [cashBoxJson(id: 'box-1', balance: 6500.00)],
-      };
+    test(
+      'depense confirmee et caisses impactees remplacent les lignes locales',
+      () async {
+        final resource = {
+          'expense': cashExpenseJson(id: 'srv-exp-1', status: 'Submitted'),
+          'cashBoxes': [cashBoxJson(id: 'box-1', balance: 6500.00)],
+        };
 
-      await repository.applyPushedCashResource(resource);
+        await repository.applyPushedCashResource(resource);
 
-      final expense = await db.cashExpensesDao.getById('srv-exp-1');
-      expect(expense, isNotNull);
-      final box = await db.cashBoxesDao.getById('box-1');
-      expect(box!.balance, Decimal.parse('6500.00'));
-    });
+        final expense = await db.cashExpensesDao.getById('srv-exp-1');
+        expect(expense, isNotNull);
+        final box = await db.cashBoxesDao.getById('box-1');
+        expect(box!.balance, Decimal.parse('6500.00'));
+      },
+    );
   });
 }

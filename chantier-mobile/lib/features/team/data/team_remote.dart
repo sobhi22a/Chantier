@@ -238,6 +238,7 @@ class TeamRemoteSource implements TeamRemote {
                 area: level.area,
                 elevationStart: level.elevationStart,
                 elevationStep: level.elevationStep,
+                sameLevelAsPrevious: level.sameLevel ? true : null,
               ),
           ],
         ),

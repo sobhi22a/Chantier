@@ -6,27 +6,30 @@ import '../../support/fixtures.dart';
 
 void main() {
   group('CashExpensePayloads.create', () {
-    test('categorie « avec personne » : tierId envoye, pas de motif sans justificatif', () {
-      final payload = CashExpensePayloads.create(
-        cashBoxId: 'box-1',
-        draft: CashExpenseDraft(
-          amount: Decimal.parse('3500.00'),
-          date: DateTime.utc(2026, 11, 10),
-          categoryId: 'cat-1',
-          tierId: 'tier-1',
-          withPhoto: true,
-        ),
-        now: DateTime.utc(2026, 11, 10, 8),
-      );
+    test(
+      'categorie « avec personne » : tierId envoye, pas de motif sans justificatif',
+      () {
+        final payload = CashExpensePayloads.create(
+          cashBoxId: 'box-1',
+          draft: CashExpenseDraft(
+            amount: Decimal.parse('3500.00'),
+            date: DateTime.utc(2026, 11, 10),
+            categoryId: 'cat-1',
+            tierId: 'tier-1',
+            withPhoto: true,
+          ),
+          now: DateTime.utc(2026, 11, 10, 8),
+        );
 
-      expect(payload['cashBoxId'], 'box-1');
-      expect(payload['amount'], 3500);
-      expect(payload['date'], '2026-11-10');
-      expect(payload['categoryId'], 'cat-1');
-      expect(payload['tierId'], 'tier-1');
-      expect(payload['withPhoto'], isTrue);
-      expect(payload.containsKey('noProofReasonCode'), isFalse);
-    });
+        expect(payload['cashBoxId'], 'box-1');
+        expect(payload['amount'], 3500);
+        expect(payload['date'], '2026-11-10');
+        expect(payload['categoryId'], 'cat-1');
+        expect(payload['tierId'], 'tier-1');
+        expect(payload['withPhoto'], isTrue);
+        expect(payload.containsKey('noProofReasonCode'), isFalse);
+      },
+    );
 
     test('sans justificatif : motif envoye, beneficiaire libre', () {
       final payload = CashExpensePayloads.create(

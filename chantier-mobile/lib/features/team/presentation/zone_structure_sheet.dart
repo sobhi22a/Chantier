@@ -8,20 +8,17 @@ import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/features/team/data/team_remote.dart';
 import 'package:chantier_mobile/features/team/domain/zone_structure.dart';
 import 'package:chantier_mobile/features/zones/data/zones_repository.dart';
+import 'package:chantier_mobile/features/zones/presentation/widgets/room_type_sheet.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// Types proposes pour un niveau : la hierarchie d'un immeuble d'abord, puis les locaux usuels.
+/// Types proposes pour un niveau : la hierarchie d'un immeuble d'abord, puis tous les types du
+/// contrat (cantine, refectoire, facade, autre : rien ne doit manquer).
 const List<String> structureRoomTypes = [
   roomTypeFloor,
   roomTypeApartment,
   roomTypeBedroom,
-  'Classroom',
-  'Corridor',
-  'Office',
-  'Kitchen',
-  'Sanitary',
-  'TechnicalRoom',
+  ...roomTypeValues,
 ];
 
 /// « Creer un bloc » ou « Ajouter des sous-zones » : decrit des niveaux (6 etages, 4 appartements
@@ -35,6 +32,7 @@ Future<int?> showZoneStructureSheet(
   required String siteId,
   ZoneRow? parent,
   String? parentTitle,
+  bool canCreateRoomType = false,
 }) => showModalBottomSheet<int>(
   context: context,
   isScrollControlled: true,
@@ -46,15 +44,20 @@ Future<int?> showZoneStructureSheet(
     siteId: siteId,
     parent: parent,
     parentTitle: parentTitle,
+    canCreateRoomType: canCreateRoomType,
   ),
 );
 
 class _LevelDraft {
   _LevelDraft(ZoneLevelSpec spec)
     : roomType = spec.roomType,
+      sameLevel = spec.sameLevel,
       count = TextEditingController(text: '${spec.count}');
 
   String roomType;
+
+  /// Au meme niveau que le niveau precedent (et non a l'interieur).
+  bool sameLevel;
   final TextEditingController count;
   final TextEditingController startNumber = TextEditingController();
   final TextEditingController area = TextEditingController();
@@ -88,6 +91,7 @@ class _LevelDraft {
     area: parseAreaInput(area.text),
     elevationStart: parseElevationInput(elevationStart.text),
     elevationStep: parseElevationInput(elevationStep.text),
+    sameLevel: sameLevel,
   );
 }
 
@@ -98,6 +102,7 @@ class _ZoneStructureSheet extends StatefulWidget {
     required this.siteId,
     required this.parent,
     required this.parentTitle,
+    required this.canCreateRoomType,
   });
 
   final TeamRemote remote;
@@ -105,6 +110,9 @@ class _ZoneStructureSheet extends StatefulWidget {
   final String siteId;
   final ZoneRow? parent;
   final String? parentTitle;
+
+  /// Droit `RoomTypes.Create` : « Nouveau type de zone » n'est propose qu'avec ce droit.
+  final bool canCreateRoomType;
 
   @override
   State<_ZoneStructureSheet> createState() => _ZoneStructureSheetState();
@@ -134,8 +142,56 @@ class _ZoneStructureSheetState extends State<_ZoneStructureSheet> {
     for (final level in _levels) parseCountInput(level.count.text) ?? 0,
   ];
 
-  int get _total =>
-      structureZoneCount(_counts) + (widget.parent == null ? 1 : 0);
+  List<bool> get _sameLevels => [for (final level in _levels) level.sameLevel];
+
+  int get _zoneCount => structureZoneCount(_counts, sameLevel: _sameLevels);
+
+  int get _total => _zoneCount + (widget.parent == null ? 1 : 0);
+
+  /// Types proposes, y compris ceux ajoutes depuis cette version de l'application.
+  List<String> get _typeCodes => [
+    ...{...structureRoomTypes, ...RoomTypeNames.customCodes},
+  ];
+
+  /// Nouvelle zone au meme niveau : premier type que le groupe n'a pas encore (couloir,
+  /// sanitaires...), hors hierarchie.
+  void _addSibling() {
+    final group = <String>[];
+    for (var i = _levels.length - 1; i >= 0; i--) {
+      group.add(_levels[i].roomType);
+      if (!_levels[i].sameLevel) break;
+    }
+    final codes = _typeCodes;
+    final preferred = ['Corridor', 'Sanitary', 'Kitchen', ...codes].firstWhere(
+      (code) =>
+          codes.contains(code) &&
+          !group.contains(code) &&
+          code != roomTypeFloor &&
+          code != roomTypeApartment,
+      orElse: () => 'Corridor',
+    );
+    setState(
+      () => _levels.add(
+        _LevelDraft(
+          ZoneLevelSpec(roomType: preferred, count: 1, sameLevel: true),
+        ),
+      ),
+    );
+  }
+
+  /// Retirer le premier niveau d'une profondeur : le suivant « au meme niveau » en devient le
+  /// premier.
+  void _removeLevel(int index) => setState(() {
+    final wasLeader = index == 0 || !_levels[index].sameLevel;
+    _levels.removeAt(index).dispose();
+    if (wasLeader && index < _levels.length) _levels[index].sameLevel = false;
+  });
+
+  Future<void> _newType() async {
+    final created = await showRoomTypeSheet(context, remote: widget.remote);
+    if (created == null || !mounted) return;
+    setState(() => _levels.last.roomType = created.code);
+  }
 
   Future<void> _save() async {
     setState(() {
@@ -148,7 +204,7 @@ class _ZoneStructureSheetState extends State<_ZoneStructureSheet> {
       setState(() => _error = l10n.structureInvalid);
       return;
     }
-    if (structureZoneCount(_counts) > maxStructureZones) {
+    if (_zoneCount > maxStructureZones) {
       setState(() => _error = l10n.structureTooMany);
       return;
     }
@@ -178,7 +234,9 @@ class _ZoneStructureSheetState extends State<_ZoneStructureSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final tooMany = structureZoneCount(_counts) > maxStructureZones;
+    final tooMany = _zoneCount > maxStructureZones;
+    final depth = structureDepth(_sameLevels);
+    final canAddEntry = _levels.length < maxStructureEntries;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -221,32 +279,31 @@ class _ZoneStructureSheetState extends State<_ZoneStructureSheet> {
             for (var i = 0; i < _levels.length; i++)
               _LevelCard(
                 key: ObjectKey(_levels[i]),
-                index: i + 1,
+                depth: structureDepth(_sameLevels.sublist(0, i + 1)),
                 level: _levels[i],
+                typeCodes: _typeCodes,
                 submitted: _submitted,
                 onChanged: () => setState(() {}),
-                onRemove: _levels.length > 1
-                    ? () => setState(() => _levels.removeAt(i).dispose())
-                    : null,
+                onRemove: _levels.length > 1 ? () => _removeLevel(i) : null,
               ),
-            if (_levels.length < maxStructureLevels)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: () => setState(
-                    () => _levels.add(
-                      _LevelDraft(
-                        const ZoneLevelSpec(
-                          roomType: roomTypeBedroom,
-                          count: 1,
-                        ),
-                      ),
+            if (canAddEntry)
+              _AddButton(
+                label: l10n.structureAddSibling,
+                onPressed: _addSibling,
+              ),
+            if (canAddEntry && depth < maxStructureLevels)
+              _AddButton(
+                label: l10n.structureAddLevel,
+                onPressed: () => setState(
+                  () => _levels.add(
+                    _LevelDraft(
+                      const ZoneLevelSpec(roomType: roomTypeBedroom, count: 1),
                     ),
                   ),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.structureAddLevel),
                 ),
               ),
+            if (widget.canCreateRoomType)
+              _AddButton(label: l10n.structureNewType, onPressed: _newType),
             const SizedBox(height: 8),
             Text(
               tooMany ? l10n.structureTooMany : l10n.structureTotal(_total),
@@ -281,18 +338,39 @@ class _ZoneStructureSheetState extends State<_ZoneStructureSheet> {
 }
 
 /// Un niveau : type, nombre, superficie ; numeros et cotes en option.
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: TextButton.icon(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+      icon: const Icon(Icons.add),
+      label: Text(label),
+    ),
+  );
+}
+
 class _LevelCard extends StatelessWidget {
   const _LevelCard({
-    required this.index,
+    required this.depth,
     required this.level,
+    required this.typeCodes,
     required this.submitted,
     required this.onChanged,
     required this.onRemove,
     super.key,
   });
 
-  final int index;
+  /// Profondeur du niveau (les niveaux « au meme niveau » partagent celle du precedent).
+  final int depth;
   final _LevelDraft level;
+  final List<String> typeCodes;
   final bool submitted;
   final VoidCallback onChanged;
   final VoidCallback? onRemove;
@@ -318,12 +396,18 @@ class _LevelCard extends StatelessWidget {
     }
 
     return Container(
-      margin: const EdgeInsets.only(top: 16),
+      margin: EdgeInsetsDirectional.only(
+        top: 16,
+        start: level.sameLevel ? 16 : 0,
+      ),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer,
         borderRadius: BorderRadius.circular(AppSizes.radius),
-        border: Border.all(color: AppColors.steel),
+        border: Border.all(
+          color: level.sameLevel ? theme.colorScheme.primary : AppColors.steel,
+          width: level.sameLevel ? 2 : 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -332,7 +416,9 @@ class _LevelCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  l10n.structureLevel(index),
+                  level.sameLevel
+                      ? l10n.structureSameLevel
+                      : l10n.structureLevel(depth),
                   style: theme.textTheme.titleMedium,
                 ),
               ),
@@ -345,13 +431,11 @@ class _LevelCard extends StatelessWidget {
             ],
           ),
           DropdownButtonFormField<String>(
+            key: ValueKey(level.roomType),
             initialValue: level.roomType,
             decoration: InputDecoration(labelText: l10n.structureType),
             items: [
-              for (final type in {
-                ...structureRoomTypes,
-                ...RoomTypeNames.customCodes,
-              })
+              for (final type in {...typeCodes, level.roomType})
                 DropdownMenuItem(
                   value: type,
                   child: Text(roomTypeLabel(l10n, type)),

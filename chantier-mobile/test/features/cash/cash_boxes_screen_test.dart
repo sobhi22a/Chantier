@@ -52,23 +52,29 @@ void main() {
   screenTest('liste les caisses ouvertes du titulaire, fermee masquee', (
     tester,
   ) async {
-    await db.into(db.cashBoxes).insert(
-      cashBoxRow(id: 'box-open', number: 'CAI-001').toCompanion(true),
-    );
-    await db.into(db.cashBoxes).insert(
-      cashBoxRow(
-        id: 'box-closed',
-        number: 'CAI-002',
-        status: 'Closed',
-      ).toCompanion(true),
-    );
-    await db.into(db.cashBoxes).insert(
-      cashBoxRow(
-        id: 'box-other',
-        number: 'CAI-003',
-        holderUserId: 'user-other',
-      ).toCompanion(true),
-    );
+    await db
+        .into(db.cashBoxes)
+        .insert(
+          cashBoxRow(id: 'box-open', number: 'CAI-001').toCompanion(true),
+        );
+    await db
+        .into(db.cashBoxes)
+        .insert(
+          cashBoxRow(
+            id: 'box-closed',
+            number: 'CAI-002',
+            status: 'Closed',
+          ).toCompanion(true),
+        );
+    await db
+        .into(db.cashBoxes)
+        .insert(
+          cashBoxRow(
+            id: 'box-other',
+            number: 'CAI-003',
+            holderUserId: 'user-other',
+          ).toCompanion(true),
+        );
 
     await pumpScreen(tester, userId: 'user-chef');
 
@@ -78,9 +84,11 @@ void main() {
   });
 
   screenTest('un appui ouvre la caisse', (tester) async {
-    await db.into(db.cashBoxes).insert(
-      cashBoxRow(id: 'box-open', number: 'CAI-001').toCompanion(true),
-    );
+    await db
+        .into(db.cashBoxes)
+        .insert(
+          cashBoxRow(id: 'box-open', number: 'CAI-001').toCompanion(true),
+        );
     CashBoxRow? opened;
     await pumpScreen(
       tester,

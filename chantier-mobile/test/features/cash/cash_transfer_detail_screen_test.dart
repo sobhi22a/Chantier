@@ -73,12 +73,14 @@ void main() {
   screenTest('alimentation a confirmer : confirmer et contester proposes', (
     tester,
   ) async {
-    await db.into(db.cashTransfers).insert(
-      cashTransferRow(
-        kind: 'Funding',
-        status: 'AwaitingConfirmation',
-      ).toCompanion(true),
-    );
+    await db
+        .into(db.cashTransfers)
+        .insert(
+          cashTransferRow(
+            kind: 'Funding',
+            status: 'AwaitingConfirmation',
+          ).toCompanion(true),
+        );
 
     await pumpDetail(tester);
 
@@ -88,12 +90,14 @@ void main() {
   });
 
   screenTest('confirmer : operation en file', (tester) async {
-    await db.into(db.cashTransfers).insert(
-      cashTransferRow(
-        kind: 'Funding',
-        status: 'AwaitingConfirmation',
-      ).toCompanion(true),
-    );
+    await db
+        .into(db.cashTransfers)
+        .insert(
+          cashTransferRow(
+            kind: 'Funding',
+            status: 'AwaitingConfirmation',
+          ).toCompanion(true),
+        );
 
     await pumpDetail(tester);
     await tester.tap(find.text('Confirmer'));
@@ -107,12 +111,14 @@ void main() {
   });
 
   screenTest('contester : motif puis operation en file', (tester) async {
-    await db.into(db.cashTransfers).insert(
-      cashTransferRow(
-        kind: 'Funding',
-        status: 'AwaitingConfirmation',
-      ).toCompanion(true),
-    );
+    await db
+        .into(db.cashTransfers)
+        .insert(
+          cashTransferRow(
+            kind: 'Funding',
+            status: 'AwaitingConfirmation',
+          ).toCompanion(true),
+        );
 
     await pumpDetail(tester);
     await tester.tap(find.text('Contester'));
@@ -132,12 +138,14 @@ void main() {
   screenTest('restitution a confirmer : annuler propose, pas confirmer', (
     tester,
   ) async {
-    await db.into(db.cashTransfers).insert(
-      cashTransferRow(
-        kind: 'Return',
-        status: 'AwaitingConfirmation',
-      ).toCompanion(true),
-    );
+    await db
+        .into(db.cashTransfers)
+        .insert(
+          cashTransferRow(
+            kind: 'Return',
+            status: 'AwaitingConfirmation',
+          ).toCompanion(true),
+        );
 
     await pumpDetail(tester);
 
@@ -149,12 +157,14 @@ void main() {
   screenTest('annuler une restitution : motif obligatoire puis en file', (
     tester,
   ) async {
-    await db.into(db.cashTransfers).insert(
-      cashTransferRow(
-        kind: 'Return',
-        status: 'AwaitingConfirmation',
-      ).toCompanion(true),
-    );
+    await db
+        .into(db.cashTransfers)
+        .insert(
+          cashTransferRow(
+            kind: 'Return',
+            status: 'AwaitingConfirmation',
+          ).toCompanion(true),
+        );
 
     await pumpDetail(tester);
     await tester.tap(find.text('Annuler'));
@@ -178,9 +188,14 @@ void main() {
   screenTest('ni confirmer ni annuler sur une alimentation deja confirmee', (
     tester,
   ) async {
-    await db.into(db.cashTransfers).insert(
-      cashTransferRow(kind: 'Funding', status: 'Confirmed').toCompanion(true),
-    );
+    await db
+        .into(db.cashTransfers)
+        .insert(
+          cashTransferRow(
+            kind: 'Funding',
+            status: 'Confirmed',
+          ).toCompanion(true),
+        );
 
     await pumpDetail(tester);
 

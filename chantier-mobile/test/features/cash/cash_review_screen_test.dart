@@ -152,10 +152,7 @@ void main() {
 
       await open(tester, op.id);
 
-      expect(
-        find.text('Champs en désaccord : Montant'),
-        findsOneWidget,
-      );
+      expect(find.text('Champs en désaccord : Montant'), findsOneWidget);
       expect(find.byIcon(Icons.warning_amber), findsNWidgets(2));
       expect(find.text('Refaire ma modification'), findsOneWidget);
 
@@ -210,34 +207,33 @@ void main() {
     },
   );
 
-  screenTest(
-    'restitution refusee a la creation : « Corriger ma saisie »',
-    (tester) async {
-      await repository.createReturn(
-        clientId: 'r-1',
-        cashBoxId: 'box-1',
-        siteId: 'site-uv18',
-        userId: _user,
-        amount: Decimal.parse('5000.00'),
-        date: DateTime.utc(2026, 11, 12),
-        paymentMode: 'Cash',
-        label: 'x',
-      );
-      final op = (await db.outboxDao.getByClientId('r-1'))!;
-      await db.outboxDao.markFailed(
-        op.id,
-        status: OutboxStatus.rejected,
-        errorCode: 'VALIDATION',
-      );
+  screenTest('restitution refusee a la creation : « Corriger ma saisie »', (
+    tester,
+  ) async {
+    await repository.createReturn(
+      clientId: 'r-1',
+      cashBoxId: 'box-1',
+      siteId: 'site-uv18',
+      userId: _user,
+      amount: Decimal.parse('5000.00'),
+      date: DateTime.utc(2026, 11, 12),
+      paymentMode: 'Cash',
+      label: 'x',
+    );
+    final op = (await db.outboxDao.getByClientId('r-1'))!;
+    await db.outboxDao.markFailed(
+      op.id,
+      status: OutboxStatus.rejected,
+      errorCode: 'VALIDATION',
+    );
 
-      await open(tester, op.id);
+    await open(tester, op.id);
 
-      expect(find.text('Corriger ma saisie'), findsOneWidget);
-      await tester.tap(find.text('Corriger ma saisie'));
-      await tester.pump();
-      expect(calls, ['correct-return 5000']);
-    },
-  );
+    expect(find.text('Corriger ma saisie'), findsOneWidget);
+    await tester.tap(find.text('Corriger ma saisie'));
+    await tester.pump();
+    expect(calls, ['correct-return 5000']);
+  });
 
   screenTest(
     'confirmation de remise refusee : votre action affichee, seul « Garder la version du serveur »',
@@ -308,10 +304,7 @@ void main() {
       await tester.pumpAndSettle();
       await settle(tester);
 
-      expect(
-        await tester.runAsync(() => db.outboxDao.allFor(_user)),
-        isEmpty,
-      );
+      expect(await tester.runAsync(() => db.outboxDao.allFor(_user)), isEmpty);
       expect(
         await tester.runAsync(() => db.cashExpensesDao.getById('c-2')),
         isNull,

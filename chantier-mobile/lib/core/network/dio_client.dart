@@ -85,9 +85,10 @@ class DioClient {
     final pinned = base64Decode(config.pinnedCertDerBase64);
     final host = Uri.parse(config.apiBaseUrl).host;
     return IOHttpClientAdapter(
-      createHttpClient: () => HttpClient()
-        ..badCertificateCallback = (cert, certHost, port) =>
-            certHost == host && listEquals(cert.der, pinned),
+      createHttpClient: () =>
+          HttpClient()
+            ..badCertificateCallback = (cert, certHost, port) =>
+                certHost == host && listEquals(cert.der, pinned),
     );
   }
 

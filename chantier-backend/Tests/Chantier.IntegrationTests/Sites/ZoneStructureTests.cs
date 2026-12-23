@@ -45,6 +45,33 @@ public class ZoneStructureTests
         => (await (await _chef.GetAsync($"{_zones}?pageSize=200&includeArchived=true")).JsonAsync()).GetProperty("items").EnumerateArray().ToList();
 
     [Test]
+    public async Task Null_optional_fields_sent_by_the_mobile_app_are_accepted()
+    {
+        // Le mobile serialise tous les champs facultatifs, y compris sameLevelAsPrevious, a null.
+        var root = await _chef.PostAsync(_zones, new { clientId = Guid.NewGuid(), block = "Bloc 01", roomType = "Floor", roomNumber = 1, area = 250m });
+        var parentId = (await root.JsonAsync()).GetProperty("id").GetGuid();
+
+        var response = await _chef.PostAsync($"{_zones}/structure", new
+        {
+            clientId = Guid.NewGuid(),
+            parentId,
+            block = (string?)null,
+            levels = new object[]
+            {
+                new { roomType = "Classroom", count = 3, startNumber = (int?)null, area = 60.0, elevationStart = (decimal?)null, elevationStep = (decimal?)null, sameLevelAsPrevious = (bool?)null },
+            },
+        });
+        var zones = (await response.JsonAsync()).GetProperty("zones").EnumerateArray().ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            Assert.That(zones, Has.Count.EqualTo(3));
+            Assert.That(zones.All(zone => zone.GetProperty("parentId").GetGuid() == parentId));
+        });
+    }
+
+    [Test]
     public async Task A_block_of_6_floors_of_4_apartments_of_3_bedrooms_is_created_in_one_call()
     {
         var response = await _chef.PostAsync($"{_zones}/structure", new { clientId = Guid.NewGuid(), block = "Bloc A", levels = Levels() });

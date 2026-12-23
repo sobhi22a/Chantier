@@ -916,6 +916,37 @@ void main() {
       expect(h.engine.state.phase, SyncPhase.offline);
     });
 
+    test(
+      'caisse refusee (403, role sans caisse) : la synchronisation aboutit',
+      () async {
+        h.remote.cashSettingsError = const ForbiddenApiException(
+          status: 403,
+          code: 'ACCES_REFUSE',
+        );
+
+        final outcome = await h.engine.run();
+
+        expect(outcome, SyncOutcome.completed);
+        expect(h.engine.state.phase, isNot(SyncPhase.failed));
+        expect(h.remote.cashSettingsCalls, 1);
+        expect(h.remote.pullSinces, isNotEmpty);
+      },
+    );
+
+    test(
+      'caisse : session refusee (401) interrompt toujours la synchronisation',
+      () async {
+        h.remote.cashSettingsError = const UnauthorizedApiException(
+          status: 401,
+          code: 'REFRESH_INVALIDE',
+        );
+
+        final outcome = await h.engine.run();
+
+        expect(outcome, SyncOutcome.authRequired);
+      },
+    );
+
     test('401 : reconnexion necessaire, aucune donnee perdue', () async {
       await h.saveZoneOffline('c-1');
       h.remote.meError = const UnauthorizedApiException(

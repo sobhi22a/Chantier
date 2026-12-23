@@ -68,5 +68,6 @@ Proposer un commit. Si la CI ou le déploiement doivent changer, proposer `devop
 ## Règles
 - Ne jamais sauter la QA.
 - Ne jamais clôturer une fonctionnalité sans son équivalent mobile (écran, libellés fr/ar, droits, tests), sauf accord explicite de l'utilisateur.
+- Idem dans l'autre sens (règle n°3) : ce que fait le mobile existe aussi dans le back-office web.
 - Ne jamais annoncer un résultat qu'un agent n'a pas réellement vérifié.
 - Si un agent rend un rapport « Bloqué », s'arrêter et demander à l'utilisateur.

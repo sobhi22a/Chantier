@@ -95,9 +95,9 @@ public sealed class ZoneLevelRequest
     /// chambres d'un appartement). Faux (défaut) : il est créé à l'intérieur de chaque zone du niveau précédent. Interdit sur le premier niveau.
     /// </summary>
     /// <example>false</example>
-    public bool SameLevelAsPrevious { get; set; }
+    public bool? SameLevelAsPrevious { get; set; }
 
-    public ZoneLevelDto ToDto() => new(RoomType, Count, StartNumber, Area, ElevationStart, ElevationStep, SameLevelAsPrevious);
+    public ZoneLevelDto ToDto() => new(RoomType, Count, StartNumber, Area, ElevationStart, ElevationStep, SameLevelAsPrevious ?? false);
 }
 
 /// <summary>

@@ -30,6 +30,12 @@ Aucune réorganisation, aucun renommage massif, aucune réécriture « parce que
 - Le mobile peut être en ligne seulement pour une fonctionnalité qui ne s'y prête pas hors ligne, comme les écrans d'équipe actuels.
 - Avant de conclure, comparer la liste des écrans/actions web avec le mobile pour la zone touchée et signaler tout écart restant.
 
+## Règle n°3 : parité web (décision de l'utilisateur, 2026-12-23)
+**Tout ce que l'on peut faire dans l'application mobile doit aussi pouvoir se faire dans le back-office web.**
+- Même principe que la règle n°2, dans l'autre sens : un ajout côté mobile s'accompagne, dans la même tâche, de l'équivalent web.
+- Seule exception : ce qui n'a de sens que hors ligne (file d'envoi, conflits, caméra du téléphone). Le dire à l'utilisateur au lieu de décider seul.
+- État de l'analyse et plan : `docs/plans/parite-web.md`.
+
 ## Le métier en une phrase
 « Ce qui n'est pas écrit n'existe pas » : chaque besoin, tâche, problème, livraison ou décision devient
 **une ligne numérotée, datée, avec un responsable, une unité et un statut**.

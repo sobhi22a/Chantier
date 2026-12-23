@@ -290,14 +290,18 @@ class SyncEngine {
       });
 
   /// `GET /settings/cash` : copie locale des reglages de la caisse (listes de motifs, limites de
-  /// saisie) pour le hors ligne. Memes regles que [_refreshMaterialSettings] : ne bloque jamais
-  /// l'envoi, sauf panne reseau ou session refusee.
+  /// saisie) pour le hors ligne. Ne bloque jamais l'envoi, sauf panne reseau ou session refusee.
+  /// Un **403** n'est pas une session refusee : le role n'a pas la caisse (conducteur de travaux,
+  /// achats, chef d'equipe) et la synchronisation du reste doit continuer.
   Future<void> _refreshCashSettings() async {
     try {
       final response = await _remote.cashSettings();
       await _cash.saveSettings(_toCashSettings(response));
     } on ApiException catch (error) {
       switch (error) {
+        case ForbiddenApiException(isPasswordChangeRequired: false):
+          _log.info('Caisse non accessible pour ce role : reglages ignores.');
+          return;
         case NetworkApiException() ||
             TimeoutApiException() ||
             UnauthorizedApiException() ||

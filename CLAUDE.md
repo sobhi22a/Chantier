@@ -29,6 +29,8 @@ Aucune réorganisation, aucun renommage massif, aucune réécriture « parce que
   impossible ou absurde sur téléphone, le dire à l'utilisateur et attendre sa décision ; ne pas décider seul de l'omettre.
 - Le mobile peut être en ligne seulement pour une fonctionnalité qui ne s'y prête pas hors ligne, comme les écrans d'équipe actuels.
 - Avant de conclure, comparer la liste des écrans/actions web avec le mobile pour la zone touchée et signaler tout écart restant.
+- **Mêmes rôles des deux côtés** (décision du 2026-12-26) : une fonction présente sur le web et le mobile suit les mêmes droits (`RolePermissionMatrix`) ; ne jamais ouvrir sur un côté ce que l'autre refuse.
+  Écarts restants et ordre de rattrapage : `docs/plans/parite-mobile.md`.
 
 ## Règle n°3 : parité web (décision de l'utilisateur, 2026-12-23)
 **Tout ce que l'on peut faire dans l'application mobile doit aussi pouvoir se faire dans le back-office web.**

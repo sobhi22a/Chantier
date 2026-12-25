@@ -1,0 +1,32 @@
+# Plan : parité mobile — tout ce que fait le web existe aussi sur téléphone, avec les mêmes rôles
+
+Décision de l'utilisateur, 2026-12-26 (rappel de la règle n°2, étendu aux droits). **Statut : analyse faite, plan à valider avant le code.**
+Chaque lot suit la règle : écran/formulaire mobile + libellés fr/ar + **mêmes droits que le web** (`user.can(...)`, cf. `RolePermissionMatrix.cs`) + tests.
+En ligne seulement (comme les écrans d'équipe) pour l'administration et les données de référence.
+
+## Écarts (fonctions web absentes du mobile)
+| Lot | Fonction web | Droit (rôles) | Priorité |
+|---|---|---|---|
+| M-1 | Caisse : alimenter une caisse, clôturer, seuil « solde bas », avances (`FundingModal`, `Advances`, seuil, comptage) | `CashBoxes.Manage` (Admin, Direction) | Haute (écart connu) |
+| M-2 | Bons de commande : à commander, créer une commande, commandes créées, commande/livraison groupée (`ToOrder`, `OrderFormModal`, `CreatedOrders`, `Group*Modal`) | Achats, ConducteurTravaux, Admin | Haute |
+| M-3 | Chantiers : créer/modifier un chantier, membres (affecter un chef), types de chantier | `Sites.*`, `SiteMembers.*` | Moyenne |
+| M-4 | Catalogue : produits (créer/modifier), fournisseurs (créer/modifier), prix unitaires | `Products.*`, `Suppliers.*`, `Prices.*` | Moyenne |
+| M-5 | Demandes : statuts et sous-statuts, modèles de demande | `RequestStatuses.*`, `RequestTemplates.*` | Moyenne |
+| M-6 | Paie : fiches de paie, paiement d'un ouvrier, taux unitaires (`payroll/`) | droits Paie (Admin, Direction) | Moyenne |
+| M-7 | Administration : utilisateurs et rôles (créer, droits, réinitialiser, activer) | `Users.*`, `Roles.*` (Admin) | Moyenne |
+| M-8 | Équipe : métiers (créer/modifier), annuaire des tiers complet | `Trades.*`, `Tiers.*` | Basse (ouvriers déjà faits) |
+
+Déjà à parité (vérifié) : chantiers (lecture), zones, types de local, ouvriers, travaux, pointage, demandes, livraisons, caisse (dépenses, restitution, contrôle, catégories, ouverture), unités.
+
+## Méthode par lot (agents : mobile-flutter, backend si le contrat manque)
+1. Client généré existant (`lib/core/api/generated/<domaine>`), droits dans `auth_user.dart`.
+2. Écran en ligne + feuille de saisie, libellés ARB fr/ar, message pour chaque code d'erreur (`error_messages.dart`).
+3. Tests de widget : action visible seulement avec le droit.
+4. Comparer avec le web avant de conclure.
+
+## Test de non-régression (M-0)
+Script qui compare les opérations utilisées par le web et celles du mobile et échoue sur un écart non listé ici
+(pendant de W-4 de `parite-web.md`).
+
+## Ordre proposé
+M-1 → M-2 → M-3 → M-4 → M-5 → M-6 → M-7 → M-8 → M-0. Un lot = un commit, un APK à la fin de chaque deux lots.

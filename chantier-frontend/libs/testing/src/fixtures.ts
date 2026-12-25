@@ -71,7 +71,7 @@ const materialPermissions = (role: TestRole): string[] =>
 export const CASH_PERMISSIONS_BY_ROLE: Partial<Record<TestRole, string[]>> = {
   Admin: ["CashBoxes.View", "CashBoxes.ViewAll", "CashBoxes.Manage", "CashCategories.Update", "CashExpenses.Control"],
   Direction: ["CashBoxes.View", "CashBoxes.ViewAll", "CashBoxes.Manage", "CashCategories.Update", "CashExpenses.Control"],
-  ChefChantier: ["CashBoxes.View", "CashBoxes.Use"],
+  ChefChantier: ["CashBoxes.View", "CashBoxes.Use", "CashCategories.Update"],
 };
 
 /** Droits de gestion des ouvriers (matrice `RolePermissionMatrix` du serveur). */

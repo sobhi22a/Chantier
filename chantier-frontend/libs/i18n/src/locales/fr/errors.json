@@ -81,6 +81,8 @@
   "PRODUIT_HORS_CATALOGUE": "Produit hors catalogue : ajoutez-le au catalogue avec son prix.",
   "PRIX_MODIFIE": "Le prix a changé : vérifiez le nouveau montant puis commandez à nouveau.",
   "CAISSE_DEJA_OUVERTE": "Ce chef a déjà une caisse ouverte sur ce chantier.",
+  "CATEGORIE_EXISTANTE": "Une catégorie de même nom existe déjà.",
+  "CATEGORIE_SYSTEME": "Cette catégorie du système ne se désactive pas et exige toujours une personne.",
   "CHEF_NON_AFFECTE": "Ce chef n'est pas affecté à ce chantier.",
   "CAISSE_OUVERTE_SUR_CHANTIER": "Clôturez d'abord la caisse ouverte sur ce chantier.",
   "CAISSE_CLOTUREE": "Cette caisse est clôturée.",

@@ -378,6 +378,44 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    cashCategoriesCreate: build.mutation<
+      CashCategoriesCreateApiResponse,
+      CashCategoriesCreateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-categories`,
+        method: "POST",
+        body: queryArg.createCashCategoryRequest,
+      }),
+    }),
+    cashCategoriesUpdate: build.mutation<
+      CashCategoriesUpdateApiResponse,
+      CashCategoriesUpdateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-categories/${queryArg.categoryId}`,
+        method: "PUT",
+        body: queryArg.updateCashCategoryRequest,
+      }),
+    }),
+    cashCategoriesActivate: build.mutation<
+      CashCategoriesActivateApiResponse,
+      CashCategoriesActivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-categories/${queryArg.categoryId}/activate`,
+        method: "POST",
+      }),
+    }),
+    cashCategoriesDeactivate: build.mutation<
+      CashCategoriesDeactivateApiResponse,
+      CashCategoriesDeactivateApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/cash-categories/${queryArg.categoryId}/deactivate`,
+        method: "POST",
+      }),
+    }),
     cashControlList: build.query<
       CashControlListApiResponse,
       CashControlListApiArg
@@ -2050,6 +2088,27 @@ export type CashCategoriesListApiArg = {
   /** Ajouter les catégories désactivées. */
   includeInactive?: boolean;
 };
+export type CashCategoriesCreateApiResponse =
+  /** status 201 Created */ CashCategoryResponse;
+export type CashCategoriesCreateApiArg = {
+  createCashCategoryRequest: CreateCashCategoryRequest;
+};
+export type CashCategoriesUpdateApiResponse =
+  /** status 200 OK */ CashCategoryResponse;
+export type CashCategoriesUpdateApiArg = {
+  categoryId: string;
+  updateCashCategoryRequest: UpdateCashCategoryRequest;
+};
+export type CashCategoriesActivateApiResponse =
+  /** status 200 OK */ CashCategoryResponse;
+export type CashCategoriesActivateApiArg = {
+  categoryId: string;
+};
+export type CashCategoriesDeactivateApiResponse =
+  /** status 200 OK */ CashCategoryResponse;
+export type CashCategoriesDeactivateApiArg = {
+  categoryId: string;
+};
 export type CashControlListApiResponse =
   /** status 200 OK */ PagedResultOfCashExpenseResponse;
 export type CashControlListApiArg = {
@@ -3692,6 +3751,32 @@ export type CashCategoryResponse = {
 };
 export type ItemsResponseOfCashCategoryResponse = {
   items: CashCategoryResponse[];
+};
+export type CreateCashCategoryRequest = {
+  /** Nom en français. */
+  nameFr: string;
+  /** Nom en arabe (facultatif). */
+  nameAr?: null | string;
+  /** La personne payée se choisit dans la liste des personnes du chantier. */
+  requiresPerson?: boolean;
+  /** Une remarque est obligatoire. */
+  requiresNote?: boolean;
+  /** Rang d'affichage ; absent : à la suite des autres (création) ou inchangé (modification). */
+  sortOrder?: null | number;
+};
+export type UpdateCashCategoryRequest = {
+  /** Version lue avec la catégorie ; une version périmée donne 409 `CONFLIT_VERSION`. */
+  version: string;
+  /** Nom en français. */
+  nameFr: string;
+  /** Nom en arabe (facultatif). */
+  nameAr?: null | string;
+  /** La personne payée se choisit dans la liste des personnes du chantier. */
+  requiresPerson?: boolean;
+  /** Une remarque est obligatoire. */
+  requiresNote?: boolean;
+  /** Rang d'affichage ; absent : à la suite des autres (création) ou inchangé (modification). */
+  sortOrder?: null | number;
 };
 export type PagedResultOfCashExpenseResponse = {
   items: CashExpenseResponse[];
@@ -5383,7 +5468,7 @@ export type ZoneLevelRequest = {
   elevationStep?: null | number;
   /** Vrai : ce niveau est créé au même niveau que le précédent, dans les mêmes zones parentes (par exemple un couloir à côté des
     chambres d'un appartement). Faux (défaut) : il est créé à l'intérieur de chaque zone du niveau précédent. Interdit sur le premier niveau. */
-  sameLevelAsPrevious?: boolean;
+  sameLevelAsPrevious?: null | boolean;
 };
 export type CreateZoneStructureRequest = {
   /** Identifiant généré par le téléphone : un renvoi avec le même `clientId` ne recrée rien. */
@@ -5756,6 +5841,10 @@ export const {
   useCashBoxesSetThresholdMutation,
   useCashCategoriesListQuery,
   useLazyCashCategoriesListQuery,
+  useCashCategoriesCreateMutation,
+  useCashCategoriesUpdateMutation,
+  useCashCategoriesActivateMutation,
+  useCashCategoriesDeactivateMutation,
   useCashControlListQuery,
   useLazyCashControlListQuery,
   useCashControlApproveBatchMutation,

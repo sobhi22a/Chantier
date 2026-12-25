@@ -16,6 +16,8 @@ import {
 import { Ltr } from "@chantier-frontend/i18n";
 import { GenericErrorComponent, useNotifications } from "@chantier-frontend/user-interface";
 
+import { usePermissions } from "@chantier-frontend/authentication";
+
 import { ExpenseForm } from "../components/ExpenseForm.component";
 import {
   emptyExpenseFormValues,
@@ -25,6 +27,8 @@ import {
   type ExpenseFormValues,
 } from "../types/cashForms.zod";
 import { DEFAULT_MAX_PHOTO_BYTES } from "../types/cashTypes";
+import { CashCategoriesModalContainer } from "./CashCategoriesModal.container";
+import { CashCategoryFormModalContainer } from "./CashCategoryFormModal.container";
 import { useCashPhotoUpload } from "./useCashPhotoUpload";
 
 export interface ExpenseFormModalContainerProps {
@@ -51,6 +55,11 @@ export const ExpenseFormModalContainer = ({ box, expense, presetCategoryCode, on
   const [createExpense] = useCashExpensesCreateMutation();
   const [updateExpense] = useCashExpensesUpdateMutation();
   const clientId = useRef(crypto.randomUUID());
+  const { can } = usePermissions();
+  // Gestion des catégories depuis la saisie (droit `CashCategories.Update`) ; la catégorie créée est choisie d'office.
+  const canManageCategories = can("CashCategories.Update");
+  const [categoryModal, setCategoryModal] = useState<"new" | "manage" | null>(null);
+  const [createdCategoryId, setCreatedCategoryId] = useState<string | undefined>(undefined);
 
   const categories = useCashCategoriesListQuery({});
   const settings = useCashSettingsGetQuery();
@@ -159,8 +168,15 @@ export const ExpenseFormModalContainer = ({ box, expense, presetCategoryCode, on
           onSubmit={submit}
           onCancel={onClose}
           onConflictReload={setEdited}
+          onNewCategory={canManageCategories ? () => setCategoryModal("new") : undefined}
+          onManageCategories={canManageCategories ? () => setCategoryModal("manage") : undefined}
+          selectCategoryId={createdCategoryId}
         />
       ) : null}
+      {categoryModal === "new" ? (
+        <CashCategoryFormModalContainer onSaved={(created) => setCreatedCategoryId(created.id)} onClose={() => setCategoryModal(null)} />
+      ) : null}
+      {categoryModal === "manage" ? <CashCategoriesModalContainer onClose={() => setCategoryModal(null)} /> : null}
     </Modal>
   );
 };

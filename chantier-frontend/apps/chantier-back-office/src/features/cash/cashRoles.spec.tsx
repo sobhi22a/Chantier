@@ -30,7 +30,7 @@ describe("Écran des rôles : droits de la caisse (ADR 0024, H-ARCH-CAI-05)", ()
             permission("CashBoxes.Manage", true),
             permission("CashBoxes.Use"),
             permission("CashExpenses.Control"),
-            permission("CashCategories.Update", true),
+            permission("CashCategories.Update"),
           ],
         }),
       ),
@@ -44,8 +44,9 @@ describe("Écran des rôles : droits de la caisse (ADR 0024, H-ARCH-CAI-05)", ()
 
     expect(box("Caisses des chefs de chantier : Voir toutes les caisses").disabled).toBe(true);
     expect(box("Caisses des chefs de chantier : Ouvrir, alimenter et clôturer").disabled).toBe(true);
-    expect(box("Catégories de dépense de caisse : Modifier").disabled).toBe(true);
-    expect(within(dialog).getAllByText("Réservé à la direction : ce droit ne se donne pas à un autre rôle.")).toHaveLength(3);
+    expect(within(dialog).getAllByText("Réservé à la direction : ce droit ne se donne pas à un autre rôle.")).toHaveLength(2);
+    // Les catégories se gèrent depuis la saisie d'une dépense : le droit se donne au chef de chantier.
+    expect(box("Catégories de dépense de caisse : Modifier").disabled).toBe(false);
     // Voir (ajouté d'office avec le contrôle), tenir sa caisse et contrôler : attribuables.
     expect(box("Caisses des chefs de chantier : Voir").disabled).toBe(false);
     expect(box("Caisses des chefs de chantier : Voir").checked).toBe(true);
@@ -60,7 +61,7 @@ describe("Droits de la caisse par rôle (contrat §2)", () => {
       expect(PERMISSIONS_BY_ROLE[role]).toEqual(expect.arrayContaining(["CashBoxes.View", "CashBoxes.ViewAll", "CashBoxes.Manage", "CashExpenses.Control", "CashCategories.Update"]));
       expect(PERMISSIONS_BY_ROLE[role]).not.toContain("CashBoxes.Use");
     }
-    expect(PERMISSIONS_BY_ROLE.ChefChantier).toEqual(expect.arrayContaining(["CashBoxes.View", "CashBoxes.Use"]));
+    expect(PERMISSIONS_BY_ROLE.ChefChantier).toEqual(expect.arrayContaining(["CashBoxes.View", "CashBoxes.Use", "CashCategories.Update"]));
     expect(PERMISSIONS_BY_ROLE.ChefChantier).not.toContain("CashBoxes.Manage");
     expect(PERMISSIONS_BY_ROLE.ChefChantier).not.toContain("CashExpenses.Control");
     for (const role of ["ConducteurTravaux", "Achats", "ChefEquipe"] as const) {

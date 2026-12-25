@@ -43,7 +43,7 @@ export const MATERIAL_PERMISSIONS = [
 /**
  * Permissions de la caisse par chef de chantier (contrat `docs/api/caisse-chef-chantier.md` §2, ADR 0024) :
  * `View` (voir ses caisses), `ViewAll` (toutes les caisses, Direction), `Manage` (ouvrir, alimenter, clôturer, Direction),
- * `Use` (titulaire : saisir, confirmer), `Control` (contrôler les dépenses, attribuable), `CashCategories.Update` (Direction).
+ * `Use` (titulaire : saisir, confirmer), `Control` (contrôler les dépenses, attribuable), `CashCategories.Update` (Direction et chef de chantier : gérer les catégories depuis la saisie d'une dépense).
  */
 export const CASH_PERMISSIONS = [
   "CashBoxes.View",

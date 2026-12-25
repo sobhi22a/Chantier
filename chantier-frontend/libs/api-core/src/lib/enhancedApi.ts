@@ -299,6 +299,12 @@ export const enhancedApi = chantierApi.enhanceEndpoints({
     cashBoxesFilters: { providesTags: [{ type: TAGS.CASH_BOXES, ...LIST }] },
     cashBoxesEligibleHolders: { providesTags: [{ type: TAGS.CASH_BOXES, ...LIST }] },
     cashBoxesOpen: { invalidatesTags: onSuccess(() => [{ type: TAGS.CASH_BOXES, ...LIST }]) },
+    // Catégories de dépense : une liste (actives, ou toutes pour l'écran de gestion), rechargée après chaque ajout, modification ou désactivation.
+    cashCategoriesList: { providesTags: [{ type: TAGS.CASH_CATEGORIES, id: "ALL" }] },
+    cashCategoriesCreate: { invalidatesTags: onSuccess(() => [{ type: TAGS.CASH_CATEGORIES, id: "ALL" }]) },
+    cashCategoriesUpdate: { invalidatesTags: onSuccess(() => [{ type: TAGS.CASH_CATEGORIES, id: "ALL" }]) },
+    cashCategoriesActivate: { invalidatesTags: onSuccess(() => [{ type: TAGS.CASH_CATEGORIES, id: "ALL" }]) },
+    cashCategoriesDeactivate: { invalidatesTags: onSuccess(() => [{ type: TAGS.CASH_CATEGORIES, id: "ALL" }]) },
     cashBoxesSetThreshold: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
     cashFundingsCreate: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },
     cashFundingsCancel: { invalidatesTags: onSuccess((arg: { boxId: string }) => cashBoxTags(arg.boxId)) },

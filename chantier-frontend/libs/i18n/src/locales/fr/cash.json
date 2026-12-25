@@ -505,5 +505,28 @@
     "total": "Avances",
     "rejected": "Rejetées",
     "totalAll": "Total du mois"
+  },
+  "categories": {
+    "manage": "Gérer les catégories",
+    "new": "Nouvelle catégorie",
+    "title": "Catégories de dépense",
+    "createTitle": "Nouvelle catégorie",
+    "editTitle": "Modifier la catégorie",
+    "nameFr": "Nom en français",
+    "nameAr": "Nom en arabe (facultatif)",
+    "requiresPerson": "Personne payée obligatoire",
+    "requiresNote": "Remarque obligatoire",
+    "nameRequired": "Le nom est obligatoire.",
+    "created": "Catégorie ajoutée.",
+    "updated": "Catégorie modifiée.",
+    "edit": "Modifier",
+    "disable": "Désactiver",
+    "enable": "Réactiver",
+    "disabled": "Désactivée",
+    "system": "Catégorie du système",
+    "disabledDone": "Catégorie désactivée : elle n'est plus proposée à la saisie.",
+    "enabledDone": "Catégorie réactivée.",
+    "generalError": "La catégorie n'a pas pu être enregistrée.",
+    "conflictMessage": "Cette catégorie a été modifiée entre-temps. Rechargez-la puis réessayez."
   }
 }

@@ -2,8 +2,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Anchor, Button, FileInput, Group, Input, SegmentedControl, Select, Stack, Text, Textarea, TextInput } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconAlertTriangle, IconInfoCircle, IconPhotoPlus, IconUserPlus } from "@tabler/icons-react";
-import { useState } from "react";
+import { IconAdjustments, IconAlertTriangle, IconInfoCircle, IconPhotoPlus, IconPlus, IconUserPlus } from "@tabler/icons-react";
+import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -42,6 +42,11 @@ export interface ExpenseFormProps {
   onCancel: () => void;
   /** Conflit de version : la dépense actuelle du serveur est rechargée dans le formulaire. */
   onConflictReload?: (current: CashExpenseResponse) => void;
+  /** Droit `CashCategories.Update` : « Nouvelle catégorie » et « Gérer les catégories » ne sont proposées qu'avec ces actions. */
+  onNewCategory?: () => void;
+  onManageCategories?: () => void;
+  /** Catégorie qui vient d'être créée : choisie d'office. */
+  selectCategoryId?: string;
 }
 
 const CHECK_DEBOUNCE_MS = 400;
@@ -58,7 +63,20 @@ const CODE_TO_FIELD: CodeToField<ExpenseFormValues> = {
  * Le chantier est celui de la caisse. Un solde insuffisant n'est jamais un refus : la dépense est acceptée et signalée.
  * Avertissements non bloquants : montant supérieur au disponible, date ancienne, « Déjà saisie ? ». Le serveur reste juge.
  */
-export const ExpenseForm = ({ mode, box, categories, settings, initialValues, expense, onSubmit, onCancel, onConflictReload }: ExpenseFormProps) => {
+export const ExpenseForm = ({
+  mode,
+  box,
+  categories,
+  settings,
+  initialValues,
+  expense,
+  onSubmit,
+  onCancel,
+  onConflictReload,
+  onNewCategory,
+  onManageCategories,
+  selectCategoryId,
+}: ExpenseFormProps) => {
   const { t } = useTranslation(["cash", "common"]);
   const { language } = useLanguage();
   const fieldError = useFieldError();
@@ -78,6 +96,9 @@ export const ExpenseForm = ({ mode, box, categories, settings, initialValues, ex
     formState: { errors, isSubmitting },
   } = useForm<ExpenseFormValues>({ resolver: zodResolver(expenseFormSchema(categories)), defaultValues: initialValues });
   const values = useWatch({ control });
+  useEffect(() => {
+    if (selectCategoryId) setValue("categoryId", selectCategoryId, { shouldValidate: true });
+  }, [selectCategoryId, setValue]);
 
   const category = findCategory(categories, values.categoryId ?? "");
   const requiresPerson = category?.requiresPerson === true;
@@ -194,6 +215,20 @@ export const ExpenseForm = ({ mode, box, categories, settings, initialValues, ex
                   );
                 })}
               </Group>
+              {onNewCategory || onManageCategories ? (
+                <Group gap="xs" mt="xs">
+                  {onNewCategory ? (
+                    <Button variant="subtle" size="compact-md" leftSection={<IconPlus size={16} aria-hidden />} onClick={onNewCategory}>
+                      {t("cash:categories.new")}
+                    </Button>
+                  ) : null}
+                  {onManageCategories ? (
+                    <Button variant="subtle" size="compact-md" leftSection={<IconAdjustments size={16} aria-hidden />} onClick={onManageCategories}>
+                      {t("cash:categories.manage")}
+                    </Button>
+                  ) : null}
+                </Group>
+              ) : null}
             </Input.Wrapper>
           )}
         />

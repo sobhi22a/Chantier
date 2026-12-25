@@ -17,6 +17,7 @@ import {
   apiUrl,
   makeCashBox,
   makeCashBoxDetail,
+  makeCashCategories,
   makeCashExpense,
   makeCashExpenseDetail,
   makeCashLedgerLine,
@@ -548,5 +549,70 @@ describe("Arabe (RTL) : saisie d'une dépense", () => {
     expect(within(drawer).getByText("تسجيل المصروف")).toBeTruthy();
     expect(within(drawer).getByRole("button", { name: "تصحيح" })).toBeTruthy();
     expect([...drawer.querySelectorAll('bdi[dir="ltr"]')].map((node) => node.textContent)).toContain("CH-ECO-UV18 / DEC-002");
+  });
+});
+
+describe("Gérer les catégories depuis la saisie d'une dépense", () => {
+  it("crée une catégorie (nom français et arabe, personne et remarque) et la choisit d'office", async () => {
+    mockCashReads();
+    const created: Record<string, unknown>[] = [];
+    const newCategory = { id: "00000000-0000-7000-8000-0000000000c9", nameFr: "Carburant", nameAr: "وقود", requiresPerson: false, requiresNote: true, systemCode: null, sortOrder: 11, isActive: true, version: "1" };
+    server.use(
+      http.post(apiUrl("/cash-categories"), async ({ request }) => {
+        created.push((await request.json()) as Record<string, unknown>);
+        return HttpResponse.json(newCategory, { status: 201 });
+      }),
+      http.get(apiUrl("/cash-categories"), () => HttpResponse.json({ items: [...makeCashCategories(), newCategory] })),
+    );
+    const user = userEvent.setup();
+    renderApp(minePath);
+
+    const dialog = await openCreation(user);
+    await user.click(within(dialog).getByRole("button", { name: "Nouvelle catégorie" }));
+    const form = await screen.findByRole("dialog", { name: "Nouvelle catégorie" });
+    await user.click(within(form).getByRole("button", { name: "Créer" }));
+    expect(within(form).getByText("Le nom est obligatoire.")).toBeTruthy();
+    await user.type(within(form).getByRole("textbox", { name: /Nom en français/ }), "Carburant");
+    await user.type(within(form).getByRole("textbox", { name: /Nom en arabe/ }), "وقود");
+    await user.click(within(form).getByRole("switch", { name: /remarque/i }));
+    await user.click(within(form).getByRole("button", { name: "Créer" }));
+
+    expect(await screen.findByText("Catégorie ajoutée.")).toBeTruthy();
+    expect(created[0]).toMatchObject({ nameFr: "Carburant", nameAr: "وقود", requiresPerson: false, requiresNote: true });
+    expect((await within(dialog).findByRole("radio", { name: "Carburant" })).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("désactive une catégorie depuis « Gérer les catégories » ; la catégorie du système ne se désactive pas", async () => {
+    mockCashReads();
+    const calls: string[] = [];
+    server.use(
+      http.post(apiUrl("/cash-categories/:categoryId/deactivate"), ({ params }) => {
+        calls.push(String(params["categoryId"]));
+        return HttpResponse.json({ ...makeCashCategories()[0], isActive: false, version: "2" });
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp(minePath);
+
+    const dialog = await openCreation(user);
+    await user.click(within(dialog).getByRole("button", { name: "Gérer les catégories" }));
+    const list = await screen.findByRole("dialog", { name: "Catégories de dépense" });
+    const rows = await within(list).findAllByTestId("cash-category-row");
+    const advance = rows.find((row) => within(row).queryByText("Avance ouvrier"));
+    expect(advance && within(advance).queryByRole("button", { name: "Désactiver" })).toBeNull();
+    const materials = rows.find((row) => within(row).queryByText("Matériaux"));
+    await user.click(within(materials as HTMLElement).getByRole("button", { name: "Désactiver" }));
+    await waitFor(() => expect(calls).toEqual([CATEGORY_MATERIALS_ID]));
+  });
+
+  it("ne propose rien à un rôle sans le droit", async () => {
+    mockCashReads();
+    mockSession("ChefChantier", { id: CHEF2_ID, permissions: ["CashBoxes.View", "CashBoxes.Use"] });
+    const user = userEvent.setup();
+    renderApp(minePath);
+
+    const dialog = await openCreation(user);
+    expect(within(dialog).queryByRole("button", { name: "Nouvelle catégorie" })).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: "Gérer les catégories" })).toBeNull();
   });
 });

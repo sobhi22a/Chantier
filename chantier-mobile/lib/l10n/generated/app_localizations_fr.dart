@@ -2414,6 +2414,108 @@ class AppLocalizationsFr extends AppLocalizations {
   String get roomTypeCreate => 'Créer le type';
 
   @override
+  String get errorCategorieExistante =>
+      'Une catégorie de même nom existe déjà.';
+
+  @override
+  String get errorCategorieSysteme =>
+      'Cette catégorie du système ne se désactive pas et exige toujours une personne.';
+
+  @override
+  String get cashCategoriesManage => 'Gérer les catégories';
+
+  @override
+  String get cashCategoriesTitle => 'Catégories de dépense';
+
+  @override
+  String get cashCategoryNew => 'Nouvelle catégorie';
+
+  @override
+  String get cashCategoryEditTitle => 'Modifier la catégorie';
+
+  @override
+  String get cashCategoryNameFr => 'Nom en français';
+
+  @override
+  String get cashCategoryNameAr => 'Nom en arabe (facultatif)';
+
+  @override
+  String get cashCategoryRequiresPerson => 'Personne payée obligatoire';
+
+  @override
+  String get cashCategoryRequiresNote => 'Remarque obligatoire';
+
+  @override
+  String get cashCategorySave => 'Enregistrer';
+
+  @override
+  String get cashCategoryDisable => 'Désactiver';
+
+  @override
+  String get cashCategoryEnable => 'Réactiver';
+
+  @override
+  String get cashCategoryInactive => 'Désactivée';
+
+  @override
+  String get cashCategorySystem => 'Catégorie du système';
+
+  @override
+  String get cashCategoryNeedsNetwork =>
+      'Connexion nécessaire pour gérer les catégories.';
+
+  @override
+  String get cashCategoryNameRequired => 'Le nom est obligatoire.';
+
+  @override
+  String get cashOpenButton => 'Nouvelle caisse';
+
+  @override
+  String get cashOpenTitle => 'Ouvrir une caisse';
+
+  @override
+  String get cashOpenHolder => 'Chef de chantier';
+
+  @override
+  String get cashOpenSite => 'Chantier';
+
+  @override
+  String get cashOpenAmount => 'Premier montant remis';
+
+  @override
+  String get cashOpenThreshold => 'Seuil « solde bas » (facultatif)';
+
+  @override
+  String get cashOpenSubmit => 'Ouvrir la caisse';
+
+  @override
+  String get cashOpenNoHolder =>
+      'Aucun chef de chantier n\'a de chantier sans caisse ouverte.';
+
+  @override
+  String get cashOpenClosed =>
+      'L\'ouverture de caisse est fermée sur ce serveur.';
+
+  @override
+  String get cashOpenHolderRequired => 'Choisissez un chef de chantier.';
+
+  @override
+  String get cashOpenSiteRequired => 'Choisissez un chantier.';
+
+  @override
+  String get cashOpenThresholdInvalid =>
+      'Entrez un seuil valide, en DZD (0 ou plus).';
+
+  @override
+  String get cashOpenNeedsNetwork =>
+      'Connexion nécessaire pour ouvrir une caisse.';
+
+  @override
+  String cashOpenDone(String box, String name) {
+    return 'Caisse $box ouverte ($name). Le chef doit confirmer la remise.';
+  }
+
+  @override
   String get roomTypeNeedsNetwork =>
       'Connexion requise pour créer un type de local.';
 

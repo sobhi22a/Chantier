@@ -31,6 +31,10 @@ class ApiClients {
         baseUrl: config.serverRootUrl,
       ),
       cashBoxes = CashBoxesClient(dioClient.dio, baseUrl: config.serverRootUrl),
+      cashCategories = CashCategoriesClient(
+        dioClient.dio,
+        baseUrl: config.serverRootUrl,
+      ),
       cashExpenses = CashExpensesClient(
         dioClient.dio,
         baseUrl: config.serverRootUrl,
@@ -74,6 +78,9 @@ class ApiClients {
   /// Suivi des caisses par la direction (en ligne seulement).
   final CashHoldersClient cashHolders;
   final CashBoxesClient cashBoxes;
+
+  /// Categories de depense (gestion en ligne : ajout, modification, desactivation).
+  final CashCategoriesClient cashCategories;
   final CashExpensesClient cashExpenses;
   final CashControlClient cashControl;
 

@@ -13,6 +13,27 @@ abstract interface class CashFollowRemote {
 
   Future<CashBoxDetailResponse> box(String boxId);
 
+  /// Chefs actifs a qui une caisse peut etre ouverte, avec leurs chantiers sans caisse ouverte
+  /// (`CashBoxes.Manage`).
+  Future<CashEligibleHoldersResponse> eligibleHolders();
+
+  /// L'ouverture est-elle permise sur ce serveur (`openingEnabled` des reglages de caisse) ?
+  Future<bool> openingEnabled();
+
+  /// Ouvre une caisse avec sa premiere remise (a confirmer par le chef). [clientId] est cree a
+  /// l'ouverture du formulaire : un renvoi ne cree rien de plus. La date de remise est celle du
+  /// jour (le serveur la prend en heure d'Algerie quand elle est absente).
+  Future<CashBoxDetailResponse> openBox({
+    required String clientId,
+    required String holderUserId,
+    required String siteId,
+    required double amount,
+    required String paymentMode,
+    double? lowBalanceThreshold,
+    String? reference,
+    String? note,
+  });
+
   /// Journal de la caisse, les operations les plus recentes d'abord.
   Future<PagedResultOfCashLedgerLine> ledger(String boxId, {required int page});
 
@@ -68,6 +89,45 @@ class CashFollowRemoteSource implements CashFollowRemote {
   @override
   Future<CashBoxDetailResponse> box(String boxId) =>
       ApiClients.guard(() => _clients.cashBoxes.cashBoxesGet(boxId: boxId));
+
+  @override
+  Future<CashEligibleHoldersResponse> eligibleHolders() =>
+      ApiClients.guard(() => _clients.cashBoxes.cashBoxesEligibleHolders());
+
+  @override
+  Future<bool> openingEnabled() async => (await ApiClients.guard(
+    () => _clients.cashSettings.cashSettingsGet(),
+  )).openingEnabled;
+
+  @override
+  Future<CashBoxDetailResponse> openBox({
+    required String clientId,
+    required String holderUserId,
+    required String siteId,
+    required double amount,
+    required String paymentMode,
+    double? lowBalanceThreshold,
+    String? reference,
+    String? note,
+  }) => ApiClients.guard(
+    () => _clients.cashBoxes.cashBoxesOpen(
+      body: OpenCashBoxRequest(
+        holderUserId: holderUserId,
+        siteId: siteId,
+        clientId: clientId,
+        amount: amount,
+        paymentMode: PaymentMode.fromJson(paymentMode),
+        lowBalanceThreshold: lowBalanceThreshold,
+        reference: _blankToNull(reference),
+        note: _blankToNull(note),
+      ),
+    ),
+  );
+
+  static String? _blankToNull(String? text) {
+    final trimmed = text?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
+  }
 
   @override
   Future<PagedResultOfCashLedgerLine> ledger(

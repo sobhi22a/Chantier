@@ -4394,6 +4394,192 @@ abstract class AppLocalizations {
   /// **'Créer le type'**
   String get roomTypeCreate;
 
+  /// No description provided for @errorCategorieExistante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une catégorie de même nom existe déjà.'**
+  String get errorCategorieExistante;
+
+  /// No description provided for @errorCategorieSysteme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette catégorie du système ne se désactive pas et exige toujours une personne.'**
+  String get errorCategorieSysteme;
+
+  /// No description provided for @cashCategoriesManage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer les catégories'**
+  String get cashCategoriesManage;
+
+  /// No description provided for @cashCategoriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories de dépense'**
+  String get cashCategoriesTitle;
+
+  /// No description provided for @cashCategoryNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle catégorie'**
+  String get cashCategoryNew;
+
+  /// No description provided for @cashCategoryEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la catégorie'**
+  String get cashCategoryEditTitle;
+
+  /// No description provided for @cashCategoryNameFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en français'**
+  String get cashCategoryNameFr;
+
+  /// No description provided for @cashCategoryNameAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en arabe (facultatif)'**
+  String get cashCategoryNameAr;
+
+  /// No description provided for @cashCategoryRequiresPerson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne payée obligatoire'**
+  String get cashCategoryRequiresPerson;
+
+  /// No description provided for @cashCategoryRequiresNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remarque obligatoire'**
+  String get cashCategoryRequiresNote;
+
+  /// No description provided for @cashCategorySave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get cashCategorySave;
+
+  /// No description provided for @cashCategoryDisable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver'**
+  String get cashCategoryDisable;
+
+  /// No description provided for @cashCategoryEnable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver'**
+  String get cashCategoryEnable;
+
+  /// No description provided for @cashCategoryInactive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivée'**
+  String get cashCategoryInactive;
+
+  /// No description provided for @cashCategorySystem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie du système'**
+  String get cashCategorySystem;
+
+  /// No description provided for @cashCategoryNeedsNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion nécessaire pour gérer les catégories.'**
+  String get cashCategoryNeedsNetwork;
+
+  /// No description provided for @cashCategoryNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom est obligatoire.'**
+  String get cashCategoryNameRequired;
+
+  /// No description provided for @cashOpenButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle caisse'**
+  String get cashOpenButton;
+
+  /// No description provided for @cashOpenTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir une caisse'**
+  String get cashOpenTitle;
+
+  /// No description provided for @cashOpenHolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chef de chantier'**
+  String get cashOpenHolder;
+
+  /// No description provided for @cashOpenSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chantier'**
+  String get cashOpenSite;
+
+  /// No description provided for @cashOpenAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Premier montant remis'**
+  String get cashOpenAmount;
+
+  /// No description provided for @cashOpenThreshold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuil « solde bas » (facultatif)'**
+  String get cashOpenThreshold;
+
+  /// No description provided for @cashOpenSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la caisse'**
+  String get cashOpenSubmit;
+
+  /// No description provided for @cashOpenNoHolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun chef de chantier n\'a de chantier sans caisse ouverte.'**
+  String get cashOpenNoHolder;
+
+  /// No description provided for @cashOpenClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'ouverture de caisse est fermée sur ce serveur.'**
+  String get cashOpenClosed;
+
+  /// No description provided for @cashOpenHolderRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un chef de chantier.'**
+  String get cashOpenHolderRequired;
+
+  /// No description provided for @cashOpenSiteRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un chantier.'**
+  String get cashOpenSiteRequired;
+
+  /// No description provided for @cashOpenThresholdInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez un seuil valide, en DZD (0 ou plus).'**
+  String get cashOpenThresholdInvalid;
+
+  /// No description provided for @cashOpenNeedsNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion nécessaire pour ouvrir une caisse.'**
+  String get cashOpenNeedsNetwork;
+
+  /// No description provided for @cashOpenDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse {box} ouverte ({name}). Le chef doit confirmer la remise.'**
+  String cashOpenDone(String box, String name);
+
   /// No description provided for @roomTypeNeedsNetwork.
   ///
   /// In fr, this message translates to:

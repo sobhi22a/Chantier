@@ -1131,6 +1131,47 @@
   "roomTypeNameAr": "Nom en arabe (facultatif)",
   "roomTypeNameRequired": "Le nom en français est obligatoire.",
   "roomTypeCreate": "Créer le type",
+  "errorCategorieExistante": "Une catégorie de même nom existe déjà.",
+  "errorCategorieSysteme": "Cette catégorie du système ne se désactive pas et exige toujours une personne.",
+  "cashCategoriesManage": "Gérer les catégories",
+  "cashCategoriesTitle": "Catégories de dépense",
+  "cashCategoryNew": "Nouvelle catégorie",
+  "cashCategoryEditTitle": "Modifier la catégorie",
+  "cashCategoryNameFr": "Nom en français",
+  "cashCategoryNameAr": "Nom en arabe (facultatif)",
+  "cashCategoryRequiresPerson": "Personne payée obligatoire",
+  "cashCategoryRequiresNote": "Remarque obligatoire",
+  "cashCategorySave": "Enregistrer",
+  "cashCategoryDisable": "Désactiver",
+  "cashCategoryEnable": "Réactiver",
+  "cashCategoryInactive": "Désactivée",
+  "cashCategorySystem": "Catégorie du système",
+  "cashCategoryNeedsNetwork": "Connexion nécessaire pour gérer les catégories.",
+  "cashCategoryNameRequired": "Le nom est obligatoire.",
+  "cashOpenButton": "Nouvelle caisse",
+  "cashOpenTitle": "Ouvrir une caisse",
+  "cashOpenHolder": "Chef de chantier",
+  "cashOpenSite": "Chantier",
+  "cashOpenAmount": "Premier montant remis",
+  "cashOpenThreshold": "Seuil « solde bas » (facultatif)",
+  "cashOpenSubmit": "Ouvrir la caisse",
+  "cashOpenNoHolder": "Aucun chef de chantier n'a de chantier sans caisse ouverte.",
+  "cashOpenClosed": "L'ouverture de caisse est fermée sur ce serveur.",
+  "cashOpenHolderRequired": "Choisissez un chef de chantier.",
+  "cashOpenSiteRequired": "Choisissez un chantier.",
+  "cashOpenThresholdInvalid": "Entrez un seuil valide, en DZD (0 ou plus).",
+  "cashOpenNeedsNetwork": "Connexion nécessaire pour ouvrir une caisse.",
+  "cashOpenDone": "Caisse {box} ouverte ({name}). Le chef doit confirmer la remise.",
+  "@cashOpenDone": {
+    "placeholders": {
+      "box": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "roomTypeNeedsNetwork": "Connexion requise pour créer un type de local.",
   "errorTypeLocalExistant": "Un type de local porte déjà ce nom.",
   "zoneArea": "Superficie",

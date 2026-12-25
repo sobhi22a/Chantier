@@ -6,18 +6,21 @@ import 'package:chantier_mobile/core/l10n/labels.dart';
 import 'package:chantier_mobile/core/network/api_exception.dart';
 import 'package:chantier_mobile/core/theme/app_sizes.dart';
 import 'package:chantier_mobile/features/cash/data/cash_follow_remote.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_open_box_sheet.dart';
 import 'package:chantier_mobile/features/cash/presentation/widgets/cash_follow_widgets.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// « Suivi des caisses » (direction, en ligne) : caisses par chef avec leurs soldes, et depenses a
-/// controler. Ouvrir, alimenter et cloturer une caisse restent sur le web.
+/// controler, et « Nouvelle caisse » avec `CashBoxes.Manage`. Alimenter et cloturer une caisse restent
+/// sur le web.
 class CashFollowScreen extends StatelessWidget {
   const CashFollowScreen({
     required this.remote,
     required this.canControl,
     required this.onOpenBox,
     required this.onOpenExpense,
+    this.canOpen = false,
     super.key,
   });
 
@@ -28,10 +31,17 @@ class CashFollowScreen extends StatelessWidget {
   final Future<void> Function(String boxId) onOpenBox;
   final Future<void> Function(String boxId, String expenseId) onOpenExpense;
 
+  /// « Nouvelle caisse » : seulement avec `CashBoxes.Manage`.
+  final bool canOpen;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final boxes = _HoldersTab(remote: remote, onOpenBox: onOpenBox);
+    final boxes = _HoldersTab(
+      remote: remote,
+      onOpenBox: onOpenBox,
+      canOpen: canOpen,
+    );
     if (!canControl) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.cashFollowTitle)),
@@ -64,10 +74,15 @@ class CashFollowScreen extends StatelessWidget {
 }
 
 class _HoldersTab extends StatefulWidget {
-  const _HoldersTab({required this.remote, required this.onOpenBox});
+  const _HoldersTab({
+    required this.remote,
+    required this.onOpenBox,
+    required this.canOpen,
+  });
 
   final CashFollowRemote remote;
   final Future<void> Function(String boxId) onOpenBox;
+  final bool canOpen;
 
   @override
   State<_HoldersTab> createState() => _HoldersTabState();
@@ -122,6 +137,24 @@ class _HoldersTabState extends State<_HoldersTab>
     if (mounted) await _load();
   }
 
+  Future<void> _newBox() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final opened = await showCashOpenBoxSheet(context, remote: widget.remote);
+    if (opened == null) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.cashOpenDone(
+            '${opened.cashBox.siteCode} / ${opened.cashBox.number}',
+            opened.cashBox.holderName,
+          ),
+        ),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -134,6 +167,17 @@ class _HoldersTabState extends State<_HoldersTab>
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSizes.screenPadding),
         children: [
+          if (widget.canOpen)
+            FilledButton.icon(
+              onPressed: _newBox,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.cashOpenButton),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(
+                  AppSizes.primaryButtonHeight,
+                ),
+              ),
+            ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.cashFollowIncludeClosed),

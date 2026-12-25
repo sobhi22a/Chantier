@@ -2407,6 +2407,104 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roomTypeCreate => 'إنشاء النوع';
 
   @override
+  String get errorCategorieExistante => 'توجد فئة بنفس الاسم.';
+
+  @override
+  String get errorCategorieSysteme =>
+      'فئة النظام هذه لا تُعطَّل وتتطلب دائمًا شخصًا.';
+
+  @override
+  String get cashCategoriesManage => 'إدارة الفئات';
+
+  @override
+  String get cashCategoriesTitle => 'فئات المصاريف';
+
+  @override
+  String get cashCategoryNew => 'فئة جديدة';
+
+  @override
+  String get cashCategoryEditTitle => 'تعديل الفئة';
+
+  @override
+  String get cashCategoryNameFr => 'الاسم بالفرنسية';
+
+  @override
+  String get cashCategoryNameAr => 'الاسم بالعربية (اختياري)';
+
+  @override
+  String get cashCategoryRequiresPerson => 'الشخص المدفوع له إلزامي';
+
+  @override
+  String get cashCategoryRequiresNote => 'الملاحظة إلزامية';
+
+  @override
+  String get cashCategorySave => 'حفظ';
+
+  @override
+  String get cashCategoryDisable => 'تعطيل';
+
+  @override
+  String get cashCategoryEnable => 'إعادة التفعيل';
+
+  @override
+  String get cashCategoryInactive => 'معطّلة';
+
+  @override
+  String get cashCategorySystem => 'فئة النظام';
+
+  @override
+  String get cashCategoryNeedsNetwork =>
+      'يلزم الاتصال بالإنترنت لإدارة الفئات.';
+
+  @override
+  String get cashCategoryNameRequired => 'الاسم إلزامي.';
+
+  @override
+  String get cashOpenButton => 'صندوق جديد';
+
+  @override
+  String get cashOpenTitle => 'فتح صندوق';
+
+  @override
+  String get cashOpenHolder => 'رئيس الورشة';
+
+  @override
+  String get cashOpenSite => 'الورشة';
+
+  @override
+  String get cashOpenAmount => 'المبلغ الأول المسلَّم';
+
+  @override
+  String get cashOpenThreshold => 'حد «الرصيد المنخفض» (اختياري)';
+
+  @override
+  String get cashOpenSubmit => 'فتح الصندوق';
+
+  @override
+  String get cashOpenNoHolder => 'لا يوجد رئيس ورشة لديه ورشة بلا صندوق مفتوح.';
+
+  @override
+  String get cashOpenClosed => 'فتح الصناديق مغلق على هذا الخادم.';
+
+  @override
+  String get cashOpenHolderRequired => 'اختر رئيس ورشة.';
+
+  @override
+  String get cashOpenSiteRequired => 'اختر ورشة.';
+
+  @override
+  String get cashOpenThresholdInvalid =>
+      'أدخل حدًا صحيحًا بالدينار (0 أو أكثر).';
+
+  @override
+  String get cashOpenNeedsNetwork => 'يلزم الاتصال بالإنترنت لفتح صندوق.';
+
+  @override
+  String cashOpenDone(String box, String name) {
+    return 'تم فتح الصندوق $box ($name). على الرئيس تأكيد الاستلام.';
+  }
+
+  @override
   String get roomTypeNeedsNetwork => 'إنشاء نوع محل يتطلب اتصالاً بالشبكة.';
 
   @override

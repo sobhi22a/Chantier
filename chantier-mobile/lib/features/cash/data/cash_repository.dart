@@ -163,6 +163,15 @@ class CashRepository {
   Stream<List<CashCategoryRow>> watchCategories() =>
       _db.cashCategoriesDao.watchAll();
 
+  /// Toutes les categories, desactivees comprises (ecran de gestion).
+  Stream<List<CashCategoryRow>> watchAllCategories() =>
+      _db.cashCategoriesDao.watchAll(includeInactive: true);
+
+  /// Reprend une categorie renvoyee par le serveur apres une gestion en ligne, sans attendre la
+  /// synchronisation (qui rapporte la meme version).
+  Future<void> applyServerCategory(CashCategoryRow row) =>
+      _db.cashCategoriesDao.upsertIfNewer(row, overwrite: true);
+
   /// Personnes affectees au chantier (choix du beneficiaire, categorie « avec personne »).
   Stream<List<SitePersonRow>> watchSitePeople(String siteId) =>
       _db.sitePeopleDao.watchBySite(siteId);

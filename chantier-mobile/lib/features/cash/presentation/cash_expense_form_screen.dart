@@ -5,12 +5,14 @@ import 'package:chantier_mobile/core/theme/app_sizes.dart';
 import 'package:chantier_mobile/core/utils/client_id.dart';
 import 'package:chantier_mobile/core/widgets/ltr_text.dart';
 import 'package:chantier_mobile/database/app_database.dart';
+import 'package:chantier_mobile/features/cash/data/cash_categories_remote.dart';
 import 'package:chantier_mobile/features/cash/data/cash_repository.dart';
 import 'package:chantier_mobile/features/cash/domain/cash_format.dart';
 import 'package:chantier_mobile/features/cash/domain/cash_expense_overlay.dart';
 import 'package:chantier_mobile/features/cash/domain/cash_operations.dart';
 import 'package:chantier_mobile/features/cash/domain/cash_rules.dart';
 import 'package:chantier_mobile/features/cash/domain/cash_settings.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_categories_sheet.dart';
 import 'package:chantier_mobile/features/materials/data/photo_capture.dart';
 import 'package:chantier_mobile/features/materials/data/photo_files.dart';
 import 'package:chantier_mobile/features/materials/domain/algeria_date.dart';
@@ -46,6 +48,7 @@ class CashExpenseFormScreen extends StatefulWidget {
     this.existing,
     this.initial,
     this.replacing,
+    this.categoriesRemote,
     super.key,
   });
 
@@ -65,6 +68,10 @@ class CashExpenseFormScreen extends StatefulWidget {
   /// [replacing] (`existing` reste `null`, ce n'est pas une depense connue du serveur).
   final CashExpenseDraft? initial;
   final OutboxRow? replacing;
+
+  /// Droit `CashCategories.Update` : « Nouvelle categorie » et « Gerer les categories » ne sont
+  /// proposees qu'avec ce service (en ligne seulement).
+  final CashCategoriesRemote? categoriesRemote;
 
   @override
   State<CashExpenseFormScreen> createState() => _CashExpenseFormScreenState();
@@ -430,6 +437,51 @@ class _CashExpenseFormScreenState extends State<CashExpenseFormScreen> {
     ),
   );
 
+  /// Relit les categories apres une gestion : la selection reste si elle est encore proposee ;
+  /// [select] (categorie creee) la remplace.
+  Future<void> _reloadCategories({CashCategoryRow? select}) async {
+    final all = await widget.repository.watchCategories().first;
+    if (!mounted) return;
+    setState(() {
+      _categories = [
+        for (final c in all)
+          if (c.isActive) c,
+      ];
+      final wanted = select?.id ?? _category?.id;
+      CashCategoryRow? found;
+      for (final c in _categories) {
+        if (c.id == wanted) found = c;
+      }
+      if (found?.id != _category?.id) {
+        _person = null;
+        _categoryError = null;
+      }
+      _category = found;
+    });
+  }
+
+  Future<void> _newCategory() async {
+    final remote = widget.categoriesRemote;
+    if (remote == null) return;
+    final created = await showCashCategoryEditor(
+      context,
+      remote: remote,
+      repository: widget.repository,
+    );
+    if (created != null) await _reloadCategories(select: created);
+  }
+
+  Future<void> _manageCategories() async {
+    final remote = widget.categoriesRemote;
+    if (remote == null) return;
+    await showCashCategoriesSheet(
+      context,
+      remote: remote,
+      repository: widget.repository,
+    );
+    await _reloadCategories();
+  }
+
   Widget _categorySection(AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -444,6 +496,34 @@ class _CashExpenseFormScreenState extends State<CashExpenseFormScreen> {
           _person = null;
           _categoryError = null;
         }),
+        trailing: [
+          if (widget.categoriesRemote != null) ...[
+            OptionChip(
+              selected: false,
+              onSelected: _newCategory,
+              child: (style) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.add, size: 20),
+                  const SizedBox(width: 4),
+                  Text(l10n.cashCategoryNew, style: style),
+                ],
+              ),
+            ),
+            OptionChip(
+              selected: false,
+              onSelected: _manageCategories,
+              child: (style) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.tune, size: 20),
+                  const SizedBox(width: 4),
+                  Text(l10n.cashCategoriesManage, style: style),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
       if (_categoryError != null)
         Padding(

@@ -48,6 +48,10 @@ abstract final class Permissions {
 
   // Suivi des caisses par la direction, en ligne seulement.
   static const String cashBoxesViewAll = 'CashBoxes.ViewAll';
+  static const String cashBoxesManage = 'CashBoxes.Manage';
+
+  // Categories de depense : le chef les gere depuis « Nouvelle depense » (en ligne).
+  static const String cashCategoriesUpdate = 'CashCategories.Update';
   static const String cashExpensesControl = 'CashExpenses.Control';
 }
 

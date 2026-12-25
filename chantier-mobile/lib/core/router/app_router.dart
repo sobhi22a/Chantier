@@ -20,6 +20,7 @@ import 'package:chantier_mobile/features/auth/presentation/screens/change_passwo
 import 'package:chantier_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:chantier_mobile/features/auth/presentation/screens/logout_screen.dart';
 import 'package:chantier_mobile/features/auth/presentation/screens/splash_screen.dart';
+import 'package:chantier_mobile/features/cash/data/cash_categories_remote.dart';
 import 'package:chantier_mobile/features/cash/data/cash_follow_remote.dart';
 import 'package:chantier_mobile/features/cash/data/cash_photo_viewer.dart';
 import 'package:chantier_mobile/features/cash/data/cash_repository.dart';
@@ -882,6 +883,10 @@ abstract final class AppRouter {
                             ),
                             initial: args?.initial,
                             replacing: args?.replacing,
+                            categoriesRemote:
+                                user.can(Permissions.cashCategoriesUpdate)
+                                ? sl<CashCategoriesRemote>()
+                                : null,
                           );
                         },
                       );
@@ -950,6 +955,10 @@ abstract final class AppRouter {
                             existing: existing,
                             initial: args.initial,
                             replacing: args.replacing,
+                            categoriesRemote:
+                                user.can(Permissions.cashCategoriesUpdate)
+                                ? sl<CashCategoriesRemote>()
+                                : null,
                           );
                         },
                       ),
@@ -1080,6 +1089,7 @@ abstract final class AppRouter {
               canControl: authBloc.state.user!.can(
                 Permissions.cashExpensesControl,
               ),
+              canOpen: authBloc.state.user!.can(Permissions.cashBoxesManage),
               onOpenBox: (boxId) => context.push(cashFollowBox(boxId)),
               onOpenExpense: (boxId, expenseId) =>
                   context.push(cashFollowExpense(boxId, expenseId)),

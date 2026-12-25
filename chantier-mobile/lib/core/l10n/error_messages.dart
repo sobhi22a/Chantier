@@ -74,6 +74,8 @@ String? errorMessageForCode(AppLocalizations l10n, String? code) =>
       'CLOTURE_IMPOSSIBLE' => l10n.errorClotureImpossible,
       'MONTANT_SUPERIEUR_AU_DISPONIBLE' =>
         l10n.errorMontantSuperieurAuDisponible,
+      'CATEGORIE_EXISTANTE' => l10n.errorCategorieExistante,
+      'CATEGORIE_SYSTEME' => l10n.errorCategorieSysteme,
       _ => null,
     };
 

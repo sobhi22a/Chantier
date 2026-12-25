@@ -116,7 +116,8 @@ public static class RolePermissionMatrix
             Permissions.RequestsSetSubStatus, Permissions.RequestTemplatesCreate, Permissions.RequestTemplatesDelete,
             Permissions.DeliveriesCreate, Permissions.DeliveriesUpdate, Permissions.DeliveriesAttach,
             Permissions.DeliveryPhotosCreate, Permissions.DeliveryPhotosView,
-            Permissions.CashBoxesView, Permissions.CashBoxesUse,
+            // Les catégories se gèrent depuis « Nouvelle dépense » (décision de l'utilisateur, 2026-12-25).
+            Permissions.CashBoxesView, Permissions.CashBoxesUse, Permissions.CashCategoriesUpdate,
             Permissions.AttendanceView, Permissions.AttendanceUpdate,
         ],
         [RoleNames.ChefEquipe] =

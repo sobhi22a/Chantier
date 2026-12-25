@@ -128,6 +128,7 @@ public static class DependencyInjection
         services.AddTransient<CashProjector>();
         services.AddTransient<ICashQueryService, CashQueryService>();
         services.AddTransient<ICashBoxService, CashBoxService>();
+        services.AddTransient<ICashCategoryService, CashCategoryService>();
         services.AddTransient<ICashFundingService, CashFundingService>();
         services.AddTransient<ICashExpenseService, CashExpenseService>();
         services.AddTransient<ICashControlService, CashControlService>();

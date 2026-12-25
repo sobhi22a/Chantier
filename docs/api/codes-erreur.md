@@ -93,6 +93,8 @@ Aucun message d'erreur ne contient de nom, d'identifiant de connexion ni de tél
 | `MONTANT_INVALIDE` | 422 | Retenues supérieures au montant dû (net négatif) | paie |
 | `CAISSE_DEJA_OUVERTE` | 422 | Une caisse est déjà ouverte pour ce chef sur ce chantier | caisse |
 | `CHEF_NON_AFFECTE` | 422 | Ouvrir une caisse à un chef non affecté au chantier | caisse |
+| `CATEGORIE_EXISTANTE` | 422 | Nom de catégorie de dépense déjà utilisé (casse, accents et espaces ignorés) | caisse |
+| `CATEGORIE_SYSTEME` | 422 | Désactiver « Avance ouvrier » ou lui retirer l'obligation de personne | caisse |
 | `CAISSE_OUVERTE_SUR_CHANTIER` | 422 | Retrait d'affectation, changement de rôle ou archivage bloqué par une caisse ouverte ; `errors.cashBoxes` liste les caisses (`CH-ECO-UV18 / CAI-001`) | caisse |
 | `CAISSE_CLOTUREE` | 422 | Écriture sur une caisse clôturée (sauf l'envoi du fichier d'une photo déjà déclarée) | caisse |
 | `TITULAIRE_DESACTIVE` | 422 | Alimenter la caisse d'un titulaire dont le compte est désactivé | caisse |

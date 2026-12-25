@@ -375,7 +375,7 @@ public class CashBoxTests : CashFixtureBase
     public async Task The_roles_screen_knows_what_is_reserved_to_the_direction()
     {
         var permissions = (await Admin.GetAsync("/api/v1/roles/permissions").ExpectAsync(HttpStatusCode.OK)).Array("items");
-        var escalations = new[] { Permissions.CashBoxesViewAll, Permissions.CashBoxesManage, Permissions.CashCategoriesUpdate };
+        var escalations = new[] { Permissions.CashBoxesViewAll, Permissions.CashBoxesManage };
         foreach (var permission in escalations)
         {
             var problem = await Admin.PostAsync("/api/v1/roles", new { name = "Escalade " + Guid.NewGuid().ToString("N")[..6], permissions = new[] { permission } })

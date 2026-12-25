@@ -99,6 +99,8 @@ public static class ErrorCatalog
         [ErrorCodes.AutoControleInterdit] = new(422, "Contrôle interdit", "Vous ne pouvez pas contrôler ou confirmer votre propre opération."),
         [ErrorCodes.ClotureImpossible] = new(422, "Clôture impossible", "Solde non nul, remise à confirmer ou dépense à contrôler : réglez-les avant de clôturer."),
         [ErrorCodes.MontantSuperieurAuDisponible] = new(422, "Montant trop grand", "Le montant dépasse le disponible de cette caisse."),
+        [ErrorCodes.CategorieExistante] = new(422, "Catégorie existante", "Une catégorie de même nom existe déjà."),
+        [ErrorCodes.CategorieSysteme] = new(422, "Catégorie du système", "Cette catégorie du système ne se désactive pas et exige toujours une personne."),
     };
 
     public static Entry Get(string code) =>

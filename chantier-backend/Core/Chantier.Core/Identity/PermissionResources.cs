@@ -183,12 +183,12 @@ public static class Permissions
     };
 
     /// <summary>
-    /// Permissions de la caisse qui ne se donnent qu'au role Direction (l'Admin est verrouille) : tout voir, gerer les caisses, tenir les
-    /// categories (H-ARCH-CAI-05).
+    /// Permissions de la caisse qui ne se donnent qu'au role Direction (l'Admin est verrouille) : tout voir, gerer les caisses
+    /// (H-ARCH-CAI-05). Les categories de depense s'en sont retirees le 2026-12-25 : le chef les gere depuis « Nouvelle depense ».
     /// </summary>
     public static readonly IReadOnlySet<string> ReservedToDirection = new HashSet<string>(StringComparer.Ordinal)
     {
-        CashBoxesViewAll, CashBoxesManage, CashCategoriesUpdate,
+        CashBoxesViewAll, CashBoxesManage,
     };
 
     /// <summary>Toutes les permissions connues du code (catalogue propose a l'ecran des roles).</summary>

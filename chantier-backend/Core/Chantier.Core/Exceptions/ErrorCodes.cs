@@ -92,4 +92,6 @@ public static class ErrorCodes
     public const string AutoControleInterdit = "AUTO_CONTROLE_INTERDIT";
     public const string ClotureImpossible = "CLOTURE_IMPOSSIBLE";
     public const string MontantSuperieurAuDisponible = "MONTANT_SUPERIEUR_AU_DISPONIBLE";
+    public const string CategorieExistante = "CATEGORIE_EXISTANTE";
+    public const string CategorieSysteme = "CATEGORIE_SYSTEME";
 }

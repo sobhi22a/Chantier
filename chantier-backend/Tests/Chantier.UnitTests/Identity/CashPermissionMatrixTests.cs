@@ -14,7 +14,8 @@ public class CashPermissionMatrixTests
         [Permissions.CashBoxesManage] = [RoleNames.Admin, RoleNames.Direction],
         [Permissions.CashBoxesUse] = [RoleNames.ChefChantier],
         [Permissions.CashExpensesControl] = [RoleNames.Admin, RoleNames.Direction],
-        [Permissions.CashCategoriesUpdate] = [RoleNames.Admin, RoleNames.Direction],
+        // Le chef gère les catégories depuis « Nouvelle dépense » (décision de l'utilisateur, 2026-12-25).
+        [Permissions.CashCategoriesUpdate] = [RoleNames.Admin, RoleNames.Direction, RoleNames.ChefChantier],
     };
 
     public static IEnumerable<TestCaseData> Cells()
@@ -34,5 +35,5 @@ public class CashPermissionMatrixTests
     public void Only_the_control_can_be_delegated_and_the_view_the_use_stay_assignable()
         => Assert.That(
             Permissions.ReservedToDirection,
-            Is.EquivalentTo(new[] { Permissions.CashBoxesViewAll, Permissions.CashBoxesManage, Permissions.CashCategoriesUpdate }));
+            Is.EquivalentTo(new[] { Permissions.CashBoxesViewAll, Permissions.CashBoxesManage }));
 }

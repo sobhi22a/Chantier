@@ -39,7 +39,7 @@ Les autres motifs sont un texte libre obligatoire `reasonNote` (≤ 200) : annul
 | `CashBoxes.Manage` | O | O | | | Direction seulement |
 | `CashBoxes.Use` | | | O | | oui |
 | `CashExpenses.Control` | O | O | | | oui |
-| `CashCategories.Update` | O | O | | | Direction seulement |
+| `CashCategories.Update` | O | O | O | | oui (le chef gère les catégories depuis « Nouvelle dépense », décision du 2026-12-25) |
 
 `GET /roles/permissions` : champ **additif** `reservedToDirection` (booléen). `POST` et `PUT /roles` refusent (400 `VALIDATION`, `errors.permissions`) une permission « Direction seulement » pour un autre rôle.
 
@@ -159,7 +159,7 @@ Une transition vers l'état déjà atteint répond 200 sans effet (double appui)
 | Passe | Route | Permission | Contenu |
 |---|---|---|---|
 | 1A | GET `/cash-categories?includeInactive` | View | `{ items: [{ id, nameFr, nameAr, requiresPerson, requiresNote, systemCode, sortOrder, isActive, version }] }` |
-| 3 | POST `/cash-categories`, PUT `/cash-categories/{id}` | CashCategories.Update | nom français unique (422 `CATEGORIE_EXISTANTE`) ; désactivation par `isActive`, jamais de suppression ; `systemCode` non modifiable |
+| 3 → livré le 2026-12-25 | POST `/cash-categories`, PUT `/cash-categories/{id}`, POST `/cash-categories/{id}/deactivate` et `/activate` | CashCategories.Update (Admin, Direction **et ChefChantier**, qui gère les catégories depuis « Nouvelle dépense ») | nom français unique (422 `CATEGORIE_EXISTANTE`) ; « supprimer » = désactiver, jamais de suppression réelle ; `systemCode` non modifiable ; « Avance ouvrier » (système) ne se désactive pas et exige toujours une personne (422 `CATEGORIE_SYSTEME`) |
 | 1A | GET `/settings/cash` | View | `{ openingEnabled, oldExpenseDays: 7, largeAmountThreshold: null, maxPhotosPerExpense: 5, maxPhotoBytes, noteMaxLength: 200, beneficiaryMaxLength: 100, referenceMaxLength: 50, reasons: {...} }` |
 | 1B | GET `/cash-advances` | View | `month` (`AAAA-MM`, obligatoire), `siteId, holderUserId, tierId, q`. `ViewAll` : tout ; titulaire : ses caisses ; sinon 403 |
 | 1B | GET `/payroll/cash-advances` | Payroll.View | mêmes paramètres, toutes les caisses |
@@ -200,7 +200,7 @@ Les réponses de caisse portent `Cache-Control: no-store`.
 | `MONTANT_SUPERIEUR_AU_DISPONIBLE` | 422 | restitution trop grande |
 | `CLOTURE_IMPOSSIBLE` | 422 | blocages détaillés dans `errors` |
 | `COMPTAGE_EN_COURS` | 422 | lot 3 |
-| `CATEGORIE_EXISTANTE` | 422 | lot 3 |
+| `CATEGORIE_EXISTANTE` | 422 | livré le 2026-12-25 |
 
 Réutilisés : `DATE_INVALIDE`, `TRANSITION_INTERDITE`, `CONFLIT_VERSION`, `CHANTIER_ARCHIVE`, `OUVRIER_NON_AFFECTE`, `PHOTOS_TROP_NOMBREUSES` (texte généralisé : « Le nombre maximal de photos est atteint »), `PHOTO_DEJA_ENVOYEE`, `FICHIER_TROP_GROS`, `TYPE_FICHIER_REFUSE`, `ERREUR_TEMPORAIRE`. Textes français et arabes : section « Messages » de la story.
 

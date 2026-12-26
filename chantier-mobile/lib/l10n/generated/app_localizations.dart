@@ -6361,6 +6361,348 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Commande annulée : la demande redevient validée.'**
   String get orderCancelDone;
+
+  /// No description provided for @siteFormCreateTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau chantier'**
+  String get siteFormCreateTitle;
+
+  /// No description provided for @siteFormEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le chantier'**
+  String get siteFormEditTitle;
+
+  /// No description provided for @siteFormCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code du chantier'**
+  String get siteFormCode;
+
+  /// No description provided for @siteFormCodeHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unique, non modifiable ensuite (ex. ECO-001).'**
+  String get siteFormCodeHelp;
+
+  /// No description provided for @siteFormCodeSuggest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer un code'**
+  String get siteFormCodeSuggest;
+
+  /// No description provided for @siteFormCodeInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'3 à 30 caractères : majuscules, chiffres et tirets.'**
+  String get siteFormCodeInvalid;
+
+  /// No description provided for @siteFormName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du chantier'**
+  String get siteFormName;
+
+  /// No description provided for @siteFormNameAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en arabe (facultatif)'**
+  String get siteFormNameAr;
+
+  /// No description provided for @siteFormRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Champ obligatoire.'**
+  String get siteFormRequired;
+
+  /// No description provided for @siteFormNumberInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre invalide.'**
+  String get siteFormNumberInvalid;
+
+  /// No description provided for @siteFormDelayInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre entier de jours, 1 au minimum.'**
+  String get siteFormDelayInvalid;
+
+  /// No description provided for @siteFormDelayLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai (jours)'**
+  String get siteFormDelayLabel;
+
+  /// No description provided for @siteFormOdsDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de l\'ODS de démarrage'**
+  String get siteFormOdsDate;
+
+  /// No description provided for @siteFormNoDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune date'**
+  String get siteFormNoDate;
+
+  /// No description provided for @siteFormLatitude.
+  ///
+  /// In fr, this message translates to:
+  /// **'Latitude'**
+  String get siteFormLatitude;
+
+  /// No description provided for @siteFormLongitude.
+  ///
+  /// In fr, this message translates to:
+  /// **'Longitude'**
+  String get siteFormLongitude;
+
+  /// No description provided for @siteFormCoordinatesTogether.
+  ///
+  /// In fr, this message translates to:
+  /// **'La latitude et la longitude vont ensemble.'**
+  String get siteFormCoordinatesTogether;
+
+  /// No description provided for @siteFormChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get siteFormChoose;
+
+  /// No description provided for @siteFormSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le chantier'**
+  String get siteFormSave;
+
+  /// No description provided for @siteFormCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer le chantier'**
+  String get siteFormCreate;
+
+  /// No description provided for @siteFormCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chantier créé'**
+  String get siteFormCreated;
+
+  /// No description provided for @siteFormUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chantier modifié'**
+  String get siteFormUpdated;
+
+  /// No description provided for @siteFormOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion nécessaire pour gérer les chantiers.'**
+  String get siteFormOnline;
+
+  /// No description provided for @siteFormNothing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'a changé.'**
+  String get siteFormNothing;
+
+  /// No description provided for @siteFormReloaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce chantier a été modifié entre-temps : les valeurs ont été rechargées, vérifiez puis enregistrez.'**
+  String get siteFormReloaded;
+
+  /// No description provided for @siteActionEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le chantier'**
+  String get siteActionEdit;
+
+  /// No description provided for @siteActionMembers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer les personnes affectées'**
+  String get siteActionMembers;
+
+  /// No description provided for @siteActionArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver le chantier'**
+  String get siteActionArchive;
+
+  /// No description provided for @siteActionRestore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer le chantier'**
+  String get siteActionRestore;
+
+  /// No description provided for @siteArchiveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le chantier {name} passe en lecture seule. Vous pourrez le restaurer.'**
+  String siteArchiveMessage(String name);
+
+  /// No description provided for @siteArchiveDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chantier archivé'**
+  String get siteArchiveDone;
+
+  /// No description provided for @siteRestoreDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chantier restauré'**
+  String get siteRestoreDone;
+
+  /// No description provided for @siteMembersManageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes affectées'**
+  String get siteMembersManageTitle;
+
+  /// No description provided for @siteMembersAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affecter une personne'**
+  String get siteMembersAdd;
+
+  /// No description provided for @siteMembersSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un compte'**
+  String get siteMembersSearch;
+
+  /// No description provided for @siteMembersNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune personne affectée.'**
+  String get siteMembersNone;
+
+  /// No description provided for @siteMembersNoneToAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun autre compte actif à affecter.'**
+  String get siteMembersNoneToAdd;
+
+  /// No description provided for @siteMembersRemoveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer cette personne ?'**
+  String get siteMembersRemoveTitle;
+
+  /// No description provided for @siteMembersRemoveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} ne verra plus ce chantier.'**
+  String siteMembersRemoveMessage(String name);
+
+  /// No description provided for @siteMembersRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get siteMembersRemove;
+
+  /// No description provided for @siteMembersAssigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne affectée'**
+  String get siteMembersAssigned;
+
+  /// No description provided for @siteMembersRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne retirée'**
+  String get siteMembersRemoved;
+
+  /// No description provided for @siteTypesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Types d\'ouvrage'**
+  String get siteTypesTitle;
+
+  /// No description provided for @siteTypesNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau type'**
+  String get siteTypesNew;
+
+  /// No description provided for @siteTypesEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le type'**
+  String get siteTypesEditTitle;
+
+  /// No description provided for @siteTypesNameFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en français'**
+  String get siteTypesNameFr;
+
+  /// No description provided for @siteTypesNameAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en arabe (facultatif)'**
+  String get siteTypesNameAr;
+
+  /// No description provided for @siteTypesNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom est obligatoire.'**
+  String get siteTypesNameRequired;
+
+  /// No description provided for @siteTypesInactive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivé'**
+  String get siteTypesInactive;
+
+  /// No description provided for @siteTypesSystem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de départ'**
+  String get siteTypesSystem;
+
+  /// No description provided for @siteTypesActivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver'**
+  String get siteTypesActivate;
+
+  /// No description provided for @siteTypesDeactivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver'**
+  String get siteTypesDeactivate;
+
+  /// No description provided for @siteTypesDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get siteTypesDelete;
+
+  /// No description provided for @siteTypesDeleteMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le type {name} ? Aucun chantier ne doit l\'utiliser.'**
+  String siteTypesDeleteMessage(String name);
+
+  /// No description provided for @siteTypesSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type enregistré'**
+  String get siteTypesSaved;
+
+  /// No description provided for @siteTypesDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type supprimé'**
+  String get siteTypesDeleted;
+
+  /// No description provided for @siteTypesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun type d\'ouvrage.'**
+  String get siteTypesEmpty;
 }
 
 class _AppLocalizationsDelegate

@@ -1268,5 +1268,83 @@
   "orderCancelAction": "إلغاء الطلبية",
   "orderCancelTitle": "إلغاء الطلبية",
   "orderCancelConfirm": "إلغاء الطلبية",
-  "orderCancelDone": "تم إلغاء الطلبية: يعود الطلب إلى حالة «تمت المصادقة»."
+  "orderCancelDone": "تم إلغاء الطلبية: يعود الطلب إلى حالة «تمت المصادقة».",
+  "siteFormCreateTitle": "مشروع جديد",
+  "siteFormEditTitle": "تعديل المشروع",
+  "siteFormCode": "رمز المشروع",
+  "siteFormCodeHelp": "فريد ولا يمكن تغييره لاحقا (مثال: ECO-001).",
+  "siteFormCodeSuggest": "اقتراح رمز",
+  "siteFormCodeInvalid": "من 3 إلى 30 حرفا: أحرف كبيرة وأرقام وشرطات.",
+  "siteFormName": "اسم المشروع",
+  "siteFormNameAr": "الاسم بالعربية (اختياري)",
+  "siteFormRequired": "حقل إجباري.",
+  "siteFormNumberInvalid": "رقم غير صالح.",
+  "siteFormDelayInvalid": "عدد صحيح من الأيام، 1 على الأقل.",
+  "siteFormDelayLabel": "الأجل (بالأيام)",
+  "siteFormOdsDate": "تاريخ أمر الخدمة للانطلاق",
+  "siteFormNoDate": "بدون تاريخ",
+  "siteFormLatitude": "خط العرض",
+  "siteFormLongitude": "خط الطول",
+  "siteFormCoordinatesTogether": "خط العرض وخط الطول يُدخلان معا.",
+  "siteFormChoose": "اختيار",
+  "siteFormSave": "حفظ المشروع",
+  "siteFormCreate": "إنشاء المشروع",
+  "siteFormCreated": "تم إنشاء المشروع",
+  "siteFormUpdated": "تم تعديل المشروع",
+  "siteFormOnline": "يلزم الاتصال بالشبكة لإدارة المشاريع.",
+  "siteFormNothing": "لم يتغير شيء.",
+  "siteFormReloaded": "تم تعديل هذا المشروع في هذه الأثناء: أُعيد تحميل القيم، راجعها ثم احفظ.",
+  "siteActionEdit": "تعديل المشروع",
+  "siteActionMembers": "إدارة الأشخاص المعيّنين",
+  "siteActionArchive": "أرشفة المشروع",
+  "siteActionRestore": "استعادة المشروع",
+  "siteArchiveMessage": "يصبح المشروع {name} للقراءة فقط. يمكنك استعادته لاحقا.",
+  "@siteArchiveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "siteArchiveDone": "تمت أرشفة المشروع",
+  "siteRestoreDone": "تمت استعادة المشروع",
+  "siteMembersManageTitle": "الأشخاص المعيّنون",
+  "siteMembersAdd": "تعيين شخص",
+  "siteMembersSearch": "البحث عن حساب",
+  "siteMembersNone": "لا أحد معيّن.",
+  "siteMembersNoneToAdd": "لا يوجد حساب نشط آخر للتعيين.",
+  "siteMembersRemoveTitle": "سحب هذا الشخص؟",
+  "siteMembersRemoveMessage": "{name} لن يرى هذا المشروع بعد الآن.",
+  "@siteMembersRemoveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "siteMembersRemove": "سحب",
+  "siteMembersAssigned": "تم تعيين الشخص",
+  "siteMembersRemoved": "تم سحب الشخص",
+  "siteTypesTitle": "أنواع المشاريع",
+  "siteTypesNew": "نوع جديد",
+  "siteTypesEditTitle": "تعديل النوع",
+  "siteTypesNameFr": "الاسم بالفرنسية",
+  "siteTypesNameAr": "الاسم بالعربية (اختياري)",
+  "siteTypesNameRequired": "الاسم إجباري.",
+  "siteTypesInactive": "معطّل",
+  "siteTypesSystem": "نوع أساسي",
+  "siteTypesActivate": "إعادة التفعيل",
+  "siteTypesDeactivate": "تعطيل",
+  "siteTypesDelete": "حذف",
+  "siteTypesDeleteMessage": "حذف النوع {name}؟ يجب ألا يستعمله أي مشروع.",
+  "@siteTypesDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "siteTypesSaved": "تم حفظ النوع",
+  "siteTypesDeleted": "تم حذف النوع",
+  "siteTypesEmpty": "لا توجد أنواع مشاريع."
 }

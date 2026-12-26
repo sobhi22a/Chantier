@@ -1695,5 +1695,83 @@
   "orderCancelAction": "Annuler la commande",
   "orderCancelTitle": "Annuler la commande",
   "orderCancelConfirm": "Annuler la commande",
-  "orderCancelDone": "Commande annulée : la demande redevient validée."
+  "orderCancelDone": "Commande annulée : la demande redevient validée.",
+  "siteFormCreateTitle": "Nouveau chantier",
+  "siteFormEditTitle": "Modifier le chantier",
+  "siteFormCode": "Code du chantier",
+  "siteFormCodeHelp": "Unique, non modifiable ensuite (ex. ECO-001).",
+  "siteFormCodeSuggest": "Proposer un code",
+  "siteFormCodeInvalid": "3 à 30 caractères : majuscules, chiffres et tirets.",
+  "siteFormName": "Nom du chantier",
+  "siteFormNameAr": "Nom en arabe (facultatif)",
+  "siteFormRequired": "Champ obligatoire.",
+  "siteFormNumberInvalid": "Nombre invalide.",
+  "siteFormDelayInvalid": "Nombre entier de jours, 1 au minimum.",
+  "siteFormDelayLabel": "Délai (jours)",
+  "siteFormOdsDate": "Date de l'ODS de démarrage",
+  "siteFormNoDate": "Aucune date",
+  "siteFormLatitude": "Latitude",
+  "siteFormLongitude": "Longitude",
+  "siteFormCoordinatesTogether": "La latitude et la longitude vont ensemble.",
+  "siteFormChoose": "Choisir",
+  "siteFormSave": "Enregistrer le chantier",
+  "siteFormCreate": "Créer le chantier",
+  "siteFormCreated": "Chantier créé",
+  "siteFormUpdated": "Chantier modifié",
+  "siteFormOnline": "Connexion nécessaire pour gérer les chantiers.",
+  "siteFormNothing": "Rien n'a changé.",
+  "siteFormReloaded": "Ce chantier a été modifié entre-temps : les valeurs ont été rechargées, vérifiez puis enregistrez.",
+  "siteActionEdit": "Modifier le chantier",
+  "siteActionMembers": "Gérer les personnes affectées",
+  "siteActionArchive": "Archiver le chantier",
+  "siteActionRestore": "Restaurer le chantier",
+  "siteArchiveMessage": "Le chantier {name} passe en lecture seule. Vous pourrez le restaurer.",
+  "@siteArchiveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "siteArchiveDone": "Chantier archivé",
+  "siteRestoreDone": "Chantier restauré",
+  "siteMembersManageTitle": "Personnes affectées",
+  "siteMembersAdd": "Affecter une personne",
+  "siteMembersSearch": "Rechercher un compte",
+  "siteMembersNone": "Aucune personne affectée.",
+  "siteMembersNoneToAdd": "Aucun autre compte actif à affecter.",
+  "siteMembersRemoveTitle": "Retirer cette personne ?",
+  "siteMembersRemoveMessage": "{name} ne verra plus ce chantier.",
+  "@siteMembersRemoveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "siteMembersRemove": "Retirer",
+  "siteMembersAssigned": "Personne affectée",
+  "siteMembersRemoved": "Personne retirée",
+  "siteTypesTitle": "Types d'ouvrage",
+  "siteTypesNew": "Nouveau type",
+  "siteTypesEditTitle": "Modifier le type",
+  "siteTypesNameFr": "Nom en français",
+  "siteTypesNameAr": "Nom en arabe (facultatif)",
+  "siteTypesNameRequired": "Le nom est obligatoire.",
+  "siteTypesInactive": "Désactivé",
+  "siteTypesSystem": "Type de départ",
+  "siteTypesActivate": "Réactiver",
+  "siteTypesDeactivate": "Désactiver",
+  "siteTypesDelete": "Supprimer",
+  "siteTypesDeleteMessage": "Supprimer le type {name} ? Aucun chantier ne doit l'utiliser.",
+  "@siteTypesDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "siteTypesSaved": "Type enregistré",
+  "siteTypesDeleted": "Type supprimé",
+  "siteTypesEmpty": "Aucun type d'ouvrage."
 }

@@ -79,6 +79,11 @@ import 'package:chantier_mobile/features/settings/data/units_remote.dart';
 import 'package:chantier_mobile/features/settings/presentation/settings_screen.dart';
 import 'package:chantier_mobile/features/settings/presentation/units_screen.dart';
 import 'package:chantier_mobile/features/sites/data/sites_repository.dart';
+import 'package:chantier_mobile/features/sites/data/sites_admin_remote.dart';
+import 'package:chantier_mobile/features/sites/presentation/admin/site_admin_actions.dart';
+import 'package:chantier_mobile/features/sites/presentation/admin/site_form_screen.dart';
+import 'package:chantier_mobile/features/sites/presentation/admin/site_members_screen.dart';
+import 'package:chantier_mobile/features/sites/presentation/admin/site_types_screen.dart';
 import 'package:chantier_mobile/features/sites/presentation/site_detail_cubit.dart';
 import 'package:chantier_mobile/features/sites/presentation/site_detail_screen.dart';
 import 'package:chantier_mobile/features/sites/presentation/sites_cubit.dart';
@@ -185,6 +190,13 @@ abstract final class AppRouter {
   static String editRequest(String siteId, String requestId) =>
       '/sites/$siteId/requests/$requestId/edit';
 
+  static const String newSite = '/sites/new';
+  static const String siteTypes = '/site-types';
+
+  static String editSite(String siteId) => '/sites/$siteId/edit-site';
+
+  static String siteMembers(String siteId) => '/sites/$siteId/members';
+
   static String editOrder(String siteId, String requestId) =>
       '/sites/$siteId/requests/$requestId/edit-order';
 
@@ -275,10 +287,41 @@ abstract final class AppRouter {
                     authBloc.state.user!.can(Permissions.ordersCreate)
                     ? () => context.push(toOrder)
                     : null,
+                onNewSite: authBloc.state.user!.can(Permissions.sitesCreate)
+                    ? () async {
+                        final saved = await context.push<bool>(newSite);
+                        if (saved ?? false) unawaited(sl<SyncEngine>().run());
+                      }
+                    : null,
+                onOpenSiteTypes:
+                    authBloc.state.user!.can(Permissions.siteTypesCreate) ||
+                        authBloc.state.user!.can(Permissions.siteTypesUpdate) ||
+                        authBloc.state.user!.can(Permissions.siteTypesDelete)
+                    ? () => context.push(siteTypes)
+                    : null,
                 onOpenSettings: () => context.push(settings),
               ),
             ),
             routes: [
+              GoRoute(
+                path: 'sites/new',
+                builder: (context, state) => SiteFormScreen(
+                  remote: sl<SitesAdminRemote>(),
+                  canEditAmount: authBloc.state.user!.canViewContractAmount,
+                ),
+              ),
+              GoRoute(
+                path: 'site-types',
+                builder: (context, state) {
+                  final user = authBloc.state.user!;
+                  return SiteTypesScreen(
+                    remote: sl<SitesAdminRemote>(),
+                    canCreate: user.can(Permissions.siteTypesCreate),
+                    canUpdate: user.can(Permissions.siteTypesUpdate),
+                    canDelete: user.can(Permissions.siteTypesDelete),
+                  );
+                },
+              ),
               GoRoute(
                 path: 'sites/:siteId',
                 builder: (context, state) => BlocProvider(
@@ -301,9 +344,47 @@ abstract final class AppRouter {
                     onOpenTasks: (site) => context.push(tasks(site.id)),
                     onOpenAttendance: (site) =>
                         context.push(attendance(site.id)),
+                    onEditSite: (site) async {
+                      final saved = await context.push<bool>(editSite(site.id));
+                      if (saved ?? false) unawaited(sl<SyncEngine>().run());
+                    },
+                    onManageMembers: (site) async {
+                      await context.push(siteMembers(site.id));
+                      unawaited(sl<SyncEngine>().run());
+                    },
+                    onArchiveSite: (site) => archiveOrRestoreSite(
+                      context,
+                      remote: sl<SitesAdminRemote>(),
+                      site: site,
+                      restore: false,
+                      onChanged: () => unawaited(sl<SyncEngine>().run()),
+                    ),
+                    onRestoreSite: (site) => archiveOrRestoreSite(
+                      context,
+                      remote: sl<SitesAdminRemote>(),
+                      site: site,
+                      restore: true,
+                      onChanged: () => unawaited(sl<SyncEngine>().run()),
+                    ),
                   ),
                 ),
                 routes: [
+                  GoRoute(
+                    path: 'edit-site',
+                    builder: (context, state) => SiteFormScreen(
+                      remote: sl<SitesAdminRemote>(),
+                      siteId: state.pathParameters['siteId'],
+                      canEditAmount: authBloc.state.user!.canViewContractAmount,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'members',
+                    builder: (context, state) => SiteMembersScreen(
+                      remote: sl<SitesAdminRemote>(),
+                      siteId: state.pathParameters['siteId']!,
+                      canPick: authBloc.state.user!.can(Permissions.usersView),
+                    ),
+                  ),
                   GoRoute(
                     path: 'zones',
                     builder: (context, state) {

@@ -3562,4 +3562,183 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get orderCancelDone =>
       'تم إلغاء الطلبية: يعود الطلب إلى حالة «تمت المصادقة».';
+
+  @override
+  String get siteFormCreateTitle => 'مشروع جديد';
+
+  @override
+  String get siteFormEditTitle => 'تعديل المشروع';
+
+  @override
+  String get siteFormCode => 'رمز المشروع';
+
+  @override
+  String get siteFormCodeHelp => 'فريد ولا يمكن تغييره لاحقا (مثال: ECO-001).';
+
+  @override
+  String get siteFormCodeSuggest => 'اقتراح رمز';
+
+  @override
+  String get siteFormCodeInvalid =>
+      'من 3 إلى 30 حرفا: أحرف كبيرة وأرقام وشرطات.';
+
+  @override
+  String get siteFormName => 'اسم المشروع';
+
+  @override
+  String get siteFormNameAr => 'الاسم بالعربية (اختياري)';
+
+  @override
+  String get siteFormRequired => 'حقل إجباري.';
+
+  @override
+  String get siteFormNumberInvalid => 'رقم غير صالح.';
+
+  @override
+  String get siteFormDelayInvalid => 'عدد صحيح من الأيام، 1 على الأقل.';
+
+  @override
+  String get siteFormDelayLabel => 'الأجل (بالأيام)';
+
+  @override
+  String get siteFormOdsDate => 'تاريخ أمر الخدمة للانطلاق';
+
+  @override
+  String get siteFormNoDate => 'بدون تاريخ';
+
+  @override
+  String get siteFormLatitude => 'خط العرض';
+
+  @override
+  String get siteFormLongitude => 'خط الطول';
+
+  @override
+  String get siteFormCoordinatesTogether => 'خط العرض وخط الطول يُدخلان معا.';
+
+  @override
+  String get siteFormChoose => 'اختيار';
+
+  @override
+  String get siteFormSave => 'حفظ المشروع';
+
+  @override
+  String get siteFormCreate => 'إنشاء المشروع';
+
+  @override
+  String get siteFormCreated => 'تم إنشاء المشروع';
+
+  @override
+  String get siteFormUpdated => 'تم تعديل المشروع';
+
+  @override
+  String get siteFormOnline => 'يلزم الاتصال بالشبكة لإدارة المشاريع.';
+
+  @override
+  String get siteFormNothing => 'لم يتغير شيء.';
+
+  @override
+  String get siteFormReloaded =>
+      'تم تعديل هذا المشروع في هذه الأثناء: أُعيد تحميل القيم، راجعها ثم احفظ.';
+
+  @override
+  String get siteActionEdit => 'تعديل المشروع';
+
+  @override
+  String get siteActionMembers => 'إدارة الأشخاص المعيّنين';
+
+  @override
+  String get siteActionArchive => 'أرشفة المشروع';
+
+  @override
+  String get siteActionRestore => 'استعادة المشروع';
+
+  @override
+  String siteArchiveMessage(String name) {
+    return 'يصبح المشروع $name للقراءة فقط. يمكنك استعادته لاحقا.';
+  }
+
+  @override
+  String get siteArchiveDone => 'تمت أرشفة المشروع';
+
+  @override
+  String get siteRestoreDone => 'تمت استعادة المشروع';
+
+  @override
+  String get siteMembersManageTitle => 'الأشخاص المعيّنون';
+
+  @override
+  String get siteMembersAdd => 'تعيين شخص';
+
+  @override
+  String get siteMembersSearch => 'البحث عن حساب';
+
+  @override
+  String get siteMembersNone => 'لا أحد معيّن.';
+
+  @override
+  String get siteMembersNoneToAdd => 'لا يوجد حساب نشط آخر للتعيين.';
+
+  @override
+  String get siteMembersRemoveTitle => 'سحب هذا الشخص؟';
+
+  @override
+  String siteMembersRemoveMessage(String name) {
+    return '$name لن يرى هذا المشروع بعد الآن.';
+  }
+
+  @override
+  String get siteMembersRemove => 'سحب';
+
+  @override
+  String get siteMembersAssigned => 'تم تعيين الشخص';
+
+  @override
+  String get siteMembersRemoved => 'تم سحب الشخص';
+
+  @override
+  String get siteTypesTitle => 'أنواع المشاريع';
+
+  @override
+  String get siteTypesNew => 'نوع جديد';
+
+  @override
+  String get siteTypesEditTitle => 'تعديل النوع';
+
+  @override
+  String get siteTypesNameFr => 'الاسم بالفرنسية';
+
+  @override
+  String get siteTypesNameAr => 'الاسم بالعربية (اختياري)';
+
+  @override
+  String get siteTypesNameRequired => 'الاسم إجباري.';
+
+  @override
+  String get siteTypesInactive => 'معطّل';
+
+  @override
+  String get siteTypesSystem => 'نوع أساسي';
+
+  @override
+  String get siteTypesActivate => 'إعادة التفعيل';
+
+  @override
+  String get siteTypesDeactivate => 'تعطيل';
+
+  @override
+  String get siteTypesDelete => 'حذف';
+
+  @override
+  String siteTypesDeleteMessage(String name) {
+    return 'حذف النوع $name؟ يجب ألا يستعمله أي مشروع.';
+  }
+
+  @override
+  String get siteTypesSaved => 'تم حفظ النوع';
+
+  @override
+  String get siteTypesDeleted => 'تم حذف النوع';
+
+  @override
+  String get siteTypesEmpty => 'لا توجد أنواع مشاريع.';
 }

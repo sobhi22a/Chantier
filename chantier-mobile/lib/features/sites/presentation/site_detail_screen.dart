@@ -30,6 +30,10 @@ class SiteDetailScreen extends StatelessWidget {
     this.onOpenWorkers,
     this.onOpenTasks,
     this.onOpenAttendance,
+    this.onEditSite,
+    this.onManageMembers,
+    this.onArchiveSite,
+    this.onRestoreSite,
     super.key,
   });
 
@@ -57,6 +61,13 @@ class SiteDetailScreen extends StatelessWidget {
 
   /// Pointage (ADR 0027), saisi hors ligne : seulement avec `Attendance.Update`.
   final void Function(SiteRow site)? onOpenAttendance;
+
+  /// Gestion du chantier (en ligne, comme le web) : chacune seulement avec son droit
+  /// (`Sites.Update`, `SiteMembers.Update`, `Sites.Delete`), jamais grisee.
+  final void Function(SiteRow site)? onEditSite;
+  final void Function(SiteRow site)? onManageMembers;
+  final void Function(SiteRow site)? onArchiveSite;
+  final void Function(SiteRow site)? onRestoreSite;
 
   @override
   Widget build(BuildContext context) {
@@ -194,6 +205,37 @@ class SiteDetailScreen extends StatelessWidget {
         icon: Icons.receipt_long,
         label: l10n.deliveriesTitle,
         onTap: () => onOpenDeliveries!(site),
+      ),
+    if (onEditSite != null &&
+        site.archivedAt == null &&
+        (user?.can(Permissions.sitesUpdate) ?? false))
+      _ActionCardData(
+        icon: Icons.edit_outlined,
+        label: l10n.siteActionEdit,
+        onTap: () => onEditSite!(site),
+      ),
+    if (onManageMembers != null &&
+        (user?.can(Permissions.siteMembersUpdate) ?? false))
+      _ActionCardData(
+        icon: Icons.group_add_outlined,
+        label: l10n.siteActionMembers,
+        onTap: () => onManageMembers!(site),
+      ),
+    if (onArchiveSite != null &&
+        site.archivedAt == null &&
+        (user?.can(Permissions.sitesDelete) ?? false))
+      _ActionCardData(
+        icon: Icons.inventory_2_outlined,
+        label: l10n.siteActionArchive,
+        onTap: () => onArchiveSite!(site),
+      ),
+    if (onRestoreSite != null &&
+        site.archivedAt != null &&
+        (user?.can(Permissions.sitesDelete) ?? false))
+      _ActionCardData(
+        icon: Icons.unarchive_outlined,
+        label: l10n.siteActionRestore,
+        onTap: () => onRestoreSite!(site),
       ),
   ];
 

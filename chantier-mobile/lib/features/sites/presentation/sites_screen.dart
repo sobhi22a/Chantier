@@ -22,6 +22,8 @@ class SitesScreen extends StatelessWidget {
     this.onOpenCash,
     this.onOpenCashFollow,
     this.onOpenToOrder,
+    this.onNewSite,
+    this.onOpenSiteTypes,
     super.key,
   });
 
@@ -38,6 +40,10 @@ class SitesScreen extends StatelessWidget {
   /// « A commander » (Achats) : absent sans `Orders.Create`.
   final VoidCallback? onOpenToOrder;
 
+  /// « Nouveau chantier » (`Sites.Create`) et « Types d'ouvrage » (`SiteTypes.*`), en ligne.
+  final VoidCallback? onNewSite;
+  final VoidCallback? onOpenSiteTypes;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -50,6 +56,12 @@ class SitesScreen extends StatelessWidget {
               tooltip: l10n.cashBoxesTitle,
               icon: const Icon(Icons.payments_outlined),
               onPressed: onOpenCash,
+            ),
+          if (onOpenSiteTypes != null)
+            IconButton(
+              tooltip: l10n.siteTypesTitle,
+              icon: const Icon(Icons.category_outlined),
+              onPressed: onOpenSiteTypes,
             ),
           if (onOpenToOrder != null)
             IconButton(
@@ -70,6 +82,13 @@ class SitesScreen extends StatelessWidget {
           ),
         ],
       ),
+      floatingActionButton: onNewSite == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: onNewSite,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.siteFormCreateTitle),
+            ),
       body: SitesView(onOpenSite: onOpenSite),
     );
   }

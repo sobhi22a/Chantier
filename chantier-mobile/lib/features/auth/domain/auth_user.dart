@@ -3,6 +3,16 @@ import 'package:equatable/equatable.dart';
 /// Permissions du serveur (catalogue `PermissionResources` du backend). L'interface n'affiche
 /// que ce que le serveur autorise ; le serveur refuse de toute facon (CA-003).
 abstract final class Permissions {
+  // Chantiers, personnes affectees et types d'ouvrage (en ligne, memes droits que le web).
+  static const String sitesCreate = 'Sites.Create';
+  static const String sitesUpdate = 'Sites.Update';
+  static const String sitesDelete = 'Sites.Delete';
+  static const String siteMembersUpdate = 'SiteMembers.Update';
+  static const String usersView = 'Users.View';
+  static const String siteTypesCreate = 'SiteTypes.Create';
+  static const String siteTypesUpdate = 'SiteTypes.Update';
+  static const String siteTypesDelete = 'SiteTypes.Delete';
+
   static const String zonesCreate = 'Zones.Create';
   static const String zonesUpdate = 'Zones.Update';
   static const String zonesDelete = 'Zones.Delete';

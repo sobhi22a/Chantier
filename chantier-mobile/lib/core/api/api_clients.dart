@@ -22,6 +22,8 @@ class ApiClients {
         baseUrl: config.serverRootUrl,
       ),
       reference = ReferenceClient(dioClient.dio, baseUrl: config.serverRootUrl),
+      siteTypes = SiteTypesClient(dioClient.dio, baseUrl: config.serverRootUrl),
+      users = UsersClient(dioClient.dio, baseUrl: config.serverRootUrl),
       materialSettings = MaterialSettingsClient(
         dioClient.dio,
         baseUrl: config.serverRootUrl,
@@ -95,6 +97,8 @@ class ApiClients {
   final UnitsClient units;
   final SiteMembersClient siteMembers;
   final ReferenceClient reference;
+  final SiteTypesClient siteTypes;
+  final UsersClient users;
 
   /// Reglages des demandes de materiaux (`GET /settings/materials`).
   final MaterialSettingsClient materialSettings;

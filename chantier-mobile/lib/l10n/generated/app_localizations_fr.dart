@@ -3582,4 +3582,185 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get orderCancelDone =>
       'Commande annulée : la demande redevient validée.';
+
+  @override
+  String get siteFormCreateTitle => 'Nouveau chantier';
+
+  @override
+  String get siteFormEditTitle => 'Modifier le chantier';
+
+  @override
+  String get siteFormCode => 'Code du chantier';
+
+  @override
+  String get siteFormCodeHelp =>
+      'Unique, non modifiable ensuite (ex. ECO-001).';
+
+  @override
+  String get siteFormCodeSuggest => 'Proposer un code';
+
+  @override
+  String get siteFormCodeInvalid =>
+      '3 à 30 caractères : majuscules, chiffres et tirets.';
+
+  @override
+  String get siteFormName => 'Nom du chantier';
+
+  @override
+  String get siteFormNameAr => 'Nom en arabe (facultatif)';
+
+  @override
+  String get siteFormRequired => 'Champ obligatoire.';
+
+  @override
+  String get siteFormNumberInvalid => 'Nombre invalide.';
+
+  @override
+  String get siteFormDelayInvalid => 'Nombre entier de jours, 1 au minimum.';
+
+  @override
+  String get siteFormDelayLabel => 'Délai (jours)';
+
+  @override
+  String get siteFormOdsDate => 'Date de l\'ODS de démarrage';
+
+  @override
+  String get siteFormNoDate => 'Aucune date';
+
+  @override
+  String get siteFormLatitude => 'Latitude';
+
+  @override
+  String get siteFormLongitude => 'Longitude';
+
+  @override
+  String get siteFormCoordinatesTogether =>
+      'La latitude et la longitude vont ensemble.';
+
+  @override
+  String get siteFormChoose => 'Choisir';
+
+  @override
+  String get siteFormSave => 'Enregistrer le chantier';
+
+  @override
+  String get siteFormCreate => 'Créer le chantier';
+
+  @override
+  String get siteFormCreated => 'Chantier créé';
+
+  @override
+  String get siteFormUpdated => 'Chantier modifié';
+
+  @override
+  String get siteFormOnline => 'Connexion nécessaire pour gérer les chantiers.';
+
+  @override
+  String get siteFormNothing => 'Rien n\'a changé.';
+
+  @override
+  String get siteFormReloaded =>
+      'Ce chantier a été modifié entre-temps : les valeurs ont été rechargées, vérifiez puis enregistrez.';
+
+  @override
+  String get siteActionEdit => 'Modifier le chantier';
+
+  @override
+  String get siteActionMembers => 'Gérer les personnes affectées';
+
+  @override
+  String get siteActionArchive => 'Archiver le chantier';
+
+  @override
+  String get siteActionRestore => 'Restaurer le chantier';
+
+  @override
+  String siteArchiveMessage(String name) {
+    return 'Le chantier $name passe en lecture seule. Vous pourrez le restaurer.';
+  }
+
+  @override
+  String get siteArchiveDone => 'Chantier archivé';
+
+  @override
+  String get siteRestoreDone => 'Chantier restauré';
+
+  @override
+  String get siteMembersManageTitle => 'Personnes affectées';
+
+  @override
+  String get siteMembersAdd => 'Affecter une personne';
+
+  @override
+  String get siteMembersSearch => 'Rechercher un compte';
+
+  @override
+  String get siteMembersNone => 'Aucune personne affectée.';
+
+  @override
+  String get siteMembersNoneToAdd => 'Aucun autre compte actif à affecter.';
+
+  @override
+  String get siteMembersRemoveTitle => 'Retirer cette personne ?';
+
+  @override
+  String siteMembersRemoveMessage(String name) {
+    return '$name ne verra plus ce chantier.';
+  }
+
+  @override
+  String get siteMembersRemove => 'Retirer';
+
+  @override
+  String get siteMembersAssigned => 'Personne affectée';
+
+  @override
+  String get siteMembersRemoved => 'Personne retirée';
+
+  @override
+  String get siteTypesTitle => 'Types d\'ouvrage';
+
+  @override
+  String get siteTypesNew => 'Nouveau type';
+
+  @override
+  String get siteTypesEditTitle => 'Modifier le type';
+
+  @override
+  String get siteTypesNameFr => 'Nom en français';
+
+  @override
+  String get siteTypesNameAr => 'Nom en arabe (facultatif)';
+
+  @override
+  String get siteTypesNameRequired => 'Le nom est obligatoire.';
+
+  @override
+  String get siteTypesInactive => 'Désactivé';
+
+  @override
+  String get siteTypesSystem => 'Type de départ';
+
+  @override
+  String get siteTypesActivate => 'Réactiver';
+
+  @override
+  String get siteTypesDeactivate => 'Désactiver';
+
+  @override
+  String get siteTypesDelete => 'Supprimer';
+
+  @override
+  String siteTypesDeleteMessage(String name) {
+    return 'Supprimer le type $name ? Aucun chantier ne doit l\'utiliser.';
+  }
+
+  @override
+  String get siteTypesSaved => 'Type enregistré';
+
+  @override
+  String get siteTypesDeleted => 'Type supprimé';
+
+  @override
+  String get siteTypesEmpty => 'Aucun type d\'ouvrage.';
 }

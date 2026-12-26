@@ -36,6 +36,7 @@ void main() {
     Locale locale = const Locale('fr'),
     Size viewport = const Size(800, 4000),
     bool withMaterialActions = false,
+    bool withAdmin = false,
   }) async {
     // Par defaut un ecran haut : `ListView` ne construit que ce qui est visible.
     tester.view.physicalSize = viewport;
@@ -74,6 +75,10 @@ void main() {
           onOpenDeliveries: withMaterialActions
               ? (_) => opened.add('deliveries')
               : null,
+          onEditSite: withAdmin ? (_) => opened.add('edit') : null,
+          onManageMembers: withAdmin ? (_) => opened.add('members') : null,
+          onArchiveSite: withAdmin ? (_) => opened.add('archive') : null,
+          onRestoreSite: withAdmin ? (_) => opened.add('restore') : null,
         ),
         wrap: (app) => MultiBlocProvider(
           providers: [
@@ -192,6 +197,47 @@ void main() {
       await pumpDetail(tester, state: const SiteDetailState(loaded: true));
 
       expect(find.text('Chantier introuvable.'), findsOneWidget);
+    });
+
+    testWidgets('gestion du chantier : chaque bouton selon son droit', (
+      tester,
+    ) async {
+      await pumpDetail(
+        tester,
+        state: full(),
+        withAdmin: true,
+        user: testUser(
+          permissions: const [
+            'Sites.View',
+            'Sites.Update',
+            'SiteMembers.View',
+            'SiteMembers.Update',
+          ],
+        ),
+      );
+      expect(find.text('Modifier le chantier'), findsOneWidget);
+      expect(find.text('Gérer les personnes affectées'), findsOneWidget);
+      // Sans Sites.Delete : ni archiver ni restaurer.
+      expect(find.text('Archiver le chantier'), findsNothing);
+      await tester.tap(find.text('Modifier le chantier'));
+      await tester.tap(find.text('Gérer les personnes affectées'));
+      expect(opened, ['edit', 'members']);
+    });
+
+    testWidgets('chantier archivé : restaurer seulement, pas de modification', (
+      tester,
+    ) async {
+      await pumpDetail(
+        tester,
+        state: full(site: siteRow(archivedAt: DateTime.utc(2026, 12, 1))),
+        withAdmin: true,
+        user: testUser(
+          permissions: const ['Sites.View', 'Sites.Update', 'Sites.Delete'],
+        ),
+      );
+      expect(find.text('Restaurer le chantier'), findsOneWidget);
+      expect(find.text('Modifier le chantier'), findsNothing);
+      expect(find.text('Archiver le chantier'), findsNothing);
     });
 
     testWidgets('chargement local', (tester) async {

@@ -36,6 +36,7 @@ import 'package:chantier_mobile/features/cash/presentation/cash_expense_detail_s
 import 'package:chantier_mobile/features/cash/presentation/cash_expense_form_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_follow_box_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_follow_expense_screen.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_advances_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_follow_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_return_form_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_review_screen.dart';
@@ -116,6 +117,7 @@ abstract final class AppRouter {
 
   /// Suivi des caisses par la direction (en ligne).
   static const String cashFollow = '/cash-follow';
+  static const String cashAdvances = '/cash-advances';
 
   static String cashFollowBox(String cashBoxId) => '/cash-follow/$cashBoxId';
 
@@ -822,6 +824,7 @@ abstract final class AppRouter {
               ),
               child: CashBoxesScreen(
                 onOpen: (box) => context.push(cashBoxDetail(box.id)),
+                onOpenAdvances: () => context.push(cashAdvances),
               ),
             ),
             routes: [
@@ -1083,6 +1086,11 @@ abstract final class AppRouter {
             },
           ),
           GoRoute(
+            path: cashAdvances,
+            builder: (context, state) =>
+                CashAdvancesScreen(remote: sl<CashFollowRemote>()),
+          ),
+          GoRoute(
             path: cashFollow,
             builder: (context, state) => CashFollowScreen(
               remote: sl<CashFollowRemote>(),
@@ -1090,6 +1098,7 @@ abstract final class AppRouter {
                 Permissions.cashExpensesControl,
               ),
               canOpen: authBloc.state.user!.can(Permissions.cashBoxesManage),
+              onOpenAdvances: () => context.push(cashAdvances),
               onOpenBox: (boxId) => context.push(cashFollowBox(boxId)),
               onOpenExpense: (boxId, expenseId) =>
                   context.push(cashFollowExpense(boxId, expenseId)),
@@ -1102,6 +1111,10 @@ abstract final class AppRouter {
                   return CashFollowBoxScreen(
                     remote: sl<CashFollowRemote>(),
                     boxId: cashBoxId,
+                    canManage: authBloc.state.user!.can(
+                      Permissions.cashBoxesManage,
+                    ),
+                    userId: authBloc.state.user!.id,
                     onOpenExpense: (expenseId) =>
                         context.push(cashFollowExpense(cashBoxId, expenseId)),
                   );

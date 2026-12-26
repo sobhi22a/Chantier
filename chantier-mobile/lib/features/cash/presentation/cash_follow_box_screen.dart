@@ -1,27 +1,37 @@
 import 'dart:async';
 
 import 'package:chantier_mobile/core/api/generated/export.dart';
+import 'package:chantier_mobile/core/l10n/error_messages.dart';
 import 'package:chantier_mobile/core/l10n/formatters.dart';
 import 'package:chantier_mobile/core/l10n/labels.dart';
 import 'package:chantier_mobile/core/network/api_exception.dart';
 import 'package:chantier_mobile/core/theme/app_sizes.dart';
 import 'package:chantier_mobile/features/cash/data/cash_follow_remote.dart';
+import 'package:chantier_mobile/features/cash/presentation/cash_box_actions.dart';
 import 'package:chantier_mobile/features/cash/presentation/widgets/cash_follow_widgets.dart';
 import 'package:chantier_mobile/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// Fiche d'une caisse vue par la direction (en ligne, lecture seule) : soldes, remises en cours et
-/// journal. Une depense s'ouvre depuis le journal.
+/// Fiche d'une caisse vue par la direction (en ligne) : soldes, remises en cours et journal. Une
+/// depense s'ouvre depuis le journal. Avec `CashBoxes.Manage` ([canManage]) : alimenter, constater
+/// une restitution, regler le seuil, cloturer, et traiter les remises en cours (memes regles que
+/// le back-office web).
 class CashFollowBoxScreen extends StatefulWidget {
   const CashFollowBoxScreen({
     required this.remote,
     required this.boxId,
     required this.onOpenExpense,
+    this.canManage = false,
+    this.userId,
     super.key,
   });
 
   final CashFollowRemote remote;
   final String boxId;
+  final bool canManage;
+
+  /// Utilisateur connecte : jamais d'action de la direction sur sa propre caisse.
+  final String? userId;
   final Future<void> Function(String expenseId) onOpenExpense;
 
   @override
@@ -69,6 +79,215 @@ class _CashFollowBoxScreenState extends State<CashFollowBoxScreen> {
     }
   }
 
+  void _done(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    unawaited(_load());
+  }
+
+  Future<void> _fund(CashBoxResponse box) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await showCashTransferSheet(
+      context,
+      remote: widget.remote,
+      box: box,
+      observed: false,
+    );
+    if (result == null || !mounted) return;
+    _done(
+      l10n.cashFollowFundDone(
+        Formatters.isolateLtr(result.transfer.number),
+        cashMoneyText(result.transfer.amount),
+      ),
+    );
+  }
+
+  Future<void> _observedReturn(CashBoxResponse box) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await showCashTransferSheet(
+      context,
+      remote: widget.remote,
+      box: box,
+      observed: true,
+    );
+    if (result == null || !mounted) return;
+    _done(
+      l10n.cashFollowObservedReturnDone(
+        Formatters.isolateLtr(result.transfer.number),
+        cashMoneyText(result.transfer.amount),
+      ),
+    );
+  }
+
+  Future<void> _threshold(CashBoxResponse box) async {
+    final l10n = AppLocalizations.of(context);
+    final updated = await showCashThresholdSheet(
+      context,
+      remote: widget.remote,
+      box: box,
+    );
+    if (updated != null && mounted) _done(l10n.cashFollowThresholdDone);
+  }
+
+  Future<void> _close(CashBoxDetailResponse detail) async {
+    final l10n = AppLocalizations.of(context);
+    final closed = await showCashCloseDialog(
+      context,
+      remote: widget.remote,
+      box: detail.cashBox,
+      blockers: detail.closureBlockers,
+    );
+    if (closed && mounted) _done(l10n.cashFollowCloseDone);
+  }
+
+  Future<void> _cancelFunding(CashTransferResponse transfer) async {
+    final l10n = AppLocalizations.of(context);
+    final done = await showCashNoteSheet(
+      context,
+      title: l10n.cashFollowFundingCancel,
+      hint: l10n.cashFollowFundingCancelNote,
+      confirmLabel: l10n.cashFollowFundingCancel,
+      submit: (note) =>
+          widget.remote.cancelFunding(widget.boxId, transfer.id, note: note),
+    );
+    if (done && mounted) _done(l10n.cashFollowFundingCancelDone);
+  }
+
+  Future<void> _disputeReturn(CashTransferResponse transfer) async {
+    final l10n = AppLocalizations.of(context);
+    final done = await showCashNoteSheet(
+      context,
+      title: l10n.cashFollowReturnDispute,
+      hint: l10n.cashFollowReturnDisputeNote,
+      confirmLabel: l10n.cashTransferActionDispute,
+      submit: (note) =>
+          widget.remote.disputeReturn(widget.boxId, transfer.id, note: note),
+    );
+    if (done && mounted) _done(l10n.cashFollowReturnDisputeDone);
+  }
+
+  Future<void> _cancelReturn(CashTransferResponse transfer) async {
+    final l10n = AppLocalizations.of(context);
+    final done = await showCashNoteSheet(
+      context,
+      title: l10n.cashFollowReturnCancel,
+      hint: l10n.cashFollowReturnCancelNote,
+      confirmLabel: l10n.cashFollowReturnCancel,
+      submit: (note) =>
+          widget.remote.cancelReturn(widget.boxId, transfer.id, note: note),
+    );
+    if (done && mounted) _done(l10n.cashFollowReturnCancelDone);
+  }
+
+  Future<void> _confirmReturn(CashTransferResponse transfer) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await widget.remote.confirmReturn(widget.boxId, transfer.id);
+      if (mounted) _done(l10n.cashFollowReturnConfirmDone);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is NetworkApiException || error is TimeoutApiException
+                ? l10n.cashFollowNeedsNetwork
+                : apiErrorMessage(l10n, error),
+          ),
+        ),
+      );
+    }
+  }
+
+  List<Widget> _transferActions(
+    AppLocalizations l10n,
+    CashBoxResponse box,
+    CashTransferResponse transfer,
+  ) {
+    if (!widget.canManage) return const [];
+    final holder = widget.userId != null && box.holderUserId == widget.userId;
+    final waiting = transfer.status == CashTransferStatus.awaitingConfirmation;
+    final disputed = transfer.status == CashTransferStatus.disputed;
+    if (transfer.kind == CashTransferKind.funding) {
+      return [
+        if (waiting || disputed)
+          TextButton(
+            onPressed: () => _cancelFunding(transfer),
+            child: Text(l10n.cashFollowFundingCancel),
+          ),
+      ];
+    }
+    return [
+      if (waiting && !holder) ...[
+        FilledButton(
+          onPressed: () => _confirmReturn(transfer),
+          child: Text(l10n.cashFollowReturnConfirm),
+        ),
+        TextButton(
+          onPressed: () => _disputeReturn(transfer),
+          child: Text(l10n.cashTransferActionDispute),
+        ),
+      ],
+      if (disputed)
+        TextButton(
+          onPressed: () => _cancelReturn(transfer),
+          child: Text(l10n.cashFollowReturnCancel),
+        ),
+    ];
+  }
+
+  Widget _actions(AppLocalizations l10n, CashBoxDetailResponse detail) {
+    final box = detail.cashBox;
+    final open = box.status == CashBoxStatus.open;
+    final holder = widget.userId != null && box.holderUserId == widget.userId;
+    if (!widget.canManage || !open) return const SizedBox.shrink();
+    final holderDisabled = box.marks.any(
+      (mark) => mark.json == 'HolderDisabled',
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (!holder && !holderDisabled)
+                FilledButton.icon(
+                  onPressed: () => _fund(box),
+                  icon: const Icon(Icons.add_card_outlined),
+                  label: Text(l10n.cashFollowFund),
+                ),
+              if (!holder)
+                OutlinedButton.icon(
+                  onPressed: () => _observedReturn(box),
+                  icon: const Icon(Icons.assignment_return_outlined),
+                  label: Text(l10n.cashFollowObservedReturn),
+                ),
+              OutlinedButton.icon(
+                onPressed: () => _threshold(box),
+                icon: const Icon(Icons.flag_outlined),
+                label: Text(l10n.cashFollowThreshold),
+              ),
+              if (!holder)
+                OutlinedButton.icon(
+                  onPressed: () => _close(detail),
+                  icon: const Icon(Icons.lock_outline),
+                  label: Text(l10n.cashFollowClose),
+                ),
+            ],
+          ),
+          if (!holder && holderDisabled)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(l10n.cashFollowHolderDisabled),
+            ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _open(CashLedgerLine line) async {
     await widget.onOpenExpense(line.id);
     if (mounted) await _load();
@@ -99,6 +318,7 @@ class _CashFollowBoxScreenState extends State<CashFollowBoxScreen> {
               if (_error != null) CashLoadError(error: _error!, onRetry: _load),
               if (detail != null) ...[
                 _Summary(box: detail.cashBox),
+                _actions(l10n, detail),
                 if (detail.pendingTransfers.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Text(
@@ -107,14 +327,36 @@ class _CashFollowBoxScreenState extends State<CashFollowBoxScreen> {
                   ),
                   for (final transfer in detail.pendingTransfers)
                     Card(
-                      child: ListTile(
-                        title: Text(cashMoneyText(transfer.amount)),
-                        subtitle: Text(
-                          '${cashTransferKindLabel(l10n, transfer.kind.json ?? '')}'
-                          ' · ${Formatters.isolateLtr('${transfer.number} · ${Formatters.date(transfer.date)}')}\n'
-                          '${cashTransferStatusLabel(l10n, transfer.status.json ?? '')}',
-                        ),
-                        isThreeLine: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ListTile(
+                            title: Text(cashMoneyText(transfer.amount)),
+                            subtitle: Text(
+                              '${cashTransferKindLabel(l10n, transfer.kind.json ?? '')}'
+                              ' · ${Formatters.isolateLtr('${transfer.number} · ${Formatters.date(transfer.date)}')}\n'
+                              '${cashTransferStatusLabel(l10n, transfer.status.json ?? '')}',
+                            ),
+                            isThreeLine: true,
+                          ),
+                          if (_transferActions(
+                            l10n,
+                            detail.cashBox,
+                            transfer,
+                          ).isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: _transferActions(
+                                  l10n,
+                                  detail.cashBox,
+                                  transfer,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                 ],

@@ -5611,6 +5611,264 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ancienne'**
   String get cashExpenseMarkOld;
+
+  /// No description provided for @cashFollowFund.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alimenter'**
+  String get cashFollowFund;
+
+  /// No description provided for @cashFollowFundTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alimenter la caisse'**
+  String get cashFollowFundTitle;
+
+  /// No description provided for @cashFollowFundAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant remis'**
+  String get cashFollowFundAmount;
+
+  /// No description provided for @cashFollowFundDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alimentation {number} enregistrée ({amount}). Le chef doit confirmer la réception.'**
+  String cashFollowFundDone(String number, String amount);
+
+  /// No description provided for @cashFollowHolderDisabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le chef est désactivé : on ne peut plus alimenter sa caisse.'**
+  String get cashFollowHolderDisabled;
+
+  /// No description provided for @cashFollowObservedReturn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Constater une restitution'**
+  String get cashFollowObservedReturn;
+
+  /// No description provided for @cashFollowObservedReturnTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restitution constatée'**
+  String get cashFollowObservedReturnTitle;
+
+  /// No description provided for @cashFollowObservedReturnNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi le chef n\'a-t-il pas pu la saisir ?'**
+  String get cashFollowObservedReturnNote;
+
+  /// No description provided for @cashFollowObservedReturnDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restitution {number} constatée ({amount}).'**
+  String cashFollowObservedReturnDone(String number, String amount);
+
+  /// No description provided for @cashFollowTransferDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de la remise'**
+  String get cashFollowTransferDate;
+
+  /// No description provided for @cashFollowTransferDateFuture.
+  ///
+  /// In fr, this message translates to:
+  /// **'La date ne peut pas être dans le futur.'**
+  String get cashFollowTransferDateFuture;
+
+  /// No description provided for @cashFollowNoteRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une remarque est obligatoire.'**
+  String get cashFollowNoteRequired;
+
+  /// No description provided for @cashFollowNeedsNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion nécessaire pour cette opération.'**
+  String get cashFollowNeedsNetwork;
+
+  /// No description provided for @cashFollowThreshold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuil « solde bas »'**
+  String get cashFollowThreshold;
+
+  /// No description provided for @cashFollowThresholdHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laissez vide pour ne pas avoir de seuil.'**
+  String get cashFollowThresholdHelp;
+
+  /// No description provided for @cashFollowThresholdDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuil enregistré.'**
+  String get cashFollowThresholdDone;
+
+  /// No description provided for @cashFollowClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturer la caisse'**
+  String get cashFollowClose;
+
+  /// No description provided for @cashFollowCloseIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturer la caisse de {name} ? Elle passera en lecture seule.'**
+  String cashFollowCloseIntro(String name);
+
+  /// No description provided for @cashFollowCloseBlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'La clôture est impossible pour l\'instant :'**
+  String get cashFollowCloseBlocked;
+
+  /// No description provided for @cashFollowCloseBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde à régler : {amount}'**
+  String cashFollowCloseBalance(String amount);
+
+  /// No description provided for @cashFollowClosePending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remises à traiter : {list}'**
+  String cashFollowClosePending(String list);
+
+  /// No description provided for @cashFollowCloseToControl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses à contrôler : {list}'**
+  String cashFollowCloseToControl(String list);
+
+  /// No description provided for @cashFollowCloseReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien ne bloque la clôture : le solde est nul et plus rien n\'est à confirmer ni à contrôler.'**
+  String get cashFollowCloseReady;
+
+  /// No description provided for @cashFollowCloseDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse clôturée.'**
+  String get cashFollowCloseDone;
+
+  /// No description provided for @cashFollowFundingCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'alimentation'**
+  String get cashFollowFundingCancel;
+
+  /// No description provided for @cashFollowFundingCancelNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi annuler cette alimentation ?'**
+  String get cashFollowFundingCancelNote;
+
+  /// No description provided for @cashFollowFundingCancelDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alimentation annulée.'**
+  String get cashFollowFundingCancelDone;
+
+  /// No description provided for @cashFollowReturnConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la réception'**
+  String get cashFollowReturnConfirm;
+
+  /// No description provided for @cashFollowReturnConfirmDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restitution confirmée.'**
+  String get cashFollowReturnConfirmDone;
+
+  /// No description provided for @cashFollowReturnDispute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contester la restitution'**
+  String get cashFollowReturnDispute;
+
+  /// No description provided for @cashFollowReturnDisputeNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi contester cette restitution ?'**
+  String get cashFollowReturnDisputeNote;
+
+  /// No description provided for @cashFollowReturnDisputeDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restitution contestée.'**
+  String get cashFollowReturnDisputeDone;
+
+  /// No description provided for @cashFollowReturnCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la restitution'**
+  String get cashFollowReturnCancel;
+
+  /// No description provided for @cashFollowReturnCancelNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi annuler cette restitution ?'**
+  String get cashFollowReturnCancelNote;
+
+  /// No description provided for @cashFollowReturnCancelDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restitution annulée.'**
+  String get cashFollowReturnCancelDone;
+
+  /// No description provided for @cashAdvancesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avances du mois'**
+  String get cashAdvancesTitle;
+
+  /// No description provided for @cashAdvancesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide à saisir la retenue sur la fiche de paie : rien n\'est retenu automatiquement. Les avances rejetées sont à part.'**
+  String get cashAdvancesHelp;
+
+  /// No description provided for @cashAdvancesSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une personne'**
+  String get cashAdvancesSearch;
+
+  /// No description provided for @cashAdvancesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune avance ce mois-ci.'**
+  String get cashAdvancesEmpty;
+
+  /// No description provided for @cashAdvancesRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejetées : {amount}'**
+  String cashAdvancesRejected(String amount);
+
+  /// No description provided for @cashAdvancesTotalAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total du mois'**
+  String get cashAdvancesTotalAll;
+
+  /// No description provided for @cashAdvancesPreviousMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois précédent'**
+  String get cashAdvancesPreviousMonth;
+
+  /// No description provided for @cashAdvancesNextMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois suivant'**
+  String get cashAdvancesNextMonth;
 }
 
 class _AppLocalizationsDelegate

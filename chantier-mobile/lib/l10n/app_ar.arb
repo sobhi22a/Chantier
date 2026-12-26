@@ -960,5 +960,103 @@
   "cashExpenseMarkNoProof": "بدون وصل",
   "cashExpenseMarkPhotoPending": "الصورة قيد الانتظار",
   "cashExpenseMarkPossibleDuplicate": "تكرار محتمل",
-  "cashExpenseMarkOld": "قديم"
+  "cashExpenseMarkOld": "قديم",
+  "cashFollowFund": "تغذية",
+  "cashFollowFundTitle": "تغذية الصندوق",
+  "cashFollowFundAmount": "المبلغ المسلَّم",
+  "cashFollowFundDone": "تم تسجيل التغذية {number} ({amount}). على الرئيس تأكيد الاستلام.",
+  "@cashFollowFundDone": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowHolderDisabled": "الرئيس معطَّل: لا يمكن تغذية صندوقه.",
+  "cashFollowObservedReturn": "تسجيل إرجاع",
+  "cashFollowObservedReturnTitle": "إرجاع مسجَّل",
+  "cashFollowObservedReturnNote": "لماذا لم يتمكن الرئيس من تسجيله؟",
+  "cashFollowObservedReturnDone": "تم تسجيل الإرجاع {number} ({amount}).",
+  "@cashFollowObservedReturnDone": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowTransferDate": "تاريخ التسليم",
+  "cashFollowTransferDateFuture": "لا يمكن أن يكون التاريخ في المستقبل.",
+  "cashFollowNoteRequired": "الملاحظة إلزامية.",
+  "cashFollowNeedsNetwork": "يلزم اتصال بالشبكة لهذه العملية.",
+  "cashFollowThreshold": "حد «الرصيد المنخفض»",
+  "cashFollowThresholdHelp": "اتركه فارغًا لعدم وضع حد.",
+  "cashFollowThresholdDone": "تم حفظ الحد.",
+  "cashFollowClose": "إغلاق الصندوق",
+  "cashFollowCloseIntro": "هل تريد إغلاق صندوق {name}؟ سيصبح للقراءة فقط.",
+  "@cashFollowCloseIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowCloseBlocked": "لا يمكن الإغلاق حاليًا:",
+  "cashFollowCloseBalance": "الرصيد المتبقي: {amount}",
+  "@cashFollowCloseBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowClosePending": "تحويلات قيد المعالجة: {list}",
+  "@cashFollowClosePending": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowCloseToControl": "مصاريف بانتظار المراقبة: {list}",
+  "@cashFollowCloseToControl": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowCloseReady": "لا شيء يمنع الإغلاق: الرصيد صفر ولا شيء بانتظار التأكيد أو المراقبة.",
+  "cashFollowCloseDone": "تم إغلاق الصندوق.",
+  "cashFollowFundingCancel": "إلغاء التغذية",
+  "cashFollowFundingCancelNote": "لماذا تلغي هذه التغذية؟",
+  "cashFollowFundingCancelDone": "تم إلغاء التغذية.",
+  "cashFollowReturnConfirm": "تأكيد الاستلام",
+  "cashFollowReturnConfirmDone": "تم تأكيد الإرجاع.",
+  "cashFollowReturnDispute": "الطعن في الإرجاع",
+  "cashFollowReturnDisputeNote": "لماذا تطعن في هذا الإرجاع؟",
+  "cashFollowReturnDisputeDone": "تم الطعن في الإرجاع.",
+  "cashFollowReturnCancel": "إلغاء الإرجاع",
+  "cashFollowReturnCancelNote": "لماذا تلغي هذا الإرجاع؟",
+  "cashFollowReturnCancelDone": "تم إلغاء الإرجاع.",
+  "cashAdvancesTitle": "تسبيقات الشهر",
+  "cashAdvancesHelp": "للمساعدة على تسجيل الخصم من كشف الأجور: لا يُخصم شيء تلقائيًا. التسبيقات المرفوضة تُعرض على حدة.",
+  "cashAdvancesSearch": "بحث عن شخص",
+  "cashAdvancesEmpty": "لا توجد تسبيقات هذا الشهر.",
+  "cashAdvancesRejected": "المرفوضة: {amount}",
+  "@cashAdvancesRejected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashAdvancesTotalAll": "مجموع الشهر",
+  "cashAdvancesPreviousMonth": "الشهر السابق",
+  "cashAdvancesNextMonth": "الشهر التالي"
 }

@@ -166,7 +166,7 @@ Future<void> initializeDependencies({
     ..registerLazySingleton<UnitsRemote>(() => UnitsRemoteSource(sl()))
     // Suivi des caisses par la direction, en ligne seulement.
     ..registerLazySingleton<CashFollowRemote>(
-      () => CashFollowRemoteSource(sl()),
+      () => CashFollowRemoteSource(sl(), sl()),
     )
     // Categories de depense : gestion depuis « Nouvelle depense », en ligne seulement.
     ..registerLazySingleton<CashCategoriesRemote>(

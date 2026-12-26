@@ -21,6 +21,7 @@ class CashFollowScreen extends StatelessWidget {
     required this.onOpenBox,
     required this.onOpenExpense,
     this.canOpen = false,
+    this.onOpenAdvances,
     super.key,
   });
 
@@ -34,6 +35,18 @@ class CashFollowScreen extends StatelessWidget {
   /// « Nouvelle caisse » : seulement avec `CashBoxes.Manage`.
   final bool canOpen;
 
+  /// Liste des avances du mois ; absent : pas de bouton.
+  final VoidCallback? onOpenAdvances;
+
+  List<Widget> _appBarActions(AppLocalizations l10n) => [
+    if (onOpenAdvances != null)
+      IconButton(
+        onPressed: onOpenAdvances,
+        icon: const Icon(Icons.request_quote_outlined),
+        tooltip: l10n.cashAdvancesTitle,
+      ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -44,7 +57,10 @@ class CashFollowScreen extends StatelessWidget {
     );
     if (!canControl) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.cashFollowTitle)),
+        appBar: AppBar(
+          title: Text(l10n.cashFollowTitle),
+          actions: _appBarActions(l10n),
+        ),
         body: SafeArea(child: boxes),
       );
     }
@@ -53,6 +69,7 @@ class CashFollowScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.cashFollowTitle),
+          actions: _appBarActions(l10n),
           bottom: TabBar(
             tabs: [
               Tab(text: l10n.cashFollowBoxesTab),

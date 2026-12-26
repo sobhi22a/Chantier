@@ -7,7 +7,7 @@ En ligne seulement (comme les écrans d'équipe) pour l'administration et les do
 ## Écarts (fonctions web absentes du mobile)
 | Lot | Fonction web | Droit (rôles) | Priorité |
 |---|---|---|---|
-| M-1 | Caisse : alimenter une caisse, clôturer, seuil « solde bas », avances (`FundingModal`, `Advances`, seuil, comptage) | `CashBoxes.Manage` (Admin, Direction) | Haute (écart connu) |
+| M-1 | ~~Caisse : alimenter, clôturer, seuil, restitution constatée, annuler/contester une remise, avances~~ **Fait 2026-12-26** (fiche de caisse de la direction + « Avances du mois »). Date envoyée en `yyyy-MM-dd` par le client HTTP (le client généré enverrait un ISO refusé) | `CashBoxes.Manage` (Admin, Direction) | Fait |
 | M-2 | Bons de commande : à commander, créer une commande, commandes créées, commande/livraison groupée (`ToOrder`, `OrderFormModal`, `CreatedOrders`, `Group*Modal`) | Achats, ConducteurTravaux, Admin | Haute |
 | M-3 | Chantiers : créer/modifier un chantier, membres (affecter un chef), types de chantier | `Sites.*`, `SiteMembers.*` | Moyenne |
 | M-4 | Catalogue : produits (créer/modifier), fournisseurs (créer/modifier), prix unitaires | `Products.*`, `Suppliers.*`, `Prices.*` | Moyenne |

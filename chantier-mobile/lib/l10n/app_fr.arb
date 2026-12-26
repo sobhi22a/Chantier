@@ -1387,5 +1387,103 @@
   "cashExpenseMarkNoProof": "Sans reçu",
   "cashExpenseMarkPhotoPending": "Photo en attente",
   "cashExpenseMarkPossibleDuplicate": "Doublon possible",
-  "cashExpenseMarkOld": "Ancienne"
+  "cashExpenseMarkOld": "Ancienne",
+  "cashFollowFund": "Alimenter",
+  "cashFollowFundTitle": "Alimenter la caisse",
+  "cashFollowFundAmount": "Montant remis",
+  "cashFollowFundDone": "Alimentation {number} enregistrée ({amount}). Le chef doit confirmer la réception.",
+  "@cashFollowFundDone": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowHolderDisabled": "Le chef est désactivé : on ne peut plus alimenter sa caisse.",
+  "cashFollowObservedReturn": "Constater une restitution",
+  "cashFollowObservedReturnTitle": "Restitution constatée",
+  "cashFollowObservedReturnNote": "Pourquoi le chef n'a-t-il pas pu la saisir ?",
+  "cashFollowObservedReturnDone": "Restitution {number} constatée ({amount}).",
+  "@cashFollowObservedReturnDone": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowTransferDate": "Date de la remise",
+  "cashFollowTransferDateFuture": "La date ne peut pas être dans le futur.",
+  "cashFollowNoteRequired": "Une remarque est obligatoire.",
+  "cashFollowNeedsNetwork": "Connexion nécessaire pour cette opération.",
+  "cashFollowThreshold": "Seuil « solde bas »",
+  "cashFollowThresholdHelp": "Laissez vide pour ne pas avoir de seuil.",
+  "cashFollowThresholdDone": "Seuil enregistré.",
+  "cashFollowClose": "Clôturer la caisse",
+  "cashFollowCloseIntro": "Clôturer la caisse de {name} ? Elle passera en lecture seule.",
+  "@cashFollowCloseIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowCloseBlocked": "La clôture est impossible pour l'instant :",
+  "cashFollowCloseBalance": "Solde à régler : {amount}",
+  "@cashFollowCloseBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowClosePending": "Remises à traiter : {list}",
+  "@cashFollowClosePending": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowCloseToControl": "Dépenses à contrôler : {list}",
+  "@cashFollowCloseToControl": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFollowCloseReady": "Rien ne bloque la clôture : le solde est nul et plus rien n'est à confirmer ni à contrôler.",
+  "cashFollowCloseDone": "Caisse clôturée.",
+  "cashFollowFundingCancel": "Annuler l'alimentation",
+  "cashFollowFundingCancelNote": "Pourquoi annuler cette alimentation ?",
+  "cashFollowFundingCancelDone": "Alimentation annulée.",
+  "cashFollowReturnConfirm": "Confirmer la réception",
+  "cashFollowReturnConfirmDone": "Restitution confirmée.",
+  "cashFollowReturnDispute": "Contester la restitution",
+  "cashFollowReturnDisputeNote": "Pourquoi contester cette restitution ?",
+  "cashFollowReturnDisputeDone": "Restitution contestée.",
+  "cashFollowReturnCancel": "Annuler la restitution",
+  "cashFollowReturnCancelNote": "Pourquoi annuler cette restitution ?",
+  "cashFollowReturnCancelDone": "Restitution annulée.",
+  "cashAdvancesTitle": "Avances du mois",
+  "cashAdvancesHelp": "Aide à saisir la retenue sur la fiche de paie : rien n'est retenu automatiquement. Les avances rejetées sont à part.",
+  "cashAdvancesSearch": "Rechercher une personne",
+  "cashAdvancesEmpty": "Aucune avance ce mois-ci.",
+  "cashAdvancesRejected": "Rejetées : {amount}",
+  "@cashAdvancesRejected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashAdvancesTotalAll": "Total du mois",
+  "cashAdvancesPreviousMonth": "Mois précédent",
+  "cashAdvancesNextMonth": "Mois suivant"
 }

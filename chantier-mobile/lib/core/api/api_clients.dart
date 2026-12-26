@@ -31,6 +31,18 @@ class ApiClients {
         baseUrl: config.serverRootUrl,
       ),
       cashBoxes = CashBoxesClient(dioClient.dio, baseUrl: config.serverRootUrl),
+      cashAdvances = CashAdvancesClient(
+        dioClient.dio,
+        baseUrl: config.serverRootUrl,
+      ),
+      cashFundings = CashFundingsClient(
+        dioClient.dio,
+        baseUrl: config.serverRootUrl,
+      ),
+      cashReturns = CashReturnsClient(
+        dioClient.dio,
+        baseUrl: config.serverRootUrl,
+      ),
       cashCategories = CashCategoriesClient(
         dioClient.dio,
         baseUrl: config.serverRootUrl,
@@ -82,6 +94,9 @@ class ApiClients {
   /// Categories de depense (gestion en ligne : ajout, modification, desactivation).
   final CashCategoriesClient cashCategories;
   final CashExpensesClient cashExpenses;
+  final CashAdvancesClient cashAdvances;
+  final CashFundingsClient cashFundings;
+  final CashReturnsClient cashReturns;
   final CashControlClient cashControl;
 
   /// Reglages de la caisse (`GET /settings/cash`).

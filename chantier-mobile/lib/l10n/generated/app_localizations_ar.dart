@@ -3126,4 +3126,150 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cashExpenseMarkOld => 'قديم';
+
+  @override
+  String get cashFollowFund => 'تغذية';
+
+  @override
+  String get cashFollowFundTitle => 'تغذية الصندوق';
+
+  @override
+  String get cashFollowFundAmount => 'المبلغ المسلَّم';
+
+  @override
+  String cashFollowFundDone(String number, String amount) {
+    return 'تم تسجيل التغذية $number ($amount). على الرئيس تأكيد الاستلام.';
+  }
+
+  @override
+  String get cashFollowHolderDisabled => 'الرئيس معطَّل: لا يمكن تغذية صندوقه.';
+
+  @override
+  String get cashFollowObservedReturn => 'تسجيل إرجاع';
+
+  @override
+  String get cashFollowObservedReturnTitle => 'إرجاع مسجَّل';
+
+  @override
+  String get cashFollowObservedReturnNote => 'لماذا لم يتمكن الرئيس من تسجيله؟';
+
+  @override
+  String cashFollowObservedReturnDone(String number, String amount) {
+    return 'تم تسجيل الإرجاع $number ($amount).';
+  }
+
+  @override
+  String get cashFollowTransferDate => 'تاريخ التسليم';
+
+  @override
+  String get cashFollowTransferDateFuture =>
+      'لا يمكن أن يكون التاريخ في المستقبل.';
+
+  @override
+  String get cashFollowNoteRequired => 'الملاحظة إلزامية.';
+
+  @override
+  String get cashFollowNeedsNetwork => 'يلزم اتصال بالشبكة لهذه العملية.';
+
+  @override
+  String get cashFollowThreshold => 'حد «الرصيد المنخفض»';
+
+  @override
+  String get cashFollowThresholdHelp => 'اتركه فارغًا لعدم وضع حد.';
+
+  @override
+  String get cashFollowThresholdDone => 'تم حفظ الحد.';
+
+  @override
+  String get cashFollowClose => 'إغلاق الصندوق';
+
+  @override
+  String cashFollowCloseIntro(String name) {
+    return 'هل تريد إغلاق صندوق $name؟ سيصبح للقراءة فقط.';
+  }
+
+  @override
+  String get cashFollowCloseBlocked => 'لا يمكن الإغلاق حاليًا:';
+
+  @override
+  String cashFollowCloseBalance(String amount) {
+    return 'الرصيد المتبقي: $amount';
+  }
+
+  @override
+  String cashFollowClosePending(String list) {
+    return 'تحويلات قيد المعالجة: $list';
+  }
+
+  @override
+  String cashFollowCloseToControl(String list) {
+    return 'مصاريف بانتظار المراقبة: $list';
+  }
+
+  @override
+  String get cashFollowCloseReady =>
+      'لا شيء يمنع الإغلاق: الرصيد صفر ولا شيء بانتظار التأكيد أو المراقبة.';
+
+  @override
+  String get cashFollowCloseDone => 'تم إغلاق الصندوق.';
+
+  @override
+  String get cashFollowFundingCancel => 'إلغاء التغذية';
+
+  @override
+  String get cashFollowFundingCancelNote => 'لماذا تلغي هذه التغذية؟';
+
+  @override
+  String get cashFollowFundingCancelDone => 'تم إلغاء التغذية.';
+
+  @override
+  String get cashFollowReturnConfirm => 'تأكيد الاستلام';
+
+  @override
+  String get cashFollowReturnConfirmDone => 'تم تأكيد الإرجاع.';
+
+  @override
+  String get cashFollowReturnDispute => 'الطعن في الإرجاع';
+
+  @override
+  String get cashFollowReturnDisputeNote => 'لماذا تطعن في هذا الإرجاع؟';
+
+  @override
+  String get cashFollowReturnDisputeDone => 'تم الطعن في الإرجاع.';
+
+  @override
+  String get cashFollowReturnCancel => 'إلغاء الإرجاع';
+
+  @override
+  String get cashFollowReturnCancelNote => 'لماذا تلغي هذا الإرجاع؟';
+
+  @override
+  String get cashFollowReturnCancelDone => 'تم إلغاء الإرجاع.';
+
+  @override
+  String get cashAdvancesTitle => 'تسبيقات الشهر';
+
+  @override
+  String get cashAdvancesHelp =>
+      'للمساعدة على تسجيل الخصم من كشف الأجور: لا يُخصم شيء تلقائيًا. التسبيقات المرفوضة تُعرض على حدة.';
+
+  @override
+  String get cashAdvancesSearch => 'بحث عن شخص';
+
+  @override
+  String get cashAdvancesEmpty => 'لا توجد تسبيقات هذا الشهر.';
+
+  @override
+  String cashAdvancesRejected(String amount) {
+    return 'المرفوضة: $amount';
+  }
+
+  @override
+  String get cashAdvancesTotalAll => 'مجموع الشهر';
+
+  @override
+  String get cashAdvancesPreviousMonth => 'الشهر السابق';
+
+  @override
+  String get cashAdvancesNextMonth => 'الشهر التالي';
 }

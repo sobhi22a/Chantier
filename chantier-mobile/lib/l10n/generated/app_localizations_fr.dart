@@ -3127,4 +3127,158 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cashExpenseMarkOld => 'Ancienne';
+
+  @override
+  String get cashFollowFund => 'Alimenter';
+
+  @override
+  String get cashFollowFundTitle => 'Alimenter la caisse';
+
+  @override
+  String get cashFollowFundAmount => 'Montant remis';
+
+  @override
+  String cashFollowFundDone(String number, String amount) {
+    return 'Alimentation $number enregistrée ($amount). Le chef doit confirmer la réception.';
+  }
+
+  @override
+  String get cashFollowHolderDisabled =>
+      'Le chef est désactivé : on ne peut plus alimenter sa caisse.';
+
+  @override
+  String get cashFollowObservedReturn => 'Constater une restitution';
+
+  @override
+  String get cashFollowObservedReturnTitle => 'Restitution constatée';
+
+  @override
+  String get cashFollowObservedReturnNote =>
+      'Pourquoi le chef n\'a-t-il pas pu la saisir ?';
+
+  @override
+  String cashFollowObservedReturnDone(String number, String amount) {
+    return 'Restitution $number constatée ($amount).';
+  }
+
+  @override
+  String get cashFollowTransferDate => 'Date de la remise';
+
+  @override
+  String get cashFollowTransferDateFuture =>
+      'La date ne peut pas être dans le futur.';
+
+  @override
+  String get cashFollowNoteRequired => 'Une remarque est obligatoire.';
+
+  @override
+  String get cashFollowNeedsNetwork =>
+      'Connexion nécessaire pour cette opération.';
+
+  @override
+  String get cashFollowThreshold => 'Seuil « solde bas »';
+
+  @override
+  String get cashFollowThresholdHelp =>
+      'Laissez vide pour ne pas avoir de seuil.';
+
+  @override
+  String get cashFollowThresholdDone => 'Seuil enregistré.';
+
+  @override
+  String get cashFollowClose => 'Clôturer la caisse';
+
+  @override
+  String cashFollowCloseIntro(String name) {
+    return 'Clôturer la caisse de $name ? Elle passera en lecture seule.';
+  }
+
+  @override
+  String get cashFollowCloseBlocked =>
+      'La clôture est impossible pour l\'instant :';
+
+  @override
+  String cashFollowCloseBalance(String amount) {
+    return 'Solde à régler : $amount';
+  }
+
+  @override
+  String cashFollowClosePending(String list) {
+    return 'Remises à traiter : $list';
+  }
+
+  @override
+  String cashFollowCloseToControl(String list) {
+    return 'Dépenses à contrôler : $list';
+  }
+
+  @override
+  String get cashFollowCloseReady =>
+      'Rien ne bloque la clôture : le solde est nul et plus rien n\'est à confirmer ni à contrôler.';
+
+  @override
+  String get cashFollowCloseDone => 'Caisse clôturée.';
+
+  @override
+  String get cashFollowFundingCancel => 'Annuler l\'alimentation';
+
+  @override
+  String get cashFollowFundingCancelNote =>
+      'Pourquoi annuler cette alimentation ?';
+
+  @override
+  String get cashFollowFundingCancelDone => 'Alimentation annulée.';
+
+  @override
+  String get cashFollowReturnConfirm => 'Confirmer la réception';
+
+  @override
+  String get cashFollowReturnConfirmDone => 'Restitution confirmée.';
+
+  @override
+  String get cashFollowReturnDispute => 'Contester la restitution';
+
+  @override
+  String get cashFollowReturnDisputeNote =>
+      'Pourquoi contester cette restitution ?';
+
+  @override
+  String get cashFollowReturnDisputeDone => 'Restitution contestée.';
+
+  @override
+  String get cashFollowReturnCancel => 'Annuler la restitution';
+
+  @override
+  String get cashFollowReturnCancelNote =>
+      'Pourquoi annuler cette restitution ?';
+
+  @override
+  String get cashFollowReturnCancelDone => 'Restitution annulée.';
+
+  @override
+  String get cashAdvancesTitle => 'Avances du mois';
+
+  @override
+  String get cashAdvancesHelp =>
+      'Aide à saisir la retenue sur la fiche de paie : rien n\'est retenu automatiquement. Les avances rejetées sont à part.';
+
+  @override
+  String get cashAdvancesSearch => 'Rechercher une personne';
+
+  @override
+  String get cashAdvancesEmpty => 'Aucune avance ce mois-ci.';
+
+  @override
+  String cashAdvancesRejected(String amount) {
+    return 'Rejetées : $amount';
+  }
+
+  @override
+  String get cashAdvancesTotalAll => 'Total du mois';
+
+  @override
+  String get cashAdvancesPreviousMonth => 'Mois précédent';
+
+  @override
+  String get cashAdvancesNextMonth => 'Mois suivant';
 }

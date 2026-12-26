@@ -8,9 +8,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// « Mes caisses » (titulaire, ADR 0023, 0026) : lue dans la base locale, jamais le reseau.
 class CashBoxesScreen extends StatelessWidget {
-  const CashBoxesScreen({required this.onOpen, super.key});
+  const CashBoxesScreen({required this.onOpen, this.onOpenAdvances, super.key});
 
   final void Function(CashBoxRow box) onOpen;
+
+  /// Avances du mois (en ligne) ; absent : pas de bouton.
+  final VoidCallback? onOpenAdvances;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +21,17 @@ class CashBoxesScreen extends StatelessWidget {
     final state = context.watch<CashBoxesCubit>().state;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.cashBoxesTitle)),
+      appBar: AppBar(
+        title: Text(l10n.cashBoxesTitle),
+        actions: [
+          if (onOpenAdvances != null)
+            IconButton(
+              onPressed: onOpenAdvances,
+              icon: const Icon(Icons.request_quote_outlined),
+              tooltip: l10n.cashAdvancesTitle,
+            ),
+        ],
+      ),
       body: SafeArea(
         child: !state.loaded
             ? const Center(child: CircularProgressIndicator())

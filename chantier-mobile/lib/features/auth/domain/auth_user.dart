@@ -42,6 +42,10 @@ abstract final class Permissions {
   static const String deliveryPhotosCreate = 'DeliveryPhotos.Create';
   static const String deliveryPhotosView = 'DeliveryPhotos.View';
   static const String supplierPhoneView = 'SupplierPhone.View';
+  static const String ordersCreate = 'Orders.Create';
+  static const String ordersUpdate = 'Orders.Update';
+  static const String ordersCancel = 'Orders.Cancel';
+  static const String pricesView = 'Prices.View';
 
   // Caisse du chef de chantier (ADR 0023, 0026) : le mobile n'agit que pour le titulaire.
   static const String cashBoxesUse = 'CashBoxes.Use';

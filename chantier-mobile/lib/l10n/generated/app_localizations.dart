@@ -5869,6 +5869,432 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mois suivant'**
   String get cashAdvancesNextMonth;
+
+  /// No description provided for @errorPrixProduitManquant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce produit n\'a pas de prix pour cette unité : ajoutez-le sur sa fiche.'**
+  String get errorPrixProduitManquant;
+
+  /// No description provided for @errorProduitHorsCatalogue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce produit n\'est pas au catalogue : rattachez-le d\'abord.'**
+  String get errorProduitHorsCatalogue;
+
+  /// No description provided for @errorPrixModifie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant a changé depuis l\'aperçu : vérifiez-le puis recommencez.'**
+  String get errorPrixModifie;
+
+  /// No description provided for @errorIdentifiantExistant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet identifiant de connexion est déjà utilisé.'**
+  String get errorIdentifiantExistant;
+
+  /// No description provided for @errorDernierAdministrateur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible : c\'est le dernier administrateur actif.'**
+  String get errorDernierAdministrateur;
+
+  /// No description provided for @errorRoleExistant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce nom de rôle est déjà utilisé.'**
+  String get errorRoleExistant;
+
+  /// No description provided for @errorRoleVerrouille.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les droits du rôle Admin ne se modifient pas.'**
+  String get errorRoleVerrouille;
+
+  /// No description provided for @errorTypeLocalUtilise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce type de local est utilisé ou fourni d\'office : désactivez-le plutôt.'**
+  String get errorTypeLocalUtilise;
+
+  /// No description provided for @errorTypeOuvrageExistant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce type d\'ouvrage existe déjà.'**
+  String get errorTypeOuvrageExistant;
+
+  /// No description provided for @errorTypeOuvrageUtilise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce type d\'ouvrage est utilisé : désactivez-le plutôt.'**
+  String get errorTypeOuvrageUtilise;
+
+  /// No description provided for @errorPrixUniteExistant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette unité a déjà un prix par défaut.'**
+  String get errorPrixUniteExistant;
+
+  /// No description provided for @errorMetierExistant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce métier existe déjà.'**
+  String get errorMetierExistant;
+
+  /// No description provided for @errorMetierInactif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce métier est désactivé.'**
+  String get errorMetierInactif;
+
+  /// No description provided for @errorTiersInactif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne est désactivée.'**
+  String get errorTiersInactif;
+
+  /// No description provided for @errorOuvrierNonAffecte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne n\'est pas affectée à ce chantier.'**
+  String get errorOuvrierNonAffecte;
+
+  /// No description provided for @errorMetierNonAttribue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne n\'a pas ce métier.'**
+  String get errorMetierNonAttribue;
+
+  /// No description provided for @errorZoneArchivee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette zone est archivée.'**
+  String get errorZoneArchivee;
+
+  /// No description provided for @errorTacheVerrouillee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette tâche est réceptionnée ou annulée : elle ne se modifie plus.'**
+  String get errorTacheVerrouillee;
+
+  /// No description provided for @errorTacheDejaPayee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette tâche est déjà sur une fiche de paie.'**
+  String get errorTacheDejaPayee;
+
+  /// No description provided for @errorPaieNonConfiguree.
+  ///
+  /// In fr, this message translates to:
+  /// **'La paie de cette personne n\'est pas réglée.'**
+  String get errorPaieNonConfiguree;
+
+  /// No description provided for @errorPourcentageInvalide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le pourcentage est incohérent avec les parts déjà payées.'**
+  String get errorPourcentageInvalide;
+
+  /// No description provided for @errorTarifManquant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de prix unitaire pour ce métier et cette unité.'**
+  String get errorTarifManquant;
+
+  /// No description provided for @errorFichePayee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fiche de paie est payée : elle ne se modifie plus.'**
+  String get errorFichePayee;
+
+  /// No description provided for @errorMontantInvalide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les retenues dépassent le montant dû.'**
+  String get errorMontantInvalide;
+
+  /// No description provided for @toOrderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À commander'**
+  String get toOrderTitle;
+
+  /// No description provided for @toOrderEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande à commander.'**
+  String get toOrderEmpty;
+
+  /// No description provided for @toOrderSelected.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} sélectionnée(s)'**
+  String toOrderSelected(String count);
+
+  /// No description provided for @toOrderOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander'**
+  String get toOrderOrder;
+
+  /// No description provided for @toOrderSplit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répartir par fournisseur habituel'**
+  String get toOrderSplit;
+
+  /// No description provided for @toOrderClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout décocher'**
+  String get toOrderClear;
+
+  /// No description provided for @toOrderLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'50 demandes au plus par commande.'**
+  String get toOrderLimit;
+
+  /// No description provided for @toOrderNeededBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin le {date}'**
+  String toOrderNeededBy(String date);
+
+  /// No description provided for @orderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander'**
+  String get orderTitle;
+
+  /// No description provided for @orderSplitTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande par fournisseur habituel'**
+  String get orderSplitTitle;
+
+  /// No description provided for @orderIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les demandes choisies sont commandées sous un bon par chantier et par fournisseur.'**
+  String get orderIntro;
+
+  /// No description provided for @orderSupplier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur'**
+  String get orderSupplier;
+
+  /// No description provided for @orderSupplierFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur à défaut'**
+  String get orderSupplierFallback;
+
+  /// No description provided for @orderSupplierRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un fournisseur.'**
+  String get orderSupplierRequired;
+
+  /// No description provided for @orderSupplierLast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier fournisseur utilisé pour ces produits.'**
+  String get orderSupplierLast;
+
+  /// No description provided for @orderToChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur à choisir'**
+  String get orderToChoose;
+
+  /// No description provided for @orderDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de commande'**
+  String get orderDate;
+
+  /// No description provided for @orderExpectedDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison prévue'**
+  String get orderExpectedDate;
+
+  /// No description provided for @orderNoDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune date'**
+  String get orderNoDate;
+
+  /// No description provided for @orderExpectedBeforeOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'La livraison ne peut pas précéder la commande.'**
+  String get orderExpectedBeforeOrder;
+
+  /// No description provided for @orderPurchaseNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de bon externe (facultatif)'**
+  String get orderPurchaseNumber;
+
+  /// No description provided for @orderNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remarque (facultative)'**
+  String get orderNote;
+
+  /// No description provided for @orderPriceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix unitaire ({unit})'**
+  String orderPriceLabel(String unit);
+
+  /// No description provided for @orderPriceInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez un prix valide, en DZD.'**
+  String get orderPriceInvalid;
+
+  /// No description provided for @orderLineAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant : {amount}'**
+  String orderLineAmount(String amount);
+
+  /// No description provided for @orderTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total : {amount}'**
+  String orderTotal(String amount);
+
+  /// No description provided for @orderMissingPrices.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} ligne(s) sans prix'**
+  String orderMissingPrices(String count);
+
+  /// No description provided for @orderLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison prévue après la date de besoin : {numbers}'**
+  String orderLate(String numbers);
+
+  /// No description provided for @orderConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander {count} demande(s)'**
+  String orderConfirm(String count);
+
+  /// No description provided for @orderSplitConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer {count} bon(s)'**
+  String orderSplitConfirm(String count);
+
+  /// No description provided for @orderPreviewError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les montants n\'ont pas pu être calculés.'**
+  String get orderPreviewError;
+
+  /// No description provided for @orderRemoveRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer les demandes refusées'**
+  String get orderRemoveRefused;
+
+  /// No description provided for @orderDoneTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bons créés'**
+  String get orderDoneTitle;
+
+  /// No description provided for @orderCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon {number} créé ({requests}).'**
+  String orderCreated(String number, String requests);
+
+  /// No description provided for @orderOpenPurchaseOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir le bon'**
+  String get orderOpenPurchaseOrder;
+
+  /// No description provided for @orderNeedsNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion nécessaire pour commander.'**
+  String get orderNeedsNetwork;
+
+  /// No description provided for @purchaseOrderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de commande {number}'**
+  String purchaseOrderTitle(String number);
+
+  /// No description provided for @purchaseOrderSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chantier'**
+  String get purchaseOrderSite;
+
+  /// No description provided for @purchaseOrderLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes commandées'**
+  String get purchaseOrderLines;
+
+  /// No description provided for @purchaseOrderTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total : {amount}'**
+  String purchaseOrderTotal(String amount);
+
+  /// No description provided for @purchaseOrderCopy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le texte'**
+  String get purchaseOrderCopy;
+
+  /// No description provided for @purchaseOrderCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte copié.'**
+  String get purchaseOrderCopied;
+
+  /// No description provided for @purchaseOrderWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer par WhatsApp'**
+  String get purchaseOrderWhatsapp;
+
+  /// No description provided for @purchaseOrderShareHeader.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon de commande {number} du {date}'**
+  String purchaseOrderShareHeader(String number, String date);
+
+  /// No description provided for @purchaseOrderShareSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chantier : {site}'**
+  String purchaseOrderShareSite(String site);
+
+  /// No description provided for @purchaseOrderShareLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'- {product} : {quantity}'**
+  String purchaseOrderShareLine(String product, String quantity);
+
+  /// No description provided for @purchaseOrderShareExpected.
+  ///
+  /// In fr, this message translates to:
+  /// **'livraison prévue le {date}'**
+  String purchaseOrderShareExpected(String date);
 }
 
 class _AppLocalizationsDelegate

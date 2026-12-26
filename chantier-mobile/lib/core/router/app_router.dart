@@ -37,6 +37,10 @@ import 'package:chantier_mobile/features/cash/presentation/cash_expense_form_scr
 import 'package:chantier_mobile/features/cash/presentation/cash_follow_box_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_follow_expense_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_advances_screen.dart';
+import 'package:chantier_mobile/features/materials/data/orders_remote.dart';
+import 'package:chantier_mobile/features/materials/presentation/orders/order_screen.dart';
+import 'package:chantier_mobile/features/materials/presentation/orders/purchase_order_screen.dart';
+import 'package:chantier_mobile/features/materials/presentation/orders/to_order_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_follow_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_return_form_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_review_screen.dart';
@@ -118,6 +122,10 @@ abstract final class AppRouter {
   /// Suivi des caisses par la direction (en ligne).
   static const String cashFollow = '/cash-follow';
   static const String cashAdvances = '/cash-advances';
+  static const String toOrder = '/to-order';
+  static const String orderRequests = '/to-order/order';
+  static String purchaseOrder(String siteId, String purchaseOrderId) =>
+      '/purchase-orders/$siteId/$purchaseOrderId';
 
   static String cashFollowBox(String cashBoxId) => '/cash-follow/$cashBoxId';
 
@@ -256,6 +264,10 @@ abstract final class AppRouter {
                           Permissions.cashExpensesControl,
                         )
                     ? () => context.push(cashFollow)
+                    : null,
+                onOpenToOrder:
+                    authBloc.state.user!.can(Permissions.ordersCreate)
+                    ? () => context.push(toOrder)
                     : null,
                 onOpenSettings: () => context.push(settings),
               ),
@@ -1084,6 +1096,49 @@ abstract final class AppRouter {
                 },
               );
             },
+          ),
+          GoRoute(
+            path: toOrder,
+            builder: (context, state) => ToOrderScreen(
+              remote: sl<OrdersRemote>(),
+              onOrder: (requests, {required bySupplier}) =>
+                  context.push<List<String>>(
+                    orderRequests,
+                    extra: OrderArgs(
+                      requests: requests,
+                      bySupplier: bySupplier,
+                    ),
+                  ),
+            ),
+            routes: [
+              GoRoute(
+                path: 'order',
+                // Sans les demandes (lien direct) : retour a la liste.
+                redirect: (context, state) =>
+                    state.extra is OrderArgs ? null : toOrder,
+                builder: (context, state) {
+                  final args = state.extra! as OrderArgs;
+                  return OrderScreen(
+                    remote: sl<OrdersRemote>(),
+                    requests: args.requests,
+                    bySupplier: args.bySupplier,
+                    withPrices: authBloc.state.user!.can(
+                      Permissions.pricesView,
+                    ),
+                    onOpenPurchaseOrder: (siteId, id) =>
+                        context.push(purchaseOrder(siteId, id)),
+                  );
+                },
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/purchase-orders/:siteId/:purchaseOrderId',
+            builder: (context, state) => PurchaseOrderScreen(
+              remote: sl<OrdersRemote>(),
+              siteId: state.pathParameters['siteId']!,
+              purchaseOrderId: state.pathParameters['purchaseOrderId']!,
+            ),
           ),
           GoRoute(
             path: cashAdvances,

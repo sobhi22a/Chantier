@@ -1058,5 +1058,197 @@
   },
   "cashAdvancesTotalAll": "مجموع الشهر",
   "cashAdvancesPreviousMonth": "الشهر السابق",
-  "cashAdvancesNextMonth": "الشهر التالي"
+  "cashAdvancesNextMonth": "الشهر التالي",
+  "errorPrixProduitManquant": "لا يوجد سعر لهذا المنتج بهذه الوحدة: أضفه في بطاقته.",
+  "errorProduitHorsCatalogue": "هذا المنتج ليس في الكتالوج: اربطه به أولًا.",
+  "errorPrixModifie": "تغيّر المبلغ منذ المعاينة: تحقق منه ثم أعد المحاولة.",
+  "errorIdentifiantExistant": "اسم الدخول هذا مستعمل من قبل.",
+  "errorDernierAdministrateur": "غير ممكن: هذا آخر مدير نشط.",
+  "errorRoleExistant": "اسم الدور هذا مستعمل من قبل.",
+  "errorRoleVerrouille": "لا يمكن تعديل صلاحيات دور المدير.",
+  "errorTypeLocalUtilise": "نوع المحل هذا مستعمل أو مقدَّم افتراضيًا: عطّله بدل حذفه.",
+  "errorTypeOuvrageExistant": "نوع المنشأة هذا موجود من قبل.",
+  "errorTypeOuvrageUtilise": "نوع المنشأة هذا مستعمل: عطّله بدل حذفه.",
+  "errorPrixUniteExistant": "لهذه الوحدة سعر افتراضي من قبل.",
+  "errorMetierExistant": "هذه المهنة موجودة من قبل.",
+  "errorMetierInactif": "هذه المهنة معطّلة.",
+  "errorTiersInactif": "هذا الشخص معطّل.",
+  "errorOuvrierNonAffecte": "هذا الشخص غير معيَّن في هذا الورشة.",
+  "errorMetierNonAttribue": "هذا الشخص لا يملك هذه المهنة.",
+  "errorZoneArchivee": "هذه المنطقة مؤرشفة.",
+  "errorTacheVerrouillee": "هذه المهمة مستلمة أو ملغاة: لا يمكن تعديلها.",
+  "errorTacheDejaPayee": "هذه المهمة مدرجة في كشف أجور.",
+  "errorPaieNonConfiguree": "أجر هذا الشخص غير مضبوط.",
+  "errorPourcentageInvalide": "النسبة لا تتوافق مع الحصص المدفوعة.",
+  "errorTarifManquant": "لا يوجد سعر وحدة لهذه المهنة وهذه الوحدة.",
+  "errorFichePayee": "كشف الأجور هذا مدفوع: لا يمكن تعديله.",
+  "errorMontantInvalide": "الخصومات تتجاوز المبلغ المستحق.",
+  "toOrderTitle": "للطلب",
+  "toOrderEmpty": "لا توجد طلبات للطلب.",
+  "toOrderSelected": "{count} محدَّد",
+  "@toOrderSelected": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "toOrderOrder": "اطلب",
+  "toOrderSplit": "وزّع حسب المورّد المعتاد",
+  "toOrderClear": "إلغاء التحديد",
+  "toOrderLimit": "50 طلبًا كحد أقصى لكل طلبية.",
+  "toOrderNeededBy": "الحاجة بتاريخ {date}",
+  "@toOrderNeededBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTitle": "طلب شراء",
+  "orderSplitTitle": "طلب حسب المورّد المعتاد",
+  "orderIntro": "تُطلب الطلبات المحدَّدة بسند واحد لكل ورشة ولكل مورّد.",
+  "orderSupplier": "المورّد",
+  "orderSupplierFallback": "المورّد البديل",
+  "orderSupplierRequired": "اختر مورّدًا.",
+  "orderSupplierLast": "آخر مورّد استُعمل لهذه المنتجات.",
+  "orderToChoose": "المورّد يُختار",
+  "orderDate": "تاريخ الطلب",
+  "orderExpectedDate": "التسليم المتوقع",
+  "orderNoDate": "بلا تاريخ",
+  "orderExpectedBeforeOrder": "لا يمكن أن يسبق التسليم الطلب.",
+  "orderPurchaseNumber": "رقم السند الخارجي (اختياري)",
+  "orderNote": "ملاحظة (اختيارية)",
+  "orderPriceLabel": "سعر الوحدة ({unit})",
+  "@orderPriceLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPriceInvalid": "أدخل سعرًا صحيحًا بالدينار.",
+  "orderLineAmount": "المبلغ: {amount}",
+  "@orderLineAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTotal": "المجموع: {amount}",
+  "@orderTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderMissingPrices": "{count} سطر بلا سعر",
+  "@orderMissingPrices": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "orderLate": "تسليم بعد تاريخ الحاجة: {numbers}",
+  "@orderLate": {
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "orderConfirm": "اطلب {count} طلب",
+  "@orderConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSplitConfirm": "إنشاء {count} سند",
+  "@orderSplitConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPreviewError": "تعذّر حساب المبالغ.",
+  "orderRemoveRefused": "إزالة الطلبات المرفوضة",
+  "orderDoneTitle": "السندات المنشأة",
+  "orderCreated": "تم إنشاء السند {number} ({requests}).",
+  "@orderCreated": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "requests": {
+        "type": "String"
+      }
+    }
+  },
+  "orderOpenPurchaseOrder": "فتح السند",
+  "orderNeedsNetwork": "يلزم اتصال بالشبكة للطلب.",
+  "purchaseOrderTitle": "سند الطلب {number}",
+  "@purchaseOrderTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseOrderSite": "الورشة",
+  "purchaseOrderLines": "الطلبات المطلوبة",
+  "purchaseOrderTotal": "المجموع: {amount}",
+  "@purchaseOrderTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseOrderCopy": "نسخ النص",
+  "purchaseOrderCopied": "تم نسخ النص.",
+  "purchaseOrderWhatsapp": "إرسال عبر واتساب",
+  "purchaseOrderShareHeader": "سند الطلب {number} بتاريخ {date}",
+  "@purchaseOrderShareHeader": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseOrderShareSite": "الورشة: {site}",
+  "@purchaseOrderShareSite": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseOrderShareLine": "- {product}، الكمية: {quantity}",
+  "@purchaseOrderShareLine": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseOrderShareExpected": "التسليم المتوقع بتاريخ {date}",
+  "@purchaseOrderShareExpected": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -31,6 +31,18 @@ class ApiClients {
         baseUrl: config.serverRootUrl,
       ),
       cashBoxes = CashBoxesClient(dioClient.dio, baseUrl: config.serverRootUrl),
+      crossSiteRequests = CrossSiteRequestsClient(
+        dioClient.dio,
+        baseUrl: config.serverRootUrl,
+      ),
+      orderSuggestions = OrderSuggestionsClient(
+        dioClient.dio,
+        baseUrl: config.serverRootUrl,
+      ),
+      purchaseOrders = PurchaseOrdersClient(
+        dioClient.dio,
+        baseUrl: config.serverRootUrl,
+      ),
       cashAdvances = CashAdvancesClient(
         dioClient.dio,
         baseUrl: config.serverRootUrl,
@@ -94,6 +106,9 @@ class ApiClients {
   /// Categories de depense (gestion en ligne : ajout, modification, desactivation).
   final CashCategoriesClient cashCategories;
   final CashExpensesClient cashExpenses;
+  final CrossSiteRequestsClient crossSiteRequests;
+  final OrderSuggestionsClient orderSuggestions;
+  final PurchaseOrdersClient purchaseOrders;
   final CashAdvancesClient cashAdvances;
   final CashFundingsClient cashFundings;
   final CashReturnsClient cashReturns;

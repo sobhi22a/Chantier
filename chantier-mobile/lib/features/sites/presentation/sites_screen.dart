@@ -21,6 +21,7 @@ class SitesScreen extends StatelessWidget {
     required this.onOpenSettings,
     this.onOpenCash,
     this.onOpenCashFollow,
+    this.onOpenToOrder,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class SitesScreen extends StatelessWidget {
   /// « Suivi des caisses » (direction) : absent sans `CashBoxes.ViewAll` ni `CashExpenses.Control`.
   final VoidCallback? onOpenCashFollow;
 
+  /// « A commander » (Achats) : absent sans `Orders.Create`.
+  final VoidCallback? onOpenToOrder;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -46,6 +50,12 @@ class SitesScreen extends StatelessWidget {
               tooltip: l10n.cashBoxesTitle,
               icon: const Icon(Icons.payments_outlined),
               onPressed: onOpenCash,
+            ),
+          if (onOpenToOrder != null)
+            IconButton(
+              tooltip: l10n.toOrderTitle,
+              icon: const Icon(Icons.shopping_cart_outlined),
+              onPressed: onOpenToOrder,
             ),
           if (onOpenCashFollow != null)
             IconButton(

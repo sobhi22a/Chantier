@@ -1485,5 +1485,197 @@
   },
   "cashAdvancesTotalAll": "Total du mois",
   "cashAdvancesPreviousMonth": "Mois précédent",
-  "cashAdvancesNextMonth": "Mois suivant"
+  "cashAdvancesNextMonth": "Mois suivant",
+  "errorPrixProduitManquant": "Ce produit n'a pas de prix pour cette unité : ajoutez-le sur sa fiche.",
+  "errorProduitHorsCatalogue": "Ce produit n'est pas au catalogue : rattachez-le d'abord.",
+  "errorPrixModifie": "Le montant a changé depuis l'aperçu : vérifiez-le puis recommencez.",
+  "errorIdentifiantExistant": "Cet identifiant de connexion est déjà utilisé.",
+  "errorDernierAdministrateur": "Impossible : c'est le dernier administrateur actif.",
+  "errorRoleExistant": "Ce nom de rôle est déjà utilisé.",
+  "errorRoleVerrouille": "Les droits du rôle Admin ne se modifient pas.",
+  "errorTypeLocalUtilise": "Ce type de local est utilisé ou fourni d'office : désactivez-le plutôt.",
+  "errorTypeOuvrageExistant": "Ce type d'ouvrage existe déjà.",
+  "errorTypeOuvrageUtilise": "Ce type d'ouvrage est utilisé : désactivez-le plutôt.",
+  "errorPrixUniteExistant": "Cette unité a déjà un prix par défaut.",
+  "errorMetierExistant": "Ce métier existe déjà.",
+  "errorMetierInactif": "Ce métier est désactivé.",
+  "errorTiersInactif": "Cette personne est désactivée.",
+  "errorOuvrierNonAffecte": "Cette personne n'est pas affectée à ce chantier.",
+  "errorMetierNonAttribue": "Cette personne n'a pas ce métier.",
+  "errorZoneArchivee": "Cette zone est archivée.",
+  "errorTacheVerrouillee": "Cette tâche est réceptionnée ou annulée : elle ne se modifie plus.",
+  "errorTacheDejaPayee": "Cette tâche est déjà sur une fiche de paie.",
+  "errorPaieNonConfiguree": "La paie de cette personne n'est pas réglée.",
+  "errorPourcentageInvalide": "Le pourcentage est incohérent avec les parts déjà payées.",
+  "errorTarifManquant": "Pas de prix unitaire pour ce métier et cette unité.",
+  "errorFichePayee": "Cette fiche de paie est payée : elle ne se modifie plus.",
+  "errorMontantInvalide": "Les retenues dépassent le montant dû.",
+  "toOrderTitle": "À commander",
+  "toOrderEmpty": "Aucune demande à commander.",
+  "toOrderSelected": "{count} sélectionnée(s)",
+  "@toOrderSelected": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "toOrderOrder": "Commander",
+  "toOrderSplit": "Répartir par fournisseur habituel",
+  "toOrderClear": "Tout décocher",
+  "toOrderLimit": "50 demandes au plus par commande.",
+  "toOrderNeededBy": "Besoin le {date}",
+  "@toOrderNeededBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTitle": "Commander",
+  "orderSplitTitle": "Commande par fournisseur habituel",
+  "orderIntro": "Les demandes choisies sont commandées sous un bon par chantier et par fournisseur.",
+  "orderSupplier": "Fournisseur",
+  "orderSupplierFallback": "Fournisseur à défaut",
+  "orderSupplierRequired": "Choisissez un fournisseur.",
+  "orderSupplierLast": "Dernier fournisseur utilisé pour ces produits.",
+  "orderToChoose": "Fournisseur à choisir",
+  "orderDate": "Date de commande",
+  "orderExpectedDate": "Livraison prévue",
+  "orderNoDate": "Aucune date",
+  "orderExpectedBeforeOrder": "La livraison ne peut pas précéder la commande.",
+  "orderPurchaseNumber": "N° de bon externe (facultatif)",
+  "orderNote": "Remarque (facultative)",
+  "orderPriceLabel": "Prix unitaire ({unit})",
+  "@orderPriceLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPriceInvalid": "Entrez un prix valide, en DZD.",
+  "orderLineAmount": "Montant : {amount}",
+  "@orderLineAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTotal": "Total : {amount}",
+  "@orderTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderMissingPrices": "{count} ligne(s) sans prix",
+  "@orderMissingPrices": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "orderLate": "Livraison prévue après la date de besoin : {numbers}",
+  "@orderLate": {
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "orderConfirm": "Commander {count} demande(s)",
+  "@orderConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSplitConfirm": "Créer {count} bon(s)",
+  "@orderSplitConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPreviewError": "Les montants n'ont pas pu être calculés.",
+  "orderRemoveRefused": "Retirer les demandes refusées",
+  "orderDoneTitle": "Bons créés",
+  "orderCreated": "Bon {number} créé ({requests}).",
+  "@orderCreated": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "requests": {
+        "type": "String"
+      }
+    }
+  },
+  "orderOpenPurchaseOrder": "Ouvrir le bon",
+  "orderNeedsNetwork": "Connexion nécessaire pour commander.",
+  "purchaseOrderTitle": "Bon de commande {number}",
+  "@purchaseOrderTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseOrderSite": "Chantier",
+  "purchaseOrderLines": "Demandes commandées",
+  "purchaseOrderTotal": "Total : {amount}",
+  "@purchaseOrderTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseOrderCopy": "Copier le texte",
+  "purchaseOrderCopied": "Texte copié.",
+  "purchaseOrderWhatsapp": "Envoyer par WhatsApp",
+  "purchaseOrderShareHeader": "Bon de commande {number} du {date}",
+  "@purchaseOrderShareHeader": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseOrderShareSite": "Chantier : {site}",
+  "@purchaseOrderShareSite": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseOrderShareLine": "- {product} : {quantity}",
+  "@purchaseOrderShareLine": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseOrderShareExpected": "livraison prévue le {date}",
+  "@purchaseOrderShareExpected": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

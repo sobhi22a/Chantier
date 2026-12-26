@@ -3272,4 +3272,256 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cashAdvancesNextMonth => 'الشهر التالي';
+
+  @override
+  String get errorPrixProduitManquant =>
+      'لا يوجد سعر لهذا المنتج بهذه الوحدة: أضفه في بطاقته.';
+
+  @override
+  String get errorProduitHorsCatalogue =>
+      'هذا المنتج ليس في الكتالوج: اربطه به أولًا.';
+
+  @override
+  String get errorPrixModifie =>
+      'تغيّر المبلغ منذ المعاينة: تحقق منه ثم أعد المحاولة.';
+
+  @override
+  String get errorIdentifiantExistant => 'اسم الدخول هذا مستعمل من قبل.';
+
+  @override
+  String get errorDernierAdministrateur => 'غير ممكن: هذا آخر مدير نشط.';
+
+  @override
+  String get errorRoleExistant => 'اسم الدور هذا مستعمل من قبل.';
+
+  @override
+  String get errorRoleVerrouille => 'لا يمكن تعديل صلاحيات دور المدير.';
+
+  @override
+  String get errorTypeLocalUtilise =>
+      'نوع المحل هذا مستعمل أو مقدَّم افتراضيًا: عطّله بدل حذفه.';
+
+  @override
+  String get errorTypeOuvrageExistant => 'نوع المنشأة هذا موجود من قبل.';
+
+  @override
+  String get errorTypeOuvrageUtilise =>
+      'نوع المنشأة هذا مستعمل: عطّله بدل حذفه.';
+
+  @override
+  String get errorPrixUniteExistant => 'لهذه الوحدة سعر افتراضي من قبل.';
+
+  @override
+  String get errorMetierExistant => 'هذه المهنة موجودة من قبل.';
+
+  @override
+  String get errorMetierInactif => 'هذه المهنة معطّلة.';
+
+  @override
+  String get errorTiersInactif => 'هذا الشخص معطّل.';
+
+  @override
+  String get errorOuvrierNonAffecte => 'هذا الشخص غير معيَّن في هذا الورشة.';
+
+  @override
+  String get errorMetierNonAttribue => 'هذا الشخص لا يملك هذه المهنة.';
+
+  @override
+  String get errorZoneArchivee => 'هذه المنطقة مؤرشفة.';
+
+  @override
+  String get errorTacheVerrouillee =>
+      'هذه المهمة مستلمة أو ملغاة: لا يمكن تعديلها.';
+
+  @override
+  String get errorTacheDejaPayee => 'هذه المهمة مدرجة في كشف أجور.';
+
+  @override
+  String get errorPaieNonConfiguree => 'أجر هذا الشخص غير مضبوط.';
+
+  @override
+  String get errorPourcentageInvalide => 'النسبة لا تتوافق مع الحصص المدفوعة.';
+
+  @override
+  String get errorTarifManquant => 'لا يوجد سعر وحدة لهذه المهنة وهذه الوحدة.';
+
+  @override
+  String get errorFichePayee => 'كشف الأجور هذا مدفوع: لا يمكن تعديله.';
+
+  @override
+  String get errorMontantInvalide => 'الخصومات تتجاوز المبلغ المستحق.';
+
+  @override
+  String get toOrderTitle => 'للطلب';
+
+  @override
+  String get toOrderEmpty => 'لا توجد طلبات للطلب.';
+
+  @override
+  String toOrderSelected(String count) {
+    return '$count محدَّد';
+  }
+
+  @override
+  String get toOrderOrder => 'اطلب';
+
+  @override
+  String get toOrderSplit => 'وزّع حسب المورّد المعتاد';
+
+  @override
+  String get toOrderClear => 'إلغاء التحديد';
+
+  @override
+  String get toOrderLimit => '50 طلبًا كحد أقصى لكل طلبية.';
+
+  @override
+  String toOrderNeededBy(String date) {
+    return 'الحاجة بتاريخ $date';
+  }
+
+  @override
+  String get orderTitle => 'طلب شراء';
+
+  @override
+  String get orderSplitTitle => 'طلب حسب المورّد المعتاد';
+
+  @override
+  String get orderIntro =>
+      'تُطلب الطلبات المحدَّدة بسند واحد لكل ورشة ولكل مورّد.';
+
+  @override
+  String get orderSupplier => 'المورّد';
+
+  @override
+  String get orderSupplierFallback => 'المورّد البديل';
+
+  @override
+  String get orderSupplierRequired => 'اختر مورّدًا.';
+
+  @override
+  String get orderSupplierLast => 'آخر مورّد استُعمل لهذه المنتجات.';
+
+  @override
+  String get orderToChoose => 'المورّد يُختار';
+
+  @override
+  String get orderDate => 'تاريخ الطلب';
+
+  @override
+  String get orderExpectedDate => 'التسليم المتوقع';
+
+  @override
+  String get orderNoDate => 'بلا تاريخ';
+
+  @override
+  String get orderExpectedBeforeOrder => 'لا يمكن أن يسبق التسليم الطلب.';
+
+  @override
+  String get orderPurchaseNumber => 'رقم السند الخارجي (اختياري)';
+
+  @override
+  String get orderNote => 'ملاحظة (اختيارية)';
+
+  @override
+  String orderPriceLabel(String unit) {
+    return 'سعر الوحدة ($unit)';
+  }
+
+  @override
+  String get orderPriceInvalid => 'أدخل سعرًا صحيحًا بالدينار.';
+
+  @override
+  String orderLineAmount(String amount) {
+    return 'المبلغ: $amount';
+  }
+
+  @override
+  String orderTotal(String amount) {
+    return 'المجموع: $amount';
+  }
+
+  @override
+  String orderMissingPrices(String count) {
+    return '$count سطر بلا سعر';
+  }
+
+  @override
+  String orderLate(String numbers) {
+    return 'تسليم بعد تاريخ الحاجة: $numbers';
+  }
+
+  @override
+  String orderConfirm(String count) {
+    return 'اطلب $count طلب';
+  }
+
+  @override
+  String orderSplitConfirm(String count) {
+    return 'إنشاء $count سند';
+  }
+
+  @override
+  String get orderPreviewError => 'تعذّر حساب المبالغ.';
+
+  @override
+  String get orderRemoveRefused => 'إزالة الطلبات المرفوضة';
+
+  @override
+  String get orderDoneTitle => 'السندات المنشأة';
+
+  @override
+  String orderCreated(String number, String requests) {
+    return 'تم إنشاء السند $number ($requests).';
+  }
+
+  @override
+  String get orderOpenPurchaseOrder => 'فتح السند';
+
+  @override
+  String get orderNeedsNetwork => 'يلزم اتصال بالشبكة للطلب.';
+
+  @override
+  String purchaseOrderTitle(String number) {
+    return 'سند الطلب $number';
+  }
+
+  @override
+  String get purchaseOrderSite => 'الورشة';
+
+  @override
+  String get purchaseOrderLines => 'الطلبات المطلوبة';
+
+  @override
+  String purchaseOrderTotal(String amount) {
+    return 'المجموع: $amount';
+  }
+
+  @override
+  String get purchaseOrderCopy => 'نسخ النص';
+
+  @override
+  String get purchaseOrderCopied => 'تم نسخ النص.';
+
+  @override
+  String get purchaseOrderWhatsapp => 'إرسال عبر واتساب';
+
+  @override
+  String purchaseOrderShareHeader(String number, String date) {
+    return 'سند الطلب $number بتاريخ $date';
+  }
+
+  @override
+  String purchaseOrderShareSite(String site) {
+    return 'الورشة: $site';
+  }
+
+  @override
+  String purchaseOrderShareLine(String product, String quantity) {
+    return '- $product، الكمية: $quantity';
+  }
+
+  @override
+  String purchaseOrderShareExpected(String date) {
+    return 'التسليم المتوقع بتاريخ $date';
+  }
 }

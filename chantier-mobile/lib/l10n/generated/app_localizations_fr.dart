@@ -3281,4 +3281,267 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cashAdvancesNextMonth => 'Mois suivant';
+
+  @override
+  String get errorPrixProduitManquant =>
+      'Ce produit n\'a pas de prix pour cette unité : ajoutez-le sur sa fiche.';
+
+  @override
+  String get errorProduitHorsCatalogue =>
+      'Ce produit n\'est pas au catalogue : rattachez-le d\'abord.';
+
+  @override
+  String get errorPrixModifie =>
+      'Le montant a changé depuis l\'aperçu : vérifiez-le puis recommencez.';
+
+  @override
+  String get errorIdentifiantExistant =>
+      'Cet identifiant de connexion est déjà utilisé.';
+
+  @override
+  String get errorDernierAdministrateur =>
+      'Impossible : c\'est le dernier administrateur actif.';
+
+  @override
+  String get errorRoleExistant => 'Ce nom de rôle est déjà utilisé.';
+
+  @override
+  String get errorRoleVerrouille =>
+      'Les droits du rôle Admin ne se modifient pas.';
+
+  @override
+  String get errorTypeLocalUtilise =>
+      'Ce type de local est utilisé ou fourni d\'office : désactivez-le plutôt.';
+
+  @override
+  String get errorTypeOuvrageExistant => 'Ce type d\'ouvrage existe déjà.';
+
+  @override
+  String get errorTypeOuvrageUtilise =>
+      'Ce type d\'ouvrage est utilisé : désactivez-le plutôt.';
+
+  @override
+  String get errorPrixUniteExistant => 'Cette unité a déjà un prix par défaut.';
+
+  @override
+  String get errorMetierExistant => 'Ce métier existe déjà.';
+
+  @override
+  String get errorMetierInactif => 'Ce métier est désactivé.';
+
+  @override
+  String get errorTiersInactif => 'Cette personne est désactivée.';
+
+  @override
+  String get errorOuvrierNonAffecte =>
+      'Cette personne n\'est pas affectée à ce chantier.';
+
+  @override
+  String get errorMetierNonAttribue => 'Cette personne n\'a pas ce métier.';
+
+  @override
+  String get errorZoneArchivee => 'Cette zone est archivée.';
+
+  @override
+  String get errorTacheVerrouillee =>
+      'Cette tâche est réceptionnée ou annulée : elle ne se modifie plus.';
+
+  @override
+  String get errorTacheDejaPayee =>
+      'Cette tâche est déjà sur une fiche de paie.';
+
+  @override
+  String get errorPaieNonConfiguree =>
+      'La paie de cette personne n\'est pas réglée.';
+
+  @override
+  String get errorPourcentageInvalide =>
+      'Le pourcentage est incohérent avec les parts déjà payées.';
+
+  @override
+  String get errorTarifManquant =>
+      'Pas de prix unitaire pour ce métier et cette unité.';
+
+  @override
+  String get errorFichePayee =>
+      'Cette fiche de paie est payée : elle ne se modifie plus.';
+
+  @override
+  String get errorMontantInvalide => 'Les retenues dépassent le montant dû.';
+
+  @override
+  String get toOrderTitle => 'À commander';
+
+  @override
+  String get toOrderEmpty => 'Aucune demande à commander.';
+
+  @override
+  String toOrderSelected(String count) {
+    return '$count sélectionnée(s)';
+  }
+
+  @override
+  String get toOrderOrder => 'Commander';
+
+  @override
+  String get toOrderSplit => 'Répartir par fournisseur habituel';
+
+  @override
+  String get toOrderClear => 'Tout décocher';
+
+  @override
+  String get toOrderLimit => '50 demandes au plus par commande.';
+
+  @override
+  String toOrderNeededBy(String date) {
+    return 'Besoin le $date';
+  }
+
+  @override
+  String get orderTitle => 'Commander';
+
+  @override
+  String get orderSplitTitle => 'Commande par fournisseur habituel';
+
+  @override
+  String get orderIntro =>
+      'Les demandes choisies sont commandées sous un bon par chantier et par fournisseur.';
+
+  @override
+  String get orderSupplier => 'Fournisseur';
+
+  @override
+  String get orderSupplierFallback => 'Fournisseur à défaut';
+
+  @override
+  String get orderSupplierRequired => 'Choisissez un fournisseur.';
+
+  @override
+  String get orderSupplierLast =>
+      'Dernier fournisseur utilisé pour ces produits.';
+
+  @override
+  String get orderToChoose => 'Fournisseur à choisir';
+
+  @override
+  String get orderDate => 'Date de commande';
+
+  @override
+  String get orderExpectedDate => 'Livraison prévue';
+
+  @override
+  String get orderNoDate => 'Aucune date';
+
+  @override
+  String get orderExpectedBeforeOrder =>
+      'La livraison ne peut pas précéder la commande.';
+
+  @override
+  String get orderPurchaseNumber => 'N° de bon externe (facultatif)';
+
+  @override
+  String get orderNote => 'Remarque (facultative)';
+
+  @override
+  String orderPriceLabel(String unit) {
+    return 'Prix unitaire ($unit)';
+  }
+
+  @override
+  String get orderPriceInvalid => 'Entrez un prix valide, en DZD.';
+
+  @override
+  String orderLineAmount(String amount) {
+    return 'Montant : $amount';
+  }
+
+  @override
+  String orderTotal(String amount) {
+    return 'Total : $amount';
+  }
+
+  @override
+  String orderMissingPrices(String count) {
+    return '$count ligne(s) sans prix';
+  }
+
+  @override
+  String orderLate(String numbers) {
+    return 'Livraison prévue après la date de besoin : $numbers';
+  }
+
+  @override
+  String orderConfirm(String count) {
+    return 'Commander $count demande(s)';
+  }
+
+  @override
+  String orderSplitConfirm(String count) {
+    return 'Créer $count bon(s)';
+  }
+
+  @override
+  String get orderPreviewError => 'Les montants n\'ont pas pu être calculés.';
+
+  @override
+  String get orderRemoveRefused => 'Retirer les demandes refusées';
+
+  @override
+  String get orderDoneTitle => 'Bons créés';
+
+  @override
+  String orderCreated(String number, String requests) {
+    return 'Bon $number créé ($requests).';
+  }
+
+  @override
+  String get orderOpenPurchaseOrder => 'Ouvrir le bon';
+
+  @override
+  String get orderNeedsNetwork => 'Connexion nécessaire pour commander.';
+
+  @override
+  String purchaseOrderTitle(String number) {
+    return 'Bon de commande $number';
+  }
+
+  @override
+  String get purchaseOrderSite => 'Chantier';
+
+  @override
+  String get purchaseOrderLines => 'Demandes commandées';
+
+  @override
+  String purchaseOrderTotal(String amount) {
+    return 'Total : $amount';
+  }
+
+  @override
+  String get purchaseOrderCopy => 'Copier le texte';
+
+  @override
+  String get purchaseOrderCopied => 'Texte copié.';
+
+  @override
+  String get purchaseOrderWhatsapp => 'Envoyer par WhatsApp';
+
+  @override
+  String purchaseOrderShareHeader(String number, String date) {
+    return 'Bon de commande $number du $date';
+  }
+
+  @override
+  String purchaseOrderShareSite(String site) {
+    return 'Chantier : $site';
+  }
+
+  @override
+  String purchaseOrderShareLine(String product, String quantity) {
+    return '- $product : $quantity';
+  }
+
+  @override
+  String purchaseOrderShareExpected(String date) {
+    return 'livraison prévue le $date';
+  }
 }

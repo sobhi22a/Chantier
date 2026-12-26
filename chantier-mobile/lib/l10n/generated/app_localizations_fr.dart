@@ -3544,4 +3544,42 @@ class AppLocalizationsFr extends AppLocalizations {
   String purchaseOrderShareExpected(String date) {
     return 'livraison prévue le $date';
   }
+
+  @override
+  String get orderEditAction => 'Modifier la commande';
+
+  @override
+  String orderEditTitle(String number) {
+    return 'Commande $number';
+  }
+
+  @override
+  String get orderEditSave => 'Enregistrer la commande';
+
+  @override
+  String get orderEditDone => 'Commande modifiée';
+
+  @override
+  String get orderEditNothing => 'Rien n\'a changé.';
+
+  @override
+  String get orderEditOnline =>
+      'Connexion nécessaire pour modifier ou annuler la commande.';
+
+  @override
+  String get orderEditPriceHint =>
+      'Le nouveau prix recalcule le montant de la commande et de ses livraisons.';
+
+  @override
+  String get orderCancelAction => 'Annuler la commande';
+
+  @override
+  String get orderCancelTitle => 'Annuler la commande';
+
+  @override
+  String get orderCancelConfirm => 'Annuler la commande';
+
+  @override
+  String get orderCancelDone =>
+      'Commande annulée : la demande redevient validée.';
 }

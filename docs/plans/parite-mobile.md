@@ -8,7 +8,7 @@ En ligne seulement (comme les écrans d'équipe) pour l'administration et les do
 | Lot | Fonction web | Droit (rôles) | Priorité |
 |---|---|---|---|
 | M-1 | ~~Caisse : alimenter, clôturer, seuil, restitution constatée, annuler/contester une remise, avances~~ **Fait 2026-12-26** (fiche de caisse de la direction + « Avances du mois »). Date envoyée en `yyyy-MM-dd` par le client HTTP (le client généré enverrait un ISO refusé) | `CashBoxes.Manage` (Admin, Direction) | Fait |
-| M-2 | Bons de commande : à commander, créer une commande, commandes créées, commande/livraison groupée (`ToOrder`, `OrderFormModal`, `CreatedOrders`, `Group*Modal`) | Achats, ConducteurTravaux, Admin | Haute |
+| M-2 | ~~Bons de commande : à commander, commande groupée ou répartie par fournisseur, bon créé, fiche du bon (copier / WhatsApp), modifier et annuler la commande d'une demande~~ **Fait 2026-12-26** (en ligne seulement). Droits : `Orders.Create/Update/Cancel` (Admin, Achats), prix et n° de bon externe avec `Prices.View`. Écart restant : « Tout livré » depuis le bon et totaux « à commander » du suivi (lot suivant) | Achats, Admin | Fait (reste : voir écart) |
 | M-3 | Chantiers : créer/modifier un chantier, membres (affecter un chef), types de chantier | `Sites.*`, `SiteMembers.*` | Moyenne |
 | M-4 | Catalogue : produits (créer/modifier), fournisseurs (créer/modifier), prix unitaires | `Products.*`, `Suppliers.*`, `Prices.*` | Moyenne |
 | M-5 | Demandes : statuts et sous-statuts, modèles de demande | `RequestStatuses.*`, `RequestTemplates.*` | Moyenne |

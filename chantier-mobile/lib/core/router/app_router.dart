@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chantier_mobile/core/di/injection.dart';
 import 'package:chantier_mobile/core/utils/client_id.dart';
 import 'package:chantier_mobile/core/router/go_router_refresh_stream.dart';
@@ -38,6 +40,7 @@ import 'package:chantier_mobile/features/cash/presentation/cash_follow_box_scree
 import 'package:chantier_mobile/features/cash/presentation/cash_follow_expense_screen.dart';
 import 'package:chantier_mobile/features/cash/presentation/cash_advances_screen.dart';
 import 'package:chantier_mobile/features/materials/data/orders_remote.dart';
+import 'package:chantier_mobile/features/materials/presentation/orders/order_edit_screen.dart';
 import 'package:chantier_mobile/features/materials/presentation/orders/order_screen.dart';
 import 'package:chantier_mobile/features/materials/presentation/orders/purchase_order_screen.dart';
 import 'package:chantier_mobile/features/materials/presentation/orders/to_order_screen.dart';
@@ -181,6 +184,9 @@ abstract final class AppRouter {
 
   static String editRequest(String siteId, String requestId) =>
       '/sites/$siteId/requests/$requestId/edit';
+
+  static String editOrder(String siteId, String requestId) =>
+      '/sites/$siteId/requests/$requestId/edit-order';
 
   static String toReceive(String siteId) => '/sites/$siteId/receive';
 
@@ -767,6 +773,17 @@ abstract final class AppRouter {
                                 extra: RequestFormArgs(existing: view),
                               ),
                               deliveries: sl<DeliveriesRepository>(),
+                              orders: sl<OrdersRemote>(),
+                              onEditOrder: (view) async {
+                                final changed = await context.push<bool>(
+                                  editOrder(siteId, view.id),
+                                );
+                                if (changed ?? false) {
+                                  unawaited(sl<SyncEngine>().run());
+                                }
+                              },
+                              onOrderChanged: () =>
+                                  unawaited(sl<SyncEngine>().run()),
                               history: sl<HistorySource>(),
                               contact: sl<SupplierContactSource>(),
                               dialer: sl<PhoneDialer>(),
@@ -796,6 +813,17 @@ abstract final class AppRouter {
                           );
                         },
                         routes: [
+                          GoRoute(
+                            path: 'edit-order',
+                            builder: (context, state) => OrderEditScreen(
+                              remote: sl<OrdersRemote>(),
+                              siteId: state.pathParameters['siteId']!,
+                              requestId: state.pathParameters['requestId']!,
+                              withPrices: authBloc.state.user!.can(
+                                Permissions.pricesView,
+                              ),
+                            ),
+                          ),
                           GoRoute(
                             path: 'edit',
                             // Sans les parametres (lien direct) : retour au detail.

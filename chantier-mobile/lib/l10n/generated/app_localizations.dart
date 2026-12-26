@@ -6295,6 +6295,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'livraison prévue le {date}'**
   String purchaseOrderShareExpected(String date);
+
+  /// No description provided for @orderEditAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la commande'**
+  String get orderEditAction;
+
+  /// No description provided for @orderEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande {number}'**
+  String orderEditTitle(String number);
+
+  /// No description provided for @orderEditSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer la commande'**
+  String get orderEditSave;
+
+  /// No description provided for @orderEditDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande modifiée'**
+  String get orderEditDone;
+
+  /// No description provided for @orderEditNothing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'a changé.'**
+  String get orderEditNothing;
+
+  /// No description provided for @orderEditOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion nécessaire pour modifier ou annuler la commande.'**
+  String get orderEditOnline;
+
+  /// No description provided for @orderEditPriceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nouveau prix recalcule le montant de la commande et de ses livraisons.'**
+  String get orderEditPriceHint;
+
+  /// No description provided for @orderCancelAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la commande'**
+  String get orderCancelAction;
+
+  /// No description provided for @orderCancelTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la commande'**
+  String get orderCancelTitle;
+
+  /// No description provided for @orderCancelConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la commande'**
+  String get orderCancelConfirm;
+
+  /// No description provided for @orderCancelDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée : la demande redevient validée.'**
+  String get orderCancelDone;
 }
 
 class _AppLocalizationsDelegate

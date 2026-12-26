@@ -1250,5 +1250,23 @@
         "type": "String"
       }
     }
-  }
+  },
+  "orderEditAction": "تعديل الطلبية",
+  "orderEditTitle": "الطلبية {number}",
+  "@orderEditTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderEditSave": "حفظ الطلبية",
+  "orderEditDone": "تم تعديل الطلبية",
+  "orderEditNothing": "لم يتغير شيء.",
+  "orderEditOnline": "يلزم الاتصال بالشبكة لتعديل الطلبية أو إلغائها.",
+  "orderEditPriceHint": "السعر الجديد يعيد حساب مبلغ الطلبية وتسليماتها.",
+  "orderCancelAction": "إلغاء الطلبية",
+  "orderCancelTitle": "إلغاء الطلبية",
+  "orderCancelConfirm": "إلغاء الطلبية",
+  "orderCancelDone": "تم إلغاء الطلبية: يعود الطلب إلى حالة «تمت المصادقة»."
 }

@@ -1677,5 +1677,23 @@
         "type": "String"
       }
     }
-  }
+  },
+  "orderEditAction": "Modifier la commande",
+  "orderEditTitle": "Commande {number}",
+  "@orderEditTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderEditSave": "Enregistrer la commande",
+  "orderEditDone": "Commande modifiée",
+  "orderEditNothing": "Rien n'a changé.",
+  "orderEditOnline": "Connexion nécessaire pour modifier ou annuler la commande.",
+  "orderEditPriceHint": "Le nouveau prix recalcule le montant de la commande et de ses livraisons.",
+  "orderCancelAction": "Annuler la commande",
+  "orderCancelTitle": "Annuler la commande",
+  "orderCancelConfirm": "Annuler la commande",
+  "orderCancelDone": "Commande annulée : la demande redevient validée."
 }

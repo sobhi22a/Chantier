@@ -3524,4 +3524,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String purchaseOrderShareExpected(String date) {
     return 'التسليم المتوقع بتاريخ $date';
   }
+
+  @override
+  String get orderEditAction => 'تعديل الطلبية';
+
+  @override
+  String orderEditTitle(String number) {
+    return 'الطلبية $number';
+  }
+
+  @override
+  String get orderEditSave => 'حفظ الطلبية';
+
+  @override
+  String get orderEditDone => 'تم تعديل الطلبية';
+
+  @override
+  String get orderEditNothing => 'لم يتغير شيء.';
+
+  @override
+  String get orderEditOnline =>
+      'يلزم الاتصال بالشبكة لتعديل الطلبية أو إلغائها.';
+
+  @override
+  String get orderEditPriceHint =>
+      'السعر الجديد يعيد حساب مبلغ الطلبية وتسليماتها.';
+
+  @override
+  String get orderCancelAction => 'إلغاء الطلبية';
+
+  @override
+  String get orderCancelTitle => 'إلغاء الطلبية';
+
+  @override
+  String get orderCancelConfirm => 'إلغاء الطلبية';
+
+  @override
+  String get orderCancelDone =>
+      'تم إلغاء الطلبية: يعود الطلب إلى حالة «تمت المصادقة».';
 }

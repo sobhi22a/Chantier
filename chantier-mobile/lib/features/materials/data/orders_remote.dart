@@ -51,6 +51,33 @@ abstract interface class OrdersRemote {
     String siteId,
     String purchaseOrderId,
   );
+
+  /// Demande en entier, lue en ligne : donne la commande, sa `version` et ses champs commerciaux.
+  Future<MaterialRequestDetailResponse> requestDetail(
+    String siteId,
+    String requestId,
+  );
+
+  /// Modifie la commande d'une demande (seuls les champs donnes changent ; une valeur posee se
+  /// remplace, elle ne s'efface pas). 409 `CONFLIT_VERSION` si [version] est perimee.
+  Future<MaterialRequestDetailResponse> updateOrder(
+    String siteId,
+    String requestId, {
+    required String version,
+    String? supplierId,
+    DateTime? expectedDeliveryDate,
+    double? unitPrice,
+    String? purchaseOrderNumber,
+    String? note,
+  });
+
+  /// Annule la commande (sans livraison retenue) avec un motif : la demande redevient validee.
+  Future<MaterialRequestDetailResponse> cancelOrder(
+    String siteId,
+    String requestId, {
+    String? reasonCode,
+    String? reasonNote,
+  });
 }
 
 class OrdersRemoteSource implements OrdersRemote {
@@ -160,4 +187,56 @@ class OrdersRemoteSource implements OrdersRemote {
       purchaseOrderId: purchaseOrderId,
     ),
   );
+
+  @override
+  Future<MaterialRequestDetailResponse> requestDetail(
+    String siteId,
+    String requestId,
+  ) async {
+    final response = await _http.get<Map<String, dynamic>>(
+      '/sites/$siteId/requests/$requestId',
+    );
+    return MaterialRequestDetailResponse.fromJson(response.data!);
+  }
+
+  @override
+  Future<MaterialRequestDetailResponse> updateOrder(
+    String siteId,
+    String requestId, {
+    required String version,
+    String? supplierId,
+    DateTime? expectedDeliveryDate,
+    double? unitPrice,
+    String? purchaseOrderNumber,
+    String? note,
+  }) async {
+    final response = await _http.put<Map<String, dynamic>>(
+      '/sites/$siteId/requests/$requestId/order',
+      data: {
+        'version': version,
+        if (supplierId != null) 'supplierId': supplierId,
+        if (expectedDeliveryDate != null)
+          'expectedDeliveryDate': _dateOnly(expectedDeliveryDate),
+        if (unitPrice != null) 'unitPrice': unitPrice,
+        if (_blankToNull(purchaseOrderNumber) != null)
+          'purchaseOrderNumber': _blankToNull(purchaseOrderNumber),
+        if (_blankToNull(note) != null) 'note': _blankToNull(note),
+      },
+    );
+    return MaterialRequestDetailResponse.fromJson(response.data!);
+  }
+
+  @override
+  Future<MaterialRequestDetailResponse> cancelOrder(
+    String siteId,
+    String requestId, {
+    String? reasonCode,
+    String? reasonNote,
+  }) async {
+    final response = await _http.post<Map<String, dynamic>>(
+      '/sites/$siteId/requests/$requestId/order/cancel',
+      data: {'reasonCode': reasonCode, 'reasonNote': _blankToNull(reasonNote)},
+    );
+    return MaterialRequestDetailResponse.fromJson(response.data!);
+  }
 }

@@ -1,9 +1,13 @@
+import 'package:chantier_mobile/core/api/generated/export.dart'
+    show MaterialRequestDetailResponse;
 import 'package:chantier_mobile/database/app_database.dart';
 import 'package:chantier_mobile/database/daos/material_requests_dao.dart';
 import 'package:chantier_mobile/database/tables/outbox_operations.dart';
 import 'package:chantier_mobile/features/auth/domain/auth_user.dart';
+import 'package:chantier_mobile/features/materials/data/orders_remote.dart';
 import 'package:chantier_mobile/features/materials/domain/quantity.dart';
 import 'package:chantier_mobile/features/materials/domain/request_operations.dart';
+import 'package:chantier_mobile/features/materials/domain/request_overlay.dart';
 import 'package:chantier_mobile/features/materials/presentation/approvals/approvals_screen.dart';
 import 'package:chantier_mobile/features/materials/presentation/requests/request_detail_screen.dart';
 import 'package:chantier_mobile/features/materials/presentation/requests/requests_cubit.dart';
@@ -12,7 +16,9 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 
+import '../../../support/api_json.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/materials_harness.dart';
 import '../../../support/pump_app.dart';
@@ -466,6 +472,9 @@ void main() {
     Locale locale = const Locale('fr'),
     Future<void> Function()? seed,
     void Function(RequestEditCall call)? onEdit,
+    OrdersRemote? orders,
+    void Function(RequestView view)? onEditOrder,
+    void Function()? onOrderChanged,
   }) async {
     bigScreen(tester);
     await tester.runAsync(() async {
@@ -487,6 +496,9 @@ void main() {
             zones: h.zones.watchZones(harnessSite),
             onEdit: (view) => onEdit?.call(RequestEditCall(view.id)),
             onReview: (_) {},
+            orders: orders,
+            onEditOrder: onEditOrder,
+            onOrderChanged: onOrderChanged,
           ),
         ),
       ),
@@ -650,6 +662,117 @@ void main() {
       );
     });
 
+    group('commande : modifier et annuler (Orders.Update, Orders.Cancel)', () {
+      AuthUser withOrders(List<String> extra) {
+        final base = conducteur();
+        return AuthUser(
+          id: base.id,
+          userName: base.userName,
+          fullName: base.fullName,
+          role: base.role,
+          language: base.language,
+          mustChangePassword: false,
+          permissions: [...base.permissions, ...extra],
+          permissionsVersion: base.permissionsVersion,
+        );
+      }
+
+      Future<void> seedOrdered(String status) =>
+          h.db.materialRequestsDao.upsertIfNewer(
+            requestRow(
+              id: 'o1',
+              number: 'DEM-030',
+              status: status,
+              orderJson: '{"id":"x","supplierName":"Sigma"}',
+            ),
+          );
+
+      screenTest('sans droit ou sans réseau applicatif : aucun bouton', (
+        tester,
+      ) async {
+        await openDetail(
+          tester,
+          user: conducteur(),
+          requestId: 'o1',
+          seed: () => seedOrdered('Ordered'),
+          orders: _FakeOrders(),
+          onEditOrder: (_) {},
+        );
+        expect(find.text('Modifier la commande'), findsNothing);
+        expect(find.text('Annuler la commande'), findsNothing);
+      });
+
+      screenTest('commandée : modifier et annuler, selon les droits', (
+        tester,
+      ) async {
+        var edited = false;
+        await openDetail(
+          tester,
+          user: withOrders(['Orders.Update', 'Orders.Cancel']),
+          requestId: 'o1',
+          seed: () => seedOrdered('Ordered'),
+          orders: _FakeOrders(),
+          onEditOrder: (_) => edited = true,
+        );
+        await tester.scrollUntilVisible(
+          find.text('Modifier la commande'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Annuler la commande'), findsOneWidget);
+        await tester.tap(find.text('Modifier la commande'));
+        expect(edited, isTrue);
+      });
+
+      screenTest('partiellement livrée : modifier seulement, pas annuler', (
+        tester,
+      ) async {
+        await openDetail(
+          tester,
+          user: withOrders(['Orders.Update', 'Orders.Cancel']),
+          requestId: 'o1',
+          seed: () => seedOrdered('PartiallyDelivered'),
+          orders: _FakeOrders(),
+          onEditOrder: (_) {},
+        );
+        await tester.scrollUntilVisible(
+          find.text('Modifier la commande'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Annuler la commande'), findsNothing);
+      });
+
+      screenTest('annuler : motif choisi, appel serveur, synchro relancée', (
+        tester,
+      ) async {
+        final orders = _FakeOrders();
+        var changed = 0;
+        await openDetail(
+          tester,
+          user: withOrders(['Orders.Cancel']),
+          requestId: 'o1',
+          seed: () => seedOrdered('Ordered'),
+          orders: orders,
+          onEditOrder: (_) {},
+          onOrderChanged: () => changed++,
+        );
+        await tester.scrollUntilVisible(
+          find.text('Annuler la commande'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text('Annuler la commande'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Fournisseur indisponible'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Annuler la commande').last);
+        await tester.pumpAndSettle();
+        expect(orders.cancelled, ['o1:SupplierUnavailable']);
+        expect(changed, 1);
+      });
+    });
+
     screenTest('arabe : historique et statut traduits', (tester) async {
       await openDetail(
         tester,
@@ -672,4 +795,20 @@ class RequestEditCall {
   const RequestEditCall(this.requestId);
 
   final String requestId;
+}
+
+/// Serveur de commandes fictif : enregistre les annulations.
+class _FakeOrders extends Mock implements OrdersRemote {
+  final cancelled = <String>[];
+
+  @override
+  Future<MaterialRequestDetailResponse> cancelOrder(
+    String siteId,
+    String requestId, {
+    String? reasonCode,
+    String? reasonNote,
+  }) async {
+    cancelled.add('$requestId:$reasonCode');
+    return MaterialRequestDetailResponse.fromJson(requestJson(id: requestId));
+  }
 }

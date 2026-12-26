@@ -147,7 +147,7 @@ class SitesAdminRemoteSource implements SitesAdminRemote {
     required String version,
     required bool withAmount,
   }) async {
-    // Sans `ContractAmount.View`, le montant n'est pas envoye : le serveur l'effacerait.
+    // Sans `ContractAmount.View`, le montant (inconnu de l'utilisateur) n'est pas envoye.
     final response = await _http.put<Map<String, dynamic>>(
       '/sites/$siteId',
       data: {

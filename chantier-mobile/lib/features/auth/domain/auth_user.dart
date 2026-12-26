@@ -13,6 +13,14 @@ abstract final class Permissions {
   static const String siteTypesUpdate = 'SiteTypes.Update';
   static const String siteTypesDelete = 'SiteTypes.Delete';
 
+  // Catalogue (en ligne) : produits et fournisseurs.
+  static const String productsView = 'Products.View';
+  static const String productsCreate = 'Products.Create';
+  static const String productsUpdate = 'Products.Update';
+  static const String suppliersView = 'Suppliers.View';
+  static const String suppliersCreate = 'Suppliers.Create';
+  static const String suppliersUpdate = 'Suppliers.Update';
+
   static const String zonesCreate = 'Zones.Create';
   static const String zonesUpdate = 'Zones.Update';
   static const String zonesDelete = 'Zones.Delete';

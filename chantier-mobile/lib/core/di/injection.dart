@@ -19,6 +19,7 @@ import 'package:chantier_mobile/features/auth/domain/auth_repository.dart';
 import 'package:chantier_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:chantier_mobile/features/cash/data/cash_categories_remote.dart';
 import 'package:chantier_mobile/features/cash/data/cash_follow_remote.dart';
+import 'package:chantier_mobile/features/catalog/data/catalog_remote.dart';
 import 'package:chantier_mobile/features/materials/data/orders_remote.dart';
 import 'package:chantier_mobile/features/cash/data/cash_photo_remote.dart';
 import 'package:chantier_mobile/features/cash/data/cash_photo_upload_service.dart';
@@ -168,6 +169,9 @@ Future<void> initializeDependencies({
     ..registerLazySingleton<UnitsRemote>(() => UnitsRemoteSource(sl()))
     // Commandes de demandes validees (Achats), en ligne seulement.
     ..registerLazySingleton<OrdersRemote>(() => OrdersRemoteSource(sl(), sl()))
+    ..registerLazySingleton<CatalogRemote>(
+      () => CatalogRemoteSource(sl(), sl()),
+    )
     ..registerLazySingleton<SitesAdminRemote>(
       () => SitesAdminRemoteSource(sl(), sl()),
     )

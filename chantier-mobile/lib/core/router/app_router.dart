@@ -24,6 +24,14 @@ import 'package:chantier_mobile/features/auth/presentation/screens/logout_screen
 import 'package:chantier_mobile/features/auth/presentation/screens/splash_screen.dart';
 import 'package:chantier_mobile/features/cash/data/cash_categories_remote.dart';
 import 'package:chantier_mobile/features/cash/data/cash_follow_remote.dart';
+import 'package:chantier_mobile/features/catalog/data/catalog_remote.dart';
+import 'package:chantier_mobile/features/catalog/domain/catalog_product.dart';
+import 'package:chantier_mobile/features/catalog/presentation/product_form_screen.dart';
+import 'package:chantier_mobile/features/catalog/presentation/products_screen.dart';
+import 'package:chantier_mobile/features/catalog/presentation/supplier_form_screen.dart';
+import 'package:chantier_mobile/features/catalog/presentation/suppliers_screen.dart';
+import 'package:chantier_mobile/core/api/generated/export.dart'
+    show SupplierResponse;
 import 'package:chantier_mobile/features/cash/data/cash_photo_viewer.dart';
 import 'package:chantier_mobile/features/cash/data/cash_repository.dart';
 import 'package:chantier_mobile/features/cash/domain/cash_expense_overlay.dart';
@@ -141,6 +149,10 @@ abstract final class AppRouter {
       '/cash-follow/$cashBoxId/$expenseId';
   static const String settings = '/settings';
   static const String units = '/settings/units';
+  static const String products = '/catalog/products';
+  static const String productForm = '/catalog/products/form';
+  static const String suppliers = '/catalog/suppliers';
+  static const String supplierForm = '/catalog/suppliers/form';
   static const String logout = '/logout';
 
   static String siteDetail(String siteId) => '/sites/$siteId';
@@ -1307,11 +1319,67 @@ abstract final class AppRouter {
               authRepository: sl<AuthRepository>(),
               onLogout: () => context.push(logout),
               onOpenUnits: () => context.push(units),
+              onOpenProducts: () => context.push(products),
+              onOpenSuppliers: () => context.push(suppliers),
             ),
           ),
           GoRoute(
             path: units,
             builder: (context, state) => UnitsScreen(remote: sl<UnitsRemote>()),
+          ),
+          // Catalogue, en ligne. Le prix est obligatoire sur la fiche : gerer un produit demande
+          // aussi `Prices.View`, comme sur le web.
+          GoRoute(
+            path: products,
+            builder: (context, state) {
+              final user = authBloc.state.user!;
+              final withPrices = user.can(Permissions.pricesView);
+              return ProductsScreen(
+                remote: sl<CatalogRemote>(),
+                withPrices: withPrices,
+                canCreate: withPrices && user.can(Permissions.productsCreate),
+                canUpdate: withPrices && user.can(Permissions.productsUpdate),
+                onEdit: (product) =>
+                    context.push<bool>(productForm, extra: product),
+                onChanged: () => unawaited(sl<SyncEngine>().run()),
+              );
+            },
+            routes: [
+              GoRoute(
+                path: 'form',
+                builder: (context, state) => ProductFormScreen(
+                  remote: sl<CatalogRemote>(),
+                  product: state.extra as CatalogProduct?,
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: suppliers,
+            builder: (context, state) {
+              final user = authBloc.state.user!;
+              return SuppliersScreen(
+                remote: sl<CatalogRemote>(),
+                showPhone: user.can(Permissions.supplierPhoneView),
+                canCreate: user.can(Permissions.suppliersCreate),
+                canUpdate: user.can(Permissions.suppliersUpdate),
+                onEdit: (supplier) =>
+                    context.push<bool>(supplierForm, extra: supplier),
+                onChanged: () => unawaited(sl<SyncEngine>().run()),
+              );
+            },
+            routes: [
+              GoRoute(
+                path: 'form',
+                builder: (context, state) => SupplierFormScreen(
+                  remote: sl<CatalogRemote>(),
+                  canEditPhone: authBloc.state.user!.can(
+                    Permissions.supplierPhoneView,
+                  ),
+                  supplier: state.extra as SupplierResponse?,
+                ),
+              ),
+            ],
           ),
           GoRoute(path: logout, builder: (_, _) => const LogoutScreen()),
         ],

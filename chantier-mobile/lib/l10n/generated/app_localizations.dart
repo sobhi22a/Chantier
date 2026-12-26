@@ -6703,6 +6703,414 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucun type d\'ouvrage.'**
   String get siteTypesEmpty;
+
+  /// No description provided for @catalogOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion nécessaire pour gérer le catalogue.'**
+  String get catalogOnline;
+
+  /// No description provided for @catalogProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produits'**
+  String get catalogProducts;
+
+  /// No description provided for @catalogSuppliers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseurs'**
+  String get catalogSuppliers;
+
+  /// No description provided for @catalogLoadMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get catalogLoadMore;
+
+  /// No description provided for @productsSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un produit'**
+  String get productsSearch;
+
+  /// No description provided for @productsAllCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les catégories'**
+  String get productsAllCategories;
+
+  /// No description provided for @productsStateAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get productsStateAll;
+
+  /// No description provided for @productsStateActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actifs'**
+  String get productsStateActive;
+
+  /// No description provided for @productsStateInactive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivés'**
+  String get productsStateInactive;
+
+  /// No description provided for @productsMissingPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans prix'**
+  String get productsMissingPrice;
+
+  /// No description provided for @productsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun produit.'**
+  String get productsEmpty;
+
+  /// No description provided for @productsNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau produit'**
+  String get productsNew;
+
+  /// No description provided for @productsEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le produit'**
+  String get productsEdit;
+
+  /// No description provided for @productsActivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver'**
+  String get productsActivate;
+
+  /// No description provided for @productsDeactivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver'**
+  String get productsDeactivate;
+
+  /// No description provided for @productsActivated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit réactivé'**
+  String get productsActivated;
+
+  /// No description provided for @productsDeactivated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit désactivé'**
+  String get productsDeactivated;
+
+  /// No description provided for @productsInactiveBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivé'**
+  String get productsInactiveBadge;
+
+  /// No description provided for @productPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'{price} DZD / {unit}'**
+  String productPrice(String price, String unit);
+
+  /// No description provided for @productNoPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix à saisir'**
+  String get productNoPrice;
+
+  /// No description provided for @productFormCreateTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau produit'**
+  String get productFormCreateTitle;
+
+  /// No description provided for @productFormNameFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en français'**
+  String get productFormNameFr;
+
+  /// No description provided for @productFormNameAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en arabe (facultatif)'**
+  String get productFormNameAr;
+
+  /// No description provided for @productFormNameArHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans nom arabe, le nom français est affiché.'**
+  String get productFormNameArHelp;
+
+  /// No description provided for @productFormCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get productFormCategory;
+
+  /// No description provided for @productFormUnits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unités autorisées'**
+  String get productFormUnits;
+
+  /// No description provided for @productFormDefaultUnit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unité par défaut'**
+  String get productFormDefaultUnit;
+
+  /// No description provided for @productFormBagMass.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masse d\'un sac (kg)'**
+  String get productFormBagMass;
+
+  /// No description provided for @productFormBagMassHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'50 pour le ciment CPJ 42,5. Obligatoire avec l\'unité « sac ».'**
+  String get productFormBagMassHelp;
+
+  /// No description provided for @productFormPrices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix (DZD)'**
+  String get productFormPrices;
+
+  /// No description provided for @productFormPricesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une commande copie ce prix ; le changer ici ne modifie aucune commande existante.'**
+  String get productFormPricesHelp;
+
+  /// No description provided for @productFormPriceFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix par {unit}'**
+  String productFormPriceFor(String unit);
+
+  /// No description provided for @productFormPriceConverted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Converti automatiquement pour : {units}.'**
+  String productFormPriceConverted(String units);
+
+  /// No description provided for @productFormNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom du produit est obligatoire.'**
+  String get productFormNameRequired;
+
+  /// No description provided for @productFormUnitsRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins une unité.'**
+  String get productFormUnitsRequired;
+
+  /// No description provided for @productFormDefaultRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez l\'unité par défaut.'**
+  String get productFormDefaultRequired;
+
+  /// No description provided for @productFormPriceRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le prix.'**
+  String get productFormPriceRequired;
+
+  /// No description provided for @productFormPriceInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix invalide (2 décimales au plus, supérieur à 0).'**
+  String get productFormPriceInvalid;
+
+  /// No description provided for @productFormBagMassInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'La masse d\'un sac doit être supérieure à 0 (trois décimales au plus).'**
+  String get productFormBagMassInvalid;
+
+  /// No description provided for @productFormSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le produit'**
+  String get productFormSave;
+
+  /// No description provided for @productFormCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer le produit'**
+  String get productFormCreate;
+
+  /// No description provided for @productFormCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit créé'**
+  String get productFormCreated;
+
+  /// No description provided for @productFormUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit modifié'**
+  String get productFormUpdated;
+
+  /// No description provided for @productFormReloaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce produit a été modifié entre-temps : les valeurs ont été rechargées, vérifiez puis enregistrez.'**
+  String get productFormReloaded;
+
+  /// No description provided for @productFormBagMassChangeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la masse du sac ?'**
+  String get productFormBagMassChangeTitle;
+
+  /// No description provided for @productFormBagMassChangeMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les quantités déjà saisies ne changent pas. Les conversions sac, kg et t des demandes ouvertes sont recalculées avec la nouvelle masse ({mass} kg), l\'historique garde l\'ancienne valeur.'**
+  String productFormBagMassChangeMessage(String mass);
+
+  /// No description provided for @productFormBagMassChangeConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la masse'**
+  String get productFormBagMassChangeConfirm;
+
+  /// No description provided for @suppliersSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un fournisseur'**
+  String get suppliersSearch;
+
+  /// No description provided for @suppliersEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun fournisseur.'**
+  String get suppliersEmpty;
+
+  /// No description provided for @suppliersNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau fournisseur'**
+  String get suppliersNew;
+
+  /// No description provided for @suppliersEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le fournisseur'**
+  String get suppliersEdit;
+
+  /// No description provided for @suppliersActivated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur réactivé'**
+  String get suppliersActivated;
+
+  /// No description provided for @suppliersDeactivated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur désactivé'**
+  String get suppliersDeactivated;
+
+  /// No description provided for @supplierProductsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun produit} =1{1 produit} other{{count} produits}}'**
+  String supplierProductsCount(int count);
+
+  /// No description provided for @supplierFormName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du fournisseur'**
+  String get supplierFormName;
+
+  /// No description provided for @supplierFormPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone (facultatif)'**
+  String get supplierFormPhone;
+
+  /// No description provided for @supplierFormPhoneHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format algérien : 05, 06 ou 07 suivi de 8 chiffres.'**
+  String get supplierFormPhoneHelp;
+
+  /// No description provided for @supplierFormProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produits fournis (facultatif)'**
+  String get supplierFormProducts;
+
+  /// No description provided for @supplierFormChooseProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir les produits'**
+  String get supplierFormChooseProducts;
+
+  /// No description provided for @supplierFormSearchProducts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher dans les produits'**
+  String get supplierFormSearchProducts;
+
+  /// No description provided for @supplierFormNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom du fournisseur est obligatoire.'**
+  String get supplierFormNameRequired;
+
+  /// No description provided for @supplierFormPhoneInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro invalide : 05, 06 ou 07 suivi de 8 chiffres.'**
+  String get supplierFormPhoneInvalid;
+
+  /// No description provided for @supplierFormCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur créé'**
+  String get supplierFormCreated;
+
+  /// No description provided for @supplierFormUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur modifié'**
+  String get supplierFormUpdated;
+
+  /// No description provided for @supplierFormReloaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fournisseur a été modifié entre-temps : les valeurs ont été rechargées, vérifiez puis enregistrez.'**
+  String get supplierFormReloaded;
+
+  /// No description provided for @supplierFormSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le fournisseur'**
+  String get supplierFormSave;
+
+  /// No description provided for @supplierFormCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer le fournisseur'**
+  String get supplierFormCreate;
+
+  /// No description provided for @supplierFormDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get supplierFormDone;
 }
 
 class _AppLocalizationsDelegate

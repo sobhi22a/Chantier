@@ -1773,5 +1773,111 @@
   },
   "siteTypesSaved": "Type enregistré",
   "siteTypesDeleted": "Type supprimé",
-  "siteTypesEmpty": "Aucun type d'ouvrage."
+  "siteTypesEmpty": "Aucun type d'ouvrage.",
+  "catalogOnline": "Connexion nécessaire pour gérer le catalogue.",
+  "catalogProducts": "Produits",
+  "catalogSuppliers": "Fournisseurs",
+  "catalogLoadMore": "Voir plus",
+  "productsSearch": "Rechercher un produit",
+  "productsAllCategories": "Toutes les catégories",
+  "productsStateAll": "Tous",
+  "productsStateActive": "Actifs",
+  "productsStateInactive": "Désactivés",
+  "productsMissingPrice": "Sans prix",
+  "productsEmpty": "Aucun produit.",
+  "productsNew": "Nouveau produit",
+  "productsEdit": "Modifier le produit",
+  "productsActivate": "Réactiver",
+  "productsDeactivate": "Désactiver",
+  "productsActivated": "Produit réactivé",
+  "productsDeactivated": "Produit désactivé",
+  "productsInactiveBadge": "Désactivé",
+  "productPrice": "{price} DZD / {unit}",
+  "@productPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productNoPrice": "Prix à saisir",
+  "productFormCreateTitle": "Nouveau produit",
+  "productFormNameFr": "Nom en français",
+  "productFormNameAr": "Nom en arabe (facultatif)",
+  "productFormNameArHelp": "Sans nom arabe, le nom français est affiché.",
+  "productFormCategory": "Catégorie",
+  "productFormUnits": "Unités autorisées",
+  "productFormDefaultUnit": "Unité par défaut",
+  "productFormBagMass": "Masse d'un sac (kg)",
+  "productFormBagMassHelp": "50 pour le ciment CPJ 42,5. Obligatoire avec l'unité « sac ».",
+  "productFormPrices": "Prix (DZD)",
+  "productFormPricesHelp": "Une commande copie ce prix ; le changer ici ne modifie aucune commande existante.",
+  "productFormPriceFor": "Prix par {unit}",
+  "@productFormPriceFor": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productFormPriceConverted": "Converti automatiquement pour : {units}.",
+  "@productFormPriceConverted": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "productFormNameRequired": "Le nom du produit est obligatoire.",
+  "productFormUnitsRequired": "Choisissez au moins une unité.",
+  "productFormDefaultRequired": "Choisissez l'unité par défaut.",
+  "productFormPriceRequired": "Saisissez le prix.",
+  "productFormPriceInvalid": "Prix invalide (2 décimales au plus, supérieur à 0).",
+  "productFormBagMassInvalid": "La masse d'un sac doit être supérieure à 0 (trois décimales au plus).",
+  "productFormSave": "Enregistrer le produit",
+  "productFormCreate": "Créer le produit",
+  "productFormCreated": "Produit créé",
+  "productFormUpdated": "Produit modifié",
+  "productFormReloaded": "Ce produit a été modifié entre-temps : les valeurs ont été rechargées, vérifiez puis enregistrez.",
+  "productFormBagMassChangeTitle": "Changer la masse du sac ?",
+  "productFormBagMassChangeMessage": "Les quantités déjà saisies ne changent pas. Les conversions sac, kg et t des demandes ouvertes sont recalculées avec la nouvelle masse ({mass} kg), l'historique garde l'ancienne valeur.",
+  "@productFormBagMassChangeMessage": {
+    "placeholders": {
+      "mass": {
+        "type": "String"
+      }
+    }
+  },
+  "productFormBagMassChangeConfirm": "Changer la masse",
+  "suppliersSearch": "Rechercher un fournisseur",
+  "suppliersEmpty": "Aucun fournisseur.",
+  "suppliersNew": "Nouveau fournisseur",
+  "suppliersEdit": "Modifier le fournisseur",
+  "suppliersActivated": "Fournisseur réactivé",
+  "suppliersDeactivated": "Fournisseur désactivé",
+  "supplierProductsCount": "{count, plural, =0{Aucun produit} =1{1 produit} other{{count} produits}}",
+  "@supplierProductsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "supplierFormName": "Nom du fournisseur",
+  "supplierFormPhone": "Téléphone (facultatif)",
+  "supplierFormPhoneHelp": "Format algérien : 05, 06 ou 07 suivi de 8 chiffres.",
+  "supplierFormProducts": "Produits fournis (facultatif)",
+  "supplierFormChooseProducts": "Choisir les produits",
+  "supplierFormSearchProducts": "Rechercher dans les produits",
+  "supplierFormNameRequired": "Le nom du fournisseur est obligatoire.",
+  "supplierFormPhoneInvalid": "Numéro invalide : 05, 06 ou 07 suivi de 8 chiffres.",
+  "supplierFormCreated": "Fournisseur créé",
+  "supplierFormUpdated": "Fournisseur modifié",
+  "supplierFormReloaded": "Ce fournisseur a été modifié entre-temps : les valeurs ont été rechargées, vérifiez puis enregistrez.",
+  "supplierFormSave": "Enregistrer le fournisseur",
+  "supplierFormCreate": "Créer le fournisseur",
+  "supplierFormDone": "Terminé"
 }

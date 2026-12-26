@@ -19,6 +19,8 @@ class SettingsScreen extends StatelessWidget {
     required this.authRepository,
     required this.onLogout,
     this.onOpenUnits,
+    this.onOpenProducts,
+    this.onOpenSuppliers,
     super.key,
   });
 
@@ -29,6 +31,10 @@ class SettingsScreen extends StatelessWidget {
 
   /// « Unites de mesure » : proposee seulement avec `Units.Update`.
   final VoidCallback? onOpenUnits;
+
+  /// Catalogue : « Produits » (`Products.View`) et « Fournisseurs » (`Suppliers.View`).
+  final VoidCallback? onOpenProducts;
+  final VoidCallback? onOpenSuppliers;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +65,23 @@ class SettingsScreen extends StatelessWidget {
                 trailing: LtrText(user.userName),
               ),
               const SizedBox(height: 24),
+              if (onOpenProducts != null && user.can(Permissions.productsView))
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.inventory_2_outlined),
+                  title: Text(l10n.catalogProducts),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: onOpenProducts,
+                ),
+              if (onOpenSuppliers != null &&
+                  user.can(Permissions.suppliersView))
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.storefront_outlined),
+                  title: Text(l10n.catalogSuppliers),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: onOpenSuppliers,
+                ),
               if (onOpenUnits != null && user.can(Permissions.unitsUpdate)) ...[
                 ListTile(
                   contentPadding: EdgeInsets.zero,

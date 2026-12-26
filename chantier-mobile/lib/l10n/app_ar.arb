@@ -1346,5 +1346,111 @@
   },
   "siteTypesSaved": "تم حفظ النوع",
   "siteTypesDeleted": "تم حذف النوع",
-  "siteTypesEmpty": "لا توجد أنواع مشاريع."
+  "siteTypesEmpty": "لا توجد أنواع مشاريع.",
+  "catalogOnline": "يلزم الاتصال بالشبكة لإدارة الكتالوج.",
+  "catalogProducts": "المواد",
+  "catalogSuppliers": "الموردون",
+  "catalogLoadMore": "عرض المزيد",
+  "productsSearch": "البحث عن مادة",
+  "productsAllCategories": "كل الفئات",
+  "productsStateAll": "الكل",
+  "productsStateActive": "النشطة",
+  "productsStateInactive": "المعطّلة",
+  "productsMissingPrice": "بدون سعر",
+  "productsEmpty": "لا توجد مواد.",
+  "productsNew": "مادة جديدة",
+  "productsEdit": "تعديل المادة",
+  "productsActivate": "إعادة التفعيل",
+  "productsDeactivate": "تعطيل",
+  "productsActivated": "تمت إعادة تفعيل المادة",
+  "productsDeactivated": "تم تعطيل المادة",
+  "productsInactiveBadge": "معطّلة",
+  "productPrice": "{price} دج / {unit}",
+  "@productPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productNoPrice": "السعر مطلوب",
+  "productFormCreateTitle": "مادة جديدة",
+  "productFormNameFr": "الاسم بالفرنسية",
+  "productFormNameAr": "الاسم بالعربية (اختياري)",
+  "productFormNameArHelp": "بدون اسم عربي يظهر الاسم الفرنسي.",
+  "productFormCategory": "الفئة",
+  "productFormUnits": "الوحدات المسموحة",
+  "productFormDefaultUnit": "الوحدة الافتراضية",
+  "productFormBagMass": "كتلة الكيس (كغ)",
+  "productFormBagMassHelp": "50 للإسمنت CPJ 42,5. إجبارية مع وحدة «كيس».",
+  "productFormPrices": "الأسعار (دج)",
+  "productFormPricesHelp": "الطلبية تنسخ هذا السعر؛ تغييره هنا لا يعدّل أي طلبية قائمة.",
+  "productFormPriceFor": "السعر بوحدة {unit}",
+  "@productFormPriceFor": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productFormPriceConverted": "يُحوَّل تلقائيا إلى: {units}.",
+  "@productFormPriceConverted": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "productFormNameRequired": "اسم المادة إجباري.",
+  "productFormUnitsRequired": "اختر وحدة واحدة على الأقل.",
+  "productFormDefaultRequired": "اختر الوحدة الافتراضية.",
+  "productFormPriceRequired": "أدخل السعر.",
+  "productFormPriceInvalid": "سعر غير صالح (رقمان عشريان على الأكثر، أكبر من 0).",
+  "productFormBagMassInvalid": "يجب أن تكون كتلة الكيس أكبر من 0 (ثلاثة أرقام عشرية على الأكثر).",
+  "productFormSave": "حفظ المادة",
+  "productFormCreate": "إنشاء المادة",
+  "productFormCreated": "تم إنشاء المادة",
+  "productFormUpdated": "تم تعديل المادة",
+  "productFormReloaded": "تم تعديل هذه المادة في هذه الأثناء: أُعيد تحميل القيم، راجعها ثم احفظ.",
+  "productFormBagMassChangeTitle": "تغيير كتلة الكيس؟",
+  "productFormBagMassChangeMessage": "الكميات المدخلة لا تتغير. تُعاد حسابات تحويل الكيس والكغ والطن للطلبات المفتوحة بالكتلة الجديدة ({mass} كغ) ويحتفظ السجل بالقيمة القديمة.",
+  "@productFormBagMassChangeMessage": {
+    "placeholders": {
+      "mass": {
+        "type": "String"
+      }
+    }
+  },
+  "productFormBagMassChangeConfirm": "تغيير الكتلة",
+  "suppliersSearch": "البحث عن مورد",
+  "suppliersEmpty": "لا يوجد موردون.",
+  "suppliersNew": "مورد جديد",
+  "suppliersEdit": "تعديل المورد",
+  "suppliersActivated": "تمت إعادة تفعيل المورد",
+  "suppliersDeactivated": "تم تعطيل المورد",
+  "supplierProductsCount": "{count, plural, =0{لا مواد} =1{مادة واحدة} other{{count} مواد}}",
+  "@supplierProductsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "supplierFormName": "اسم المورد",
+  "supplierFormPhone": "الهاتف (اختياري)",
+  "supplierFormPhoneHelp": "الصيغة الجزائرية: 05 أو 06 أو 07 متبوعة بـ 8 أرقام.",
+  "supplierFormProducts": "المواد الموردة (اختياري)",
+  "supplierFormChooseProducts": "اختيار المواد",
+  "supplierFormSearchProducts": "البحث في المواد",
+  "supplierFormNameRequired": "اسم المورد إجباري.",
+  "supplierFormPhoneInvalid": "رقم غير صالح: 05 أو 06 أو 07 متبوعة بـ 8 أرقام.",
+  "supplierFormCreated": "تم إنشاء المورد",
+  "supplierFormUpdated": "تم تعديل المورد",
+  "supplierFormReloaded": "تم تعديل هذا المورد في هذه الأثناء: أُعيد تحميل القيم، راجعها ثم احفظ.",
+  "supplierFormSave": "حفظ المورد",
+  "supplierFormCreate": "إنشاء المورد",
+  "supplierFormDone": "تم"
 }

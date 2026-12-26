@@ -3763,4 +3763,235 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get siteTypesEmpty => 'Aucun type d\'ouvrage.';
+
+  @override
+  String get catalogOnline => 'Connexion nécessaire pour gérer le catalogue.';
+
+  @override
+  String get catalogProducts => 'Produits';
+
+  @override
+  String get catalogSuppliers => 'Fournisseurs';
+
+  @override
+  String get catalogLoadMore => 'Voir plus';
+
+  @override
+  String get productsSearch => 'Rechercher un produit';
+
+  @override
+  String get productsAllCategories => 'Toutes les catégories';
+
+  @override
+  String get productsStateAll => 'Tous';
+
+  @override
+  String get productsStateActive => 'Actifs';
+
+  @override
+  String get productsStateInactive => 'Désactivés';
+
+  @override
+  String get productsMissingPrice => 'Sans prix';
+
+  @override
+  String get productsEmpty => 'Aucun produit.';
+
+  @override
+  String get productsNew => 'Nouveau produit';
+
+  @override
+  String get productsEdit => 'Modifier le produit';
+
+  @override
+  String get productsActivate => 'Réactiver';
+
+  @override
+  String get productsDeactivate => 'Désactiver';
+
+  @override
+  String get productsActivated => 'Produit réactivé';
+
+  @override
+  String get productsDeactivated => 'Produit désactivé';
+
+  @override
+  String get productsInactiveBadge => 'Désactivé';
+
+  @override
+  String productPrice(String price, String unit) {
+    return '$price DZD / $unit';
+  }
+
+  @override
+  String get productNoPrice => 'Prix à saisir';
+
+  @override
+  String get productFormCreateTitle => 'Nouveau produit';
+
+  @override
+  String get productFormNameFr => 'Nom en français';
+
+  @override
+  String get productFormNameAr => 'Nom en arabe (facultatif)';
+
+  @override
+  String get productFormNameArHelp =>
+      'Sans nom arabe, le nom français est affiché.';
+
+  @override
+  String get productFormCategory => 'Catégorie';
+
+  @override
+  String get productFormUnits => 'Unités autorisées';
+
+  @override
+  String get productFormDefaultUnit => 'Unité par défaut';
+
+  @override
+  String get productFormBagMass => 'Masse d\'un sac (kg)';
+
+  @override
+  String get productFormBagMassHelp =>
+      '50 pour le ciment CPJ 42,5. Obligatoire avec l\'unité « sac ».';
+
+  @override
+  String get productFormPrices => 'Prix (DZD)';
+
+  @override
+  String get productFormPricesHelp =>
+      'Une commande copie ce prix ; le changer ici ne modifie aucune commande existante.';
+
+  @override
+  String productFormPriceFor(String unit) {
+    return 'Prix par $unit';
+  }
+
+  @override
+  String productFormPriceConverted(String units) {
+    return 'Converti automatiquement pour : $units.';
+  }
+
+  @override
+  String get productFormNameRequired => 'Le nom du produit est obligatoire.';
+
+  @override
+  String get productFormUnitsRequired => 'Choisissez au moins une unité.';
+
+  @override
+  String get productFormDefaultRequired => 'Choisissez l\'unité par défaut.';
+
+  @override
+  String get productFormPriceRequired => 'Saisissez le prix.';
+
+  @override
+  String get productFormPriceInvalid =>
+      'Prix invalide (2 décimales au plus, supérieur à 0).';
+
+  @override
+  String get productFormBagMassInvalid =>
+      'La masse d\'un sac doit être supérieure à 0 (trois décimales au plus).';
+
+  @override
+  String get productFormSave => 'Enregistrer le produit';
+
+  @override
+  String get productFormCreate => 'Créer le produit';
+
+  @override
+  String get productFormCreated => 'Produit créé';
+
+  @override
+  String get productFormUpdated => 'Produit modifié';
+
+  @override
+  String get productFormReloaded =>
+      'Ce produit a été modifié entre-temps : les valeurs ont été rechargées, vérifiez puis enregistrez.';
+
+  @override
+  String get productFormBagMassChangeTitle => 'Changer la masse du sac ?';
+
+  @override
+  String productFormBagMassChangeMessage(String mass) {
+    return 'Les quantités déjà saisies ne changent pas. Les conversions sac, kg et t des demandes ouvertes sont recalculées avec la nouvelle masse ($mass kg), l\'historique garde l\'ancienne valeur.';
+  }
+
+  @override
+  String get productFormBagMassChangeConfirm => 'Changer la masse';
+
+  @override
+  String get suppliersSearch => 'Rechercher un fournisseur';
+
+  @override
+  String get suppliersEmpty => 'Aucun fournisseur.';
+
+  @override
+  String get suppliersNew => 'Nouveau fournisseur';
+
+  @override
+  String get suppliersEdit => 'Modifier le fournisseur';
+
+  @override
+  String get suppliersActivated => 'Fournisseur réactivé';
+
+  @override
+  String get suppliersDeactivated => 'Fournisseur désactivé';
+
+  @override
+  String supplierProductsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count produits',
+      one: '1 produit',
+      zero: 'Aucun produit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierFormName => 'Nom du fournisseur';
+
+  @override
+  String get supplierFormPhone => 'Téléphone (facultatif)';
+
+  @override
+  String get supplierFormPhoneHelp =>
+      'Format algérien : 05, 06 ou 07 suivi de 8 chiffres.';
+
+  @override
+  String get supplierFormProducts => 'Produits fournis (facultatif)';
+
+  @override
+  String get supplierFormChooseProducts => 'Choisir les produits';
+
+  @override
+  String get supplierFormSearchProducts => 'Rechercher dans les produits';
+
+  @override
+  String get supplierFormNameRequired =>
+      'Le nom du fournisseur est obligatoire.';
+
+  @override
+  String get supplierFormPhoneInvalid =>
+      'Numéro invalide : 05, 06 ou 07 suivi de 8 chiffres.';
+
+  @override
+  String get supplierFormCreated => 'Fournisseur créé';
+
+  @override
+  String get supplierFormUpdated => 'Fournisseur modifié';
+
+  @override
+  String get supplierFormReloaded =>
+      'Ce fournisseur a été modifié entre-temps : les valeurs ont été rechargées, vérifiez puis enregistrez.';
+
+  @override
+  String get supplierFormSave => 'Enregistrer le fournisseur';
+
+  @override
+  String get supplierFormCreate => 'Créer le fournisseur';
+
+  @override
+  String get supplierFormDone => 'Terminé';
 }

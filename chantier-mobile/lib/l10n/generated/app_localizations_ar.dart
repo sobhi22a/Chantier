@@ -3741,4 +3741,233 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get siteTypesEmpty => 'لا توجد أنواع مشاريع.';
+
+  @override
+  String get catalogOnline => 'يلزم الاتصال بالشبكة لإدارة الكتالوج.';
+
+  @override
+  String get catalogProducts => 'المواد';
+
+  @override
+  String get catalogSuppliers => 'الموردون';
+
+  @override
+  String get catalogLoadMore => 'عرض المزيد';
+
+  @override
+  String get productsSearch => 'البحث عن مادة';
+
+  @override
+  String get productsAllCategories => 'كل الفئات';
+
+  @override
+  String get productsStateAll => 'الكل';
+
+  @override
+  String get productsStateActive => 'النشطة';
+
+  @override
+  String get productsStateInactive => 'المعطّلة';
+
+  @override
+  String get productsMissingPrice => 'بدون سعر';
+
+  @override
+  String get productsEmpty => 'لا توجد مواد.';
+
+  @override
+  String get productsNew => 'مادة جديدة';
+
+  @override
+  String get productsEdit => 'تعديل المادة';
+
+  @override
+  String get productsActivate => 'إعادة التفعيل';
+
+  @override
+  String get productsDeactivate => 'تعطيل';
+
+  @override
+  String get productsActivated => 'تمت إعادة تفعيل المادة';
+
+  @override
+  String get productsDeactivated => 'تم تعطيل المادة';
+
+  @override
+  String get productsInactiveBadge => 'معطّلة';
+
+  @override
+  String productPrice(String price, String unit) {
+    return '$price دج / $unit';
+  }
+
+  @override
+  String get productNoPrice => 'السعر مطلوب';
+
+  @override
+  String get productFormCreateTitle => 'مادة جديدة';
+
+  @override
+  String get productFormNameFr => 'الاسم بالفرنسية';
+
+  @override
+  String get productFormNameAr => 'الاسم بالعربية (اختياري)';
+
+  @override
+  String get productFormNameArHelp => 'بدون اسم عربي يظهر الاسم الفرنسي.';
+
+  @override
+  String get productFormCategory => 'الفئة';
+
+  @override
+  String get productFormUnits => 'الوحدات المسموحة';
+
+  @override
+  String get productFormDefaultUnit => 'الوحدة الافتراضية';
+
+  @override
+  String get productFormBagMass => 'كتلة الكيس (كغ)';
+
+  @override
+  String get productFormBagMassHelp =>
+      '50 للإسمنت CPJ 42,5. إجبارية مع وحدة «كيس».';
+
+  @override
+  String get productFormPrices => 'الأسعار (دج)';
+
+  @override
+  String get productFormPricesHelp =>
+      'الطلبية تنسخ هذا السعر؛ تغييره هنا لا يعدّل أي طلبية قائمة.';
+
+  @override
+  String productFormPriceFor(String unit) {
+    return 'السعر بوحدة $unit';
+  }
+
+  @override
+  String productFormPriceConverted(String units) {
+    return 'يُحوَّل تلقائيا إلى: $units.';
+  }
+
+  @override
+  String get productFormNameRequired => 'اسم المادة إجباري.';
+
+  @override
+  String get productFormUnitsRequired => 'اختر وحدة واحدة على الأقل.';
+
+  @override
+  String get productFormDefaultRequired => 'اختر الوحدة الافتراضية.';
+
+  @override
+  String get productFormPriceRequired => 'أدخل السعر.';
+
+  @override
+  String get productFormPriceInvalid =>
+      'سعر غير صالح (رقمان عشريان على الأكثر، أكبر من 0).';
+
+  @override
+  String get productFormBagMassInvalid =>
+      'يجب أن تكون كتلة الكيس أكبر من 0 (ثلاثة أرقام عشرية على الأكثر).';
+
+  @override
+  String get productFormSave => 'حفظ المادة';
+
+  @override
+  String get productFormCreate => 'إنشاء المادة';
+
+  @override
+  String get productFormCreated => 'تم إنشاء المادة';
+
+  @override
+  String get productFormUpdated => 'تم تعديل المادة';
+
+  @override
+  String get productFormReloaded =>
+      'تم تعديل هذه المادة في هذه الأثناء: أُعيد تحميل القيم، راجعها ثم احفظ.';
+
+  @override
+  String get productFormBagMassChangeTitle => 'تغيير كتلة الكيس؟';
+
+  @override
+  String productFormBagMassChangeMessage(String mass) {
+    return 'الكميات المدخلة لا تتغير. تُعاد حسابات تحويل الكيس والكغ والطن للطلبات المفتوحة بالكتلة الجديدة ($mass كغ) ويحتفظ السجل بالقيمة القديمة.';
+  }
+
+  @override
+  String get productFormBagMassChangeConfirm => 'تغيير الكتلة';
+
+  @override
+  String get suppliersSearch => 'البحث عن مورد';
+
+  @override
+  String get suppliersEmpty => 'لا يوجد موردون.';
+
+  @override
+  String get suppliersNew => 'مورد جديد';
+
+  @override
+  String get suppliersEdit => 'تعديل المورد';
+
+  @override
+  String get suppliersActivated => 'تمت إعادة تفعيل المورد';
+
+  @override
+  String get suppliersDeactivated => 'تم تعطيل المورد';
+
+  @override
+  String supplierProductsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مواد',
+      one: 'مادة واحدة',
+      zero: 'لا مواد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierFormName => 'اسم المورد';
+
+  @override
+  String get supplierFormPhone => 'الهاتف (اختياري)';
+
+  @override
+  String get supplierFormPhoneHelp =>
+      'الصيغة الجزائرية: 05 أو 06 أو 07 متبوعة بـ 8 أرقام.';
+
+  @override
+  String get supplierFormProducts => 'المواد الموردة (اختياري)';
+
+  @override
+  String get supplierFormChooseProducts => 'اختيار المواد';
+
+  @override
+  String get supplierFormSearchProducts => 'البحث في المواد';
+
+  @override
+  String get supplierFormNameRequired => 'اسم المورد إجباري.';
+
+  @override
+  String get supplierFormPhoneInvalid =>
+      'رقم غير صالح: 05 أو 06 أو 07 متبوعة بـ 8 أرقام.';
+
+  @override
+  String get supplierFormCreated => 'تم إنشاء المورد';
+
+  @override
+  String get supplierFormUpdated => 'تم تعديل المورد';
+
+  @override
+  String get supplierFormReloaded =>
+      'تم تعديل هذا المورد في هذه الأثناء: أُعيد تحميل القيم، راجعها ثم احفظ.';
+
+  @override
+  String get supplierFormSave => 'حفظ المورد';
+
+  @override
+  String get supplierFormCreate => 'إنشاء المورد';
+
+  @override
+  String get supplierFormDone => 'تم';
 }
